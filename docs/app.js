@@ -27,10 +27,11 @@ const tzg = (c, cls = '') => `<span class="tzg ${cls}"><span>${esc(c)}</span></s
 /* ---------- state ---------- */
 const KEY = 'shadowchinese.v1';
 const today = () => new Date().toLocaleDateString('en-CA');
-const blank = () => ({ mic: { ok: false }, settings: { pinyin: false, goal: 2, rate: 0.8, meaning: false, review: 8, strokes: false, skipShadow: false }, srs: {}, reviewDay: '', done: {}, days: {}, learned: [], misses: {}, streak: { n: 0, last: '', best: 0 },
+const blank = () => ({ mic: { ok: false }, settings: { pinyin: false, goal: 2, rate: 0.8, meaning: false, review: 8, strokes: false, skipRecording: false }, srs: {}, reviewDay: '', done: {}, days: {}, learned: [], misses: {}, streak: { n: 0, last: '', best: 0 },
   gems: { balance: 0, total: 0 }, badges: { owned: [], worn: null } });
 let S;
 try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = blank(); }
+if (S.settings.skipShadow != null) { S.settings.skipRecording ??= S.settings.skipShadow; delete S.settings.skipShadow; }   // renamed 2026-12-20
 S.settings.review ??= 8; S.settings.strokes ??= false; S.srs ||= {};
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private mode */ } };
 const dayRec = (d = today()) => (S.days[d] ||= { lessons: 0, secs: 0, scores: [] });
@@ -534,6 +535,19 @@ const micGood = () => { micIssue.n = 0; if (!S.mic?.ok) { S.mic = { ok: true, ts
 
 /* ---------- one take with the mic: returns the recognition result, or null (the hint says why) ---------- */
 const micHtml = () => `<button class="mic" id="mic" aria-label="Record"><span class="lvl"></span>${ICON.mic}</button>`;
+// The recording dock (DESIGN 原则 21–23), the same on every page with recording: floating at the bottom centre
+// (right half in landscape). Red mic = the page's main action; Tutor (hear the example again) on its left, Me (hear
+// my last recording) on its right; a small Next in the bottom-right corner, hidden until the child has recorded —
+// always shown when the parents' "Skip recording when the mic has problems" switch is on.
+const skipRec = () => !!S.settings.skipRecording;
+const recDock = ({ hear = true, hearWhy = '', next = false, nextLabel = 'Next', nextAria = 'Next' } = {}) => `<div class="rec-dock"><div class="rd-in">
+  <div class="progress" id="pg" hidden><i></i></div>
+  <div class="rd-row">${hear ? `<button class="round listen ${hearWhy ? 'locked' : ''}" id="say" ${hearWhy ? `aria-disabled="true" data-why="${esc(hearWhy)}"` : ''} aria-label="Hear the tutor again">${ICON.speaker}<small>Tutor</small></button>`
+    : '<span class="round" aria-hidden="true"></span>'}${micHtml()}<button class="round mine" id="me" disabled aria-label="Hear my voice">${ICON.replay}<small>Me</small></button></div>
+  <button class="rd-next" id="nx" aria-label="${esc(nextAria)}" ${next ? '' : 'hidden'}>${esc(nextLabel)}${ICON.chev}</button></div></div>`;
+const showNext = () => { const n = $('#nx'); if (n?.hidden) { n.hidden = false; nudge(n); } };
+let myTake = null;                                                       // the last recording, for "Me"
+const keepTake = take => { myTake = take || null; const b = $('#me'); if (b && take) { b.disabled = false; b.onclick = () => playTake(myTake); } };
 async function listenOnce({ mic, hint, pg, maxSecs, prompt }) {
   if (recording) { recording.stop(); return null; }
   audioCtx(); stopSound();
@@ -706,13 +720,13 @@ async function runLevelTest() {
       const ok = await new Promise(done => {
         view.innerHTML = `<div class="duo"><section class="card lt-card"><div class="lt-top"><b>L${lv}</b><span class="ldots">${ws.map((_, j) => `<i class="${j < k ? 'done' : j === k ? 'now' : ''}"></i>`).join('')}</span></div>
             <div class="lt-word zh">${esc(ws[k].w)}</div></section>
-          <div class="lt-ops"><div class="controls">${micHtml()}<button class="round go" id="ltSkip" aria-label="I can't read it">${ICON.chev}<small>Skip</small></button></div>
-            <div class="progress" id="pg" hidden><i></i></div></div></div>`;
+          </div>${recDock({ hear: false, next: true, nextLabel: 'Skip', nextAria: "I can't read it" })}`;
         let tries = 0;
-        $('#ltSkip').onclick = () => done(false);
+        $('#nx').onclick = () => { if (recording) recording.stop(); done(false); };
         $('#mic').onclick = async () => {
           const r = await listenOnce({ mic: $('#mic'), hint: { set textContent(t) { if (/blocked|No microphone|could not|failed/.test(t)) toast(t); } }, pg: $('#pg'), maxSecs: 3, prompt: '' });
           if (!r) { nudge($('#mic')); return; }
+          keepTake(r.take);
           const good = sound(r.text).includes(sound(ws[k].w));
           tries++;
           if (good || tries >= 2) { chime(good); $('.lt-card').classList.add(good ? 'good' : 'bad'); setTimeout(() => done(good), 700); }
@@ -824,7 +838,10 @@ function lesson(id, stepArg, subArg) {
       const b0 = box.querySelector('button'); if (!b0) return;
       const gap = parseFloat(getComputedStyle(box).rowGap) || 0, rowH = b0.offsetHeight + gap;
       box.style.maxHeight = '';
-      const barTop = $('.actionbar')?.getBoundingClientRect().top ?? innerHeight;
+      // the bottom bar, or the recording dock (its buttons and Next) when it sits below the list (not beside it, as in landscape)
+      const lb = box.getBoundingClientRect(), dock = [...view.querySelectorAll('.actionbar, .rd-row, .rd-next')]
+        .map(e => e.getBoundingClientRect()).filter(r => r.width && r.left < lb.right && r.right > lb.left);
+      const barTop = dock.length ? Math.min(...dock.map(r => r.top)) - 8 : innerHeight;
       const room = barTop - box.getBoundingClientRect().top - 6;           // never under the Next bar
       const rows = Math.max(1, Math.min(2, Math.floor((room + gap) / rowH)));
       box.style.maxHeight = (rows * rowH - gap) + 'px';
@@ -833,10 +850,11 @@ function lesson(id, stepArg, subArg) {
     };
     // One Next only: the big bar. On a character page it goes to the next page; on the summary page, on to Listen.
     // noBar: Find it moves on by itself after the answer, so it has no Next (a button that never works is a fake one).
-    const frame = (look, ops, doneAll, cur = -1, noBar = false) => {
+    // foot: undefined = the big Next bar; '' = none; else e.g. the recording dock.
+    const frame = (look, ops, doneAll, cur = -1, foot) => {
       view.innerHTML = head('Meet the characters') +
         `<div class="duo meet-duo"><section class="card meet-card" id="mc">${look}</section>
-         <div class="mc-ops" id="ops">${ops || ''}</div>${doneAll ? '' : list(cur)}</div>${noBar ? '' : bar('Next')}`;
+         <div class="mc-ops" id="ops">${ops || ''}</div>${doneAll ? '' : list(cur)}</div>${foot ?? bar('Next')}`;
       view.querySelectorAll('#mlist button').forEach(b => b.onclick = () => speak(b.dataset.h));
       requestAnimationFrame(fitList);
       if ($('#nx')) $('#nx').onclick = () => { if (recording) recording.stop(); if (doneAll) next(); else ahead(); };
@@ -848,12 +866,13 @@ function lesson(id, stepArg, subArg) {
       const [c, w, h] = groups[p.gi][p.ci], idx = idxOf(p);
       frame(`<div class="mc-big">${tzg(c, 'xl')}<small>${esc(charPy[c] || '')}</small></div>
         <p class="mc-cue"><span class="zh">${esc(w || h)}</span>${fixBtn(h, h)}</p>`,
-        `<div class="controls"><button class="round listen" id="say" aria-label="Hear it">${ICON.speaker}<small>Hear</small></button>${micHtml()}</div><div class="progress" id="pg" hidden><i></i></div>`, false, idx);
+        '', false, idx, recDock({ next: skipRec() || m.pos < m.maxP }));
       const card = $('#mc');
       $('#say').onclick = () => speak(h);
       $('#mic').onclick = async () => {
         const r = await listenOnce({ mic: $('#mic'), hint: { set textContent(t) { if (/blocked|No microphone|could not|failed/.test(t)) toast(t); } }, pg: $('#pg'), maxSecs: 4, prompt: '' });
         if (!r) { nudge($('#mic')); return; }
+        keepTake(r.take); showNext();
         const ok = saidChar(c, r.text);
         if (ok && !m.said.includes(c)) { m.said.push(c); save(); }
         chime(ok); card.classList.toggle('good', ok);
@@ -870,7 +889,7 @@ function lesson(id, stepArg, subArg) {
       const canWin = !(key in m.finds) && !got.has('f' + c);
       frame(`<div class="q-look"><div class="qstar ${canWin ? '' : 'again'}" id="qstar">${canWin ? starRow(1, 1) : `${ICON.replay}${starRow(0, 1)}`}</div>
           <button class="round huge listen" id="again" aria-label="Hear it again">${ICON.speaker}</button></div>`,
-        `<div class="quiz tiles n${opts.length}">${opts.map(o => `<button data-o="${esc(o)}" aria-label="${esc(o)}">${tzg(o)}</button>`).join('')}</div>`, false, -1, true);
+        `<div class="quiz tiles n${opts.length}">${opts.map(o => `<button data-o="${esc(o)}" aria-label="${esc(o)}">${tzg(o)}</button>`).join('')}</div>`, false, -1, '');
       $('#mc').classList.add('find');
       $('#again').onclick = () => speak(h);
       let locked = false;
@@ -952,12 +971,13 @@ function lesson(id, stepArg, subArg) {
       const c = W[p.warm], h = HUMAN[c]?.cue || C.chars.find(x => x.c === c)?.cue || c;
       frame(`<p class="mc-tag">Warm-up · ${p.warm + 1} of ${W.length} · you know this one</p><div class="mc-big">${tzg(c, 'xl')}<small>${esc(charPy[c] || '')}</small></div>
         <p class="mc-cue"><span class="zh">${esc(h)}</span></p>`,
-        `<div class="controls"><button class="round listen" id="say" aria-label="Hear it">${ICON.speaker}<small>Hear</small></button>${micHtml()}</div><div class="progress" id="pg" hidden><i></i></div>`);
+        '', false, -1, recDock({ next: skipRec() || m.pos < m.maxP }));
       const card = $('#mc');
       $('#say').onclick = () => speak(h);
       $('#mic').onclick = async () => {
         const r = await listenOnce({ mic: $('#mic'), hint: { set textContent(t) { if (/blocked|No microphone|could not|failed/.test(t)) toast(t); } }, pg: $('#pg'), maxSecs: 4, prompt: '' });
         if (!r) { nudge($('#mic')); return; }
+        keepTake(r.take); showNext();
         const ok = saidChar(c, r.text);
         m.warmed ||= {}; if (!(c in m.warmed)) { m.warmed[c] = ok; if (S.srs[c]) srsMark(c, ok); save(); }
         chime(ok); card.classList.toggle('good', ok);
@@ -1027,30 +1047,22 @@ function lesson(id, stepArg, subArg) {
     const reach = st.best.findIndex(x => !x);
     st.lineIdx = subPage(st.lineIdx, reach < 0 ? L.lines.length - 1 : reach); save();
     const i = st.lineIdx, ln = L.lines[i], b = st.best[i];
-    // One forward button only (DESIGN 原则 21): the big bar. Before recording it is locked, or — with the parents'
-    // "Skip shadowing when the mic has problems" switch on — it reads "Skip this line" (no stars).
+    // The recording dock: Next appears after recording (always, with the parents' skip switch on; a skipped line scores nothing).
     const nextLbl = i + 1 < L.lines.length ? 'Next line' : 'Next';
     const dots = L.lines.map((_, k) => `<i class="${k < i ? 'done' : k === i ? 'now' : ''}"></i>`).join('');
     view.innerHTML = head('Shadow it') +
-      `<section class="card shadow-card">
+      `<section class="card shadow-card solo">
         <div class="sc-l"><div class="lineno">${who(ln.s, 'inline')}<span class="ldots" aria-label="Line ${i + 1} of ${L.lines.length}">${dots}</span>${fixBtn(`${ln.s}|${ln.zh}`, ln.zh, ln.s)}</div>
         <div id="txt">${zhHtml(ln.tokens, b?.marks)}</div>
         ${S.settings.meaning ? `<div class="en">${esc(ln.en)}</div>` : ''}
         <div class="score" id="sc">${b && !b.skipped ? starRow(b.stars) : ''}</div>
         <div class="legend" id="lg" hidden><span class="good">✓</span><span class="ok">~</span><span class="miss">✗</span></div></div>
-        <div class="sc-r"><div class="controls">
-          <button class="round listen" id="say" aria-label="Listen to the line">${ICON.speaker}<small>Listen</small></button>
-          <button class="mic" id="mic" aria-label="Record"><span class="lvl"></span>${ICON.mic}</button>
-          <button class="round mine" id="me" disabled aria-label="Hear my voice">${ICON.replay}<small>Me</small></button>
-        </div><div class="progress" id="pg" hidden><i></i></div></div>
       </section>
-      ${bar(b || !S.settings.skipShadow ? nextLbl : 'Skip this line', b || S.settings.skipShadow ? '' : 'Record it first')}`;
+      ${recDock({ next: !!b || skipRec(), nextAria: nextLbl })}`;
     const mic = $('#mic');
     const note = t => toast(t);                                         // only problems are spelled out
     const say = () => speakLineHL(ln, $('#txt'));
-    let lastTake = null;
     $('#say').onclick = say;
-    $('#me').onclick = () => lastTake && playTake(lastTake);
     const advance = () => { stopSound(); if (i + 1 < L.lines.length) { st.lineIdx = i + 1; save(); goSub(i + 1); } else next(); };
     $('#nx').onclick = () => { if (recording) recording.stop(); if (!st.best[i]) { st.best[i] = { pct: 0, stars: 0, marks: null, skipped: true }; save(); } advance(); };
     mic.onclick = async () => {
@@ -1068,7 +1080,7 @@ function lesson(id, stepArg, subArg) {
         mic.classList.remove('rec'); mic.innerHTML = `<span class="lvl"></span>${ICON.mic}`; return;
       }
       mic.classList.remove('rec'); mic.innerHTML = `<span class="lvl"></span>${ICON.mic}`;
-      lastTake = take; $('#me').disabled = false;
+      keepTake(take);
       let r;
       try { r = await recognize(take.samples, take.sampleRate); } catch (e) { note('Checking failed: ' + e.message); return; }
       console.info('[asr]', JSON.stringify(r.text), r.ms + 'ms', 'peak', take.peak.toFixed(4), take.why);
@@ -1087,7 +1099,7 @@ function lesson(id, stepArg, subArg) {
       missed.forEach(c => S.misses[c] = (S.misses[c] || 0) + 1);
       ln.tokens.filter(t => t.py).forEach((t, k) => { if (res.marks[k] !== 'miss' && S.srs[t.c] && S.srs[t.c].due <= today()) srsMark(t.c, true); });
       save();
-      const nx = $('#nx'); nx.textContent = nextLbl; if (nx.classList.contains('locked')) unlock(nx); else nudge(nx);
+      showNext();
       if (res.stars < 3) nudge($('#say'));
     };
     if (!b) say().then(() => nudge(mic));
@@ -1286,21 +1298,19 @@ function review(then, subArg) {
   }
   // Cold read: read it yourself first (mic), and only then may you hear it.
   const ln = lessonById[it.lid]?.lines[it.li]; if (!ln) return ahead();
-  view.innerHTML = headR() + `<section class="card shadow-card cold">
+  view.innerHTML = headR() + `<section class="card shadow-card cold solo">
       <div class="sc-l"><div class="lineno">${who(ln.s, 'inline')}<button class="tog" id="pyH" aria-pressed="false" aria-label="Show pinyin">pīn</button></div>
       <div id="txt" class="hidepy">${zhHtml(ln.tokens)}</div>
-      <div class="score" id="sc"></div></div>
-      <div class="sc-r"><div class="controls">
-        <button class="round listen locked" id="say" aria-disabled="true" data-why="Read it yourself first" aria-label="Listen">${ICON.speaker}<small>Listen</small></button>${micHtml()}</div>
-      <div class="progress" id="pg" hidden><i></i></div></div></section>
-    <div class="actionbar"><button class="btn wide big" id="go">Next</button></div>`;
+      <div class="score" id="sc"></div></div></section>
+    ${recDock({ hearWhy: it.read ? '' : 'Read it yourself first', next: !!it.read || skipRec() })}`;
   let helped = false;
   $('#pyH').onclick = e => { helped = true; $('#txt').classList.remove('hidepy'); e.currentTarget.setAttribute('aria-pressed', 'true'); };
   $('#say').onclick = () => { if (!$('#say').classList.contains('locked')) speakLineHL(ln, $('#txt')); };
-  $('#go').onclick = () => { if (recording) recording.stop(); ahead(); };
+  $('#nx').onclick = () => { if (recording) recording.stop(); ahead(); };
   $('#mic').onclick = async () => {
     const r = await listenOnce({ mic: $('#mic'), hint: { set textContent(t) { if (/blocked|No microphone|could not|failed/.test(t)) toast(t); } }, pg: $('#pg'), maxSecs: 3 + ln.tokens.length * 0.6, prompt: '' });
     if (!r) { nudge($('#mic')); return; }
+    keepTake(r.take); if (!it.read) { it.read = true; save(); }
     const res = score(ln.tokens, r.text);
     $('#txt').innerHTML = zhHtml(ln.tokens, res.marks); $('#txt').classList.remove('hidepy');
     $('#sc').innerHTML = `<span class="pop">${starRow(res.stars)}</span>`;
@@ -1308,7 +1318,7 @@ function review(then, subArg) {
     if (!it.scored && res.stars && !helped) { it.scored = true; save(); setTimeout(() => award($('#sc').querySelectorAll('.stars .on')), 450); }
     ln.tokens.filter(t => t.py).forEach((t, j) => { if (res.marks[j] === 'miss') srsMark(t.c, false); });
     unlock($('#say'));
-    setTimeout(() => speakLineHL(ln, $('#txt')).then(() => nudge($('#go'))), 700);
+    setTimeout(() => speakLineHL(ln, $('#txt')).then(() => { if ($('#nx')) { showNext(); nudge($('#nx')); } }), 700);
   };
   nudge($('#mic'));
 }
@@ -1357,8 +1367,8 @@ function settings() {
         <button class="switch" id="mn" role="switch" aria-checked="${S.settings.meaning}" aria-label="Show English meaning"></button></div>
       <div class="field"><span><b>Stroke order</b><br><span class="sub">Off: reading only. On: in each lesson, your child watches and then writes every new character, stroke by stroke</span></span>
         <button class="switch" id="wrS" role="switch" aria-checked="${S.settings.strokes}" aria-label="Stroke order"></button></div>
-      <div class="field"><span><b>Skip shadowing when the mic has problems</b><br><span class="sub">Off: every line must be recorded before moving on. On: in Shadow it, your child can skip a line without recording (no stars for it)</span></span>
-        <button class="switch" id="skS" role="switch" aria-checked="${!!S.settings.skipShadow}" aria-label="Skip shadowing when the mic has problems"></button></div>
+      <div class="field"><span><b>Skip recording when the mic has problems</b><br><span class="sub">Off: on every page with the red microphone, Next appears only after your child records. On: Next is always there, so your child can move on without recording (no stars for what is skipped)</span></span>
+        <button class="switch" id="skS" role="switch" aria-checked="${!!S.settings.skipRecording}" aria-label="Skip recording when the mic has problems"></button></div>
       <div class="field"><span><b>Voice speed</b></span>
         <select id="rate"><option value="0.65" ${S.settings.rate < 0.7 ? 'selected' : ''}>Slow</option><option value="0.8" ${S.settings.rate >= 0.7 && S.settings.rate < 0.9 ? 'selected' : ''}>Normal</option><option value="1" ${S.settings.rate >= 0.9 ? 'selected' : ''}>Natural</option></select></div>
       <div class="field"><span><b>Reset progress</b><br><span class="sub">Clears stars, streak and report</span></span><button class="pill" id="reset">Reset</button></div>
@@ -1368,7 +1378,7 @@ function settings() {
   $('#rate').onchange = e => { S.settings.rate = +e.target.value; save(); speak('你好'); };
   $('#py').onclick = e => { S.settings.pinyin = !S.settings.pinyin; save(); setPy(); e.currentTarget.setAttribute('aria-checked', S.settings.pinyin); };
   $('#wrS').onclick = e => { S.settings.strokes = !S.settings.strokes; save(); e.currentTarget.setAttribute('aria-checked', S.settings.strokes); };
-  $('#skS').onclick = e => { S.settings.skipShadow = !S.settings.skipShadow; save(); e.currentTarget.setAttribute('aria-checked', S.settings.skipShadow); };
+  $('#skS').onclick = e => { S.settings.skipRecording = !S.settings.skipRecording; save(); e.currentTarget.setAttribute('aria-checked', S.settings.skipRecording); };
   $('#mn').onclick = e => { S.settings.meaning = !S.settings.meaning; save(); e.currentTarget.setAttribute('aria-checked', S.settings.meaning); };
   $('#reset').onclick = e => {
     if (e.currentTarget.dataset.sure) { S = blank(); save(); renderStats(); setPy(); toast('Progress cleared'); family('settings'); }

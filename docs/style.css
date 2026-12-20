@@ -1027,3 +1027,56 @@ main:has(.pr){max-width:1280px}
 #view .tzg.wr svg{position:relative;z-index:1;display:block;width:100%;height:100%;padding:0;background:none;border-radius:0;fill:initial;stroke:initial;stroke-width:initial;stroke-linecap:initial;stroke-linejoin:initial}
 .wr-msg{font-size:18px;color:var(--sub);font-weight:700}
 @media (orientation:landscape) and (max-height:560px){.tzg.wr{width:min(260px,62dvh)}}
+
+/* ---------- recording dock (DESIGN 原则 21–23, 2026-12-20): the same on every page with recording ----------
+   Bottom centre (right half in landscape): Tutor · red mic · Me. Next: hidden until the child records.
+   Narrow portrait: Next has its own slot above the right end of the row (its space is kept, so nothing jumps);
+   wider screens: Next sits in the bottom-right corner. */
+.rec-dock{position:fixed;left:0;right:0;bottom:0;z-index:5;pointer-events:none;
+  background:linear-gradient(to bottom,transparent,var(--bg) 28%);padding-bottom:env(safe-area-inset-bottom)}
+.rd-in{position:relative;max-width:720px;margin:0 auto;padding:16px 16px 10px;display:grid;justify-items:center;gap:4px;
+  grid-template-areas:"next" "pg" "row"}
+.rd-in>*{pointer-events:auto}
+.rd-in>.progress{grid-area:pg;width:min(260px,100%);margin:0}
+.rd-row{grid-area:row;display:flex;align-items:center;justify-content:center;gap:22px}
+.rd-row .mic{margin:0 0 6px;width:92px;height:92px}
+.rd-row .round{width:64px}
+.rd-next{grid-area:next;justify-self:end;display:inline-flex;align-items:center;gap:2px;min-height:44px;padding:0 10px 0 16px;
+  border-radius:999px;background:#fff;color:var(--red);font-weight:800;font-size:16px;box-shadow:0 3px 0 var(--line)}
+.rd-next svg{width:18px;height:18px;transform:rotate(-90deg)}
+.rd-next[hidden]{display:inline-flex;visibility:hidden;pointer-events:none}
+main:has(.rec-dock){padding-bottom:184px}
+.shadow-card.solo{display:block}
+@media (orientation:portrait) and (min-width:440px){
+  .rd-in{grid-template-areas:"pg" "row"}
+  .rd-next{position:absolute;right:16px;bottom:16px}
+  .rd-next[hidden]{display:none}
+  main:has(.rec-dock){padding-bottom:136px}
+}
+@media (orientation:landscape) and (min-width:640px){
+  .rd-in{max-width:1120px;grid-template-columns:1fr 1fr;column-gap:20px;grid-template-areas:". pg" ". row"}
+  .rd-next{position:absolute;right:16px;bottom:12px}
+  .rd-next[hidden]{display:none}
+  main:has(.rec-dock){padding-bottom:16px}   /* the dock is in the right half; content there stays short */
+  .shadow-card.solo{display:block}
+}
+@media (orientation:landscape) and (max-height:600px){
+  .rd-in{padding:10px 16px 6px}
+  .rd-row{gap:10px}
+  .rd-row .mic{width:64px;height:64px;margin:0 0 4px}
+  .rd-row .mic svg{width:30px;height:30px}
+  .rd-row .round{width:46px}
+  .rd-row .round svg{width:42px;height:42px;padding:10px}
+  .rd-next{min-height:40px;font-size:15px;padding:0 6px 0 12px;bottom:8px}
+  main:has(.rec-dock){padding-bottom:8px}
+}
+@media (orientation:portrait) and (max-height:700px){
+  .rd-in{padding-top:10px;padding-bottom:6px}
+  .rd-row{gap:16px}
+  .rd-row .mic{width:76px;height:76px}
+  .rd-row .mic svg{width:36px;height:36px}
+  .rd-row .round{width:54px}
+  .rd-row .round svg{width:46px;height:46px;padding:11px}
+  main:has(.rec-dock){padding-bottom:150px}
+}
+@media (orientation:portrait) and (max-height:700px) and (min-width:440px){ main:has(.rec-dock){padding-bottom:110px} }
