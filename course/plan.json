@@ -271,10 +271,7 @@
       "en": "I'm little, so the small one is mine. The big one is yours!"
      }
     ],
-    "preview": [
-     "西",
-     "瓜"
-    ],
+    "preview": [],
     "by": "draft",
     "reviewed": {
      "hash": "f0a08172",
@@ -435,7 +432,7 @@
           "type": "watermelon",
           "x": 334,
           "y": 318,
-          "size": 1.0
+          "size": 1
          },
          {
           "type": "watermelon",
@@ -2172,56 +2169,56 @@
           "type": "candy",
           "x": 236,
           "y": 338,
-          "size": 1.0,
+          "size": 1,
           "color": "#ff6b8b"
          },
          {
           "type": "candy",
           "x": 274,
           "y": 338,
-          "size": 1.0,
+          "size": 1,
           "color": "#ffc21a"
          },
          {
           "type": "candy",
           "x": 312,
           "y": 338,
-          "size": 1.0,
+          "size": 1,
           "color": "#2f6fe4"
          },
          {
           "type": "candy",
           "x": 350,
           "y": 338,
-          "size": 1.0,
+          "size": 1,
           "color": "#17946a"
          },
          {
           "type": "candy",
           "x": 388,
           "y": 338,
-          "size": 1.0,
+          "size": 1,
           "color": "#8a4fd8"
          },
          {
           "type": "candy",
           "x": 500,
           "y": 338,
-          "size": 1.0,
+          "size": 1,
           "color": "#ff6b8b"
          },
          {
           "type": "candy",
           "x": 538,
           "y": 338,
-          "size": 1.0,
+          "size": 1,
           "color": "#ffc21a"
          },
          {
           "type": "candy",
           "x": 576,
           "y": 338,
-          "size": 1.0,
+          "size": 1,
           "color": "#2f6fe4"
          }
         ]
@@ -6740,7 +6737,7 @@
           "type": "table",
           "x": 400,
           "y": 500,
-          "size": 2.0
+          "size": 2
          },
          {
           "type": "fish",
@@ -57194,5 +57191,5 @@
   }
  ],
  "grammarLeft": 0,
- "savedAt": "2026-12-20T00:33:22.508Z"
+ "savedAt": "2026-12-20T22:26:52.971Z"
 }
