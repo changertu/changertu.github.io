@@ -9,7 +9,7 @@ const DKEY = 'shadowchinese.planDraft';
 // Exercise types. auto = made by the app from the lesson's characters / words / text (nothing to write);
 // fields = what one question of this type needs. built = the app can show it today (others can be written now, used later).
 export const TYPES = {
-  meet:         { zh: '认识生字 + 找字', en: 'Meet the characters + Find it', built: true, auto: 'the lesson’s new characters' },
+  meet:         { zh: '认识生字 + 找字', en: 'Characters + Find it', built: true, auto: 'the lesson’s new characters' },
   check:        { zh: '听音选字 / 看字选读音', en: 'Character check', built: true, auto: 'the lesson’s new characters' },
   shadow:       { zh: '影子跟读', en: 'Shadow the text', built: true, auto: 'the lesson text' },
   wordRead:     { zh: '词语认读', en: 'Read the new words', auto: 'the lesson’s new words' },

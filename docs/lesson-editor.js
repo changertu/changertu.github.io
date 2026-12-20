@@ -101,7 +101,7 @@ export function openLessonEditor({ view, C, lessonId, overrides, adm, toast, bac
     </section>`).join('')}
     <button class="pill" data-a="addline">+ Add a line</button>
     <section class="card le-sec"><h2>New characters and example words</h2>
-      <p class="sub">Shown on “Meet the characters”; the card shows the word, e.g. “这个”; the sound says “这，这个的这”.</p>
+      <p class="sub">Shown on “Characters”; the card shows the word, e.g. “这个”; the sound says “这，这个的这”.</p>
       <div class="le-words">${newChars.map(c => `<label><b class="le-c">${esc(c)}</b><input data-w="${esc(c)}" value="${esc(ed.words[c] || '')}" placeholder="word with ${esc(c)}"></label>`).join('') || '<p class="sub">No new characters.</p>'}</div></section>
     <section class="card le-sec"><h2>Question</h2>
       <div class="tabs"><button class="pill ${ed.question.type === 'choice' ? 'on' : ''}" data-qt="choice">Pick one</button><button class="pill ${ed.question.type === 'match' ? 'on' : ''}" data-qt="match">Match pairs</button></div>

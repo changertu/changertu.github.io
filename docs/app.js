@@ -871,7 +871,7 @@ function lesson(id, stepArg, subArg) {
     // noBar: Find it moves on by itself after the answer, so it has no Next (a button that never works is a fake one).
     // foot: undefined = the big Next bar; '' = none; else e.g. the recording dock.
     const frame = (look, ops, doneAll, cur = -1, foot) => {
-      view.innerHTML = head('Meet the characters') +
+      view.innerHTML = head('Characters') +
         `<div class="duo meet-duo"><section class="card meet-card" id="mc">${look}</section>
          <div class="mc-ops" id="ops">${ops || ''}</div>${doneAll ? '' : list(cur)}</div>${foot ?? bar('Next')}`;
       view.querySelectorAll('#mlist button').forEach(b => b.onclick = () => speak(b.dataset.h));
