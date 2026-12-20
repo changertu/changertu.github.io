@@ -260,18 +260,21 @@
     "lines": [
      {
       "s": "leo",
-      "zh": "大的是你的，小的是我的。",
-      "py": "dà de shì nǐ de, xiǎo de shì wǒ de.",
-      "en": "The big one is yours, the small one is mine."
+      "zh": "西瓜！大的是你的。",
+      "py": "xī guā! dà de shì nǐ de",
+      "en": "Watermelon! The big piece is yours."
      },
      {
       "s": "mia",
-      "zh": "我小，小的是我的。大的是你的！",
-      "py": "wǒ xiǎo, xiǎo de shì wǒ de. dà de shì nǐ de",
-      "en": "I'm little, so the small one is mine. The big one is yours!"
+      "zh": "我小，小的是我的。",
+      "py": "wǒ xiǎo, xiǎo de shì wǒ de",
+      "en": "I'm little, so the little piece is mine."
      }
     ],
-    "preview": [],
+    "preview": [
+     "西",
+     "瓜"
+    ],
     "by": "draft",
     "reviewed": {
      "hash": "f0a08172",
@@ -463,6 +466,11 @@
        "by": "draft"
       }
      }
+    },
+    "aiReviewed": {
+     "hash": "c8096fc5",
+     "at": "2026-12-20T23:09:39+00:00",
+     "by": "text-reviewer"
     }
    },
    "notes": [
@@ -57209,5 +57217,5 @@
   }
  ],
  "grammarLeft": 0,
- "savedAt": "2026-12-20T23:08:14.338Z"
+ "savedAt": "2026-12-20T23:09:39.000Z"
 }
