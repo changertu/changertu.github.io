@@ -260,9 +260,9 @@
     "lines": [
      {
       "s": "leo",
-      "zh": "大的是你的。",
-      "py": "dà de shì nǐ de",
-      "en": "The big one is yours."
+      "zh": "大的是你的，小的是我的。",
+      "py": "dà de shì nǐ de, xiǎo de shì wǒ de.",
+      "en": "The big one is yours, the small one is mine."
      },
      {
       "s": "mia",
@@ -57191,5 +57191,5 @@
   }
  ],
  "grammarLeft": 0,
- "savedAt": "2026-12-20T22:26:52.971Z"
+ "savedAt": "2026-12-20T22:48:46.179Z"
 }
