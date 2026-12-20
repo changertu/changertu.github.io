@@ -202,6 +202,8 @@ people = {k: v for k, v in json.load(open(f'{R}/course/characters.json', encodin
 for k, v in people.items():
     if k in src['speakers']:                            # every character with a voice introduces themself
         key = f"{k}|{v['intro']['zh']}"; items.append((k, key, v['intro']['zh'])); used_in.setdefault(key, []).append('people')
+# microphone check line (docs/app.js MIC_KEY), Mia's voice
+items.append(('mia', 'mia|这是中文。', '这是中文。')); used_in.setdefault('mia|这是中文。', []).append('mic')
 items = list({k: (r, k, t) for r, k, t in items}.values())
 clip = lambda k: hashlib.sha1(k.encode('utf-8')).hexdigest()[:12] + '.mp3'
 json.dump([{'role': r, 'key': k, 'text': t, 'file': clip(k), 'lessons': sorted(set(used_in.get(k, [])))} for r, k, t in items],

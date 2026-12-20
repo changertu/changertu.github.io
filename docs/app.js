@@ -404,9 +404,11 @@ const todayBar = () => `<div class="today" aria-label="Today"><span>Today</span>
 const stepHead = (states, tag, title, sub) => todayBar() + `<div class="stephead"><h1 class="step-title">${title}${sub ? ` <span class="sub">${sub}</span>` : ''}</h1>
   <span class="ldots sdots" aria-label="Step ${states.indexOf('now') + 1} of ${states.length}">${states.map(c => `<i class="${c}"></i>`).join('')}</span><span class="lessontag">${tag}</span></div>`;
 
-/* ---------- microphone check: speech checker download + a test sentence. Opens by itself the first time on a device,
-   from the home bar until it has passed, from Settings, and when recording keeps going wrong. ---------- */
-const MIC_SAY = '我们去看看吧', MIC_KEY = 'mia|我们去看看吧！';      // the same line from lesson 1-2, a real recording
+/* ---------- microphone check (3 steps): 1 microphone + speech checker details, 2 listen to a short line, 3 say it back.
+   Opens by itself the first time on a device, from the home bar until it has passed, from Settings,
+   and when recording keeps going wrong. ---------- */
+const MIC_SAY = '这是中文', MIC_KEY = 'mia|这是中文。';        // Mia's voice (scripts/build_course.py adds this clip)
+const MODEL_MB = 26.8, MODEL_CACHE = 'shadowchinese-model-v1';   // same numbers as asr-worker.js
 /* ---------- Meet the family (course/DESIGN.md 人物设定): before the very first lesson, and any time from All lessons.
    Each character introduces itself; the child listens (the lines are not for reading yet). ---------- */
 function people(then, only) {
@@ -431,49 +433,79 @@ function micCheck({ first = false } = {}) {
   const w = document.createElement('div'); w.className = 'sheet-wrap mc-wrap';
   w.innerHTML = `<div class="sheet mcheck" role="dialog" aria-modal="true" aria-labelledby="mcT">
     <h2 id="mcT">${first ? 'Let’s get ready' : 'Microphone check'}</h2>
-    <div class="mstep" id="mStep1"><span class="mnum">1</span><div><b>Speech checker</b><div class="progress"><i></i></div><small id="mModel">Downloading… (first time only)</small></div></div>
-    <div class="mstep" id="mStep2"><span class="mnum">2</span><div><b>Listen, then say it after me</b>
+    <div class="mstep" id="mStep1"><span class="mnum">1</span><div><b>Microphone &amp; speech checker</b>
+      <dl class="minfo">
+        <dt>Microphone</dt><dd id="mPerm">Checking…</dd>
+        <dt>Device</dt><dd id="mDev">—</dd>
+        <dt>Speech checker</dt><dd><span id="mModel">Downloading… (first time only)</span><div class="progress"><i></i></div></dd>
+        <dt>Model</dt><dd>Chinese speech model (sherpa-onnx Zipformer, int8) · ${MODEL_MB} MB · <span id="mCache">—</span></dd>
+        <dt>Privacy</dt><dd>Runs on this device. Your voice is never uploaded.</dd>
+      </dl></div></div>
+    <div class="mstep" id="mStep2"><span class="mnum">2</span><div><b>Listen</b>
       <div class="mhear"><button class="round listen" id="mHear" aria-label="Hear it">${ICON.speaker}</button>
-        <span><span class="zh msay">${MIC_SAY}</span><small>wǒmen qù kànkan ba · “Let’s go and see!”</small></span></div>
+        <span><span class="zh msay">${MIC_SAY}</span><small>zhè shì Zhōngwén · “This is Chinese.”</small></span></div></div></div>
+    <div class="mstep" id="mStep3"><span class="mnum">3</span><div><b>Say what you just heard</b>
       <div class="mrow"><button class="mic" id="mMic" aria-label="Record"><span class="lvl"></span>${ICON.mic}</button>
         <div class="mres"><div class="mlevel"><i id="mLvl"></i></div><small id="mOut"></small></div>
         <button class="round mine" id="mMe" disabled aria-label="Hear my voice">${ICON.replay}<small>Me</small></button></div></div></div>
     <div class="row"><button class="btn ghost" id="mLater">${first ? 'Later' : 'Close'}</button><button class="btn locked" id="mDone" aria-disabled="true" data-why="Do the check first">${first ? 'Start' : 'Done'}</button></div></div>`;
   document.body.appendChild(w);
   const q = sel => w.querySelector(sel), out = q('#mOut'), mic = q('#mMic');
-  let ready = asrState === 'ready', take = null;
+  let ready = asrState === 'ready', take = null, heard = false;
   const close = () => { if (recording) recording.stop(); w.remove(); route(); };
   q('#mLater').onclick = close;
   q('#mDone').onclick = () => { if (!q('#mDone').classList.contains('locked')) close(); };
-  const model = () => asrInit(v => { q('#mStep1 .progress i').style.width = (v * 100).toFixed(0) + '%'; })
-    .then(() => { ready = true; q('#mStep1').classList.add('ok'); q('#mModel').textContent = 'Ready'; q('#mStep1 .progress i').style.width = '100%'; })
-    .catch(e => { q('#mStep1').classList.add('bad'); q('#mModel').innerHTML = `Could not load: ${esc(e.message)} <button class="pill" id="mRetry">Try again</button>`; q('#mRetry').onclick = model; });
-  if (ready) { q('#mStep1').classList.add('ok'); q('#mModel').textContent = 'Ready'; q('#mStep1 .progress i').style.width = '100%'; } else model();
+  // microphone permission + which device is used (browsers only tell the device name once the mic is allowed)
+  let perm = '';
+  const showMic = async () => {
+    const txt = { granted: 'Allowed', prompt: 'Not asked yet. The browser will ask when you record.', denied: 'Blocked. Allow it for this site in the browser settings (the lock icon next to the address).' };
+    q('#mPerm').textContent = txt[perm] || 'You will be asked when you record.';
+    q('#mPerm').className = perm === 'granted' ? 'mstat ok' : perm === 'denied' ? 'mstat bad' : '';
+    q('#mStep1').classList.toggle('bad', perm === 'denied');
+    try {
+      const ins = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput');
+      const d = ins.find(d => d.deviceId === 'default') || ins[0];
+      q('#mDev').textContent = !ins.length ? 'No microphone found' : d.label ? d.label.replace(/^Default - /, '') : `${ins.length} found (name shows after the microphone is allowed)`;
+    } catch (e) { q('#mDev').textContent = 'Unknown'; }
+  };
+  navigator.permissions?.query({ name: 'microphone' }).then(p => { perm = p.state; p.onchange = () => { perm = p.state; showMic(); }; showMic(); }).catch(() => showMic())
+    ?? showMic();
+  window.caches?.open(MODEL_CACHE).then(c => c.match(new URL('model/model.int8.onnx', location.href).href))
+    .then(hit => { q('#mCache').textContent = hit ? 'saved on this device' : 'not saved yet'; }).catch(() => { q('#mCache').textContent = 'cannot be saved here'; });
+  const step1 = () => { q('#mStep1').classList.toggle('ok', ready && perm !== 'denied'); };
+  const model = () => asrInit(v => { q('#mStep1 .progress i').style.width = (v * 100).toFixed(0) + '%'; q('#mModel').textContent = `Downloading… ${(v * MODEL_MB).toFixed(1)} of ${MODEL_MB} MB (first time only)`; })
+    .then(() => { ready = true; q('#mModel').textContent = 'Ready'; q('#mCache').textContent = 'saved on this device'; q('#mStep1 .progress i').style.width = '100%'; step1(); })
+    .catch(e => { q('#mStep1').classList.add('bad'); q('#mModel').innerHTML = `Could not load: ${esc(e.message)} <button class="pill" id="mRetry">Try again</button>`; q('#mRetry').onclick = () => { q('#mStep1').classList.remove('bad'); model(); }; });
+  if (ready) { q('#mModel').textContent = 'Ready'; q('#mStep1 .progress i').style.width = '100%'; step1(); } else model();
   q('#mMe').onclick = () => take && playTake(take);
-  const sayIt = () => speak(AUDIO[MIC_KEY] ? MIC_KEY : MIC_SAY);       // children can't read it yet: they hear it and say it back
-  q('#mHear').onclick = () => { sayIt().then(() => nudge(mic)); };
+  const sayIt = () => speak(AUDIO[MIC_KEY] ? MIC_KEY : MIC_SAY);       // children may not read it yet: they hear it and say it back
+  q('#mHear').onclick = () => { sayIt().then(() => { heard = true; q('#mStep2').classList.add('ok'); nudge(mic); }); };
   mic.onclick = async () => {
     if (recording) { recording.stop(); return; }
     audioCtx(); stopSound();
     if (!ready) { out.textContent = 'Wait for step 1 to finish…'; return; }
-    out.textContent = 'Listening… say: 我们去看看吧'; w.querySelector('#mStep2').classList.remove('ok', 'bad');
+    if (!heard) { out.textContent = 'Tap the yellow button in step 2 first.'; nudge(q('#mHear')); return; }
+    out.textContent = 'Listening… say what you heard.'; q('#mStep3').classList.remove('ok', 'bad');
     try {
       mic.classList.add('rec'); mic.innerHTML = `<span class="lvl"></span>${ICON.stop}`;
       take = await record({ maxSecs: 5, onLevel: v => { q('#mLvl').style.width = Math.min(100, v * 140).toFixed(0) + '%'; mic.style.setProperty('--l', 1 + v * 0.35); } });
     } catch (e) {
-      w.querySelector('#mStep2').classList.add('bad');
+      q('#mStep3').classList.add('bad');
+      if (e.name === 'NotAllowedError') perm = 'denied';
       out.textContent = e.name === 'NotAllowedError' ? 'The microphone is blocked. Allow it for this site in the browser settings (the lock icon next to the address), then try again.' : 'No microphone found: ' + e.message;
+      showMic(); step1();
       return;
     } finally { mic.classList.remove('rec'); mic.innerHTML = `<span class="lvl"></span>${ICON.mic}`; }
+    if (perm !== 'granted') { perm = 'granted'; showMic(); step1(); }   // a take worked, so the mic is allowed (and the name is known now)
     q('#mMe').disabled = false;
     out.textContent = 'Checking…';
     const r = await recognize(take.samples, take.sampleRate).catch(() => ({ text: '' }));
     const hit = [...new Set(MIC_SAY)].filter(c => r.text.includes(c)).length;
-    const good = take.peak >= 0.004 && hit >= 3;
-    w.querySelector('#mStep2').classList.add(good ? 'ok' : 'bad');
+    const good = take.peak >= 0.004 && hit >= 2;
+    q('#mStep3').classList.add(good ? 'ok' : 'bad');
     out.textContent = good ? `Heard: ${r.text}. Your microphone works!`
       : take.peak < 0.004 ? 'Very quiet. Move closer to the device, or check that the right microphone is chosen, then try again.'
-      : `Heard: ${r.text || '(nothing)'}. Tap the yellow button to hear it again, then try once more.`;
+      : `Heard: ${r.text || '(nothing)'}. Listen again in step 2, then try once more.`;
     chime(good);
     if (good) { S.mic = { ok: true, ts: Date.now() }; micIssue.n = 0; save(); unlock(q('#mDone')); }
     playTake(take);

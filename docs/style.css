@@ -1010,3 +1010,10 @@ main:has(.pr){max-width:1280px}
 .c.pv b{opacity:.45}
 .c.pv i{opacity:.6}
 .mc-tag{margin:0 0 6px;font-size:.85rem;font-weight:700;color:#2f6fe4;text-align:center}
+/* mic check, 3 steps: details list in step 1; on wide screens step 1 (to read) on the left, steps 2–3 (to tap) on the right */
+.minfo{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:6px 0 0;font-size:14px}
+.minfo dt{color:var(--sub);font-weight:700}.minfo dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.minfo .progress{margin:4px 0 0}
+.mstep #mPerm.ok{color:var(--good);font-weight:700}.mstep #mPerm.bad{color:var(--miss);font-weight:700}
+@media (orientation:landscape) and (min-width:900px){ .mc-wrap .mcheck #mStep1{grid-row:span 2} }
+@media (orientation:landscape) and (max-height:600px){ .mc-wrap .mcheck #mStep1{grid-row:span 2} .minfo{font-size:12.5px;gap:1px 8px} }
