@@ -969,8 +969,10 @@ function lesson(id, stepArg, subArg) {
     // Warm-up page: a character met before; hear it, say it. Saying it right counts as a review.
     const warmUp = p => {
       const c = W[p.warm], h = HUMAN[c]?.cue || C.chars.find(x => x.c === c)?.cue || c;
+      // show only the example word (like the character pages): the lesson's word, else the word in the cue "这，这个的这"
+      const w = C.lessons.flatMap(L => L.newChars).find(n => n[0] === c)?.[1] || (h.split('，')[1] || h).replace(new RegExp('的' + c + '$'), '');
       frame(`<p class="mc-tag">Warm-up · ${p.warm + 1} of ${W.length} · you know this one</p><div class="mc-big">${tzg(c, 'xl')}<small>${esc(charPy[c] || '')}</small></div>
-        <p class="mc-cue"><span class="zh">${esc(h)}</span></p>`,
+        <p class="mc-cue"><span class="zh">${esc(w || h)}</span></p>`,
         '', false, -1, recDock({ next: skipRec() || m.pos < m.maxP }));
       const card = $('#mc');
       $('#say').onclick = () => speak(h);
