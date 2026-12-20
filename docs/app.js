@@ -846,7 +846,7 @@ function lesson(id, stepArg, subArg) {
     const show = p => {
       const [c, w, h] = groups[p.gi][p.ci], idx = idxOf(p);
       frame(`<div class="mc-big">${tzg(c, 'xl')}<small>${esc(charPy[c] || '')}</small></div>
-        <p class="mc-cue"><span class="zh">${esc(h)}</span>${fixBtn(h, h)}</p>`,
+        <p class="mc-cue"><span class="zh">${esc(w || h)}</span>${fixBtn(h, h)}</p>`,
         `<div class="controls"><button class="round listen" id="say" aria-label="Hear it">${ICON.speaker}<small>Hear</small></button>${micHtml()}
           <button class="round go" id="go" aria-label="Next character">${ICON.chev}<small>Next</small></button></div><div class="progress" id="pg" hidden><i></i></div>`, false, idx);
       const card = $('#mc');
