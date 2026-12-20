@@ -1015,12 +1015,12 @@ main:has(.pr){max-width:1280px}
 .minfo dt{color:var(--sub);font-weight:700}.minfo dd{margin:0;min-width:0;overflow-wrap:anywhere}
 .minfo .progress{margin:4px 0 0}
 .mstep #mPerm.ok{color:var(--good);font-weight:700}.mstep #mPerm.bad{color:var(--miss);font-weight:700}
-@media (orientation:landscape) and (min-width:900px){ .mc-wrap .mcheck #mStep1{grid-row:span 2} }
-@media (orientation:landscape) and (max-height:600px){ .mc-wrap .mcheck #mStep1{grid-row:span 2} .minfo{font-size:12.5px;gap:1px 8px} }
+@media (orientation:landscape) and (min-width:900px){ .mc-wrap .mcheck #mStep1{grid-area:2/1} .mc-wrap .mcheck #mStep2{grid-area:3/1} .mc-wrap .mcheck #mStep3{grid-area:2/2/4/3} }
+@media (orientation:landscape) and (max-height:600px){ .mc-wrap .mcheck #mStep1{grid-area:2/1} .mc-wrap .mcheck #mStep2{grid-area:3/1} .mc-wrap .mcheck #mStep3{grid-area:2/2/4/3} .minfo{font-size:12.5px;gap:1px 8px} }
 /* mic check inside the parents' Mic check tab: same steps, no pop-up */
 .mc-page{margin-top:10px}
 .minline{display:grid;gap:12px}
-@media (orientation:landscape) and (min-width:800px){ .minline{grid-template-columns:1fr 1fr;align-items:start} .minline #mStep1{grid-row:span 2} }
+@media (orientation:landscape) and (min-width:800px){ .minline{grid-template-columns:1fr 1fr;align-items:start} .minline #mStep1{grid-area:1/1} .minline #mStep2{grid-area:2/1} .minline #mStep3{grid-area:1/2/3/3} }
 @media (max-width:480px){ .admin-drop{position:fixed;left:auto;right:12px;top:calc(env(safe-area-inset-top) + 62px);max-width:calc(100vw - 24px)} }
 /* stroke order: the writing pad (Meet the characters, when the parents' setting is on) */
 .tzg.wr{width:min(300px,70vw,46dvh);margin:6px auto;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -1084,3 +1084,14 @@ main:has(.rec-dock){padding-bottom:184px}
   main:has(.rec-dock){padding-bottom:150px}
 }
 @media (orientation:portrait) and (max-height:700px) and (min-width:440px){ main:has(.rec-dock){padding-bottom:110px} }
+/* mic check step 2: hint, then the "I can hear it" switch (grey off, green on); a finished step fades */
+.mhint{font-weight:700;color:var(--sub)}
+.mswitch{display:inline-flex;align-items:center;gap:10px;font-weight:700;cursor:pointer;user-select:none}
+.mswitch input{position:absolute;opacity:0;width:1px;height:1px}
+.mswitch .track{position:relative;width:52px;height:30px;border-radius:99px;background:#c9c2cc;transition:background .2s;flex:none}
+.mswitch .track::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.mswitch input:checked+.track{background:var(--good)}.mswitch input:checked+.track::after{transform:translateX(22px)}
+.mswitch input:focus-visible+.track{outline:3px solid var(--gold,#f5c518);outline-offset:2px}
+.mstep.faded{opacity:.5;transition:opacity .3s}
+@media (orientation:portrait){ .mcheck .mrow{flex-wrap:nowrap;gap:10px} .mcheck .mrow .mres{order:0;flex:1 1 0;min-width:0} .mcheck .mrow .mine{flex:none} }
+#mStep3 .minfo{margin:4px 0 6px}

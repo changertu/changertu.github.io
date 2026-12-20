@@ -439,17 +439,15 @@ function micCheck({ first = false, into = null } = {}) {
   const w = document.createElement('div'); w.className = into ? 'mc-page' : 'sheet-wrap mc-wrap';
   w.innerHTML = `<div class="${into ? 'card mcheck minline' : 'sheet mcheck'}"${into ? '' : ' role="dialog" aria-modal="true" aria-labelledby="mcT"'}>
     ${into ? '' : `<h2 id="mcT">${first ? 'Let’s get ready' : 'Microphone check'}</h2>`}
-    <div class="mstep" id="mStep1"><span class="mnum">1</span><div><b>Microphone &amp; speech checker</b>
-      <dl class="minfo">
-        <dt>Microphone</dt><dd id="mPerm">Checking…</dd>
-        <dt>Speech model</dt><dd><span id="mModel">Downloading… (first time only)</span><div class="progress"><i></i></div></dd>
-      </dl></div></div>
-    <div class="mstep" id="mStep2"><span class="mnum">2</span><div><b>Listen</b>
+    <div class="mstep" id="mStep1"><span class="mnum">1</span><div><b>Microphone check</b>
+      <dl class="minfo"><dt>Microphone</dt><dd id="mPerm">Checking…</dd></dl></div></div>
+    <div class="mstep" id="mStep2"><span class="mnum">2</span><div><b>Sound check</b>
       <div class="mhear"><button class="round listen" id="mHear" aria-label="Hear it">${ICON.speaker}</button>
-        <span><span class="zh msay">${MIC_SAY}</span><small>Zhōngwén · “Chinese”</small></span></div></div></div>
-    <div class="mstep" id="mStep3"><span class="mnum">3</span><div><b>Say what you just heard</b>
+        <span id="mHearHint" class="mhint">← Tap the yellow button</span></div></div></div>
+    <div class="mstep" id="mStep3"><span class="mnum">3</span><div><b>Speech check</b>
+      <dl class="minfo"><dt>Speech model</dt><dd><span id="mModel">Downloading… (first time only)</span><div class="progress"><i></i></div></dd></dl>
       <div class="mrow"><button class="mic" id="mMic" aria-label="Record"><span class="lvl"></span>${ICON.mic}</button>
-        <div class="mres"><div class="mlevel"><i id="mLvl"></i></div><small id="mOut"></small></div>
+        <div class="mres"><div class="mlevel"><i id="mLvl"></i></div><small id="mOut">← Tap the red button then say what you just heard</small></div>
         <button class="round mine" id="mMe" disabled aria-label="Hear my voice">${ICON.replay}<small>Me</small></button></div></div></div>
     ${into ? '' : `<div class="row"><button class="btn ${S.mic?.ok ? '' : 'ghost'}" id="mDone">${S.mic?.ok ? (first ? 'Start' : 'Done') : first ? 'Later' : 'Close'}</button></div>`}</div>`;
   (into || document.body).appendChild(w);
@@ -483,19 +481,25 @@ function micCheck({ first = false, into = null } = {}) {
   };
   const fromQuery = st => { perm = st; showMic(); if (st !== 'granted' && st !== 'denied') askMic(); };
   (navigator.permissions?.query({ name: 'microphone' }).then(p => { p.onchange = () => { perm = p.state; showMic(); }; fromQuery(p.state); }).catch(() => fromQuery(''))) ?? fromQuery('');
-  const activated = () => { ready = true; q('#mModel').textContent = `Speech model activated (${ASR_ENGINE === 'device' ? 'Device' : 'App'})`; q('#mStep1 .progress').hidden = true; step1(); };
-  function step1() { q('#mStep1').classList.toggle('ok', ready && perm === 'granted'); }
-  const model = () => asrInit(v => { q('#mStep1 .progress i').style.width = (v * 100).toFixed(0) + '%'; q('#mModel').textContent = `Downloading… ${(v * MODEL_MB).toFixed(1)} of ${MODEL_MB} MB (first time only)`; })
+  const activated = () => { ready = true; q('#mModel').textContent = 'Speech model downloaded and activated.'; q('#mStep3 .progress').hidden = true; };
+  function step1() { q('#mStep1').classList.toggle('ok', perm === 'granted'); }
+  const model = () => asrInit(v => { q('#mStep3 .progress i').style.width = (v * 100).toFixed(0) + '%'; q('#mModel').textContent = `Downloading… ${(v * MODEL_MB).toFixed(1)} of ${MODEL_MB} MB (first time only)`; })
     .then(activated)
-    .catch(e => { q('#mStep1').classList.add('bad'); q('#mModel').innerHTML = `Could not load: ${esc(e.message)} <button class="pill" id="mRetry">Try again</button>`; q('#mRetry').onclick = () => { q('#mStep1').classList.remove('bad'); model(); }; });
+    .catch(e => { q('#mStep3').classList.add('bad'); q('#mModel').innerHTML = `Could not load: ${esc(e.message)} <button class="pill" id="mRetry">Try again</button>`; q('#mRetry').onclick = () => { q('#mStep3').classList.remove('bad'); model(); }; });
   if (ready) activated(); else model();
   q('#mMe').onclick = () => take && playTake(take);
   const sayIt = () => speak(AUDIO[MIC_KEY] ? MIC_KEY : MIC_SAY);       // children may not read it yet: they hear it and say it back
-  q('#mHear').onclick = () => { sayIt().then(() => { heard = true; q('#mStep2').classList.add('ok'); nudge(mic); }); };
+  q('#mHear').onclick = () => {
+    sayIt();
+    if (heard) return;
+    heard = true;
+    q('#mHearHint').outerHTML = `<label class="mswitch"><input type="checkbox" id="mCanHear"><span class="track"></span><span>I can hear it</span></label>`;
+    q('#mCanHear').onchange = e => { const on = e.target.checked; q('#mStep2').classList.toggle('ok', on); q('#mStep2').classList.toggle('faded', on); if (on) nudge(mic); };
+  };
   mic.onclick = async () => {
     if (recording) { recording.stop(); return; }
     audioCtx(); stopSound();
-    if (!ready) { out.textContent = 'Wait for step 1 to finish…'; return; }
+    if (!ready) { out.textContent = 'Wait for the speech model to finish downloading…'; return; }
     if (!heard) { out.textContent = 'Tap the yellow button in step 2 first.'; nudge(q('#mHear')); return; }
     out.textContent = 'Listening… say what you heard.'; q('#mStep3').classList.remove('ok', 'bad');
     try {
