@@ -289,9 +289,11 @@ const isTodo = L => !!L.text && (['draft', 'changed', 'reviewed'].includes(textS
 export async function planPage(view, app, sub, adm) {
   ADM = adm;
   if (!PLAN) {
-    view.innerHTML = '<p class="sub">Loading the course plan…</p>';
+    view.innerHTML = '<p class="sub" id="prLoad">Loading the course plan from GitHub…</p>';
+    const t0 = Date.now(), tick = setInterval(() => { const el = document.getElementById('prLoad'); if (el) el.textContent = `Loading the course plan from GitHub… ${Math.round((Date.now() - t0) / 1000)} s`; }, 1000);
     try { const r = await adm.loadPlan(); PLAN = r.plan; PLANSHA = r.sha; }
-    catch (e) { view.innerHTML = `<p class="sub">Could not load the course plan from GitHub: ${esc(e.message)}</p>`; return; }
+    catch (e) { view.innerHTML = `<p class="sub">Could not load the course plan from GitHub. Send this to Claude:</p><pre class="wb-err">${esc(e.message)}</pre><button class="btn" onclick="location.reload()">Try again</button>`; return; }
+    finally { clearInterval(tick); }
     try {                                                   // edits from before that were not saved yet, made on this same version
       const d = JSON.parse(localStorage.getItem(DKEY) || 'null');
       if (d && d.base === PLANSHA && d.changes?.length) { DRAFT = d.plan; CHANGES = d.changes; }

@@ -1178,3 +1178,4 @@ main:has(.wb){max-width:1560px}
 .wb-ops .pr-cl li{grid-template-columns:1fr}.wb-ops .pr-clb{justify-content:flex-start}
 @media (max-width:1100px){ .wb-grid,.wb.rail-closed .wb-grid{grid-template-columns:minmax(0,1fr) 320px} .wb-rail{grid-column:1/-1;position:static;max-height:none} .wb-rail .wb-list{max-height:40dvh;overflow:auto;scrollbar-width:none} }
 @media (max-width:760px){ .wb-grid,.wb.rail-closed .wb-grid{grid-template-columns:minmax(0,1fr)} .wb-ops{position:static;max-height:none} }
+.wb-err{white-space:pre-wrap;font-size:12px;background:#f6f6f6;padding:8px;border-radius:8px;max-height:40vh;overflow:auto}

@@ -16,12 +16,16 @@ export const repoUrl = `https://github.com/${OWNER}/${REPO}`;
 export function init(helpers) { app = helpers; }
 
 async function gh(path, opts = {}) {
-  const res = await fetch(path.startsWith('http') ? path : API + path, {
-    ...opts,
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), opts.timeout || 60000);   // never wait forever
+  let res;
+  try { res = await fetch(path.startsWith('http') ? path : API + path, {
+    cache: 'no-store', ...opts, signal: ctl.signal,   // no-store: the same address answers differently by Accept; never reuse one for the other
     headers: { Accept: opts.accept || 'application/vnd.github+json', Authorization: `Bearer ${opts.token || token}`, 'X-GitHub-Api-Version': '2022-11-28', ...(opts.body ? { 'Content-Type': 'application/json' } : {}) },
-  });
-  if (res.status === 204) return null;
+  }); }
+  catch (e) { clearTimeout(timer); throw new Error(e.name === 'AbortError' ? `GitHub did not answer in ${Math.round((opts.timeout || 60000) / 1000)} s (${path.split('?')[0]})` : `Could not reach GitHub (${e.message})`); }
+  if (res.status === 204) { clearTimeout(timer); return null; }
   const data = await res.json().catch(() => ({}));
+  clearTimeout(timer);
   if (!res.ok) { const e = new Error(data.message || `GitHub error ${res.status}`); e.status = res.status; throw e; }
   return data;
 }
@@ -115,6 +119,7 @@ const PLAN_PATH = 'course/plan.json';
 export async function loadPlan() {
   const meta = await gh(`/contents/${PLAN_PATH}?ref=main`, { accept: 'application/vnd.github.object' });
   const plan = await gh(`/contents/${PLAN_PATH}?ref=main`, { accept: 'application/vnd.github.raw' });
+  if (!Array.isArray(plan?.lessons)) throw new Error(`GitHub sent something that is not the course plan (${Object.keys(plan || {}).slice(0, 6).join(', ') || 'empty'})`);
   return { plan, sha: meta.sha };
 }
 async function blobSha(bytes) {                         // git's blob id of these bytes, the same as GitHub reports

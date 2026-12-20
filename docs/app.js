@@ -1626,7 +1626,8 @@ function route() {
   else if (h === 'admin') adminPage();
   else if (h === 'progress') progress();
   else if (h === 'badges-admin' && ADM.isAdmin()) badgesAdmin();
-  else if (h.startsWith('plan') && ADM.isAdmin()) import('./plan-review.js' + new URL(import.meta.url).search).then(m => m.planPage(view, ADMIN_APP, decodeURIComponent(h.split('/')[1] || ''), ADM));
+  else if (h.startsWith('plan') && ADM.isAdmin()) import('./plan-review.js' + new URL(import.meta.url).search).then(m => m.planPage(view, ADMIN_APP, decodeURIComponent(h.split('/')[1] || ''), ADM))
+    .catch(e => { view.innerHTML = `<p class="sub">The Course plan page hit an error. Send this to Claude:</p><pre class="wb-err">${esc(String(e && (e.stack || e.message) || e))}</pre><button class="btn" onclick="location.reload()">Reload</button>`; });
   else if (h.startsWith('record') && ADM.isAdmin()) import('./recorder.js' + new URL(import.meta.url).search).then(m => m.recordPage(view, ADMIN_APP, ADM, decodeURIComponent(h.split('/')[1] || '')));
   else home();
   window.scrollTo(0, 0);
