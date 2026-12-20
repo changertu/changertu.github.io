@@ -447,7 +447,7 @@ function micCheck({ first = false, into = null } = {}) {
     <div class="mstep" id="mStep3"><span class="mnum">3</span><div><b>Speech check</b>
       <dl class="minfo"><dt>Speech model</dt><dd><span id="mModel">Downloading… (first time only)</span><div class="progress"><i></i></div></dd></dl>
       <div class="mrow"><button class="mic" id="mMic" aria-label="Record"><span class="lvl"></span>${ICON.mic}</button>
-        <div class="mres"><div class="mlevel"><i id="mLvl"></i></div><small id="mOut">← Tap the red button then say what you just heard</small></div>
+        <div class="mres"><small id="mOut">← Tap the red button then say what you just heard</small></div>
         <button class="round mine" id="mMe" disabled aria-label="Hear my voice">${ICON.replay}<small>Me</small></button></div></div></div>
     ${into ? '' : `<div class="row"><button class="btn ${S.mic?.ok ? '' : 'ghost'}" id="mDone">${S.mic?.ok ? (first ? 'Start' : 'Done') : first ? 'Later' : 'Close'}</button></div>`}</div>`;
   (into || document.body).appendChild(w);
@@ -481,8 +481,8 @@ function micCheck({ first = false, into = null } = {}) {
   };
   const fromQuery = st => { perm = st; showMic(); if (st !== 'granted' && st !== 'denied') askMic(); };
   (navigator.permissions?.query({ name: 'microphone' }).then(p => { p.onchange = () => { perm = p.state; showMic(); }; fromQuery(p.state); }).catch(() => fromQuery(''))) ?? fromQuery('');
-  const activated = () => { ready = true; q('#mModel').textContent = 'Speech model downloaded and activated.'; q('#mStep3 .progress').hidden = true; };
-  function step1() { q('#mStep1').classList.toggle('ok', perm === 'granted'); }
+  const activated = () => { ready = true; q('#mModel').textContent = 'Model activated'; q('#mStep3 .progress').hidden = true; };
+  function step1() { q('#mStep1').classList.toggle('ok', perm === 'granted'); q('#mStep1').classList.toggle('faded', perm === 'granted'); }
   const model = () => asrInit(v => { q('#mStep3 .progress i').style.width = (v * 100).toFixed(0) + '%'; q('#mModel').textContent = `Downloading… ${(v * MODEL_MB).toFixed(1)} of ${MODEL_MB} MB (first time only)`; })
     .then(activated)
     .catch(e => { q('#mStep3').classList.add('bad'); q('#mModel').innerHTML = `Could not load: ${esc(e.message)} <button class="pill" id="mRetry">Try again</button>`; q('#mRetry').onclick = () => { q('#mStep3').classList.remove('bad'); model(); }; });
@@ -504,7 +504,7 @@ function micCheck({ first = false, into = null } = {}) {
     out.textContent = 'Listening… say what you heard.'; q('#mStep3').classList.remove('ok', 'bad');
     try {
       mic.classList.add('rec'); mic.innerHTML = `<span class="lvl"></span>${ICON.stop}`;
-      take = await record({ maxSecs: 5, onLevel: v => { q('#mLvl').style.width = Math.min(100, v * 140).toFixed(0) + '%'; mic.style.setProperty('--l', 1 + v * 0.35); } });
+      take = await record({ maxSecs: 5, onLevel: v => mic.style.setProperty('--l', 1 + v * 0.35) });
     } catch (e) {
       q('#mStep3').classList.add('bad');
       if (e.name === 'NotAllowedError') perm = 'denied';
