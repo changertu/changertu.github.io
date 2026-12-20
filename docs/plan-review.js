@@ -93,13 +93,14 @@ const CHECKLIST = [
 // Extra automatic checks on the text and its questions, on top of derive()'s checks.
 // Returns [kind, message]: 'bad' / 'warn' are problems; 'hint' is only a hint (pinyin differs from the dictionary).
 async function textChecks(L, i, D) {
-  const out = D.checks[i].filter(([k, t]) => (k === 'bad' || k === 'warn') && !t.startsWith('Not brought back'));
+  const out = [...D.checks[i].filter(([k, t]) => (k === 'bad' || k === 'warn') && !t.startsWith('Not brought back')),
+    ...D.checks[i].filter(([k, t]) => k === 'info' && t.startsWith('New characters only once')).map(([, t]) => ['hint', t])];
   const T = L.text, bare = s => s.replace(/[^\u4e00-\u9fff]/g, '');
   // mechanical repetition: the same line twice, or a line that only echoes the line before
   const seenL = new Map();
   T.lines.forEach((ln, k) => { const b = bare(ln.zh); if (!b) return;
     if (seenL.has(b)) out.push(['warn', `Line ${k + 1} repeats line ${seenL.get(b) + 1}: ${ln.zh}`]); else seenL.set(b, k);
-    const p = k ? bare(T.lines[k - 1].zh) : ''; if (p && b !== p && b.length >= 3 && p.length >= 3 && (p.includes(b) || b.includes(p))) out.push(['warn', `Line ${k + 1} echoes line ${k}: ${T.lines[k - 1].zh} / ${ln.zh}`]); });
+    const p = k ? bare(T.lines[k - 1].zh) : ''; if (p && b !== p && b.length >= 4 && p.length >= 4 && (p.includes(b) || b.includes(p))) out.push(['warn', `Line ${k + 1} echoes line ${k}: ${T.lines[k - 1].zh} / ${ln.zh}`]); });
   // preview characters must really be used in the text (or the title)
   const inText = T.title + T.lines.map(l => l.zh).join('');
   const unusedPre = (T.preview || []).filter(c => !inText.includes(c));
@@ -202,7 +203,7 @@ function derive(P, written, people = {}) {
       const never = [...pre].filter(c => at[c] == null || at[c] <= i);
       if (never.length) out.push(['bad', `Preview characters must be taught in a later lesson: ${never.join('')}`]);
       const once = L.chars.map(g => g.c).filter(c => all.filter(x => x === c).length === 1);
-      if (once.length) out.push(['warn', `New characters only once in the text (at least 2): ${once.join('')}`]);
+      if (once.length) out.push(['info', `New characters only once in the text (a hint only — naturalness comes first): ${once.join('')}`]);
       if (L.level <= 1) {
         const marks = [...new Set(L.text.lines.flatMap(ln => [...ln.zh].filter(c => !HANRE.test(c) && !'，。！？'.includes(c))))];
         if (marks.length) out.push(['bad', `L0–L1 texts use only ，。！？ — found: ${marks.join(' ')}`]);

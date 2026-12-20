@@ -2832,7 +2832,8 @@
     }
    ],
    "notes": [
-    "Picture needs: a window with rain outside (new scene parts to draw)."
+    "Picture needs: a window with rain outside (new scene parts to draw).",
+    "2026-12-21 rewritten for naturalness (no forced characters or repetition); independent review passed."
    ],
    "text": {
     "title": "下雨了",
@@ -2897,27 +2898,21 @@
      },
      {
       "s": "mom",
-      "zh": "不去了，明天去。",
-      "py": "bú qù le, míng tiān qù",
-      "en": "Not today. We'll go tomorrow."
+      "zh": "不去了。明天去，好吗？",
+      "py": "bú qù le. míng tiān qù, hǎo ma",
+      "en": "Not today. We'll go tomorrow, OK?"
      },
      {
       "s": "mia",
-      "zh": "明天不下雨吗？",
-      "py": "míng tiān bú xià yǔ ma",
-      "en": "Won't it rain tomorrow?"
-     },
-     {
-      "s": "mom",
-      "zh": "明天不下雨。",
-      "py": "míng tiān bú xià yǔ",
-      "en": "It won't rain tomorrow."
+      "zh": "好！明天去公园！",
+      "py": "hǎo! míng tiān qù gōng yuán",
+      "en": "OK! The park tomorrow!"
      },
      {
       "s": "leo",
-      "zh": "好，我们明天去！",
-      "py": "hǎo, wǒ men míng tiān qù",
-      "en": "OK, we'll go tomorrow!"
+      "zh": "那我们在这儿看书！",
+      "py": "nà wǒ men zài zhèr kàn shū",
+      "en": "Then let's read books here!"
      }
     ],
     "preview": [
@@ -3150,6 +3145,11 @@
        "by": "draft"
       }
      }
+    },
+    "aiReviewed": {
+     "hash": "d4feb1e6",
+     "at": "2026-12-20T23:07:31+00:00",
+     "by": "text-reviewer"
     }
    }
   },
@@ -6507,21 +6507,15 @@
      },
      {
       "s": "leo",
-      "zh": "过年怎么都吃鱼呀？",
-      "py": "guò nián zěn me dōu chī yú ya",
-      "en": "Why do we always eat fish at New Year?"
+      "zh": "这鱼怎么这么大！过年怎么都要吃鱼呀？",
+      "py": "zhè yú zěn me zhè me dà! guò nián zěn me dōu yào chī yú ya",
+      "en": "Wow, this fish is so big! Why do we always have fish at New Year?"
      },
      {
       "s": "dad",
-      "zh": "年年有鱼，年年都有好吃的！",
-      "py": "nián nián yǒu yú, nián nián dōu yǒu hǎo chī de",
-      "en": "Fish every year means good food every year!"
-     },
-     {
-      "s": "leo",
-      "zh": "这鱼怎么这么大！",
-      "py": "zhè yú zěn me zhè me dà",
-      "en": "Wow, this fish is so big!"
+      "zh": "吃鱼，是想年年都有好吃的！",
+      "py": "chī yú, shì xiǎng nián nián dōu yǒu hǎo chī de",
+      "en": "We eat fish because we hope there will be good food every year!"
      },
      {
       "s": "mia",
@@ -6819,8 +6813,16 @@
        "by": "claude"
       }
      }
+    },
+    "aiReviewed": {
+     "hash": "443d3253",
+     "at": "2026-12-20T23:07:31+00:00",
+     "by": "text-reviewer"
     }
-   }
+   },
+   "notes": [
+    "2026-12-21 rewritten for naturalness (no forced characters or repetition); independent review passed."
+   ]
   },
   {
    "id": "4-4",
@@ -8767,6 +8769,13 @@
      "en": "road; path; (bound form) way; reason; principle; (bound form) a skill; an art; a",
      "hsk": "1",
      "tb": "一下"
+    },
+    {
+     "c": "它",
+     "py": "tā",
+     "en": "it",
+     "hsk": "2",
+     "tb": "一上"
     }
    ],
    "words": [
@@ -8906,15 +8915,15 @@
      },
      {
       "s": "mom",
-      "zh": "小鸟在做什么？",
-      "py": "xiǎo niǎo zài zuò shén me",
-      "en": "What is the little bird doing?"
+      "zh": "它在这儿做什么？",
+      "py": "tā zài zhèr zuò shén me",
+      "en": "What is it doing here?"
      },
      {
       "s": "mia",
-      "zh": "我知道！小鸟回不了家了。",
-      "py": "wǒ zhī dào! xiǎo niǎo huí bu liǎo jiā le",
-      "en": "I know! The little bird can't get home."
+      "zh": "我知道！它回不了家了。",
+      "py": "wǒ zhī dào! tā huí bu liǎo jiā le",
+      "en": "I know! It can't get home."
      },
      {
       "s": "mom",
@@ -8924,21 +8933,21 @@
      },
      {
       "s": "mia",
-      "zh": "小鸟只在这里走来走去。",
-      "py": "xiǎo niǎo zhǐ zài zhè li zǒu lái zǒu qù",
-      "en": "The little bird just walks around here."
+      "zh": "它只在这儿走来走去。",
+      "py": "tā zhǐ zài zhèr zǒu lái zǒu qù",
+      "en": "It just walks around here."
      },
      {
       "s": "mom",
-      "zh": "小鸟要水。给小鸟水，小鸟就能回家了。",
-      "py": "xiǎo niǎo yào shuǐ. gěi xiǎo niǎo shuǐ, xiǎo niǎo jiù néng huí jiā le",
-      "en": "The bird needs water. Give it some, and it can go home."
+      "zh": "它可能要水。我们给它一点儿水吧！",
+      "py": "tā kě néng yào shuǐ. wǒ men gěi tā yì diǎnr shuǐ ba",
+      "en": "Maybe it needs water. Let's give it a little water!"
      },
      {
       "s": "mia",
-      "zh": "小白，回家吧！",
-      "py": "xiǎo bái, huí jiā ba",
-      "en": "Little White, go home!"
+      "zh": "小白，给你水。回家吧！",
+      "py": "xiǎo bái, gěi nǐ shuǐ. huí jiā ba",
+      "en": "Little White, here's some water. Go home now!"
      }
     ],
     "preview": [],
@@ -9152,8 +9161,16 @@
        "by": "claude"
       }
      }
+    },
+    "aiReviewed": {
+     "hash": "644f4d3b",
+     "at": "2026-12-20T23:07:31+00:00",
+     "by": "text-reviewer"
     }
-   }
+   },
+   "notes": [
+    "2026-12-21 rewritten for naturalness (no forced characters or repetition); independent review passed."
+   ]
   },
   {
    "id": "6-1",
@@ -9320,23 +9337,8 @@
     "en": "Bread for the birds",
     "scene": {
      "bg": "park",
-     "alt": "A picnic: Mia holds a bun for the birds; two birds peck at crumbs, two more fly up high",
-     "props": [
-      {
-       "type": "bird",
-       "x": 470,
-       "y": 120,
-       "size": 1.2,
-       "color": "#2f6fe4"
-      },
-      {
-       "type": "bird",
-       "x": 540,
-       "y": 90,
-       "size": 1.2,
-       "color": "#e8503a"
-      }
-     ],
+     "alt": "A picnic: Mia holds a bun for the birds; a big bird and a little bird peck at the crumbs",
+     "props": [],
      "people": [
       {
        "who": "mia",
@@ -9362,17 +9364,17 @@
       },
       {
        "type": "bird",
-       "x": 400,
-       "y": 476,
-       "size": 1.1,
+       "x": 385,
+       "y": 462,
+       "size": 2.0,
        "facing": -1,
        "color": "#8a5530"
       },
       {
        "type": "bird",
-       "x": 450,
-       "y": 482,
-       "size": 1.1,
+       "x": 470,
+       "y": 486,
+       "size": 1.0,
        "color": "#e39400"
       },
       {
@@ -9386,9 +9388,9 @@
     "lines": [
      {
       "s": "mia",
-      "zh": "哥哥，我们给小鸟吃面包吧！",
-      "py": "gē ge, wǒ men gěi xiǎo niǎo chī miàn bāo ba",
-      "en": "Big brother, let's give the birds some bread to eat!"
+      "zh": "哥哥，给小鸟吃面包吧！",
+      "py": "gē ge, gěi xiǎo niǎo chī miàn bāo ba",
+      "en": "Big brother, let's give the birds some bread!"
      },
      {
       "s": "leo",
@@ -9404,27 +9406,27 @@
      },
      {
       "s": "leo",
-      "zh": "你看，小鸟飞来了！",
-      "py": "nǐ kàn, xiǎo niǎo fēi lái le",
-      "en": "Look, the birds are flying over!"
-     },
-     {
-      "s": "leo",
-      "zh": "小鸟吃了就飞走了，飞得好高！",
-      "py": "xiǎo niǎo chī le jiù fēi zǒu le, fēi de hǎo gāo",
-      "en": "The birds eat and then fly away, up so high!"
+      "zh": "你看，飞来了，一大一小！",
+      "py": "nǐ kàn, fēi lái le, yí dà yì xiǎo",
+      "en": "Look, here they come, a big one and a little one!"
      },
      {
       "s": "mia",
-      "zh": "飞走的小鸟是姐姐弟弟吗？",
-      "py": "fēi zǒu de xiǎo niǎo shì jiě jie dì di ma",
-      "en": "Are the birds flying away a big sister and a little brother?"
+      "zh": "大的是姐姐，小的是弟弟！",
+      "py": "dà de shì jiě jie, xiǎo de shì dì di",
+      "en": "The big one is the big sister, the little one is the little brother!"
      },
      {
       "s": "leo",
-      "zh": "不，是哥哥妹妹！",
-      "py": "bù, shì gē ge mèi mei",
-      "en": "No, a big brother and a little sister!"
+      "zh": "它们吃了就飞走了，飞得好高！",
+      "py": "tā men chī le jiù fēi zǒu le, fēi de hǎo gāo",
+      "en": "They ate and flew away, up so high!"
+     },
+     {
+      "s": "mia",
+      "zh": "姐姐，弟弟，明天还来吧！",
+      "py": "jiě jie, dì di, míng tiān hái lái ba",
+      "en": "Big sister, little brother, come back tomorrow!"
      }
     ],
     "preview": [],
@@ -9703,8 +9705,17 @@
        "by": "claude"
       }
      }
+    },
+    "aiReviewed": {
+     "hash": "077f8469",
+     "at": "2026-12-20T23:07:31+00:00",
+     "by": "text-reviewer"
     }
-   }
+   },
+   "notes": [
+    "2026-12-21 rewritten for naturalness (no forced characters or repetition); independent review passed.",
+    "Picture changed 2026-12-21: one big and one little bird (the text says 一大一小); check it and mark the picture done."
+   ]
   },
   {
    "id": "6-2",
@@ -12212,20 +12223,6 @@
      "tb": "一上"
     },
     {
-     "c": "成",
-     "py": "chéng",
-     "en": "to succeed; to finish; to complete",
-     "hsk": "2",
-     "tb": "一上"
-    },
-    {
-     "c": "欢",
-     "py": "huān",
-     "en": "joyous; happy; pleased",
-     "hsk": "1",
-     "tb": "一下"
-    },
-    {
      "c": "听",
      "py": "tīng",
      "en": "to listen to; to hear; to heed; to obey; a can (loanword from English \"tin\")",
@@ -12276,11 +12273,6 @@
      "w": "好像",
      "py": "hǎo xiàng",
      "en": "to seem"
-    },
-    {
-     "w": "欢快",
-     "py": "huān kuài",
-     "en": "cheerful"
     }
    ],
    "patterns": [
@@ -12397,43 +12389,49 @@
       "s": "mia",
       "zh": "哥哥，你听，那是什么？",
       "py": "gē ge, nǐ tīng, nà shì shén me",
-      "en": "Listen, what is that?"
+      "en": "Big brother, listen! What is that?"
      },
      {
       "s": "leo",
-      "zh": "是一只小狗，好像要过来！",
-      "py": "shì yì zhī xiǎo gǒu, hǎo xiàng yào guò lái",
-      "en": "It's a puppy. It looks like it's coming over!"
+      "zh": "是一只小狗！它在海边，好像要过来。",
+      "py": "shì yì zhī xiǎo gǒu! tā zài hǎi biān, hǎo xiàng yào guò lái",
+      "en": "It's a puppy! It's by the sea, and it looks like it's coming over."
      },
      {
       "s": "mia",
-      "zh": "小狗过来了！这只小狗很友好！",
-      "py": "xiǎo gǒu guò lái le! zhè zhī xiǎo gǒu hěn yǒu hǎo",
-      "en": "The puppy's here! It's very friendly!"
+      "zh": "它发现我们了！它来了！",
+      "py": "tā fā xiàn wǒ men le! tā lái le",
+      "en": "It has spotted us! Here it comes!"
      },
      {
       "s": "leo",
-      "zh": "你看，我发现小狗想去海里！",
-      "py": "nǐ kàn, wǒ fā xiàn xiǎo gǒu xiǎng qù hǎi lǐ",
-      "en": "Look, the puppy wants to go into the sea!"
+      "zh": "没事，这只小狗很友好。",
+      "py": "méi shì, zhè zhī xiǎo gǒu hěn yǒu hǎo",
+      "en": "It's all right, this puppy is friendly."
      },
      {
       "s": "mia",
-      "zh": "小狗下水了，像鱼一样！",
-      "py": "xiǎo gǒu xià shuǐ le, xiàng yú yí yàng",
-      "en": "The puppy is in the water, like a fish!"
+      "zh": "你看，它到海里去了！",
+      "py": "nǐ kàn, tā dào hǎi lǐ qù le",
+      "en": "Look, it went into the sea!"
      },
      {
       "s": "leo",
-      "zh": "小狗玩得好欢快，现在回来了！",
-      "py": "xiǎo gǒu wán de hǎo huān kuài, xiàn zài huí lái le",
-      "en": "The puppy had so much fun, and now it's back!"
+      "zh": "它在水里，像鱼一样！",
+      "py": "tā zài shuǐ lǐ, xiàng yú yí yàng",
+      "en": "It's in the water, like a fish!"
      },
      {
       "s": "mia",
-      "zh": "小狗成了我们的好友！",
-      "py": "xiǎo gǒu chéng le wǒ men de hǎo yǒu",
-      "en": "The puppy has become our good friend!"
+      "zh": "它回来了，想跟我们玩！",
+      "py": "tā huí lái le, xiǎng gēn wǒ men wán",
+      "en": "It's back, and it wants to play with us!"
+     },
+     {
+      "s": "leo",
+      "zh": "好啊！一起玩吧！",
+      "py": "hǎo a! yì qǐ wán ba",
+      "en": "Great! Let's play together!"
      }
     ],
     "preview": [
@@ -12676,8 +12674,16 @@
        "by": "claude"
       }
      }
+    },
+    "aiReviewed": {
+     "hash": "ee783f8b",
+     "at": "2026-12-20T23:07:31+00:00",
+     "by": "text-reviewer"
     }
-   }
+   },
+   "notes": [
+    "2026-12-21 rewritten for naturalness (no forced characters or repetition); independent review passed."
+   ]
   },
   {
    "id": "8-1",
@@ -12685,13 +12691,6 @@
    "unit": 8,
    "t": 0.169,
    "chars": [
-    {
-     "c": "爷",
-     "py": "yé",
-     "en": "grandpa; old gentleman",
-     "hsk": "1",
-     "tb": "二上"
-    },
     {
      "c": "力",
      "py": "lì",
@@ -12703,13 +12702,6 @@
      "c": "打",
      "py": "dǎ",
      "en": "(loanword) dozen; Taiwan pr. [da3]",
-     "hsk": "1",
-     "tb": "一上"
-    },
-    {
-     "c": "朋",
-     "py": "péng",
-     "en": "friend",
      "hsk": "1",
      "tb": "一上"
     },
@@ -12749,13 +12741,6 @@
      "tb": "一上"
     },
     {
-     "c": "父",
-     "py": "fù",
-     "en": "(bound form) father; (bound form) male relative of father's generation (as in 伯父",
-     "hsk": "3",
-     "tb": "三上"
-    },
-    {
      "c": "然",
      "py": "rán",
      "en": "correct; right; so",
@@ -12778,16 +12763,6 @@
      "w": "当然",
      "py": "dāng rán",
      "en": "of course"
-    },
-    {
-     "w": "爷爷",
-     "py": "yé ye",
-     "en": "grandpa"
-    },
-    {
-     "w": "朋友",
-     "py": "péng you",
-     "en": "friend"
     },
     {
      "w": "用力",
@@ -12862,7 +12837,7 @@
        "options": [
         "爸爸",
         "哥哥",
-        "爷爷"
+        "妈妈"
        ],
        "answer": 1
       }
@@ -12929,32 +12904,36 @@
      },
      {
       "s": "dad",
-      "zh": "来了！我一用力，门就打开了！",
-      "py": "lái le! wǒ yí yòng lì, mén jiù dǎ kāi le",
-      "en": "Coming! One big push and the door opens!"
+      "zh": "来了！你们别动，我要用力了！",
+      "py": "lái le! nǐ men bié dòng, wǒ yào yòng lì le",
+      "en": "Coming! Stay still, I'm going to use all my strength!"
      },
      {
       "s": "mia",
-      "zh": "爸爸真有力！",
-      "py": "bà ba zhēn yǒu lì",
-      "en": "Dad, you are so strong!"
+      "zh": "门打开了！爸爸真有力！",
+      "py": "mén dǎ kāi le! bà ba zhēn yǒu lì",
+      "en": "The door's open! Dad, you're so strong!"
+     },
+     {
+      "s": "leo",
+      "zh": "当然！爸爸最有力了！",
+      "py": "dāng rán! bà ba zuì yǒu lì le",
+      "en": "Of course! Dad is the strongest!"
      },
      {
       "s": "dad",
-      "zh": "当然！我的父亲，就是你们的爷爷，也这样救过我。",
-      "py": "dāng rán! wǒ de fù qīn, jiù shì nǐ men de yé ye, yě zhè yàng jiù guo wǒ",
-      "en": "Of course! My father, your grandpa, used to rescue me like this too."
+      "zh": "以后门打不开，就叫我！",
+      "py": "yǐ hòu mén dǎ bu kāi, jiù jiào wǒ",
+      "en": "Next time the door won't open, just call me!"
      },
      {
       "s": "mia",
-      "zh": "爸爸是我们的好朋友！",
-      "py": "bà ba shì wǒ men de hǎo péng you",
-      "en": "Dad is our good friend!"
+      "zh": "好！谢谢爸爸！",
+      "py": "hǎo! xiè xie bà ba",
+      "en": "OK! Thank you, Dad!"
      }
     ],
-    "preview": [
-     "亲"
-    ],
+    "preview": [],
     "by": "claude",
     "reviewed": {
      "hash": "74184a2c",
@@ -13234,8 +13213,16 @@
        "by": "claude"
       }
      }
+    },
+    "aiReviewed": {
+     "hash": "e72e7086",
+     "at": "2026-12-20T23:07:31+00:00",
+     "by": "text-reviewer"
     }
-   }
+   },
+   "notes": [
+    "2026-12-21 rewritten for naturalness (no forced characters or repetition); independent review passed."
+   ]
   },
   {
    "id": "8-2",
@@ -13244,25 +13231,11 @@
    "t": 0.175,
    "chars": [
     {
-     "c": "奇",
-     "py": "qí",
-     "en": "strange; odd; weird",
-     "hsk": "3",
-     "tb": "一下"
-    },
-    {
      "c": "法",
      "py": "fǎ",
      "en": "law; method; way",
      "hsk": "2",
      "tb": "一上"
-    },
-    {
-     "c": "先",
-     "py": "xiān",
-     "en": "beforehand; first; earlier; at first; originally; for the time being; for now",
-     "hsk": "1",
-     "tb": "二上"
     },
     {
      "c": "休",
@@ -13312,11 +13285,6 @@
      "w": "办法",
      "py": "bàn fǎ",
      "en": "way, idea"
-    },
-    {
-     "w": "好奇",
-     "py": "hào qí",
-     "en": "curious"
     },
     {
      "w": "东西",
@@ -13401,13 +13369,13 @@
      "built": true,
      "qs": [
       {
-       "q": "What does Dad do while Mia rests?",
+       "q": "Why did the car stop?",
        "options": [
-        "吃饭",
-        "想办法",
-        "看书"
+        "里面有一个小石头",
+        "爸爸没有办法",
+        "小车太大了"
        ],
-       "answer": 2
+       "answer": 1
       }
      ]
     }
@@ -13448,27 +13416,27 @@
     "lines": [
      {
       "s": "mia",
-      "zh": "我的小车不走了。",
-      "py": "wǒ de xiǎo chē bù zǒu le",
-      "en": "My toy car won't go."
+      "zh": "爸爸，你在休息吗？我的车不走了。",
+      "py": "bà ba, nǐ zài xiū xi ma? wǒ de chē bù zǒu le",
+      "en": "Dad, are you resting? My toy car won't go."
      },
      {
       "s": "dad",
-      "zh": "我看看，哪里不对了？",
-      "py": "wǒ kàn kan, nǎ li bú duì le",
-      "en": "Let me see. What's wrong?"
+      "zh": "我看看。里面好像有东西。",
+      "py": "wǒ kàn kan. lǐ miàn hǎo xiàng yǒu dōng xi",
+      "en": "Let me see. It looks like there's something inside."
      },
      {
       "s": "mia",
-      "zh": "我很好奇，里面有什么东西？",
-      "py": "wǒ hěn hào qí, lǐ miàn yǒu shén me dōng xi",
-      "en": "I'm curious. What's inside?"
+      "zh": "是我的错吗？",
+      "py": "shì wǒ de cuò ma",
+      "en": "Is it my fault?"
      },
      {
       "s": "dad",
-      "zh": "你先去休息一下，我来想办法。",
-      "py": "nǐ xiān qù xiū xi yí xià, wǒ lái xiǎng bàn fǎ",
-      "en": "Go and have a rest first; I'll think of a way."
+      "zh": "不是你的错。我来想办法。",
+      "py": "bú shì nǐ de cuò. wǒ lái xiǎng bàn fǎ",
+      "en": "It's not your fault. I'll think of a way."
      },
      {
       "s": "mia",
@@ -13478,21 +13446,15 @@
      },
      {
       "s": "dad",
-      "zh": "那我们就一起想！",
-      "py": "nà wǒ men jiù yì qǐ xiǎng",
-      "en": "Then we'll think about it together!"
-     },
-     {
-      "s": "dad",
-      "zh": "好了！你看，车又能走了！",
-      "py": "hǎo le! nǐ kàn, chē yòu néng zǒu le",
-      "en": "Done! Look, the car goes again!"
+      "zh": "那我们一起想！你看，里面有一个小石头。",
+      "py": "nà wǒ men yì qǐ xiǎng! nǐ kàn, lǐ miàn yǒu yí gè xiǎo shí tou",
+      "en": "Then we'll think about it together! Look, there's a little stone inside."
      },
      {
       "s": "mia",
-      "zh": "爸爸真不错，所以我要跟爸爸学！",
-      "py": "bà ba zhēn bú cuò, suǒ yǐ wǒ yào gēn bà ba xué",
-      "en": "Dad is great, so I want to learn from him!"
+      "zh": "所以车不走了！爸爸真有办法！",
+      "py": "suǒ yǐ chē bù zǒu le! bà ba zhēn yǒu bàn fǎ",
+      "en": "So that's why the car wouldn't go! Dad, you always find a way!"
      }
     ],
     "preview": [
@@ -13754,8 +13716,16 @@
        "by": "claude"
       }
      }
+    },
+    "aiReviewed": {
+     "hash": "9612a3b7",
+     "at": "2026-12-20T23:07:31+00:00",
+     "by": "text-reviewer"
     }
-   }
+   },
+   "notes": [
+    "2026-12-21 rewritten for naturalness (no forced characters or repetition); independent review passed."
+   ]
   },
   {
    "id": "8-3",
@@ -13825,6 +13795,20 @@
      "en": "lightning; electricity; electric (bound form)",
      "hsk": "1",
      "tb": "二上"
+    },
+    {
+     "c": "欢",
+     "py": "huān",
+     "en": "joyous; happy; pleased",
+     "hsk": "1",
+     "tb": "一下"
+    },
+    {
+     "c": "爷",
+     "py": "yé",
+     "en": "grandpa; old gentleman",
+     "hsk": "1",
+     "tb": "二上"
     }
    ],
    "words": [
@@ -13852,6 +13836,11 @@
      "w": "快乐",
      "py": "kuài lè",
      "en": "happy"
+    },
+    {
+     "w": "爷爷",
+     "py": "yé ye",
+     "en": "grandpa"
     }
    ],
    "patterns": [
@@ -14299,13 +14288,6 @@
      "tb": "一上"
     },
     {
-     "c": "它",
-     "py": "tā",
-     "en": "it",
-     "hsk": "2",
-     "tb": "一上"
-    },
-    {
      "c": "比",
      "py": "bǐ",
      "en": "euphemistic variant of 屄[bi1]",
@@ -14339,6 +14321,13 @@
      "en": "to agree (to do sth); should; ought to",
      "hsk": "2",
      "tb": "二下"
+    },
+    {
+     "c": "先",
+     "py": "xiān",
+     "en": "beforehand; first; earlier; at first; originally; for the time being; for now",
+     "hsk": "1",
+     "tb": "二上"
     }
    ],
    "words": [
@@ -15978,6 +15967,13 @@
      "py": "zhǔ",
      "en": "owner; master; host",
      "hsk": "2",
+     "tb": "一下"
+    },
+    {
+     "c": "奇",
+     "py": "qí",
+     "en": "strange; odd; weird",
+     "hsk": "3",
      "tb": "一下"
     }
    ],
@@ -21484,6 +21480,13 @@
      "en": "each other; one another; mutually",
      "hsk": "2",
      "tb": "一下"
+    },
+    {
+     "c": "朋",
+     "py": "péng",
+     "en": "friend",
+     "hsk": "1",
+     "tb": "一上"
     }
    ],
    "words": [
@@ -21511,6 +21514,11 @@
      "w": "相信",
      "py": "xiāng xìn",
      "en": "to believe"
+    },
+    {
+     "w": "朋友",
+     "py": "péng you",
+     "en": "friend"
     }
    ],
    "patterns": [
@@ -21957,24 +21965,10 @@
      "tb": "一下"
     },
     {
-     "c": "强",
-     "py": "qiáng",
-     "en": "strong; powerful; better",
-     "hsk": "3",
-     "tb": "三上"
-    },
-    {
      "c": "工",
      "py": "gōng",
      "en": "work; worker; skill",
      "hsk": "1"
-    },
-    {
-     "c": "空",
-     "py": "kōng",
-     "en": "empty; air; sky",
-     "hsk": "2",
-     "tb": "一上"
     },
     {
      "c": "叔",
@@ -22008,11 +22002,6 @@
      "w": "工作",
      "py": "gōng zuò",
      "en": "to work"
-    },
-    {
-     "w": "天空",
-     "py": "tiān kōng",
-     "en": "sky"
     },
     {
      "w": "衣服",
@@ -22094,7 +22083,7 @@
        "options": [
         "叔叔在工作",
         "冰下面是水",
-        "天空很白"
+        "风很大"
        ],
        "answer": 2
       }
@@ -22157,51 +22146,39 @@
      },
      {
       "s": "dad",
-      "zh": "冰下面是水，不安全。",
-      "py": "bīng xià miàn shì shuǐ, bù ān quán",
-      "en": "There's water under the ice. It isn't safe."
+      "zh": "不可以。冰下面是水，不安全。",
+      "py": "bù kě yǐ. bīng xià miàn shì shuǐ, bù ān quán",
+      "en": "No. There's water under the ice. It isn't safe."
      },
      {
       "s": "mia",
-      "zh": "那个叔叔在冰上做什么？",
-      "py": "nà ge shū shu zài bīng shàng zuò shén me",
-      "en": "What is that man doing on the ice?"
+      "zh": "那个叔叔怎么可以在冰上？",
+      "py": "nà ge shū shu zěn me kě yǐ zài bīng shàng",
+      "en": "How come that man can be on the ice?"
      },
      {
       "s": "dad",
-      "zh": "叔叔在工作，他知道哪里可以走。",
-      "py": "shū shu zài gōng zuò, tā zhī dào nǎ li kě yǐ zǒu",
-      "en": "He's working. He knows where it is safe to walk."
+      "zh": "那是张叔叔，他在这儿工作，知道哪里可以走。",
+      "py": "nà shì zhāng shū shu, tā zài zhèr gōng zuò, zhī dào nǎ li kě yǐ zǒu",
+      "en": "That's Mr Zhang. He works here and knows where it is safe to walk."
+     },
+     {
+      "s": "mia",
+      "zh": "风好大，我的手好冰呀！",
+      "py": "fēng hǎo dà, wǒ de shǒu hǎo bīng ya",
+      "en": "The wind is so strong. My hands are so cold!"
+     },
+     {
+      "s": "dad",
+      "zh": "把手给我看看。你们的手都冰了！我们回家吧。",
+      "py": "bǎ shǒu gěi wǒ kàn kan. nǐ men de shǒu dōu bīng le! wǒ men huí jiā ba",
+      "en": "Let me see your hands. Your hands are freezing! Let's go home."
      },
      {
       "s": "leo",
-      "zh": "叔叔真强！他在冰上一点儿也不怕！",
-      "py": "shū shu zhēn qiáng! tā zài bīng shàng yì diǎnr yě bú pà",
-      "en": "He's so tough! He isn't scared on the ice at all!"
-     },
-     {
-      "s": "mia",
-      "zh": "天空也好白呀！",
-      "py": "tiān kōng yě hǎo bái ya",
-      "en": "The sky is so white too!"
-     },
-     {
-      "s": "dad",
-      "zh": "张开手，我看看。你们的手都冰了！衣服也冰了！",
-      "py": "zhāng kāi shǒu, wǒ kàn kan. nǐ men de shǒu dōu bīng le! yī fu yě bīng le",
-      "en": "Open your hands, let me see. Your hands are freezing! Your clothes are icy too!"
-     },
-     {
-      "s": "mia",
-      "zh": "我的手冰冰的！回家吧。",
-      "py": "wǒ de shǒu bīng bīng de! huí jiā ba",
-      "en": "My hands are icy! Let's go home."
-     },
-     {
-      "s": "dad",
-      "zh": "好！回家给你们拿大衣！",
-      "py": "hǎo! huí jiā gěi nǐ men ná dà yī",
-      "en": "OK! At home I'll get you your coats!"
+      "zh": "下次我们要多带一点儿衣服！",
+      "py": "xià cì wǒ men yào duō dài yì diǎnr yī fu",
+      "en": "Next time we'll bring more clothes!"
      }
     ],
     "preview": [],
@@ -22464,8 +22441,16 @@
        "by": "claude"
       }
      }
+    },
+    "aiReviewed": {
+     "hash": "8cc5dfdf",
+     "at": "2026-12-20T23:07:31+00:00",
+     "by": "text-reviewer"
     }
-   }
+   },
+   "notes": [
+    "2026-12-21 rewritten for naturalness (no forced characters or repetition); independent review passed."
+   ]
   },
   {
    "id": "12-3",
@@ -23723,6 +23708,13 @@
      "en": "item; component; classifier for events, things, clothes etc",
      "hsk": "2",
      "tb": "二下"
+    },
+    {
+     "c": "成",
+     "py": "chéng",
+     "en": "to succeed; to finish; to complete",
+     "hsk": "2",
+     "tb": "一上"
     }
    ],
    "words": [
@@ -26681,6 +26673,13 @@
      "en": "red; popular; revolutionary",
      "hsk": "2",
      "tb": "一上"
+    },
+    {
+     "c": "父",
+     "py": "fù",
+     "en": "(bound form) father; (bound form) male relative of father's generation (as in 伯父",
+     "hsk": "3",
+     "tb": "三上"
     }
    ],
    "words": [
@@ -30404,6 +30403,13 @@
      "en": "(it) hurts; sore; to love dearly",
      "hsk": "2",
      "tb": "二上"
+    },
+    {
+     "c": "空",
+     "py": "kōng",
+     "en": "empty; air; sky",
+     "hsk": "2",
+     "tb": "一上"
     }
    ],
    "words": [
@@ -30468,6 +30474,11 @@
      "en": "movie; film",
      "hsk": "1",
      "tb": "二上"
+    },
+    {
+     "w": "天空",
+     "py": "tiān kōng",
+     "en": "sky"
     }
    ],
    "patterns": [
@@ -30714,6 +30725,13 @@
      "en": "duck",
      "hsk": "5",
      "tb": "一上"
+    },
+    {
+     "c": "强",
+     "py": "qiáng",
+     "en": "strong; powerful; better",
+     "hsk": "3",
+     "tb": "三上"
     }
    ],
    "words": [
@@ -57191,5 +57209,5 @@
   }
  ],
  "grammarLeft": 0,
- "savedAt": "2026-12-20T22:48:46.179Z"
+ "savedAt": "2026-12-20T23:08:14.338Z"
 }
