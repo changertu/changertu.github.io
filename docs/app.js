@@ -848,24 +848,23 @@ function lesson(id, stepArg, subArg) {
     const idxOf = p => groups.slice(0, p.gi).reduce((a, g) => a + g.length, 0) + p.ci;
     m.seen = P.slice(0, m.maxP).filter(p => p.ci != null && !p.write).length;       // characters already passed
     const ahead = () => { const k = m.pos + 1; m.maxP = Math.max(m.maxP, k); save(); goSub(k); };
-    // The new characters of this lesson, met ones lit; at most two rows, scrolling inside, the current one always in view.
+    // The new characters of this lesson, met ones lit: one row that scrolls sideways (no scrollbar), the current one
+    // slid to the middle, both ends fading out while there is more that way.
     const list = cur => `<div class="mc-list"><div class="meet mini" id="mlist">${NC.map(([c, , h], k) => {
       const lit = k < m.seen || k === cur;
       return `<button data-h="${esc(h)}" class="${k === cur ? 'cur' : lit ? '' : 'off'}" ${lit ? '' : 'disabled'} aria-label="${esc(c)}">${tzg(c)}<small>${esc(charPy[c] || '')}</small></button>`; }).join('')}</div></div>`;
     const fitList = () => {
       const box = $('#mlist'); if (!box) return;
-      const b0 = box.querySelector('button'); if (!b0) return;
-      const gap = parseFloat(getComputedStyle(box).rowGap) || 0, rowH = b0.offsetHeight + gap;
-      box.style.maxHeight = '';
-      // the bottom bar, or the recording dock (its buttons and Next) when it sits below the list (not beside it, as in landscape)
-      const lb = box.getBoundingClientRect(), dock = [...view.querySelectorAll('.actionbar, .rd-row, .rd-next')]
-        .map(e => e.getBoundingClientRect()).filter(r => r.width && r.left < lb.right && r.right > lb.left);
-      const barTop = dock.length ? Math.min(...dock.map(r => r.top)) - 8 : innerHeight;
-      const room = barTop - box.getBoundingClientRect().top - 6;           // never under the Next bar
-      const rows = Math.max(1, Math.min(2, Math.floor((room + gap) / rowH)));
-      box.style.maxHeight = (rows * rowH - gap) + 'px';
+      const ends = () => { const x = box.scrollLeft, max = box.scrollWidth - box.clientWidth;
+        box.classList.toggle('fl', x > 1); box.classList.toggle('fr', x < max - 1); };
+      if (!box.__on) { box.__on = 1;
+        box.addEventListener('scroll', () => { ends(); window.__mlx = box.scrollLeft; }, { passive: true });
+        box.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && box.scrollWidth > box.clientWidth) { e.preventDefault(); box.scrollLeft += e.deltaY; } }, { passive: false }); }
+      box.scrollLeft = window.__mlx || 0;                                  // start where the last page left it, then slide
       const c = box.querySelector('.cur');
-      if (c) box.scrollTop = Math.max(0, c.offsetTop - box.offsetTop - (rows - 1) * rowH);   // the current one's row in full
+      if (c) { const br = box.getBoundingClientRect(), cr = c.getBoundingClientRect();
+        box.scrollTo({ left: box.scrollLeft + (cr.left - br.left) - (br.width - cr.width) / 2, behavior: 'smooth' }); }
+      ends();
     };
     // One Next only: the big bar. On a character page it goes to the next page; on the summary page, on to Listen.
     // noBar: Find it moves on by itself after the answer, so it has no Next (a button that never works is a fake one).

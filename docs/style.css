@@ -1097,3 +1097,13 @@ main:has(.rec-dock){padding-bottom:184px}
 #mStep3 .minfo{margin:4px 0 6px}
 /* Settings: Add to Home Screen row (share icon as in Safari) */
 .shareic{width:18px;height:18px;vertical-align:-3px;fill:none;stroke:#2f7cf6;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+/* Meet: the lesson's character list is ONE row on every screen — scrolls sideways, no scrollbar,
+   the current character slid to the middle, the ends fade out while there is more that way */
+.mc-list .meet.mini{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;overflow-y:hidden;max-height:none!important;
+  scroll-behavior:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:6px 4px;
+  --fl:0px;--fr:0px;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 var(--fl),#000 calc(100% - var(--fr)),transparent 100%);
+  mask-image:linear-gradient(90deg,transparent 0,#000 var(--fl),#000 calc(100% - var(--fr)),transparent 100%)}
+.mc-list .meet.mini::-webkit-scrollbar{display:none}
+.mc-list .meet.mini.fl{--fl:44px}.mc-list .meet.mini.fr{--fr:44px}
+.mc-list .meet.mini button{flex:none}
