@@ -1381,21 +1381,31 @@ const IS_PHONE = IS_IOS || /Android/i.test(navigator.userAgent);
 const FROM_ICON = () => matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
 let installEvt = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; document.dispatchEvent(new Event('sc-installable')); });
-addEventListener('appinstalled', () => { installEvt = null; S.homeAdded = true; save(); document.dispatchEvent(new Event('sc-installed')); });
+addEventListener('appinstalled', () => { installEvt = null; S.homeInstalled = true; save(); document.dispatchEvent(new Event('sc-installed')); });
 const SHARE_SVG = '<svg viewBox="0 0 24 24" class="shareic" aria-label="Share"><path d="M12 3v12M8 7l4-4 4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
+// Steps differ per browser. Browsers that say who they are get their own steps; the rest (e.g. Via, which looks like a
+// plain Android WebView) get the general menu wording plus the Via long-press.
+function homeSteps() {
+  const ua = navigator.userAgent;
+  if (IS_IOS) return `Tap ${SHARE_SVG} <b>Share</b> → <b>Add to Home Screen</b>. Then open the app from the icon: progress in the browser doesn’t move over.`;
+  if (/MicroMessenger|WeChat/i.test(ua)) return 'WeChat can’t add it. Tap <b>⋯</b> → <b>Open in browser</b>, then add it from the browser.';
+  if (/SamsungBrowser/.test(ua)) return 'Menu <b>☰</b> → <b>Add page to</b> → <b>Home screen</b>.';
+  if (/Firefox\//.test(ua)) return 'Menu <b>⋮</b> → <b>Add to Home screen</b> (or <b>Install</b>).';
+  if (/EdgA\//.test(ua)) return 'Menu <b>⋯</b> → <b>Add to phone</b>.';
+  if (/MiuiBrowser|XiaoMi/i.test(ua)) return 'Menu <b>☰</b> → <b>添加到桌面</b> (Add to home screen).';
+  if (/HuaweiBrowser|HONORBrowser/i.test(ua)) return 'Menu <b>⋮</b> → <b>添加至</b> → <b>桌面</b> (Add to home screen).';
+  if (/UCBrowser|Quark|MQQBrowser/i.test(ua)) return 'Open the browser menu and look for <b>添加到桌面</b> (Add to home screen).';
+  const chrome = /Chrome\//.test(ua) && !/; wv\)|Version\/4\.0|OPR\/|YaBrowser|Brave/.test(ua);
+  if (chrome) return installEvt ? 'Then open the app from the icon.' : 'Menu <b>⋮</b> → <b>Add to Home screen</b> (or <b>Install app</b>).';
+  return 'Open the browser menu and look for <b>Add to Home screen</b> or <b>添加到桌面</b>. In <b>Via</b>: open the menu and long-press <b>添加书签</b> (Add bookmark). If your browser has neither, open this page in Chrome.';
+}
 function homeRow(row) {
-  const ADDED = 'Added. Open it from the home screen from now on.';
   const draw = () => {
     if (!row.isConnected) return;
-    const how = S.homeAdded ? `<span class="mstat ok">${ADDED}</span>`
-      : IS_IOS ? `Tap ${SHARE_SVG} <b>Share</b> → <b>Add to Home Screen</b>. Then open the app from the icon: progress in the browser doesn’t move over.`
-      : installEvt ? 'Then open the app from the icon.'
-      : 'Browser menu <b>⋮</b> → <b>Add to Home screen</b> (or <b>Install app</b>). Then open the app from the icon.';
-    row.innerHTML = `<span><b>Add to Home Screen</b><br><span class="sub">${how}</span></span>`
-      + (S.homeAdded ? '' : installEvt && !IS_IOS ? '<button class="pill" id="homeAdd">Add</button>' : '<button class="pill" id="homeDone">I’ve added it</button>');
-    const add = row.querySelector('#homeAdd'), done = row.querySelector('#homeDone');
-    if (add) add.onclick = async () => { const ev = installEvt; installEvt = null; ev.prompt(); const { outcome } = await ev.userChoice.catch(() => ({})); if (outcome === 'accepted') { S.homeAdded = true; save(); } draw(); };
-    if (done) done.onclick = () => { S.homeAdded = true; save(); draw(); };
+    row.innerHTML = `<span><b>Add to Home Screen</b><br><span class="sub">${S.homeInstalled ? '<span class="mstat ok">Added. Open it from the home screen from now on.</span>' : homeSteps()}</span></span>`
+      + (!S.homeInstalled && installEvt && !IS_IOS ? '<button class="pill" id="homeAdd">Add</button>' : '');
+    const add = row.querySelector('#homeAdd');
+    if (add) add.onclick = async () => { const ev = installEvt; installEvt = null; ev.prompt(); const { outcome } = await ev.userChoice.catch(() => ({})); if (outcome === 'accepted') { S.homeInstalled = true; save(); } draw(); };
   };
   draw();
   document.addEventListener('sc-installable', draw);
