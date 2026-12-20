@@ -529,10 +529,12 @@ function micCheck({ first = false, into = null } = {}) {
   nudge(q('#mHear'));
 }
 // Recording keeps going wrong → offer the check (once per visit). One silent take alone says nothing.
+// Any time recognition fails 3 times in a row (heard no words, or the check itself failed), offer the microphone check —
+// even if it passed before. Counts across pages; a good result resets it; after the warning it starts again from 0.
 function micIssue(kind) {
-  if (kind === 'silent' && ++micIssue.n < 2) return;
-  if (micIssue.shown || $('.mcheck')) return;          // a check is already on screen (pop-up or the parents' tab)
-  micIssue.shown = true;
+  if (kind === 'silent' && ++micIssue.n < 3) return;
+  micIssue.n = 0;
+  if ($('.micwarn') || $('.mcheck')) return;          // the warning or a check is already on screen (pop-up or the parents' tab)
   const msg = { blocked: 'The microphone is blocked.', engine: 'The speech checker did not start.', silent: 'I can’t hear you well.' }[kind];
   const c = document.createElement('div'); c.className = 'micwarn'; c.setAttribute('role', 'alert');
   c.innerHTML = `${ICON.mic}<span>${msg}</span><button class="btn" id="mwGo">Check microphone</button><button class="mwx" aria-label="Close">×</button>`;
@@ -593,7 +595,7 @@ async function listenOnce({ mic, hint, pg, maxSecs, prompt }) {
       micIssue('silent'); return null;
     }
     micGood(); return r;
-  } catch (e) { hint.textContent = 'Checking failed: ' + e.message; return null; }
+  } catch (e) { hint.textContent = 'Checking failed: ' + e.message; micIssue('silent'); return null; }
 }
 // did the child say character c? (any homophone the engine wrote counts)
 const saidChar = (c, text) => [...text].some(x => cost(c, charPy[c] || '', x) <= 0.5);
@@ -1102,7 +1104,7 @@ function lesson(id, stepArg, subArg) {
       mic.classList.remove('rec'); mic.innerHTML = `<span class="lvl"></span>${ICON.mic}`;
       keepTake(take);
       let r;
-      try { r = await recognize(take.samples, take.sampleRate); } catch (e) { note('Checking failed: ' + e.message); return; }
+      try { r = await recognize(take.samples, take.sampleRate); } catch (e) { note('Checking failed: ' + e.message); micIssue('silent'); return; }
       console.info('[asr]', JSON.stringify(r.text), r.ms + 'ms', 'peak', take.peak.toFixed(4), take.why);
       if (![...r.text].some(c => HAN.test(c) || /\d/.test(c))) { mic.classList.add('shake'); setTimeout(() => mic.classList.remove('shake'), 500); nudge(mic); micIssue('silent'); return; }
       micGood();   // heard nothing: not the child's fault, try again
