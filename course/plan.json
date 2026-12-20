@@ -37,21 +37,21 @@
  "stats": {
   "0": {
    "lessons": 23,
-   "chars": 153,
-   "words": 91,
+   "chars": 144,
+   "words": 69,
    "patterns": 6,
-   "grammar": 10
+   "grammar": 11
   },
   "1": {
    "lessons": 23,
-   "chars": 219,
-   "words": 142,
+   "chars": 200,
+   "words": 113,
    "patterns": 18,
-   "grammar": 21
+   "grammar": 20
   },
   "2": {
    "lessons": 26,
-   "chars": 342,
+   "chars": 370,
    "words": 221,
    "patterns": 31,
    "grammar": 36
@@ -80,7 +80,7 @@
   "6": {
    "lessons": 24,
    "chars": 266,
-   "words": 173,
+   "words": 172,
    "patterns": 42,
    "grammar": 44
   }
@@ -247,7 +247,7 @@
        "type": "watermelon",
        "x": 334,
        "y": 318,
-       "size": 1.0
+       "size": 1
       },
       {
        "type": "watermelon",
@@ -260,9 +260,9 @@
     "lines": [
      {
       "s": "leo",
-      "zh": "西瓜！大的是你的。",
-      "py": "xī guā! dà de shì nǐ de",
-      "en": "Watermelon! The big piece is yours."
+      "zh": "大的是你的。",
+      "py": "dà de shì nǐ de",
+      "en": "The big one is yours."
      },
      {
       "s": "mia",
@@ -1166,56 +1166,56 @@
        "type": "candy",
        "x": 236,
        "y": 338,
-       "size": 1.0,
+       "size": 1,
        "color": "#ff6b8b"
       },
       {
        "type": "candy",
        "x": 274,
        "y": 338,
-       "size": 1.0,
+       "size": 1,
        "color": "#ffc21a"
       },
       {
        "type": "candy",
        "x": 312,
        "y": 338,
-       "size": 1.0,
+       "size": 1,
        "color": "#2f6fe4"
       },
       {
        "type": "candy",
        "x": 350,
        "y": 338,
-       "size": 1.0,
+       "size": 1,
        "color": "#17946a"
       },
       {
        "type": "candy",
        "x": 388,
        "y": 338,
-       "size": 1.0,
+       "size": 1,
        "color": "#8a4fd8"
       },
       {
        "type": "candy",
        "x": 500,
        "y": 338,
-       "size": 1.0,
+       "size": 1,
        "color": "#ff6b8b"
       },
       {
        "type": "candy",
        "x": 538,
        "y": 338,
-       "size": 1.0,
+       "size": 1,
        "color": "#ffc21a"
       },
       {
        "type": "candy",
        "x": 576,
        "y": 338,
-       "size": 1.0,
+       "size": 1,
        "color": "#2f6fe4"
       }
      ]
@@ -3621,7 +3621,7 @@
        "type": "table",
        "x": 400,
        "y": 500,
-       "size": 2.0
+       "size": 2
       },
       {
        "type": "fish",
@@ -46509,5 +46509,5 @@
   }
  ],
  "grammarLeft": 0,
- "savedAt": "2026-12-09T18:06:11.768646Z"
+ "savedAt": "2026-12-20T00:33:22.508Z"
 }
