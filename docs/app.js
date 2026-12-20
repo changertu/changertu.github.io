@@ -1349,10 +1349,8 @@ function parent() {
 
 /* ---------- settings ---------- */
 function settings() {
-  const ms = S.mic?.ok ? ['ok', `Works · checked ${new Date(S.mic.ts).toLocaleDateString()}`] : ['bad', 'Not checked on this device yet'];
   view.innerHTML = `<h1>Settings</h1>
     <section class="card">
-      <div class="field"><span><b>Microphone and speech checker</b><br><span class="sub mstat ${ms[0]}">${ms[1]}</span></span><button class="pill" id="micT">Check</button></div>
       <div class="field"><span><b>Daily goal</b><br><span class="sub">Lessons per day</span></span>
         <select id="goal">${[1, 2, 3, 4].map(n => `<option ${n === S.settings.goal ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
       <div class="field"><span><b>Daily review</b><br><span class="sub">Old characters reviewed before the day's first lesson</span></span>
@@ -1367,7 +1365,6 @@ function settings() {
         <select id="rate"><option value="0.65" ${S.settings.rate < 0.7 ? 'selected' : ''}>Slow</option><option value="0.8" ${S.settings.rate >= 0.7 && S.settings.rate < 0.9 ? 'selected' : ''}>Normal</option><option value="1" ${S.settings.rate >= 0.9 ? 'selected' : ''}>Natural</option></select></div>
       <div class="field"><span><b>Reset progress</b><br><span class="sub">Clears stars, streak and report</span></span><button class="pill" id="reset">Reset</button></div>
     </section>`;
-  $('#micT').onclick = () => micCheck();
   $('#goal').onchange = e => { S.settings.goal = +e.target.value; save(); };
   $('#rev').onchange = e => { S.settings.review = +e.target.value; save(); };
   $('#rate').onchange = e => { S.settings.rate = +e.target.value; save(); speak('你好'); };
