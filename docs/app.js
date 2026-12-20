@@ -1374,6 +1374,34 @@ function parent() {
     <p class="note">Audio is never uploaded.</p>`;
 }
 
+/* ---------- Add to Home Screen (last row of Settings; phones only, hidden when the app was opened from its icon).
+   Android Chrome: the browser's own install box. iPhone/iPad: no install API, so the two taps are described. ---------- */
+const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+const IS_PHONE = IS_IOS || /Android/i.test(navigator.userAgent);
+const FROM_ICON = () => matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
+let installEvt = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; document.dispatchEvent(new Event('sc-installable')); });
+addEventListener('appinstalled', () => { installEvt = null; S.homeAdded = true; save(); document.dispatchEvent(new Event('sc-installed')); });
+const SHARE_SVG = '<svg viewBox="0 0 24 24" class="shareic" aria-label="Share"><path d="M12 3v12M8 7l4-4 4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
+function homeRow(row) {
+  const ADDED = 'Added. Open it from the home screen from now on.';
+  const draw = () => {
+    if (!row.isConnected) return;
+    const how = S.homeAdded ? `<span class="mstat ok">${ADDED}</span>`
+      : IS_IOS ? `Tap ${SHARE_SVG} <b>Share</b> → <b>Add to Home Screen</b>. Then open the app from the icon: progress in the browser doesn’t move over.`
+      : installEvt ? 'Then open the app from the icon.'
+      : 'Browser menu <b>⋮</b> → <b>Add to Home screen</b> (or <b>Install app</b>). Then open the app from the icon.';
+    row.innerHTML = `<span><b>Add to Home Screen</b><br><span class="sub">${how}</span></span>`
+      + (S.homeAdded ? '' : installEvt && !IS_IOS ? '<button class="pill" id="homeAdd">Add</button>' : '<button class="pill" id="homeDone">I’ve added it</button>');
+    const add = row.querySelector('#homeAdd'), done = row.querySelector('#homeDone');
+    if (add) add.onclick = async () => { const ev = installEvt; installEvt = null; ev.prompt(); const { outcome } = await ev.userChoice.catch(() => ({})); if (outcome === 'accepted') { S.homeAdded = true; save(); } draw(); };
+    if (done) done.onclick = () => { S.homeAdded = true; save(); draw(); };
+  };
+  draw();
+  document.addEventListener('sc-installable', draw);
+  document.addEventListener('sc-installed', draw);
+}
+
 /* ---------- settings ---------- */
 function settings() {
   view.innerHTML = `<h1>Settings</h1>
@@ -1393,7 +1421,9 @@ function settings() {
       <div class="field"><span><b>Voice speed</b></span>
         <select id="rate"><option value="0.65" ${S.settings.rate < 0.7 ? 'selected' : ''}>Slow</option><option value="0.8" ${S.settings.rate >= 0.7 && S.settings.rate < 0.9 ? 'selected' : ''}>Normal</option><option value="1" ${S.settings.rate >= 0.9 ? 'selected' : ''}>Natural</option></select></div>
       <div class="field"><span><b>Reset progress</b><br><span class="sub">Clears stars, streak and report</span></span><button class="pill" id="reset">Reset</button></div>
+      ${IS_PHONE && !FROM_ICON() ? '<div class="field" id="homeRow"></div>' : ''}
     </section>`;
+  if ($('#homeRow')) homeRow($('#homeRow'));
   $('#goal').onchange = e => { S.settings.goal = +e.target.value; save(); };
   $('#rev').onchange = e => { S.settings.review = +e.target.value; save(); };
   $('#rate').onchange = e => { S.settings.rate = +e.target.value; save(); speak('你好'); };
