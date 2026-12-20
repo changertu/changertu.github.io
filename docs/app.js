@@ -433,16 +433,6 @@ function people(then, only) {
   $('#pplGo').onclick = () => { run++; stopSound(); if (only) { S.metP ||= {}; only.forEach(k => S.metP[k] = true); } else S.met = true; save(); then ? location.replace('#' + then) : go('#home'); };
 }
 // into: show the same three steps inside a page (the parents' Mic check tab) instead of a pop-up
-/* Add to Home Screen (step 4 of the first "Let's get ready" check, phones only, hidden when opened from the icon).
-   Android Chrome: the browser's own install box. iPhone/iPad: no install API, so a picture of the two taps. */
-const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-const IS_PHONE = IS_IOS || /Android/i.test(navigator.userAgent);
-const FROM_ICON = () => matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
-let installEvt = null;
-addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; document.dispatchEvent(new Event('sc-installable')); });
-addEventListener('appinstalled', () => { installEvt = null; document.dispatchEvent(new Event('sc-installed')); });
-const SHARE_SVG = '<svg viewBox="0 0 24 24" class="shareic" aria-label="Share"><path d="M12 3v12M8 7l4-4 4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
-
 function micCheck({ first = false, into = null } = {}) {
   if (!into && $('.mc-wrap')) return;
   if (recording) recording.stop(); stopSound();
@@ -461,9 +451,6 @@ function micCheck({ first = false, into = null } = {}) {
       <div class="mrow"><button class="mic" id="mMic" aria-label="Record"><span class="lvl"></span>${ICON.mic}</button>
         <div class="mres"><div class="mlevel"><i id="mLvl"></i></div><small id="mOut"></small></div>
         <button class="round mine" id="mMe" disabled aria-label="Hear my voice">${ICON.replay}<small>Me</small></button></div></div></div>
-    ${first && !into && IS_PHONE && !FROM_ICON() ? `<div class="mstep" id="mStep4"><span class="mnum">4</span><div><b>Add to Home Screen</b>
-      <div class="mhome" id="mHome"></div>
-      <small id="mHomeNote">Then open the app from the icon${IS_IOS ? ': progress in the browser doesn’t move over.' : '.'}</small></div></div>` : ''}
     ${into ? '' : `<div class="row"><button class="btn ${S.mic?.ok ? '' : 'ghost'}" id="mDone">${S.mic?.ok ? (first ? 'Start' : 'Done') : first ? 'Later' : 'Close'}</button></div>`}</div>`;
   (into || document.body).appendChild(w);
   const q = sel => w.querySelector(sel), out = q('#mOut'), mic = q('#mMic');
@@ -471,21 +458,6 @@ function micCheck({ first = false, into = null } = {}) {
   const close = () => { if (recording) recording.stop(); w.remove(); route(); };
   if (!into) {
     q('#mDone').onclick = close;
-  }
-  const home = q('#mHome');
-  if (home) {
-    const added = msg => { q('#mStep4').classList.add('ok'); home.innerHTML = `<span class="mstat ok">${msg}</span>`; q('#mHomeNote').hidden = true; };
-    const showHome = () => {
-      if (IS_IOS) home.innerHTML = `<span class="mhow">Tap ${SHARE_SVG} <b>Share</b> → <b>Add to Home Screen</b></span><button class="pill" id="mAdded">I’ve added it</button>`;
-      else if (installEvt) home.innerHTML = `<button class="btn" id="mInstall">Add to Home Screen</button>`;
-      else home.innerHTML = `<span class="mhow">Browser menu <b>⋮</b> → <b>Add to Home screen</b> (or <b>Install app</b>)</span><button class="pill" id="mAdded">I’ve added it</button>`;
-      const inst = q('#mInstall'), done = q('#mAdded');
-      if (inst) inst.onclick = async () => { const ev = installEvt; installEvt = null; ev.prompt(); const { outcome } = await ev.userChoice.catch(() => ({})); if (outcome === 'accepted') added('Added. Open it from the home screen from now on.'); else showHome(); };
-      if (done) done.onclick = () => added('Added. Open it from the home screen from now on.');
-    };
-    showHome();
-    document.addEventListener('sc-installable', () => { if (home.isConnected && !q('#mStep4').classList.contains('ok')) showHome(); });
-    document.addEventListener('sc-installed', () => { if (home.isConnected) added('Added. Open it from the home screen from now on.'); });
   }
   // step 1 gets the microphone permission: ask as soon as the check opens (that is what step 1 is for);
   // a button stays as a fallback for browsers that only ask after a tap

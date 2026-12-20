@@ -1084,11 +1084,3 @@ main:has(.rec-dock){padding-bottom:184px}
   main:has(.rec-dock){padding-bottom:150px}
 }
 @media (orientation:portrait) and (max-height:700px) and (min-width:440px){ main:has(.rec-dock){padding-bottom:110px} }
-/* mic check step 4: Add to Home Screen (phones, first check only) */
-.mc-wrap .mcheck #mStep4{grid-column:1/-1}
-.mhome{margin:6px 0 4px}.mhome .btn{min-height:44px;width:auto;padding:0 20px}
-.mhome{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.mhow{font-size:14px;line-height:1.5}
-.shareic{width:18px;height:18px;vertical-align:-3px;fill:none;stroke:var(--blue,#2f7cf6);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-/* phones in portrait with little height: tighter mic check so all steps and the button fit without scrolling */
-@media (orientation:portrait) and (max-height:760px){ .mc-wrap{padding:10px} .mc-wrap .mcheck{gap:8px;padding:14px} .mc-wrap .mcheck h2{font-size:20px} .mc-wrap .mstep{padding:8px 10px;gap:8px;grid-template-columns:30px 1fr} .mc-wrap .mnum{width:30px;height:30px} .mc-wrap .mrow{flex-wrap:nowrap;gap:10px;margin-top:4px} .mc-wrap .mrow .mres{order:0;flex-basis:auto} .mc-wrap .mrow .mic{width:54px;height:54px} .mc-wrap .mrow .mic svg{width:26px;height:26px} .mc-wrap .mrow .mine svg{width:40px;height:40px;padding:9px} .mc-wrap .minfo{font-size:13px;gap:1px 8px} .mc-wrap .mhear{margin-top:2px} .mc-wrap .mhear .msay{font-size:20px} .mc-wrap .mstep b{font-size:15px} .mc-wrap .mcheck .row .btn{min-height:44px} .mc-wrap .mstep small{display:block;line-height:1.35;font-size:13px} .mc-wrap .mhome{margin:4px 0} .mc-wrap .mhome .pill{padding:6px 14px;min-height:0} }
-@media (orientation:portrait) and (max-height:600px){ .mc-wrap .mhear>span small,.mc-wrap #mHomeNote{display:none} .mc-wrap .mcheck h2{font-size:18px} }
