@@ -832,13 +832,15 @@ function lesson(id, stepArg, subArg) {
       const c = box.querySelector('.cur');
       if (c) box.scrollTop = Math.max(0, c.offsetTop - box.offsetTop - (rows - 1) * rowH);   // the current one's row in full
     };
-    const frame = (look, ops, doneAll, cur = -1) => {
+    // One Next only: the big bar. On a character page it goes to the next page; on the summary page, on to Listen.
+    // `why` locks it (Find it: pick one first; it moves on by itself after the answer).
+    const frame = (look, ops, doneAll, cur = -1, why = '') => {
       view.innerHTML = head('Meet the characters') +
         `<div class="duo meet-duo"><section class="card meet-card" id="mc">${look}</section>
-         <div class="mc-ops" id="ops">${ops || ''}</div>${doneAll ? '' : list(cur)}</div>${bar('Next', doneAll ? '' : `Meet all ${n} first`)}`;
+         <div class="mc-ops" id="ops">${ops || ''}</div>${doneAll ? '' : list(cur)}</div>${bar('Next', why)}`;
       view.querySelectorAll('#mlist button').forEach(b => b.onclick = () => speak(b.dataset.h));
       requestAnimationFrame(fitList);
-      $('#nx').onclick = next;
+      $('#nx').onclick = () => { if (recording) recording.stop(); if (doneAll) next(); else ahead(); };
       if (doneAll) nudge($('#nx'));
     };
     window.__mfit = fitList;
@@ -847,8 +849,7 @@ function lesson(id, stepArg, subArg) {
       const [c, w, h] = groups[p.gi][p.ci], idx = idxOf(p);
       frame(`<div class="mc-big">${tzg(c, 'xl')}<small>${esc(charPy[c] || '')}</small></div>
         <p class="mc-cue"><span class="zh">${esc(w || h)}</span>${fixBtn(h, h)}</p>`,
-        `<div class="controls"><button class="round listen" id="say" aria-label="Hear it">${ICON.speaker}<small>Hear</small></button>${micHtml()}
-          <button class="round go" id="go" aria-label="Next character">${ICON.chev}<small>Next</small></button></div><div class="progress" id="pg" hidden><i></i></div>`, false, idx);
+        `<div class="controls"><button class="round listen" id="say" aria-label="Hear it">${ICON.speaker}<small>Hear</small></button>${micHtml()}</div><div class="progress" id="pg" hidden><i></i></div>`, false, idx);
       const card = $('#mc');
       $('#say').onclick = () => speak(h);
       $('#mic').onclick = async () => {
@@ -857,10 +858,9 @@ function lesson(id, stepArg, subArg) {
         const ok = saidChar(c, r.text);
         if (ok && !m.said.includes(c)) { m.said.push(c); save(); }
         chime(ok); card.classList.toggle('good', ok);
-        if (ok) setTimeout(() => { if ($('#go')) $('#go').click(); }, 900);
+        if (ok) setTimeout(() => { if (card.isConnected) $('#nx').click(); }, 900);
         else { await speak(h); nudge($('#mic')); }                        // not quite: hear it again, then try
       };
-      $('#go').onclick = () => { if (recording) recording.stop(); ahead(); };
       speak(h).then(() => nudge($('#mic')));
     };
     const findIt = p => {
@@ -871,7 +871,7 @@ function lesson(id, stepArg, subArg) {
       const canWin = !(key in m.finds) && !got.has('f' + c);
       frame(`<div class="q-look"><div class="qstar ${canWin ? '' : 'again'}" id="qstar">${canWin ? starRow(1, 1) : `${ICON.replay}${starRow(0, 1)}`}</div>
           <button class="round huge listen" id="again" aria-label="Hear it again">${ICON.speaker}</button></div>`,
-        `<div class="quiz tiles n${opts.length}">${opts.map(o => `<button data-o="${esc(o)}" aria-label="${esc(o)}">${tzg(o)}</button>`).join('')}</div>`);
+        `<div class="quiz tiles n${opts.length}">${opts.map(o => `<button data-o="${esc(o)}" aria-label="${esc(o)}">${tzg(o)}</button>`).join('')}</div>`, false, -1, 'Pick one first');
       $('#mc').classList.add('find');
       $('#again').onclick = () => speak(h);
       let locked = false;
@@ -914,9 +914,7 @@ function lesson(id, stepArg, subArg) {
       frame(`<p class="mc-tag">Write it · watch, then trace</p><div class="tzg wr" id="wr"></div><p class="mc-cue wr-msg" id="wrMsg">Watch the strokes</p>`,
         `<div class="qstar ${canWin ? '' : 'again'}" id="qstar">${canWin ? starRow(1, 1) : `${ICON.replay}${starRow(0, 1)}`}</div>
          <div class="controls"><button class="round listen" id="watch" aria-label="Watch again">${ICON.replay}<small>Watch</small></button>
-           <button class="round" id="redo" aria-label="Write again">${ICON.pencil}<small>Write</small></button>
-           <button class="round go" id="go" aria-label="Next">${ICON.chev}<small>Next</small></button></div>`, false, idx);
-      $('#go').onclick = ahead;
+           <button class="round" id="redo" aria-label="Write again">${ICON.pencil}<small>Write</small></button></div>`, false, idx);
       const box = $('#wr'), msg = $('#wrMsg'), say = t => { if (msg.isConnected) msg.textContent = t; };
       let HW;
       try { HW = (await import('./vendor/hanzi-writer/hanzi-writer.mjs')).default; } catch (e) { say('Could not load the writing pad.'); return; }
@@ -939,7 +937,7 @@ function lesson(id, stepArg, subArg) {
             if (!(c in m.wrote)) { m.wrote[c] = good; save(); if (good && canWin) { gotAdd('w' + c); award($('#qstar').querySelectorAll('.stars .on')); } }
             chime(good); $('#mc').classList.toggle('good', good);
             say(good ? 'Well done!' : 'All done. Watch again and try once more?');
-            if (good) setTimeout(() => { if ($('#go') && run === my) nudge($('#go')); }, 600); else nudge($('#watch'));
+            if (good) setTimeout(() => { if (box.isConnected && run === my) nudge($('#nx')); }, 600); else nudge($('#watch'));
           } });
       };
       const watch = () => {
@@ -955,8 +953,7 @@ function lesson(id, stepArg, subArg) {
       const c = W[p.warm], h = HUMAN[c]?.cue || C.chars.find(x => x.c === c)?.cue || c;
       frame(`<p class="mc-tag">Warm-up · ${p.warm + 1} of ${W.length} · you know this one</p><div class="mc-big">${tzg(c, 'xl')}<small>${esc(charPy[c] || '')}</small></div>
         <p class="mc-cue"><span class="zh">${esc(h)}</span></p>`,
-        `<div class="controls"><button class="round listen" id="say" aria-label="Hear it">${ICON.speaker}<small>Hear</small></button>${micHtml()}
-          <button class="round go" id="go" aria-label="Next">${ICON.chev}<small>Next</small></button></div><div class="progress" id="pg" hidden><i></i></div>`);
+        `<div class="controls"><button class="round listen" id="say" aria-label="Hear it">${ICON.speaker}<small>Hear</small></button>${micHtml()}</div><div class="progress" id="pg" hidden><i></i></div>`);
       const card = $('#mc');
       $('#say').onclick = () => speak(h);
       $('#mic').onclick = async () => {
@@ -965,9 +962,8 @@ function lesson(id, stepArg, subArg) {
         const ok = saidChar(c, r.text);
         m.warmed ||= {}; if (!(c in m.warmed)) { m.warmed[c] = ok; if (S.srs[c]) srsMark(c, ok); save(); }
         chime(ok); card.classList.toggle('good', ok);
-        if (ok) setTimeout(() => { if ($('#go')) $('#go').click(); }, 900); else { await speak(h); nudge($('#mic')); }
+        if (ok) setTimeout(() => { if (card.isConnected) $('#nx').click(); }, 900); else { await speak(h); nudge($('#mic')); }
       };
-      $('#go').onclick = () => { if (recording) recording.stop(); ahead(); };
       speak(h).then(() => nudge($('#mic')));
     };
     const p = P[m.pos];
