@@ -1,0 +1,48 @@
+"""Published snapshots (course/DESIGN.md 课文状态与发布).
+
+When a lesson is published, the Course plan page keeps a copy of what children see in
+text.published.snap = {chars, words, exercises, text (without its status records)}.
+scripts/build_course.py builds the app from these snapshots, so editing a published lesson
+never changes (or removes) what children see until the new version is published.
+
+This file holds the Python side of the snapshot (same fields as snapOf() in docs/plan-review.js) and a
+one-off migration for lessons published before snapshots existed:
+
+  python3 scripts/publish_snap.py migrate <git-commit-of-the-publish>
+
+It copies each published lesson from that commit's course/plan.json (where its text fingerprint matched)
+into the current plan, in course/plan.json and docs/data/plan.json."""
+import json, subprocess, sys
+from text_hash import text_hash
+
+STATUS = ('reviewed', 'confirmed', 'published', 'picture', 'aiReviewed')
+
+def snap_of(L):
+    T = {k: v for k, v in L['text'].items() if k not in STATUS}
+    return {'chars': L['chars'], 'words': L['words'], 'exercises': L.get('exercises') or [], 'text': T}
+
+def live(L):
+    """The version of a lesson children see, or None if it is not published."""
+    T = L.get('text') or {}
+    P = T.get('published') or {}
+    if P.get('snap'):
+        return {**L, **P['snap']}
+    if P.get('hash') and P['hash'] == text_hash(T):       # published before snapshots existed
+        return L
+    return None
+
+if __name__ == '__main__' and sys.argv[1:2] == ['migrate']:
+    old = json.loads(subprocess.check_output(['git', 'show', f'{sys.argv[2]}:course/plan.json']))
+    old_by = {L['id']: L for L in old['lessons']}
+    plan = json.load(open('course/plan.json', encoding='utf-8'))
+    n = 0
+    for L in plan['lessons']:
+        P = (L.get('text') or {}).get('published')
+        if not P or P.get('snap'): continue
+        O = old_by.get(L['id'])
+        if not O or not O.get('text') or text_hash(O['text']) != P['hash']:
+            print('no matching published version for', L['id']); continue
+        P['snap'] = snap_of(O); n += 1
+    json.dump(plan, open('course/plan.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    json.dump(plan, open('docs/data/plan.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    print('snapshots added:', n)

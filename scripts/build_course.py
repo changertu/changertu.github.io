@@ -26,19 +26,21 @@ for row in csv.DictReader(open(f'{R}/course/L1_chars.csv', encoding='utf-8-sig')
 src = json.load(open(f'{R}/course/L1_lessons.json', encoding='utf-8'))
 
 # The course plan (course/plan.json, reviewed in the admin Course plan page) replaces the sample lessons once lessons
-# are published there: a lesson is published when its text's fingerprint matches the one recorded at publishing.
+# are published there (the Publish button keeps a snapshot of each published lesson).
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from text_hash import text_hash
 plan_mode = False
 if os.path.exists(f'{R}/course/plan.json'):
     PLAN = json.load(open(f'{R}/course/plan.json', encoding='utf-8'))
-    pub = [L for L in PLAN['lessons'] if L.get('text') and (L['text'].get('published') or {}).get('hash') == text_hash(L['text'])]
-    # only a run of published lessons from the very first one: a gap would leave characters untaught
-    run = []
+    # what children see is each lesson's published snapshot (scripts/publish_snap.py), so a lesson edited after
+    # publishing keeps its published version here until the new one is published.
+    # Only a run of published lessons from the very first one: a gap would leave characters untaught.
+    from publish_snap import live
+    pub = []
     for L in PLAN['lessons']:
-        if L in pub: run.append(L)
-        else: break
-    pub = run
+        x = live(L)
+        if x is None: break
+        pub.append(x)
     if pub:
         plan_mode = True
         HZ = re.compile(r'[一-鿿]')
