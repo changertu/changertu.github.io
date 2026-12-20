@@ -1021,3 +1021,4 @@ main:has(.pr){max-width:1280px}
 .mc-page{margin-top:10px}
 .minline{display:grid;gap:12px}
 @media (orientation:landscape) and (min-width:800px){ .minline{grid-template-columns:1fr 1fr;align-items:start} .minline #mStep1{grid-row:span 2} }
+@media (max-width:480px){ .admin-drop{position:fixed;left:auto;right:12px;top:calc(env(safe-area-inset-top) + 62px);max-width:calc(100vw - 24px)} }
