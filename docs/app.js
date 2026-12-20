@@ -408,7 +408,10 @@ const stepHead = (states, tag, title, sub) => todayBar() + `<div class="stephead
    Opens by itself the first time on a device, from the home bar until it has passed, from Settings,
    and when recording keeps going wrong. ---------- */
 const MIC_SAY = '中文', MIC_KEY = 'mia|中文';        // Mia's voice (scripts/build_course.py adds this clip)
-const MODEL_MB = 26.8, MODEL_CACHE = 'shadowchinese-model-v1';   // same numbers as asr-worker.js
+const MODEL_MB = 26.8;                                            // same number as asr-worker.js
+// which speech engine checks the child: 'app' = the model the app downloads (open-source sherpa-onnx, the only one today),
+// 'device' = the device/browser's built-in engine (not used yet)
+const ASR_ENGINE = 'app';
 /* ---------- Meet the family (course/DESIGN.md 人物设定): before the very first lesson, and any time from All lessons.
    Each character introduces itself; the child listens (the lines are not for reading yet). ---------- */
 function people(then, only) {
@@ -439,7 +442,7 @@ function micCheck({ first = false, into = null } = {}) {
         <dt>Microphone</dt><dd id="mPerm">Checking…</dd>
         <dt>Device</dt><dd id="mDev">—</dd>
         <dt>Speech checker</dt><dd><span id="mModel">Downloading… (first time only)</span><div class="progress"><i></i></div></dd>
-        <dt>Model</dt><dd>Chinese speech model (sherpa-onnx Zipformer, int8) · ${MODEL_MB} MB · <span id="mCache">—</span></dd>
+        <dt>Model</dt><dd>Chinese speech model · ${ASR_ENGINE === 'device' ? 'Device default' : 'App default'}</dd>
         <dt>Privacy</dt><dd>Runs on this device. Your voice is never uploaded.</dd>
       </dl></div></div>
     <div class="mstep" id="mStep2"><span class="mnum">2</span><div><b>Listen</b>
@@ -473,11 +476,9 @@ function micCheck({ first = false, into = null } = {}) {
   };
   navigator.permissions?.query({ name: 'microphone' }).then(p => { perm = p.state; p.onchange = () => { perm = p.state; showMic(); }; showMic(); }).catch(() => showMic())
     ?? showMic();
-  window.caches?.open(MODEL_CACHE).then(c => c.match(new URL('model/model.int8.onnx', location.href).href))
-    .then(hit => { q('#mCache').textContent = hit ? 'saved on this device' : 'not saved yet'; }).catch(() => { q('#mCache').textContent = 'cannot be saved here'; });
   const step1 = () => { q('#mStep1').classList.toggle('ok', ready && perm !== 'denied'); };
   const model = () => asrInit(v => { q('#mStep1 .progress i').style.width = (v * 100).toFixed(0) + '%'; q('#mModel').textContent = `Downloading… ${(v * MODEL_MB).toFixed(1)} of ${MODEL_MB} MB (first time only)`; })
-    .then(() => { ready = true; q('#mModel').textContent = 'Ready'; q('#mCache').textContent = 'saved on this device'; q('#mStep1 .progress i').style.width = '100%'; step1(); })
+    .then(() => { ready = true; q('#mModel').textContent = 'Ready'; q('#mStep1 .progress i').style.width = '100%'; step1(); })
     .catch(e => { q('#mStep1').classList.add('bad'); q('#mModel').innerHTML = `Could not load: ${esc(e.message)} <button class="pill" id="mRetry">Try again</button>`; q('#mRetry').onclick = () => { q('#mStep1').classList.remove('bad'); model(); }; });
   if (ready) { q('#mModel').textContent = 'Ready'; q('#mStep1 .progress i').style.width = '100%'; step1(); } else model();
   q('#mMe').onclick = () => take && playTake(take);
