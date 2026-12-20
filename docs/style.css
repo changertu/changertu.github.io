@@ -1022,3 +1022,8 @@ main:has(.pr){max-width:1280px}
 .minline{display:grid;gap:12px}
 @media (orientation:landscape) and (min-width:800px){ .minline{grid-template-columns:1fr 1fr;align-items:start} .minline #mStep1{grid-row:span 2} }
 @media (max-width:480px){ .admin-drop{position:fixed;left:auto;right:12px;top:calc(env(safe-area-inset-top) + 62px);max-width:calc(100vw - 24px)} }
+/* stroke order: the writing pad (Meet the characters, when the parents' setting is on) */
+.tzg.wr{width:min(300px,70vw,46dvh);margin:6px auto;touch-action:none;user-select:none;-webkit-user-select:none}
+#view .tzg.wr svg{position:relative;z-index:1;display:block;width:100%;height:100%;padding:0;background:none;border-radius:0;fill:initial;stroke:initial;stroke-width:initial;stroke-linecap:initial;stroke-linejoin:initial}
+.wr-msg{font-size:18px;color:var(--sub);font-weight:700}
+@media (orientation:landscape) and (max-height:560px){.tzg.wr{width:min(260px,62dvh)}}

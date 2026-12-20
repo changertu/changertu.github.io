@@ -10,6 +10,8 @@
 | `docs/` | L1 网页演示版（GitHub Pages 发布这个文件夹） |
 | `docs/data/course.json` | 由脚本生成的课程数据，不要手改 |
 | `docs/vendor/sherpaw/` | 开源语音识别运行库（sherpa-onnx 的 WebAssembly 版，Apache-2.0） |
+| `docs/vendor/hanzi-writer/` | 笔顺演示与描写库 Hanzi Writer 3.7.3（MIT） |
+| `docs/data/strokes/` | 课程用字的笔顺数据（hanzi-writer-data，Arphic Public License；`scripts/strokes.py` 生成） |
 | `docs/model/` | 中文语音识别模型 `model.int8.onnx` + `tokens.txt`（sherpa-onnx streaming zipformer small CTC zh int8） |
 | `course/L1_chars.csv` | L1 的 300 字，分 10 单元 |
 | `course/L1_lessons.json` | L1 课文源文件（人工审校后在这里改） |

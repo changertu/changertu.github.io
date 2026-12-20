@@ -12,6 +12,7 @@ const ICON = {
   replay: '<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg>',
   gem: '<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>',   // spendable stars (data still lives in S.gems)
   map: '<svg viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>',
+  pencil: '<svg viewBox="0 0 24 24"><path d="M4 20l1-4.5L16 4.5a2.1 2.1 0 0 1 3 3L8 18.5z"/><path d="M14 6.5l3 3"/></svg>',
   chev: '<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>',
   target: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>',
   lock: '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
@@ -26,11 +27,11 @@ const tzg = (c, cls = '') => `<span class="tzg ${cls}"><span>${esc(c)}</span></s
 /* ---------- state ---------- */
 const KEY = 'shadowchinese.v1';
 const today = () => new Date().toLocaleDateString('en-CA');
-const blank = () => ({ mic: { ok: false }, settings: { pinyin: false, goal: 2, rate: 0.8, meaning: false, review: 8 }, srs: {}, reviewDay: '', done: {}, days: {}, learned: [], misses: {}, streak: { n: 0, last: '', best: 0 },
+const blank = () => ({ mic: { ok: false }, settings: { pinyin: false, goal: 2, rate: 0.8, meaning: false, review: 8, strokes: false }, srs: {}, reviewDay: '', done: {}, days: {}, learned: [], misses: {}, streak: { n: 0, last: '', best: 0 },
   gems: { balance: 0, total: 0 }, badges: { owned: [], worn: null } });
 let S;
 try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = blank(); }
-S.settings.review ??= 8; S.srs ||= {};
+S.settings.review ??= 8; S.settings.strokes ??= false; S.srs ||= {};
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private mode */ } };
 const dayRec = (d = today()) => (S.days[d] ||= { lessons: 0, secs: 0, scores: [] });
 
@@ -805,14 +806,15 @@ function lesson(id, stepArg, subArg) {
     const W = (L.warm || []).filter(c => charPy[c]);                  // warm-up (course/DESIGN.md 复现规则): old characters to bring back
     const P = W.map((c, wi) => ({ warm: wi }));                          // the pages: warm-up, each character, then "Find it" after each group
     // After each group: "Find it" once for every character of the group (each right first try = 1 star).
-    groups.forEach((g, gi) => { g.forEach((_, ci) => P.push({ gi, ci })); if (g.length > 1) g.forEach((_, fi) => P.push({ gi, find: true, fi })); });
+    const WR = !!S.settings.strokes;                                     // parents' Settings: stroke order on = a Write page after each character
+    groups.forEach((g, gi) => { g.forEach((_, ci) => { P.push({ gi, ci }); if (WR) P.push({ gi, ci, write: true }); }); if (g.length > 1) g.forEach((_, fi) => P.push({ gi, find: true, fi })); });
     P.push({ all: true });
     const m = st.meet ||= { pos: 0, maxP: 0 };
-    m.said ||= []; m.finds ||= {}; m.order ||= {};                                     // for the summary: characters said right; Find it right first time
+    m.said ||= []; m.finds ||= {}; m.order ||= {}; m.wrote ||= {};                                     // for the summary: characters said right; Find it right first time
     if (m.pos == null) Object.assign(m, { pos: 0, maxP: 0 });           // older saved runs
     m.maxP = Math.min(m.maxP, P.length - 1); m.pos = subPage(Math.min(m.pos, P.length - 1), m.maxP); save();
     const idxOf = p => groups.slice(0, p.gi).reduce((a, g) => a + g.length, 0) + p.ci;
-    m.seen = P.slice(0, m.maxP).filter(p => p.ci != null).length;       // characters already passed
+    m.seen = P.slice(0, m.maxP).filter(p => p.ci != null && !p.write).length;       // characters already passed
     const ahead = () => { const k = m.pos + 1; m.maxP = Math.max(m.maxP, k); save(); goSub(k); };
     // The new characters of this lesson, met ones lit; at most two rows, scrolling inside, the current one always in view.
     const list = cur => `<div class="mc-list"><div class="meet mini" id="mlist">${NC.map(([c, , h], k) => {
@@ -894,6 +896,7 @@ function lesson(id, stepArg, subArg) {
          <ul class="achv">
            <li>${ICON.book}<b>${n}</b><small>new characters met</small></li>
            <li>${ICON.mic}<b>${m.said.length}</b><small>said out loud</small></li>
+           ${WR ? `<li>${ICON.pencil}<b>${Object.values(m.wrote).filter(Boolean).length}/${n}</b><small>written well</small></li>` : ''}
            ${Object.keys(m.finds).length ? `<li>${ICON.target}<b>${Object.values(m.finds).filter(Boolean).length}/${Object.keys(m.finds).length}</b><small>found first time</small></li>` : ''}
          </ul>`, true);
       const btns = [...view.querySelectorAll('.mc-all button')];
@@ -902,6 +905,50 @@ function lesson(id, stepArg, subArg) {
       btns.forEach(b => b.onclick = () => one(b, ++run));
       $('#hearAll').onclick = async () => { const my = ++run; for (const b of btns) { if (run !== my || !b.isConnected) return; await one(b, my); await new Promise(r => setTimeout(r, 250)); } if (run === my) nudge($('#nx')); };
       nudge($('#hearAll'));
+    };
+    // Write page (only when the parents' "Stroke order" setting is on): watch the strokes once, then write them
+    // with a finger or the mouse. The first finished try decides the star: at most 2 wrong strokes.
+    const writeIt = async p => {
+      const [c, , h] = groups[p.gi][p.ci], idx = idxOf(p);
+      const canWin = !(c in m.wrote) && !got.has('w' + c);
+      frame(`<p class="mc-tag">Write it · watch, then trace</p><div class="tzg wr" id="wr"></div><p class="mc-cue wr-msg" id="wrMsg">Watch the strokes</p>`,
+        `<div class="qstar ${canWin ? '' : 'again'}" id="qstar">${canWin ? starRow(1, 1) : `${ICON.replay}${starRow(0, 1)}`}</div>
+         <div class="controls"><button class="round listen" id="watch" aria-label="Watch again">${ICON.replay}<small>Watch</small></button>
+           <button class="round" id="redo" aria-label="Write again">${ICON.pencil}<small>Write</small></button>
+           <button class="round go" id="go" aria-label="Next">${ICON.chev}<small>Next</small></button></div>`, false, idx);
+      $('#go').onclick = ahead;
+      const box = $('#wr'), msg = $('#wrMsg'), say = t => { if (msg.isConnected) msg.textContent = t; };
+      let HW;
+      try { HW = (await import('./vendor/hanzi-writer/hanzi-writer.mjs')).default; } catch (e) { say('Could not load the writing pad.'); return; }
+      if (!box.isConnected) return;
+      const size = Math.round(box.clientWidth);
+      const W = HW.create(box, c, { width: size, height: size, padding: Math.round(size * 0.06), showCharacter: false, showOutline: true,
+        strokeColor: '#2b1b3d', outlineColor: '#e9dfd2', highlightColor: '#ffc21a', drawingColor: '#2b1b3d',
+        drawingWidth: Math.max(14, size / 18), strokeAnimationSpeed: 1, delayBetweenStrokes: 350, showHintAfterMisses: 2,
+        markStrokeCorrectAfterMisses: 4, leniency: 1.2,
+        charDataLoader: (ch, ok, bad) => fetch(`data/strokes/${ch.codePointAt(0).toString(16)}.json`).then(r => r.ok ? r.json() : Promise.reject(new Error(r.status))).then(ok, bad),
+        onLoadCharDataError: () => say('No stroke data for this character yet.') });
+      let run = 0;
+      const trace = () => {
+        const my = ++run;
+        say('Your turn: write it stroke by stroke');
+        W.hideCharacter(); W.quiz({
+          onComplete: ({ totalMistakes }) => {
+            if (my !== run || !box.isConnected) return;
+            const good = totalMistakes <= 2;
+            if (!(c in m.wrote)) { m.wrote[c] = good; save(); if (good && canWin) { gotAdd('w' + c); award($('#qstar').querySelectorAll('.stars .on')); } }
+            chime(good); $('#mc').classList.toggle('good', good);
+            say(good ? 'Well done!' : 'All done. Watch again and try once more?');
+            if (good) setTimeout(() => { if ($('#go') && run === my) nudge($('#go')); }, 600); else nudge($('#watch'));
+          } });
+      };
+      const watch = () => {
+        const my = ++run; W.cancelQuiz(); W.hideCharacter(); say('Watch the strokes');
+        W.animateCharacter({ onComplete: () => { if (my === run && box.isConnected) setTimeout(() => { if (my === run) trace(); }, 500); } });
+      };
+      $('#watch').onclick = watch;
+      $('#redo').onclick = trace;
+      speak(h); watch();
     };
     // Warm-up page: a character met before; hear it, say it. Saying it right counts as a review.
     const warmUp = p => {
@@ -924,7 +971,7 @@ function lesson(id, stepArg, subArg) {
       speak(h).then(() => nudge($('#mic')));
     };
     const p = P[m.pos];
-    if (p.all) finished(); else if (p.warm != null) warmUp(p); else if (p.find) findIt(p); else show(p);
+    if (p.all) finished(); else if (p.warm != null) warmUp(p); else if (p.find) findIt(p); else if (p.write) writeIt(p); else show(p);
   }
 
   function lineHtml(ln, i) {
@@ -1314,6 +1361,8 @@ function settings() {
         <button class="switch" id="py" role="switch" aria-checked="${S.settings.pinyin}" aria-label="Show pinyin"></button></div>
       <div class="field"><span><b>Show English meaning</b></span>
         <button class="switch" id="mn" role="switch" aria-checked="${S.settings.meaning}" aria-label="Show English meaning"></button></div>
+      <div class="field"><span><b>Stroke order</b><br><span class="sub">Off: reading only. On: in each lesson, your child watches and then writes every new character, stroke by stroke</span></span>
+        <button class="switch" id="wrS" role="switch" aria-checked="${S.settings.strokes}" aria-label="Stroke order"></button></div>
       <div class="field"><span><b>Voice speed</b></span>
         <select id="rate"><option value="0.65" ${S.settings.rate < 0.7 ? 'selected' : ''}>Slow</option><option value="0.8" ${S.settings.rate >= 0.7 && S.settings.rate < 0.9 ? 'selected' : ''}>Normal</option><option value="1" ${S.settings.rate >= 0.9 ? 'selected' : ''}>Natural</option></select></div>
       <div class="field"><span><b>Reset progress</b><br><span class="sub">Clears stars, streak and report</span></span><button class="pill" id="reset">Reset</button></div>
@@ -1323,6 +1372,7 @@ function settings() {
   $('#rev').onchange = e => { S.settings.review = +e.target.value; save(); };
   $('#rate').onchange = e => { S.settings.rate = +e.target.value; save(); speak('你好'); };
   $('#py').onclick = e => { S.settings.pinyin = !S.settings.pinyin; save(); setPy(); e.currentTarget.setAttribute('aria-checked', S.settings.pinyin); };
+  $('#wrS').onclick = e => { S.settings.strokes = !S.settings.strokes; save(); e.currentTarget.setAttribute('aria-checked', S.settings.strokes); };
   $('#mn').onclick = e => { S.settings.meaning = !S.settings.meaning; save(); e.currentTarget.setAttribute('aria-checked', S.settings.meaning); };
   $('#reset').onclick = e => {
     if (e.currentTarget.dataset.sure) { S = blank(); save(); renderStats(); setPy(); toast('Progress cleared'); family('settings'); }
