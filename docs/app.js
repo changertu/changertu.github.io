@@ -459,18 +459,32 @@ function micCheck({ first = false, into = null } = {}) {
   if (!into) {
     q('#mDone').onclick = close;
   }
-  // microphone permission + which device is used (browsers only tell the device name once the mic is allowed)
-  let perm = '';
+  // step 1 gets the microphone permission: ask as soon as the check opens (that is what step 1 is for);
+  // a button stays as a fallback for browsers that only ask after a tap
+  let perm = '', asking = false;
   const showMic = () => {
-    const txt = { granted: 'Allowed', prompt: 'Not asked yet. The browser will ask when you record.', denied: 'Blocked. Allow it for this site in the browser settings (the lock icon next to the address).' };
-    q('#mPerm').textContent = txt[perm] || 'You will be asked when you record.';
-    q('#mPerm').className = perm === 'granted' ? 'mstat ok' : perm === 'denied' ? 'mstat bad' : '';
-    q('#mStep1').classList.toggle('bad', perm === 'denied');
+    const txt = { granted: 'Allowed', asking: 'Asking for permission… tap “Allow” in the browser’s message.', denied: 'Blocked. Allow it for this site in the browser settings (the lock icon next to the address), then reopen this check.', none: 'No microphone found on this device.' };
+    q('#mPerm').innerHTML = txt[asking ? 'asking' : perm] ? esc(txt[asking ? 'asking' : perm]) : 'Not allowed yet <button class="pill" id="mAsk">Allow microphone</button>';
+    q('#mPerm').className = perm === 'granted' ? 'mstat ok' : perm === 'denied' || perm === 'none' ? 'mstat bad' : '';
+    q('#mStep1').classList.toggle('bad', perm === 'denied' || perm === 'none');
+    const btn = q('#mAsk'); if (btn) btn.onclick = askMic;
+    if (typeof step1 === 'function') step1();
   };
-  navigator.permissions?.query({ name: 'microphone' }).then(p => { perm = p.state; p.onchange = () => { perm = p.state; showMic(); }; showMic(); }).catch(() => showMic())
-    ?? showMic();
+  const askMic = async () => {
+    if (asking || perm === 'granted') return;
+    asking = true; showMic();
+    try { (await navigator.mediaDevices.getUserMedia({ audio: true })).getTracks().forEach(t => t.stop()); perm = 'granted'; }
+    catch (e) {
+      perm = e.name === 'NotAllowedError' || e.name === 'SecurityError' ? 'denied' : e.name === 'NotFoundError' ? 'none' : 'prompt';
+      // the message was only closed, not answered: still "prompt", so offer the button again
+      if (perm === 'denied') perm = await navigator.permissions?.query({ name: 'microphone' }).then(p => p.state === 'prompt' ? 'prompt' : 'denied').catch(() => 'denied') ?? 'denied';
+    }
+    asking = false; showMic();
+  };
+  const fromQuery = st => { perm = st; showMic(); if (st !== 'granted' && st !== 'denied') askMic(); };
+  (navigator.permissions?.query({ name: 'microphone' }).then(p => { p.onchange = () => { perm = p.state; showMic(); }; fromQuery(p.state); }).catch(() => fromQuery(''))) ?? fromQuery('');
   const activated = () => { ready = true; q('#mModel').textContent = `Speech model activated (${ASR_ENGINE === 'device' ? 'Device' : 'App'})`; q('#mStep1 .progress').hidden = true; step1(); };
-  const step1 = () => { q('#mStep1').classList.toggle('ok', ready && perm !== 'denied'); };
+  function step1() { q('#mStep1').classList.toggle('ok', ready && perm === 'granted'); }
   const model = () => asrInit(v => { q('#mStep1 .progress i').style.width = (v * 100).toFixed(0) + '%'; q('#mModel').textContent = `Downloading… ${(v * MODEL_MB).toFixed(1)} of ${MODEL_MB} MB (first time only)`; })
     .then(activated)
     .catch(e => { q('#mStep1').classList.add('bad'); q('#mModel').innerHTML = `Could not load: ${esc(e.message)} <button class="pill" id="mRetry">Try again</button>`; q('#mRetry').onclick = () => { q('#mStep1').classList.remove('bad'); model(); }; });
@@ -494,7 +508,7 @@ function micCheck({ first = false, into = null } = {}) {
       showMic(); step1();
       return;
     } finally { mic.classList.remove('rec'); mic.innerHTML = `<span class="lvl"></span>${ICON.mic}`; }
-    if (perm !== 'granted') { perm = 'granted'; showMic(); step1(); }   // a take worked, so the mic is allowed (and the name is known now)
+    if (perm !== 'granted') { perm = 'granted'; showMic(); }   // a take worked, so the mic is allowed
     q('#mMe').disabled = false;
     out.textContent = 'Checking…';
     const r = await recognize(take.samples, take.sampleRate).catch(() => ({ text: '' }));
