@@ -442,10 +442,7 @@ function micCheck({ first = false, into = null } = {}) {
     <div class="mstep" id="mStep1"><span class="mnum">1</span><div><b>Microphone &amp; speech checker</b>
       <dl class="minfo">
         <dt>Microphone</dt><dd id="mPerm">Checking…</dd>
-        <dt>Device</dt><dd id="mDev">—</dd>
-        <dt>Speech checker</dt><dd><span id="mModel">Downloading… (first time only)</span><div class="progress"><i></i></div></dd>
-        <dt>Model</dt><dd>Chinese speech model · ${ASR_ENGINE === 'device' ? 'Device default' : 'App default'}</dd>
-        <dt>Privacy</dt><dd>Runs on this device. Your voice is never uploaded.</dd>
+        <dt>Speech model</dt><dd><span id="mModel">Downloading… (first time only)</span><div class="progress"><i></i></div></dd>
       </dl></div></div>
     <div class="mstep" id="mStep2"><span class="mnum">2</span><div><b>Listen</b>
       <div class="mhear"><button class="round listen" id="mHear" aria-label="Hear it">${ICON.speaker}</button>
@@ -464,24 +461,20 @@ function micCheck({ first = false, into = null } = {}) {
   }
   // microphone permission + which device is used (browsers only tell the device name once the mic is allowed)
   let perm = '';
-  const showMic = async () => {
+  const showMic = () => {
     const txt = { granted: 'Allowed', prompt: 'Not asked yet. The browser will ask when you record.', denied: 'Blocked. Allow it for this site in the browser settings (the lock icon next to the address).' };
     q('#mPerm').textContent = txt[perm] || 'You will be asked when you record.';
     q('#mPerm').className = perm === 'granted' ? 'mstat ok' : perm === 'denied' ? 'mstat bad' : '';
     q('#mStep1').classList.toggle('bad', perm === 'denied');
-    try {
-      const ins = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput');
-      const d = ins.find(d => d.deviceId === 'default') || ins[0];
-      q('#mDev').textContent = !ins.length ? 'No microphone found' : d.label ? d.label.replace(/^Default - /, '') : `${ins.length} found (name shows after the microphone is allowed)`;
-    } catch (e) { q('#mDev').textContent = 'Unknown'; }
   };
   navigator.permissions?.query({ name: 'microphone' }).then(p => { perm = p.state; p.onchange = () => { perm = p.state; showMic(); }; showMic(); }).catch(() => showMic())
     ?? showMic();
+  const activated = () => { ready = true; q('#mModel').textContent = `Speech model activated (${ASR_ENGINE === 'device' ? 'Device' : 'App'})`; q('#mStep1 .progress').hidden = true; step1(); };
   const step1 = () => { q('#mStep1').classList.toggle('ok', ready && perm !== 'denied'); };
   const model = () => asrInit(v => { q('#mStep1 .progress i').style.width = (v * 100).toFixed(0) + '%'; q('#mModel').textContent = `Downloading… ${(v * MODEL_MB).toFixed(1)} of ${MODEL_MB} MB (first time only)`; })
-    .then(() => { ready = true; q('#mModel').textContent = 'Ready'; q('#mStep1 .progress i').style.width = '100%'; step1(); })
+    .then(activated)
     .catch(e => { q('#mStep1').classList.add('bad'); q('#mModel').innerHTML = `Could not load: ${esc(e.message)} <button class="pill" id="mRetry">Try again</button>`; q('#mRetry').onclick = () => { q('#mStep1').classList.remove('bad'); model(); }; });
-  if (ready) { q('#mModel').textContent = 'Ready'; q('#mStep1 .progress i').style.width = '100%'; step1(); } else model();
+  if (ready) activated(); else model();
   q('#mMe').onclick = () => take && playTake(take);
   const sayIt = () => speak(AUDIO[MIC_KEY] ? MIC_KEY : MIC_SAY);       // children may not read it yet: they hear it and say it back
   q('#mHear').onclick = () => { sayIt().then(() => { heard = true; q('#mStep2').classList.add('ok'); nudge(mic); }); };
