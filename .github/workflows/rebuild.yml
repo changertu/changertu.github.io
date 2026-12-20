@@ -1,6 +1,6 @@
 name: Rebuild course after edit
 
-# Started by the lesson editor (admin mode) after it saves course/L1_lessons.json.
+# Started by Publish in the Course plan workbench after it saves course/plan.json.
 # Runs the same checks as before, rebuilds docs/data/course.json, makes recordings only for
 # new/changed sentences, and writes docs/data/rebuild-status.json for the editor to read.
 on:

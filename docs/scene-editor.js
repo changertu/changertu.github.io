@@ -1,9 +1,9 @@
-// Scene editor (admin mode): compose a lesson picture from the scene kit, drag things on the preview, save to the repo.
+// Scene editor (Course plan workbench): compose a lesson picture from the scene kit, drag things on the preview; save hands the picture back to the plan.
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const GROUND = 440;
 const LABEL = { mia: 'Mia', leo: 'Leo', mom: 'Mom', dad: 'Dad' };
 
-export function openSceneEditor({ view, lesson, renderScene, KIT, style, save, toast, back }) {
+export function openSceneEditor({ view, lesson, renderScene, KIT, style, save, toast, back, savedText }) {
   const saved = JSON.stringify(lesson.scene || { bg: 'park', people: [], props: [], front: [] });
   let sc = JSON.parse(saved);
   sc.people ||= []; sc.props ||= []; sc.front ||= [];
@@ -86,7 +86,7 @@ export function openSceneEditor({ view, lesson, renderScene, KIT, style, save, t
       const clean = { bg: sc.bg, alt: sc.alt || lesson.en, props: sc.props, people: sc.people, front: sc.front };
       if (!clean.props.length) delete clean.props;
       if (!clean.front.length) delete clean.front;
-      try { await save(clean); view.querySelector('#edStatus').textContent = 'Saved. Everyone sees the new picture after the site updates (about 1 minute).'; toast('Picture saved'); }
+      try { await save(clean); view.querySelector('#edStatus').textContent = savedText || 'Saved.'; toast('Picture saved'); }
       catch (err) { view.querySelector('#edStatus').textContent = 'Saving failed: ' + err.message; }
       b.disabled = false;
     };

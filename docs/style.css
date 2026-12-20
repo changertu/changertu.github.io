@@ -1143,3 +1143,38 @@ main:has(.rec-dock){padding-bottom:184px}
 .pr-review h2 .zh{font-size:inherit;margin-left:6px}
 .pr-rvtext .zh{font-size:20px;display:block}.pr-review p .zh{font-size:17px;display:inline}
 .pr-cl .zh{font-size:16px}.pr-cl li>div:first-child{line-height:1.35}
+/* ===== Course plan workbench (plan-review.js): lessons | content | status and actions ===== */
+main:has(.wb){max-width:1560px}
+.wb-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:12px;margin-bottom:10px}.wb-head h1{margin:0}
+.wb-save{font-size:13px;color:var(--sub)}.wb-save.err{color:var(--miss);font-weight:700}.wb-save .link{font-size:13px}
+.wb-jobhead{font-size:13px;font-weight:700;color:var(--blue)}
+.wb-grid{display:grid;grid-template-columns:260px minmax(0,1fr) 340px;gap:14px;align-items:start}
+.wb.rail-closed .wb-grid{grid-template-columns:96px minmax(0,1fr) 340px}.wb.rail-closed .wb-railbody{display:none}
+.wb-rail,.wb-ops{position:sticky;top:70px;max-height:calc(100dvh - 84px);overflow:auto;scrollbar-width:none}
+.wb-rail::-webkit-scrollbar,.wb-ops::-webkit-scrollbar{display:none}
+.wb-rail input[type=search]{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font:inherit;margin:6px 0}
+.wb-levels{display:flex;flex-wrap:wrap;gap:4px}.wb-levels button{padding:3px 9px;border-radius:8px;background:var(--paper);font-size:13px;font-weight:700}
+.wb-levels button.on{background:var(--red);color:#fff}
+.wb-stats{font-size:12px;margin:6px 0}
+.wb-todo{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;font-size:13px;margin-bottom:6px}
+.wb-unit{font-size:12px;color:var(--sub);margin:8px 0 2px;font-weight:700}
+.wb-list{display:grid;gap:2px}
+.wb-row{display:grid;grid-template-columns:38px minmax(0,1fr) auto auto;gap:6px;align-items:center;text-align:left;padding:5px 8px;border-radius:8px;background:var(--paper);font-size:13px}
+.wb-row .zh{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}.wb-row.on{outline:2px solid var(--red)}
+.pill.sm{padding:3px 10px;font-size:13px}
+.wb-main{min-width:0}.wb-main h3{font-size:16px;margin:0}
+.wb-sec{display:flex;align-items:center;gap:8px;justify-content:space-between;margin:16px 0 6px}
+.wb-lbtn{display:flex;gap:4px;align-items:center}.wb-fix svg{width:16px;height:16px;fill:currentColor}
+.wb-ops{display:grid;gap:10px}.wb-card{padding:12px 14px}.wb-card h3{margin:0 0 6px;font-size:17px}.wb-card h4{margin:10px 0 4px;font-size:14px}
+.wb-card summary{font-weight:700;cursor:pointer}
+.wb-steps{display:flex;gap:4px;list-style:none;padding:0;margin:0 0 8px;flex-wrap:wrap}
+.wb-steps li{font-size:.78rem;padding:3px 10px;border-radius:12px;background:#f1f1f1;color:#888}
+.wb-steps li.done{background:#e3f5e6;color:#1f7a35}.wb-steps li.now{background:#2a5bb8;color:#fff}
+.btn.wide{width:100%}.wb-card .link{font-size:13px;margin-top:6px}
+.wb-job{font-weight:700;color:var(--blue)}.wb-small{font-size:12px}
+.wb-recs{display:flex;flex-wrap:wrap;gap:6px}.wb-recs>*{font-size:18px;padding:2px 8px;border-radius:8px;background:#f6f6f6;text-decoration:none;color:inherit}
+.wb-recs .ok{color:var(--good)}.wb-recs a{color:var(--miss)}
+.wb-publist{list-style:none;padding:0;display:grid;gap:4px}.wb-publist .bad-t{color:var(--miss);font-size:13px}.wb-publist .warn-t{color:#b45309;font-size:13px}.wb-publist .ok-t{color:var(--good)}
+.wb-ops .pr-cl li{grid-template-columns:1fr}.wb-ops .pr-clb{justify-content:flex-start}
+@media (max-width:1100px){ .wb-grid,.wb.rail-closed .wb-grid{grid-template-columns:minmax(0,1fr) 320px} .wb-rail{grid-column:1/-1;position:static;max-height:none} .wb-rail .wb-list{max-height:40dvh;overflow:auto;scrollbar-width:none} }
+@media (max-width:760px){ .wb-grid,.wb.rail-closed .wb-grid{grid-template-columns:minmax(0,1fr)} .wb-ops{position:static;max-height:none} }

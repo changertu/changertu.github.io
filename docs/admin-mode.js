@@ -1,7 +1,6 @@
 // Admin mode: sign in with a GitHub fine-grained token (this repo only; Contents + Actions read/write).
 // The token stays in this browser's localStorage and is only ever sent to api.github.com.
-// Adds: a "fix sound" button on every clip (new takes via the "Fix one clip" job, or record your own),
-// and per-lesson "Regenerate audio" (the "Generate voice clips" job).
+// Used by the Course plan workbench: load and save the plan, publish (rebuild), fix one clip, record characters.
 const TOKEN_KEY = 'shadowchinese.admin.token';
 const OWNER = location.hostname.endsWith('.github.io') ? location.hostname.split('.')[0] : 'dogdad317';
 const REPO = location.hostname.endsWith('.github.io') ? (location.pathname.split('/')[1] || 'shadowchinese') : 'shadowchinese';
@@ -19,7 +18,7 @@ export function init(helpers) { app = helpers; }
 async function gh(path, opts = {}) {
   const res = await fetch(path.startsWith('http') ? path : API + path, {
     ...opts,
-    headers: { Accept: 'application/vnd.github+json', Authorization: `Bearer ${opts.token || token}`, 'X-GitHub-Api-Version': '2022-11-28', ...(opts.body ? { 'Content-Type': 'application/json' } : {}) },
+    headers: { Accept: opts.accept || 'application/vnd.github+json', Authorization: `Bearer ${opts.token || token}`, 'X-GitHub-Api-Version': '2022-11-28', ...(opts.body ? { 'Content-Type': 'application/json' } : {}) },
   });
   if (res.status === 204) return null;
   const data = await res.json().catch(() => ({}));
@@ -108,25 +107,29 @@ export function signInHtml() {
     <p class="note" style="text-align:left">The token is kept only in this browser on this device and is sent only to GitHub.</p>
   </section>`;
 }
-/* ---------- lesson pictures ---------- */
-// The scene lives in two files: course/L1_lessons.json (source) and docs/data/course.json (what the app loads).
-export async function saveScene(lessonId, scene) {
-  const edit = async (path, indent) => {
-    const f = await getFile(path); if (!f) throw new Error(path + ' not found');
-    const data = JSON.parse(new TextDecoder().decode(f.bytes));
-    const L = data.lessons.find(x => x.id === lessonId); if (!L) throw new Error('Lesson ' + lessonId + ' not found');
-    L.scene = scene;
-    await putFile(path, new TextEncoder().encode(JSON.stringify(data, null, indent) + (indent ? '\n' : '')), `Picture for lesson ${lessonId}`);
-  };
-  await edit('course/L1_lessons.json', 2);
-  await edit('docs/data/course.json', 0);
-}
-
 /* ---------- course plan (admin Course plan page) ---------- */
-export async function savePlan(plan, message) {
-  const enc = o => new TextEncoder().encode(o);
-  return commitFiles([{ path: 'course/plan.json', bytes: enc(JSON.stringify(plan, null, 1)) },
-                      { path: 'docs/data/plan.json', bytes: enc(JSON.stringify(plan)) }], message);
+// The plan is read straight from the repository (not the site copy, which lags a minute behind a save), with the
+// fingerprint (blob sha) of course/plan.json. Saving checks that nobody changed the file since: a stale page never
+// overwrites newer work.
+const PLAN_PATH = 'course/plan.json';
+export async function loadPlan() {
+  const meta = await gh(`/contents/${PLAN_PATH}?ref=main`, { accept: 'application/vnd.github.object' });
+  const plan = await gh(`/contents/${PLAN_PATH}?ref=main`, { accept: 'application/vnd.github.raw' });
+  return { plan, sha: meta.sha };
+}
+async function blobSha(bytes) {                         // git's blob id of these bytes, the same as GitHub reports
+  const head = new TextEncoder().encode(`blob ${bytes.length}\0`), all = new Uint8Array(head.length + bytes.length);
+  all.set(head); all.set(bytes, head.length);
+  return [...new Uint8Array(await crypto.subtle.digest('SHA-1', all))].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+export async function savePlan(plan, message, baseSha) {
+  if (baseSha) {
+    const meta = await gh(`/contents/${PLAN_PATH}?ref=main`, { accept: 'application/vnd.github.object' });
+    if (meta.sha !== baseSha) { const e = new Error('The course plan was changed somewhere else. Reload this page to get the newest version; your unsaved edits stay in this browser only until then.'); e.code = 'stale'; throw e; }
+  }
+  const enc = o => new TextEncoder().encode(o), bytes = enc(JSON.stringify(plan, null, 1));
+  await commitFiles([{ path: PLAN_PATH, bytes }, { path: 'docs/data/plan.json', bytes: enc(JSON.stringify(plan)) }], message);
+  return blobSha(bytes);
 }
 
 /* ---------- badges ---------- */
@@ -136,18 +139,6 @@ export async function saveBadges(data, uploads) {
   await putFile('docs/data/badges.json', new TextEncoder().encode(JSON.stringify(data, null, 1) + '\n'), 'Badges updated in the app');
 }
 
-/* ---------- lesson text (lesson editor) ---------- */
-export async function saveLessonAndRebuild(lesson) {
-  const path = 'course/L1_lessons.json';
-  const f = await getFile(path); if (!f) throw new Error(path + ' not found');
-  const data = JSON.parse(new TextDecoder().decode(f.bytes));
-  const i = data.lessons.findIndex(x => x.id === lesson.id); if (i < 0) throw new Error('Lesson not found');
-  data.lessons[i] = lesson;
-  await putFile(path, new TextEncoder().encode(JSON.stringify(data, null, 2) + '\n'), `Lesson ${lesson.id} edited in the app`);
-  const nonce = Math.random().toString(36).slice(2, 10);
-  await dispatch('rebuild.yml', { nonce });
-  return nonce;
-}
 // rebuild the app from the saved course (Course plan → Publish): returns the request id for waitRebuild
 export async function rebuild() {
   const nonce = 'pub-' + Math.random().toString(36).slice(2, 10);

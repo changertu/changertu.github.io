@@ -95,9 +95,6 @@ const AVATAR = {
     <path d="M15 64c2-8 8.5-11 17-11s15 3 17 11z" fill="#4a4a68"/></svg>`,
 };
 const speakerByName = Object.fromEntries(Object.entries(C.speakers).map(([k, v]) => [v.name, k]));
-const WRENCH = '<svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8V21h3.2l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>';
-const fixBtn = (key, text, role = 'narrator') => ADM.isAdmin()
-  ? `<span class="fix" role="button" tabindex="0" data-fix="${esc(key)}" data-text="${esc(text)}" data-role="${esc(role)}" aria-label="Fix this sound">${WRENCH}</span>` : '';
 const who = (k, cls = '') => `<span class="who ${cls}">${AVATAR[k] || ''}<small>${esc(C.speakers[k]?.name || k)}</small></span>`;
 
 /* ---------- sound: speech (placeholder until real recordings) + effects ---------- */
@@ -353,11 +350,9 @@ const totalStars = () => Object.values(S.done).reduce((a, d) => a + (d.stars || 
 function renderStats() {
   $('#stats').innerHTML = (ADM.isAdmin() ? `<span class="admin-menu"><button class="admin-badge" id="admMenu" aria-expanded="false" aria-haspopup="true">Admin ▾</button>
     <span class="admin-drop" id="admDrop" hidden role="menu">
+      <a role="menuitem" href="#plan" id="admPlan">Course plan</a>
       <a role="menuitem" href="admin/">Choose Voices</a>
-      <a role="menuitem" href="#plan">Course plan</a>
-      <a role="menuitem" href="#record">Record characters</a>
       <a role="menuitem" href="#badges-admin">Manage badges</a>
-      <a role="menuitem" href="${ADM.repoUrl}/actions" target="_blank" rel="noopener">Jobs on GitHub</a>
       <button role="menuitem" id="admOut">Sign out on this device</button></span></span>` : '') + wornBadge() + `<a class="stat" href="#progress" title="Day streak">${ICON.flame}${S.streak.n}</a><a class="stat" id="gemStat" href="#progress" title="Stars">${ICON.gem}<b id="gemNum">${S.gems.balance}</b></a>`;
 }
 document.addEventListener('click', e => {           // admin menu in the header
@@ -365,6 +360,8 @@ document.addEventListener('click', e => {           // admin menu in the header
   if (!btn) return;
   if (e.target.closest('#admOut')) { ADM.signOut(); renderStats(); toast('Signed out'); route(); return; }
   const open = e.target.closest('#admMenu') ? drop.hidden : false;
+  if (open) { const m = location.hash.match(/lesson-([0-9]+-[0-9]+)/);
+    const a = $('#admPlan'); a.href = m ? '#plan/' + m[1] : '#plan'; a.textContent = m ? `Course plan: lesson ${m[1]}` : 'Course plan'; }
   drop.hidden = !open; btn.setAttribute('aria-expanded', open);
 });
 /* ---------- show, don't tell: nudge the next thing to tap; a locked button shakes and says why only when tried ---------- */
@@ -677,9 +674,6 @@ function charQuestion(host, c, dir, pool, { star = true } = {}) {
 }
 
 /* ---------- home ---------- */
-const adminLessonTools = L => ADM.isAdmin() ? `<div class="admin-tools"><span class="badge">Admin</span>
-  <button class="mini-btn" data-go="#edit-${esc(L.id)}">Edit lesson</button>
-  <button class="mini-btn" data-go="#scene-${esc(L.id)}">Edit picture</button></div>` : '';
 function todaySegs() {
   const d = dayRec(), goal = S.settings.goal, segs = [];
   if (S.settings.review > 0 && (needReview() || S.reviewDay === today())) segs.push(needReview() ? '' : 'done');
@@ -706,7 +700,6 @@ function home() {
         <p class="en-title">${esc(next.en)}</p>
         ${prev ? `<p class="prev">${starRow(prev.stars)}</p>` : ''}
         <button class="btn wide big ${needReview() ? 'review' : ''}" id="heroGo" data-go="${to}">${label}</button>
-        ${adminLessonTools(next)}
       </div>
     </article>`;
   $('#micBar')?.addEventListener('click', () => micCheck());
@@ -795,7 +788,7 @@ function lessonsPage() {
       <div class="chips" aria-hidden="true">${u.chars.map(c => `<span class="${lit.has(c) ? 'lit' : ''}">${esc(c)}</span>`).join('')}</div>
       ${ls.length ? ls.map(L => `<button class="lesson ${L === next ? 'is-next' : ''}" data-go="#lesson-${L.id}">
           ${tzg(L.title[0])}<span class="t"><b>${esc(L.title)}</b><small>${esc(L.id)} · ${esc(L.en)}</small></span>${starRow(S.done[L.id]?.stars || 0)}
-        </button>${adminLessonTools(L)}`).join('') : `<p class="sub soon-line">${ICON.lock}</p>`}
+        </button>`).join('') : `<p class="sub soon-line">${ICON.lock}</p>`}
     </section>`;
   }).join('');
 }
@@ -885,7 +878,7 @@ function lesson(id, stepArg, subArg) {
     const show = p => {
       const [c, w, h] = groups[p.gi][p.ci], idx = idxOf(p);
       frame(`<div class="mc-big">${tzg(c, 'xl')}<small>${esc(charPy[c] || '')}</small></div>
-        <p class="mc-cue"><span class="zh">${esc(w || h)}</span>${fixBtn(h, h)}</p>`,
+        <p class="mc-cue"><span class="zh">${esc(w || h)}</span></p>`,
         '', false, idx, recDock({ next: skipRec() || m.pos < m.maxP }));
       const card = $('#mc');
       $('#say').onclick = () => speak(h);
@@ -1013,7 +1006,7 @@ function lesson(id, stepArg, subArg) {
 
   function lineHtml(ln, i) {
     return `<div class="line" data-i="${i}" role="button" tabindex="0">${who(ln.s)}
-      <span class="zh">${zhHtml(ln.tokens)}</span>${fixBtn(`${ln.s}|${ln.zh}`, ln.zh, ln.s)}
+      <span class="zh">${zhHtml(ln.tokens)}</span>
       ${S.settings.meaning ? `<span class="en">${esc(ln.en)}</span>` : ''}</div>`;
   }
 
@@ -1074,7 +1067,7 @@ function lesson(id, stepArg, subArg) {
     const dots = L.lines.map((_, k) => `<i class="${k < i ? 'done' : k === i ? 'now' : ''}"></i>`).join('');
     view.innerHTML = head('Shadow it') +
       `<section class="card shadow-card solo">
-        <div class="sc-l"><div class="lineno">${who(ln.s, 'inline')}<span class="ldots" aria-label="Line ${i + 1} of ${L.lines.length}">${dots}</span>${fixBtn(`${ln.s}|${ln.zh}`, ln.zh, ln.s)}</div>
+        <div class="sc-l"><div class="lineno">${who(ln.s, 'inline')}<span class="ldots" aria-label="Line ${i + 1} of ${L.lines.length}">${dots}</span></div>
         <div id="txt">${zhHtml(ln.tokens, b?.marks)}</div>
         ${S.settings.meaning ? `<div class="en">${esc(ln.en)}</div>` : ''}
         <div class="score" id="sc">${b && !b.skipped ? starRow(b.stars) : ''}</div>
@@ -1349,7 +1342,7 @@ function review(then, subArg) {
 function chars() {
   const lit = new Set(S.learned);
   view.innerHTML = `<h1>All characters <small class="count">${lit.size}/${C.chars.length}</small></h1>
-    ${C.units.map(u => `<h2>Unit ${u.n}</h2><div class="book">${u.chars.map(c => `<button class="${lit.has(c) ? '' : 'off'}" data-c="${esc(c)}" aria-label="${esc(c)}">${tzg(c)}<small class="py">${esc(charPy[c] || '')}</small>${fixBtn(c, c)}</button>`).join('')}</div>`).join('')}`;
+    ${C.units.map(u => `<h2>Unit ${u.n}</h2><div class="book">${u.chars.map(c => `<button class="${lit.has(c) ? '' : 'off'}" data-c="${esc(c)}" aria-label="${esc(c)}">${tzg(c)}<small class="py">${esc(charPy[c] || '')}</small></button>`).join('')}</div>`).join('')}`;
   view.querySelectorAll('.book button').forEach(b => b.onclick = () => { speak(cueFor(b.dataset.c)); b.classList.remove('say'); void b.offsetWidth; b.classList.add('say'); });
 }
 
@@ -1589,20 +1582,16 @@ const ADMIN_APP = {
   },
   // ASR check for a recording of one character: does what was heard contain c (or a homophone)?
   checkChar: async (samples, sampleRate, c) => { await asrInit(); const r = await recognize(samples, sampleRate); return { text: r.text, ok: saidChar(c, r.text) }; },
-  charPy: c => charPy[c] || '', units: () => C.units, course: () => C, sceneSvg, speakText: t => speak(t), who: (k, cls) => who(k, cls),
+  charPy: c => charPy[c] || '', units: () => C.units, course: () => C, sceneSvg, editScene: (lesson, save, back) => sceneEditor(lesson, save, back), speakText: t => speak(t), who: (k, cls) => who(k, cls),
   voiceOf: role => (C.voices || {})[role] ?? '',
   setOverride: (k, v, bytes) => { OVR[k] = v; LOCAL[k] = URL.createObjectURL(new Blob([bytes], { type: 'audio/mpeg' })); },
   record: opts => record(opts), isRecording: () => !!recording, stopRecording: () => recording && recording.stop(),
 };
 ADM.init(ADMIN_APP);
-async function lessonEditor(id) {
-  const { openLessonEditor } = await import('./lesson-editor.js' + new URL(import.meta.url).search);
-  openLessonEditor({ view, C, lessonId: id, overrides: OVR, adm: ADM, toast, back: () => history.back() });
-}
-async function sceneEditor(L) {
+// picture editor for a lesson of the course plan (opened from the Course plan workbench)
+async function sceneEditor(lesson, save, back) {
   const { openSceneEditor } = await import('./scene-editor.js' + new URL(import.meta.url).search);
-  openSceneEditor({ view, lesson: L, renderScene, KIT, style: C.artStyle || 'flat', toast, back: () => history.back(),
-    save: async sc => { await ADM.saveScene(L.id, sc); L.scene = sc; } });
+  openSceneEditor({ view, lesson, renderScene, KIT, style: C.artStyle || 'flat', toast, back, save, savedText: 'Saved as a draft in the course plan. Children see it when the lesson is published.' });
 }
 function adminPage() {
   if (ADM.isAdmin()) return go('#home');
@@ -1639,15 +1628,10 @@ function route() {
   else if (h === 'badges-admin' && ADM.isAdmin()) badgesAdmin();
   else if (h.startsWith('plan') && ADM.isAdmin()) import('./plan-review.js' + new URL(import.meta.url).search).then(m => m.planPage(view, ADMIN_APP, decodeURIComponent(h.split('/')[1] || ''), ADM));
   else if (h.startsWith('record') && ADM.isAdmin()) import('./recorder.js' + new URL(import.meta.url).search).then(m => m.recordPage(view, ADMIN_APP, ADM, decodeURIComponent(h.split('/')[1] || '')));
-  else if (h.startsWith('edit-') && ADM.isAdmin() && lessonById[h.slice(5)]) lessonEditor(h.slice(5));
-  else if (h.startsWith('scene-') && ADM.isAdmin() && lessonById[h.slice(6)]) sceneEditor(lessonById[h.slice(6)]);
   else home();
   window.scrollTo(0, 0);
 }
-document.addEventListener('click', e => {           // admin actions: capture phase, so the card/line underneath does not also react
-  const f = e.target.closest('[data-fix]');
-  if (f) { e.stopPropagation(); e.preventDefault(); stopSound(); ADM.openFix({ key: f.dataset.fix, text: f.dataset.text, role: f.dataset.role }); return; }
-}, true);
+
 document.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) go(g.dataset.go); });
 // Back = one step back (the browser's own history: lesson steps are entries). The logo goes home.
 let navN = 0;
