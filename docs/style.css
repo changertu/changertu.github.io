@@ -1054,7 +1054,11 @@ main:has(.rec-dock){padding-bottom:184px}
   main:has(.rec-dock){padding-bottom:136px}
 }
 @media (orientation:landscape) and (min-width:640px){
-  .rd-in{max-width:1120px;grid-template-columns:1fr 1fr;column-gap:20px;grid-template-areas:". pg" ". row"}
+  /* the right half, below the step title (top set by placeDock in app.js): the row centred both ways */
+  .rec-dock{background:none}
+  .rd-in{max-width:1120px;height:100%;box-sizing:border-box;grid-template-columns:1fr 1fr;column-gap:20px;
+    grid-template-areas:". pg" ". row";align-content:center}
+  main:has(.rec-dock) .shadow-card.solo{width:calc(50% - 10px)}   /* look left, tap right */
   .rd-next{position:absolute;right:16px;bottom:12px}
   .rd-next[hidden]{display:none}
   main:has(.rec-dock){padding-bottom:16px}   /* the dock is in the right half; content there stays short */

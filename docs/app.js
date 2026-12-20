@@ -552,6 +552,14 @@ const recDock = ({ hear = true, hearWhy = '', next = false, nextLabel = 'Next', 
   <div class="rd-row">${hear ? `<button class="round listen ${hearWhy ? 'locked' : ''}" id="say" ${hearWhy ? `aria-disabled="true" data-why="${esc(hearWhy)}"` : ''} aria-label="Hear the tutor again">${ICON.speaker}<small>Tutor</small></button>`
     : '<span class="round" aria-hidden="true"></span>'}${micHtml()}<button class="round mine" id="me" disabled aria-label="Hear my voice">${ICON.replay}<small>Me</small></button></div>
   <button class="rd-next" id="nx" aria-label="${esc(nextAria)}" ${next ? '' : 'hidden'}>${esc(nextLabel)}${ICON.chev}</button></div></div>`;
+// Landscape: the dock fills the right half below the step title, its row centred both ways (Next stays bottom-right).
+const wideLand = matchMedia('(orientation:landscape) and (min-width:640px)');
+const placeDock = () => {
+  const d = view.querySelector('.rec-dock'); if (!d) return;
+  d.style.top = wideLand.matches ? Math.round((view.querySelector('.stephead') || view).getBoundingClientRect()[view.querySelector('.stephead') ? 'bottom' : 'top']) + 'px' : '';
+};
+new MutationObserver(placeDock).observe(view, { childList: true });
+addEventListener('resize', placeDock);
 const showNext = () => { const n = $('#nx'); if (n?.hidden) { n.hidden = false; nudge(n); } };
 let myTake = null;                                                       // the last recording, for "Me"
 const keepTake = take => { myTake = take || null; const b = $('#me'); if (b && take) { b.disabled = false; b.onclick = () => playTake(myTake); } };
