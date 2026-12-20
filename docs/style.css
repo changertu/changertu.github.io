@@ -1107,3 +1107,18 @@ main:has(.rec-dock){padding-bottom:184px}
 .mc-list .meet.mini::-webkit-scrollbar{display:none}
 .mc-list .meet.mini.fl{--fl:44px}.mc-list .meet.mini.fr{--fr:44px}
 .mc-list .meet.mini button{flex:none}
+
+/* ---------- Find it / Character check (2026-12-20): smaller speaker, room for the pinyin that appears under the
+   right tile (bottom:-22px) after a wrong pick, all four tiles on one portrait screen ---------- */
+.round.huge svg{width:76px;height:76px;padding:19px}
+.meet-card.find{min-height:0;padding-top:10px;padding-bottom:12px}
+.quiz.tiles{row-gap:30px;column-gap:16px}
+.quiz.tiles:has(.py){padding-bottom:22px}
+@media (orientation:portrait){
+  /* page chrome + star/speaker card ≈ 300px; two rows + the 30px gap + room for the bottom pinyin */
+  :root{--tile:min(27vw,118px,calc((100dvh - 330px) / 2))}
+}
+@media (orientation:landscape) and (max-height:600px){
+  .round.huge svg{width:60px;height:60px;padding:15px}
+  .quiz.tiles{row-gap:26px}
+}
