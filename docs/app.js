@@ -407,7 +407,7 @@ const stepHead = (states, tag, title, sub) => todayBar() + `<div class="stephead
 /* ---------- microphone check (3 steps): 1 microphone + speech checker details, 2 listen to a short line, 3 say it back.
    Opens by itself the first time on a device, from the home bar until it has passed, from Settings,
    and when recording keeps going wrong. ---------- */
-const MIC_SAY = '这是中文', MIC_KEY = 'mia|这是中文。';        // Mia's voice (scripts/build_course.py adds this clip)
+const MIC_SAY = '中文', MIC_KEY = 'mia|中文';        // Mia's voice (scripts/build_course.py adds this clip)
 const MODEL_MB = 26.8, MODEL_CACHE = 'shadowchinese-model-v1';   // same numbers as asr-worker.js
 /* ---------- Meet the family (course/DESIGN.md 人物设定): before the very first lesson, and any time from All lessons.
    Each character introduces itself; the child listens (the lines are not for reading yet). ---------- */
@@ -443,7 +443,7 @@ function micCheck({ first = false } = {}) {
       </dl></div></div>
     <div class="mstep" id="mStep2"><span class="mnum">2</span><div><b>Listen</b>
       <div class="mhear"><button class="round listen" id="mHear" aria-label="Hear it">${ICON.speaker}</button>
-        <span><span class="zh msay">${MIC_SAY}</span><small>zhè shì Zhōngwén · “This is Chinese.”</small></span></div></div></div>
+        <span><span class="zh msay">${MIC_SAY}</span><small>Zhōngwén · “Chinese”</small></span></div></div></div>
     <div class="mstep" id="mStep3"><span class="mnum">3</span><div><b>Say what you just heard</b>
       <div class="mrow"><button class="mic" id="mMic" aria-label="Record"><span class="lvl"></span>${ICON.mic}</button>
         <div class="mres"><div class="mlevel"><i id="mLvl"></i></div><small id="mOut"></small></div>
@@ -501,7 +501,7 @@ function micCheck({ first = false } = {}) {
     out.textContent = 'Checking…';
     const r = await recognize(take.samples, take.sampleRate).catch(() => ({ text: '' }));
     const hit = [...new Set(MIC_SAY)].filter(c => r.text.includes(c)).length;
-    const good = take.peak >= 0.004 && hit >= 2;
+    const good = take.peak >= 0.004 && hit >= 1;
     q('#mStep3').classList.add(good ? 'ok' : 'bad');
     out.textContent = good ? `Heard: ${r.text}. Your microphone works!`
       : take.peak < 0.004 ? 'Very quiet. Move closer to the device, or check that the right microphone is chosen, then try again.'

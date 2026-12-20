@@ -8850,9 +8850,9 @@
 },
 {
 "role": "mia",
-"key": "mia|这是中文。",
-"text": "这是中文。",
-"file": "945949847dbb.mp3",
+"key": "mia|中文",
+"text": "中文",
+"file": "eacaad714643.mp3",
 "lessons": [
 "mic"
 ]
