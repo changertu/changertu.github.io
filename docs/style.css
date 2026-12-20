@@ -1017,3 +1017,7 @@ main:has(.pr){max-width:1280px}
 .mstep #mPerm.ok{color:var(--good);font-weight:700}.mstep #mPerm.bad{color:var(--miss);font-weight:700}
 @media (orientation:landscape) and (min-width:900px){ .mc-wrap .mcheck #mStep1{grid-row:span 2} }
 @media (orientation:landscape) and (max-height:600px){ .mc-wrap .mcheck #mStep1{grid-row:span 2} .minfo{font-size:12.5px;gap:1px 8px} }
+/* mic check inside the parents' Mic check tab: same steps, no pop-up */
+.mc-page{margin-top:10px}
+.minline{display:grid;gap:12px}
+@media (orientation:landscape) and (min-width:800px){ .minline{grid-template-columns:1fr 1fr;align-items:start} .minline #mStep1{grid-row:span 2} }

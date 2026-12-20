@@ -427,12 +427,13 @@ function people(then, only) {
   (async () => { const my = ++run; for (let i = 0; i < P.length && run === my && view.contains(cards[i]); i++) { await say(i); await new Promise(r => setTimeout(r, 350)); } })();
   $('#pplGo').onclick = () => { run++; stopSound(); if (only) { S.metP ||= {}; only.forEach(k => S.metP[k] = true); } else S.met = true; save(); then ? location.replace('#' + then) : go('#home'); };
 }
-function micCheck({ first = false } = {}) {
-  if ($('.mcheck')) return;
+// into: show the same three steps inside a page (the parents' Mic check tab) instead of a pop-up
+function micCheck({ first = false, into = null } = {}) {
+  if (!into && $('.mc-wrap')) return;
   if (recording) recording.stop(); stopSound();
-  const w = document.createElement('div'); w.className = 'sheet-wrap mc-wrap';
-  w.innerHTML = `<div class="sheet mcheck" role="dialog" aria-modal="true" aria-labelledby="mcT">
-    <h2 id="mcT">${first ? 'Let’s get ready' : 'Microphone check'}</h2>
+  const w = document.createElement('div'); w.className = into ? 'mc-page' : 'sheet-wrap mc-wrap';
+  w.innerHTML = `<div class="${into ? 'card mcheck minline' : 'sheet mcheck'}"${into ? '' : ' role="dialog" aria-modal="true" aria-labelledby="mcT"'}>
+    ${into ? '' : `<h2 id="mcT">${first ? 'Let’s get ready' : 'Microphone check'}</h2>`}
     <div class="mstep" id="mStep1"><span class="mnum">1</span><div><b>Microphone &amp; speech checker</b>
       <dl class="minfo">
         <dt>Microphone</dt><dd id="mPerm">Checking…</dd>
@@ -448,13 +449,15 @@ function micCheck({ first = false } = {}) {
       <div class="mrow"><button class="mic" id="mMic" aria-label="Record"><span class="lvl"></span>${ICON.mic}</button>
         <div class="mres"><div class="mlevel"><i id="mLvl"></i></div><small id="mOut"></small></div>
         <button class="round mine" id="mMe" disabled aria-label="Hear my voice">${ICON.replay}<small>Me</small></button></div></div></div>
-    <div class="row"><button class="btn ghost" id="mLater">${first ? 'Later' : 'Close'}</button><button class="btn locked" id="mDone" aria-disabled="true" data-why="Do the check first">${first ? 'Start' : 'Done'}</button></div></div>`;
-  document.body.appendChild(w);
+    ${into ? '' : `<div class="row"><button class="btn ghost" id="mLater">${first ? 'Later' : 'Close'}</button><button class="btn locked" id="mDone" aria-disabled="true" data-why="Do the check first">${first ? 'Start' : 'Done'}</button></div>`}</div>`;
+  (into || document.body).appendChild(w);
   const q = sel => w.querySelector(sel), out = q('#mOut'), mic = q('#mMic');
   let ready = asrState === 'ready', take = null, heard = false;
   const close = () => { if (recording) recording.stop(); w.remove(); route(); };
-  q('#mLater').onclick = close;
-  q('#mDone').onclick = () => { if (!q('#mDone').classList.contains('locked')) close(); };
+  if (!into) {
+    q('#mLater').onclick = close;
+    q('#mDone').onclick = () => { if (!q('#mDone').classList.contains('locked')) close(); };
+  }
   // microphone permission + which device is used (browsers only tell the device name once the mic is allowed)
   let perm = '';
   const showMic = async () => {
@@ -515,7 +518,7 @@ function micCheck({ first = false } = {}) {
 // Recording keeps going wrong → offer the check (once per visit). One silent take alone says nothing.
 function micIssue(kind) {
   if (kind === 'silent' && ++micIssue.n < 2) return;
-  if (micIssue.shown || $('.mcheck')) return;
+  if (micIssue.shown || $('.mcheck')) return;          // a check is already on screen (pop-up or the parents' tab)
   micIssue.shown = true;
   const msg = { blocked: 'The microphone is blocked.', engine: 'The speech checker did not start.', silent: 'I can’t hear you well.' }[kind];
   const c = document.createElement('div'); c.className = 'micwarn'; c.setAttribute('role', 'alert');
@@ -677,7 +680,8 @@ function home() {
 /* ---------- for parents: one door, four rooms (no gate) ---------- */
 // For parents: four tabs on one page; Parent report is open first. Switching tabs does not add Back steps.
 const FTABS = [['report', ICON.chart, 'Parent report', () => parent()], ['lessons', ICON.map, 'All lessons', () => lessonsPage()],
-  ['chars', ICON.book, 'All characters', () => chars()], ['test', ICON.target, 'Level test', () => levelTest()], ['settings', ICON.gear, 'Settings', () => settings()]];
+  ['chars', ICON.book, 'All characters', () => chars()], ['test', ICON.target, 'Level test', () => levelTest()],
+  ['mic', ICON.mic, 'Mic check', () => { view.innerHTML = `<h1>Mic check</h1><p class="sub">Check the microphone and the speech checker on this device: listen to one word, then say it back.</p>`; micCheck({ into: view }); }], ['settings', ICON.gear, 'Settings', () => settings()]];
 /* ---------- level test (placement): read 5 words of each level aloud; 4 right → the next level; the first level
    that isn't passed is where to start. Words come from the course plan (docs/data/plan.json). ---------- */
 async function levelTest() {
