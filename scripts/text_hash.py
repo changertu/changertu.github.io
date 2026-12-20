@@ -1,5 +1,6 @@
 """Fingerprint of a lesson text: the same as textHash() in docs/plan-review.js (FNV-1a over UTF-8).
-Used to record that a text passed independent review:  python3 scripts/text_hash.py reviewed 1-1 2-3 ..."""
+Records an optional AI review done in chat (course/TEXT_REVIEW.md) — shown in the Course plan page as a note; the
+owner's Review button is what moves a text on:  python3 scripts/text_hash.py reviewed 1-1 2-3 ..."""
 import json, sys, datetime
 
 def text_hash(T):
@@ -16,6 +17,6 @@ if __name__ == '__main__' and len(sys.argv) > 2 and sys.argv[1] == 'reviewed':
         p = json.load(open(path, encoding='utf-8'))
         for L in p['lessons']:
             if L['id'] in sys.argv[2:] and L.get('text'):
-                L['text']['reviewed'] = {'hash': text_hash(L['text']), 'at': now, 'by': 'text-reviewer'}
+                L['text']['aiReviewed'] = {'hash': text_hash(L['text']), 'at': now, 'by': 'text-reviewer'}
         json.dump(p, open(path, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-    print('reviewed:', ' '.join(sys.argv[2:]))
+    print('AI review recorded:', ' '.join(sys.argv[2:]))

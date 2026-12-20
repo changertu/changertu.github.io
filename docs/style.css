@@ -1122,3 +1122,24 @@ main:has(.rec-dock){padding-bottom:184px}
   .round.huge svg{width:60px;height:60px;padding:15px}
   .quiz.tiles{row-gap:26px}
 }
+/* Course plan: review and publish (plan-review.js) */
+.pr-flag .pub{background:#b45309}
+.pr-status .ok{color:var(--good)}
+.pr-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.pr-pubwarn{background:light-dark(#fff4e0,#3a2a10);border:1px solid light-dark(#f0c27a,#7a5a20);border-radius:12px;padding:8px 12px;margin:8px 0;font-size:14px}
+.pr-pubwarn ul{margin:4px 0 0;padding-left:18px}
+.pr-hints{font-size:13px;color:#666;margin:4px 0 8px;padding-left:18px}
+.pr-rvtext{font-size:15px;padding-left:22px}.pr-rvtext li{margin:4px 0}.pr-rvtext small{display:block;color:#777}
+.pr-review .pr-rvtext,.pr-review .pr-cl{max-height:none;overflow:visible}
+.pr-review .ans{font-weight:800;color:var(--good)}
+.pr-cl{list-style:none;padding:0;display:grid;gap:8px}
+.pr-cl li{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:8px}
+.pr-cl li .sub{font-size:13px}
+.pr-clb{display:flex;gap:6px}.pr-clb .pill.on[data-v="ok"]{background:var(--good);color:#fff}.pr-clb .pill.on[data-v="bad"]{background:var(--miss);color:#fff}
+.pr-clnote{grid-column:1/-1;padding:6px 10px;border:1px solid var(--line);border-radius:10px;font:inherit}
+.pr-force{display:flex;gap:8px;align-items:flex-start;margin-top:8px;font-weight:700}
+.pr-picq{display:grid;gap:6px;margin:8px 0;font-size:14px}.pr-picq label{display:flex;gap:8px;align-items:center}
+.pr-review pre{white-space:pre-wrap;font-size:12px;max-height:30vh;overflow:auto;background:#f6f6f6;padding:8px;border-radius:8px}
+.pr-review h2 .zh{font-size:inherit;margin-left:6px}
+.pr-rvtext .zh{font-size:20px;display:block}.pr-review p .zh{font-size:17px;display:inline}
+.pr-cl .zh{font-size:16px}.pr-cl li>div:first-child{line-height:1.35}

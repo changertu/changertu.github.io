@@ -148,6 +148,12 @@ export async function saveLessonAndRebuild(lesson) {
   await dispatch('rebuild.yml', { nonce });
   return nonce;
 }
+// rebuild the app from the saved course (Course plan → Publish): returns the request id for waitRebuild
+export async function rebuild() {
+  const nonce = 'pub-' + Math.random().toString(36).slice(2, 10);
+  await dispatch('rebuild.yml', { nonce });
+  return nonce;
+}
 export async function waitRebuild(nonce, onTick) {
   const t0 = Date.now();
   for (;;) {

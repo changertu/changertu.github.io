@@ -53,12 +53,87 @@ export const textHash = T => {
   let h = 0x811c9dc5; for (const b of new TextEncoder().encode(s)) { h ^= b; h = Math.imul(h, 0x01000193) >>> 0; }
   return h.toString(16).padStart(8, '0');
 };
-const ST = { draft: 'Draft', reviewed: 'Reviewed', confirmed: 'Confirmed', published: 'Published', changed: 'Changed since publishing' };
-const textState = T => { if (!T) return null; const h = textHash(T);
-  if (T.published?.hash === h) return 'published';
-  if (T.confirmed?.hash === h) return T.published ? 'changed' : 'confirmed';
-  if (T.reviewed?.hash === h) return T.published ? 'changed' : 'reviewed';
-  return T.published ? 'changed' : 'draft'; };
+// Status flow (course/DESIGN.md 课文状态与发布): Draft → Review (automatic checks + the owner's checklist) → Publish.
+// text.reviewed = { hash, qhash, at, by, checks, issues }  — what was reviewed: the text and the exercises (qhash)
+// text.picture = { at, scene }                              — the picture was marked done for exactly this scene
+// text.published = { hash, at, issues, forced, picture, snap } — snap is what children see (scripts/publish_snap.py)
+const STATUS_KEYS = ['reviewed', 'confirmed', 'published', 'picture', 'aiReviewed'];
+const fnv = s => { let h = 0x811c9dc5; for (const b of new TextEncoder().encode(s)) { h ^= b; h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); };
+const qHash = L => fnv(JSON.stringify(L.exercises || []));
+const eq = (a, b) => { if (a === b) return true; if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b)) return false;
+  const ka = Object.keys(a).filter(k => a[k] !== undefined), kb = Object.keys(b).filter(k => b[k] !== undefined);
+  return ka.length === kb.length && ka.every(k => eq(a[k], b[k])); };
+// what children see of a lesson: same fields as snap_of() in scripts/publish_snap.py
+const snapOf = L => clone({ chars: L.chars, words: L.words, exercises: L.exercises || [], text: Object.fromEntries(Object.entries(L.text).filter(([k]) => !STATUS_KEYS.includes(k))) });
+const ST = { draft: 'Draft', reviewed: 'Reviewed', published: 'Published', changed: 'Changed since publishing' };
+const isLive = L => !!L.text?.published;                       // children see a published version (maybe an older one)
+// the owner's review (Review button) of exactly this text and these exercises; older 'reviewed' records came from the
+// independent reviewer before the Review button existed and do not count
+const reviewedNow = L => { const R = L.text.reviewed; return !!(R && R.by === 'owner' && R.qhash && R.hash === textHash(L.text) && R.qhash === qHash(L)); };
+const textState = L => { const T = L.text; if (!T) return null; const P = T.published;
+  if (P && (P.snap ? eq(P.snap, snapOf(L)) : P.hash === textHash(T))) return 'published';
+  if (reviewedNow(L)) return 'reviewed';
+  return P ? 'changed' : 'draft'; };
+const pictureOk = L => { const T = L.text, s = T.scene;
+  return !!((T.picture && eq(T.picture.scene, s)) || (T.published?.snap && eq(T.published.snap.text.scene, s))); };
+const pubIssues = L => L.text?.published?.issues || [];
+// The owner's checklist (course/TEXT_REVIEW.md): what a script cannot judge.
+const CHECKLIST = [
+  ['natural', '自然', 'Would a child or parent of 8–12 really say each line in this scene? Nothing forced to fit the characters.'],
+  ['standalone', '不靠图也能懂', 'Every line makes sense without the picture: 大的 / 这个 / 那儿 refer to something already named.'],
+  ['collocation', '搭配成立', 'Measure words, verb–object and adjective–noun pairs all work (not 大的水).'],
+  ['logic', '逻辑连贯', 'One small complete story; clear who says what and why; no sudden jumps.'],
+  ['repeat', '不机械重复', 'No lines echoed just to repeat characters.'],
+  ['positive', '内容积极', 'Sharing, politeness, caring, honesty; conflicts end well.'],
+  ['english', '英文忠实', 'The English says what the Chinese says — nothing added or missing — and reads naturally.'],
+  ['pinyin', '拼音准确', 'Tones, 一/不 tone changes, light tones and 儿 by word (see the pinyin hints above).'],
+  ['picture', '插图', 'The picture can show what the text needs, and the text does not depend on it.'],
+  ['question', '理解题', 'Tests understanding, not memory of a line; one right answer from the text alone; options are readable.'],
+];
+// Extra automatic checks on the text and its questions, on top of derive()'s checks.
+// Returns [kind, message]: 'bad' / 'warn' are problems; 'hint' is only a hint (pinyin differs from the dictionary).
+async function textChecks(L, i, D) {
+  const out = D.checks[i].filter(([k, t]) => (k === 'bad' || k === 'warn') && !t.startsWith('Not brought back'));
+  const T = L.text, bare = s => s.replace(/[^\u4e00-\u9fff]/g, '');
+  // mechanical repetition: the same line twice, or a line that only echoes the line before
+  const seenL = new Map();
+  T.lines.forEach((ln, k) => { const b = bare(ln.zh); if (!b) return;
+    if (seenL.has(b)) out.push(['warn', `Line ${k + 1} repeats line ${seenL.get(b) + 1}: ${ln.zh}`]); else seenL.set(b, k);
+    const p = k ? bare(T.lines[k - 1].zh) : ''; if (p && b !== p && b.length >= 3 && p.length >= 3 && (p.includes(b) || b.includes(p))) out.push(['warn', `Line ${k + 1} echoes line ${k}: ${T.lines[k - 1].zh} / ${ln.zh}`]); });
+  // preview characters must really be used in the text (or the title)
+  const inText = T.title + T.lines.map(l => l.zh).join('');
+  const unusedPre = (T.preview || []).filter(c => !inText.includes(c));
+  if (unusedPre.length) out.push(['bad', `Preview characters not used in the text: ${unusedPre.join('')} (remove them from the preview list)`]);
+  // comprehension questions: there is one, options use only characters taught by the end of this lesson
+  const qx = (L.exercises || []).filter(e => e.type === 'question' || e.type === 'match');
+  if (!qx.some(e => (e.qs || []).length)) out.push(['warn', 'No comprehension question written.']);
+  const known = D.known[i];
+  for (const e of qx) (e.qs || []).forEach((q, k) => {
+    const opts = [...(q.options || []), ...(q.pairs || []).map(p => p[1])];
+    const bad = [...new Set(opts.join('').match(/[\u4e00-\u9fff]/g) || [])].filter(c => !known.has(c));
+    if (bad.length) out.push(['bad', `Question ${k + 1}: options use characters not taught by here: ${bad.join('')}`]);
+    if (e.type === 'question' && !(q.answer >= 1 && q.answer <= (q.options || []).length)) out.push(['bad', `Question ${k + 1}: the right option is not set`]);
+  });
+  // pinyin against the dictionary (pinyin-pro): only hints — polyphonic characters and light tones can differ
+  try {
+    const { pinyin } = await import('./vendor/pinyin-pro/index.mjs');
+    const norm = p => p.normalize('NFC').toLowerCase().replace(/v/g, 'ü');
+    for (const [k, ln] of T.lines.entries()) {
+      const hz = [...bare(ln.zh)], dict = pinyin(hz.join(''), { toneType: 'symbol', type: 'array' }).map(norm);
+      const given = norm(ln.py).replace(/[^a-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü\s]/g, ' ').split(/\s+/).filter(Boolean);
+      const diff = []; let j = 0;
+      for (let c = 0; c < hz.length; c++, j++) {
+        if (hz[c + 1] === '儿' && given[j] === dict[c] + 'r') { c++; continue; }
+        // a light tone in running text (谢谢 xiè xie, 里 li) is fine: only other letters or two different tones are hinted
+        const g = given[j] || '', d = dict[c], base = x => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ü/g, 'v'), toned = x => base(x) !== x.normalize('NFD').replace(/ü/g, 'v').replace(/\u0308/g, '');
+        if (g !== d && (base(g) !== base(d) || (toned(g) && toned(d)))) diff.push(`${hz[c]} ${g || '—'} (dictionary ${d})`);
+      }
+      if (j !== given.length) diff.push(`${given.length} syllables for ${hz.length} characters`);
+      if (diff.length) out.push(['hint', `Pinyin, line ${k + 1}: ${diff.join(' · ')}`]);
+    }
+  } catch (e) { out.push(['hint', 'Pinyin check could not run: ' + (e.message || e)]); }
+  return out;
+}
 const keep = () => { try { localStorage.setItem(DKEY, JSON.stringify({ base: PLAN.generated + '|' + (PLAN.savedAt || ''), plan: DRAFT, changes: CHANGES })); } catch (e) { /* full */ } };
 const change = text => { CHANGES.push(text); keep(); };
 
@@ -193,8 +268,8 @@ export async function planPage(view, app, sub, adm) {
       <b class="pr-id">${esc(L.id)}</b><span class="pr-lv">L${L.level}</span>
       <span class="pr-chars zh">${esc(L.chars.map(g => g.c).join(''))}</span>
       <span class="pr-n" title="new characters · words · patterns + grammar">${L.chars.length}·${L.words.length}·${L.patterns.length + L.grammar.length}</span>
-      ${L.text ? `<span class="pr-st st-${textState(L.text)}" title="Text: ${ST[textState(L.text)]}">${ST[textState(L.text)].split(' ')[0]}</span>` : '<span></span>'}
-      <span class="pr-flag">${bad ? `<i class="bad">${bad}</i>` : ''}${warn ? `<i class="warn">${warn}</i>` : ''}</span></button>`;
+      ${L.text ? `<span class="pr-st st-${textState(L)}" title="Text: ${ST[textState(L)]}">${ST[textState(L)].split(' ')[0]}</span>` : '<span></span>'}
+      <span class="pr-flag">${pubIssues(L).length ? `<i class="pub" title="Published with ${pubIssues(L).length} open problem(s)">⚠${pubIssues(L).length}</i>` : ''}${bad ? `<i class="bad">${bad}</i>` : ''}${warn ? `<i class="warn">${warn}</i>` : ''}</span></button>`;
   };
   const list = () => {
     const q = query.trim();
@@ -225,6 +300,34 @@ export async function planPage(view, app, sub, adm) {
       <label>Move to lesson <select id="eM">${lessonOpts}</select></label>
       <div class="row"><button class="btn ghost" id="eDel">Remove</button><button class="btn ghost" id="eX">Close</button><button class="btn" id="eOk">Apply</button></div></div>`;
   };
+  // why a reviewed lesson cannot be published yet (empty = it can)
+  const blockers = (L, i) => {
+    const b = [];
+    if (!pictureOk(L)) b.push('The picture is not marked done.');
+    if (i > 0 && !isLive(Ls[i - 1])) b.push(`Publish lessons in order: ${Ls[i - 1].id} is not published yet.`);
+    if (editing) b.push('Finish editing first (Done editing).');
+    return b;
+  };
+  const statusPanel = (L, i) => {
+    const T = L.text, st = textState(L), steps = ['draft', 'reviewed', 'published'], at = st === 'changed' ? 0 : steps.indexOf(st);
+    const R = T.reviewed, P = T.published, open = R?.issues || [], bl = blockers(L, i);
+    // a published lesson with open problems can be reviewed again and published again without other changes
+    const rePub = st === 'published' && reviewedNow(L) && R.at > P.at;
+    const canPub = st === 'reviewed' || rePub;
+    const live = P && st !== 'published' ? ' Children still see the published version until this one is published.' : '';
+    return `<div class="pr-status"><ol>${steps.map((k, j) => `<li class="${j < at ? 'done' : j === at ? 'now' : ''}">${ST[k]}</li>`).join('')}</ol>
+      <p class="sub">${st === 'draft' ? 'Next: Review — automatic checks, then your checklist. Any edit sends a text back here.'
+        : st === 'changed' ? 'Changed after publishing: review it again, then publish.' + live
+        : st === 'reviewed' ? `Reviewed ${esc((R.at || '').slice(0, 10))}${open.length ? ` with <b>${open.length} open problem${open.length > 1 ? 's' : ''}</b>` : ', no open problems'}.${live}`
+        : 'This is the version children see.'}</p>
+      ${canPub && open.length ? `<ul class="pr-checks">${open.map(t => `<li class="warn">${esc(t)}</li>`).join('')}</ul>` : ''}
+      <p class="sub pr-pic">Picture: ${pictureOk(L) ? '<b class="ok">done ✓</b>' : `<b>not marked done</b>${!editing ? ' <button class="pill" id="picOk">Mark picture done</button>' : ''}`}</p>
+      ${T.aiReviewed ? `<p class="sub">AI review (in chat): ${esc((T.aiReviewed.at || '').slice(0, 10))}${T.aiReviewed.hash === textHash(T) ? '' : ' — of an earlier version'}</p>` : ''}
+      ${P?.issues?.length ? `<div class="pr-pubwarn"><b>⚠ Published with ${P.issues.length} open problem${P.issues.length > 1 ? 's' : ''}</b> (${esc((P.at || '').slice(0, 10))}) — stays marked until fixed and published again:<ul>${P.issues.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
+      ${editing ? '' : `<div class="row pr-acts">${st !== 'published' || P.issues?.length ? `<button class="btn ${canPub ? 'ghost' : ''}" id="txReview">${st === 'draft' || st === 'changed' ? 'Review' : 'Review again'}</button>` : ''}
+        ${canPub ? `<button class="btn" id="txPub" ${bl.length ? 'disabled' : ''}>Publish${st === 'published' ? ' again' : ''}</button>` : ''}</div>
+        ${canPub && bl.length ? `<p class="sub">${bl.map(esc).join(' ')}</p>` : ''}`}</div>`;
+  };
   const detail = id => {
     const i = idx(id); if (i < 0) return '<p class="sub">Choose a lesson on the left.</p>';
     const L = Ls[i], T = L.text ? null : written[L.id], prev = Ls[i - 1], next = Ls[i + 1];
@@ -254,14 +357,7 @@ export async function planPage(view, app, sub, adm) {
           ${qform && qform.ei === ei ? qformHtml(T, qform) : ''}</li>`; }).join('')}</ol>
       ${editing ? `<div class="pr-add"><select id="exAddT">${Object.entries(TYPES).map(([k, T]) => `<option value="${k}">${esc(T.zh)} · ${esc(T.en)}${T.built ? '' : ' (not in the app yet)'}</option>`).join('')}</select><button class="pill" id="exAdd">Add exercise</button></div>` : ''}
       <h3>Text, picture and question</h3>
-      ${L.text ? (() => { const st = textState(L.text), steps = ['draft', 'reviewed', 'confirmed', 'published'], at = st === 'changed' ? 0 : steps.indexOf(st);
-        return `<div class="pr-status"><ol>${steps.map((k, j) => `<li class="${j < at ? 'done' : j === at ? 'now' : ''}">${ST[k]}</li>`).join('')}</ol>
-          <p class="sub">${st === 'draft' ? 'Next: independent review (course/TEXT_REVIEW.md). Any edit sends a text back here.'
-            : st === 'reviewed' ? `Reviewed ${esc((L.text.reviewed.at || '').slice(0, 10))}${L.text.reviewed.by ? ' by ' + esc(L.text.reviewed.by) : ''}. Read it, then confirm it.`
-            : st === 'confirmed' ? 'Confirmed. Publishing to the app comes after the pictures are done.'
-            : st === 'published' ? 'This is the version children see.'
-            : 'Changed after publishing: children still see the published version until this one is reviewed, confirmed and published.'}</p>
-          ${st === 'reviewed' && !editing ? '<button class="btn" id="txOk">Confirm this text</button>' : ''}</div>`; })() : ''}
+      ${L.text ? statusPanel(L, i) : ''}
       ${D.warm[i].length ? `<p class="sub">Warm-up before the lesson (characters whose recurrence window ends here and no part of the lesson brings back): <span class="zh">${esc(D.warm[i].join(''))}</span></p>` : ''}
       ${L.notes ? `<ul class="pr-notes">${L.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
       ${L.text && editing ? textEditor(L.text) : L.text ? `<p class="sub">Draft text — <b class="zh">${esc(L.text.title)}</b> ${esc(L.text.titlePinyin)} · ${esc(L.text.en)}${(L.text.preview || []).length ? ` · preview characters: <span class="zh pr-pre">${esc(L.text.preview.join(''))}</span>` : ''}</p>
@@ -380,7 +476,125 @@ export async function planPage(view, app, sub, adm) {
     view.querySelectorAll('[data-ldel]').forEach(b => b.onclick = () => { const k = +b.dataset.ldel; change(`${L.id}: line ${k + 1} removed (${T.lines[k].zh})`); T.lines.splice(k, 1); redraw(); });
     view.querySelector('#lAdd').onclick = () => { T.lines.push({ s: T.lines.at(-1)?.s === 'mia' ? 'leo' : 'mia', zh: '', py: '', en: '' }); change(`${L.id}: line ${T.lines.length} added`); redraw(); };
   }
-  view.querySelector('#txOk')?.addEventListener('click', () => { L.text.confirmed = { hash: textHash(L.text), at: new Date().toISOString() }; change(`${L.id}: text confirmed`); redraw(); });
+  // ----- review, picture, publish (course/DESIGN.md 课文状态与发布) -----
+  // saves every change so far (this lesson's action included) in one commit
+  async function saveAll(head) {
+    const out = clone(DRAFT); out.savedAt = new Date().toISOString();
+    out.stats = Object.fromEntries(Object.entries(derive(DRAFT, written, PEOPLE).stats).map(([k, v]) => [String(k), v]));
+    await adm.savePlan(out, `${head}\n\n${CHANGES.slice(0, 40).join('\n')}`);
+    PLAN = out; DRAFT = clone(out); CHANGES = []; localStorage.removeItem(DKEY);
+  }
+  const others = () => CHANGES.length ? ` Your ${CHANGES.length} other unsaved change${CHANGES.length > 1 ? 's are' : ' is'} saved with it.` : '';
+  const sheet = html => { const w = document.createElement('div'); w.className = 'sheet-wrap mc-wrap'; w.innerHTML = `<div class="sheet pr-review" role="dialog" aria-modal="true">${html}</div>`; document.body.appendChild(w); return w; };
+  if (L?.text && !editing) {
+    const i = idx(L.id);
+    view.querySelector('#picOk')?.addEventListener('click', async e => {
+      if (!confirm(`Mark the picture of ${L.id} as done? This saves to GitHub.${others()}`)) return;
+      e.currentTarget.disabled = true;
+      L.text.picture = { at: new Date().toISOString(), scene: clone(L.text.scene) }; change(`${L.id}: picture marked done`);
+      try { await saveAll(`${L.id}: picture marked done`); app.toast('Picture marked done.'); }
+      catch (err) { app.toast('Could not save: ' + (err.message || err)); }
+      redraw();
+    });
+    view.querySelector('#txReview')?.addEventListener('click', () => reviewSheet(L, i));
+    view.querySelector('#txPub')?.addEventListener('click', () => publishSheet(L, i));
+  }
+  async function reviewSheet(L, i) {
+    const T = L.text, w = sheet(`<h2>Review ${esc(L.id)} <small>${esc(T.title)}</small></h2><p class="sub">Running the automatic checks…</p>`);
+    const auto = await textChecks(L, i, D), probs = auto.filter(c => c[0] !== 'hint'), hints = auto.filter(c => c[0] === 'hint');
+    const prev = T.reviewed?.hash === textHash(T) ? T.reviewed.checks || {} : {};   // a review of this same text: start from its answers
+    const ans = Object.fromEntries(CHECKLIST.map(([id]) => [id, prev[id] === undefined ? null : prev[id]]));
+    const qs = (L.exercises || []).filter(e => (e.type === 'question' || e.type === 'match') && (e.qs || []).length);
+    w.firstElementChild.innerHTML = `<h2>Review ${esc(L.id)} <small class="zh">${esc(T.title)}</small></h2>
+      <h3>1 · Automatic checks</h3>
+      ${probs.length ? `<ul class="pr-checks">${probs.map(([k, t]) => `<li class="${k}">${esc(t)}</li>`).join('')}</ul>` : '<p class="pr-ok">✓ No problems found</p>'}
+      ${hints.length ? `<ul class="pr-hints">${hints.map(([, t]) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
+      <h3>2 · Read the text</h3>
+      <ol class="pr-rvtext">${T.lines.map(ln => `<li><b>${esc(ln.s)}</b> <span class="zh">${esc(ln.zh)}</span><small>${esc(ln.py)}</small><small>${esc(ln.en)}</small></li>`).join('')}</ol>
+      ${qs.map(e => e.qs.map(q => `<p class="sub"><b>Question:</b> ${esc(q.q || '')} ${(q.options || []).map((o, k) => `<span class="zh ${k + 1 === q.answer ? 'ans' : ''}">${esc(o)}${k + 1 === q.answer ? ' ✓' : ''}</span>`).join(' · ')}${(q.pairs || []).map(p => `<span class="zh">${esc(p.join(' = '))}</span>`).join(' · ')}</p>`).join('')).join('')}
+      <h3>3 · Your check <small>first read only the Chinese</small></h3>
+      <ol class="pr-cl">${CHECKLIST.map(([id, zh, en]) => `<li data-cl="${id}"><div><b class="zh">${zh}</b> <span class="sub">${esc(en)}</span></div>
+        <div class="pr-clb"><button class="pill" data-v="ok">OK</button><button class="pill" data-v="bad">Problem</button></div>
+        <input class="pr-clnote" placeholder="What is wrong (one line)" hidden></li>`).join('')}</ol>
+      <p class="sub" id="rvMsg">Problems do not stop the review; they are listed when you publish.${others()}</p>
+      <div class="row"><button class="btn ghost" id="rvBack">Cancel</button><button class="btn" id="rvSave" disabled>Save review</button></div>`;
+    const paint = () => {
+      w.querySelectorAll('[data-cl]').forEach(li => { const v = ans[li.dataset.cl], note = li.querySelector('.pr-clnote');
+        li.querySelector('[data-v="ok"]').classList.toggle('on', v === true);
+        li.querySelector('[data-v="bad"]').classList.toggle('on', typeof v === 'string');
+        note.hidden = typeof v !== 'string'; if (typeof v === 'string' && note.value !== v) note.value = v; });
+      w.querySelector('#rvSave').disabled = Object.values(ans).some(v => v === null || v === '');
+    };
+    w.querySelectorAll('[data-cl]').forEach(li => {
+      const id = li.dataset.cl, note = li.querySelector('.pr-clnote');
+      li.querySelector('[data-v="ok"]').onclick = () => { ans[id] = true; paint(); };
+      li.querySelector('[data-v="bad"]').onclick = () => { ans[id] = typeof ans[id] === 'string' ? ans[id] : ''; paint(); note.focus(); };
+      note.oninput = () => { ans[id] = note.value.trim(); w.querySelector('#rvSave').disabled = Object.values(ans).some(v => v === null || v === ''); };
+    });
+    paint();
+    w.querySelector('#rvBack').onclick = () => w.remove();
+    w.querySelector('#rvSave').onclick = async e => {
+      const btn = e.currentTarget, msg = w.querySelector('#rvMsg');
+      const issues = [...probs.map(([, t]) => t), ...CHECKLIST.filter(([id]) => typeof ans[id] === 'string').map(([id, zh]) => `${zh}: ${ans[id]}`)];
+      T.reviewed = { hash: textHash(T), qhash: qHash(L), at: new Date().toISOString(), by: 'owner', checks: ans, issues };
+      change(`${L.id}: reviewed${issues.length ? ` (${issues.length} open problem${issues.length > 1 ? 's' : ''})` : ''}`);
+      btn.disabled = true; msg.textContent = 'Saving…';
+      try { await saveAll(`${L.id}: reviewed`); w.remove(); app.toast('Review saved.'); redraw(); }
+      catch (err) { btn.disabled = false; msg.textContent = 'Could not save: ' + (err.message || err); }
+    };
+  }
+  function publishSheet(L, i) {
+    const T = L.text, P = T.published, issues = T.reviewed?.issues || [];
+    const picChanged = P?.snap && !eq(P.snap.text.scene, T.scene);
+    const w = sheet(`<h2>Publish ${esc(L.id)} <small class="zh">${esc(T.title)}</small></h2>
+      ${issues.length ? `<div class="pr-pubwarn"><b>${issues.length} open problem${issues.length > 1 ? 's' : ''}</b><ul>${issues.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+        <label class="pr-force"><input type="checkbox" id="pbForce"> Publish anyway — the lesson stays marked ⚠ until the problems are fixed and it is published again.</label></div>`
+        : '<p class="pr-ok">✓ No open problems</p>'}
+      ${P ? (picChanged ? '<p class="sub"><b>Picture:</b> changed since the last publish and marked done.</p>'
+        : `<div class="pr-picq"><b>This lesson was published before. Does its picture change?</b>
+          <label><input type="radio" name="pbPic" value="unchanged"> No — the picture stays as it is and still fits the text</label>
+          <label><input type="radio" name="pbPic" value="change"> Yes — the picture needs changing</label></div>`) : ''}
+      <p class="sub" id="pbMsg">Publishing saves the plan, then rebuilds the app and makes voice clips for new or changed lines (a few minutes).${others()}</p>
+      <div class="row"><button class="btn ghost" id="pbBack">Cancel</button><button class="btn" id="pbGo">Publish</button></div>`);
+    const go = w.querySelector('#pbGo'), msg = w.querySelector('#pbMsg');
+    const ready = () => { const f = w.querySelector('#pbForce'), pic = w.querySelector('[name="pbPic"]:checked');
+      go.disabled = !!(f && !f.checked) || !!(P && !picChanged && !pic); };
+    w.querySelectorAll('input').forEach(x => x.onchange = ready); ready();
+    w.querySelector('#pbBack').onclick = () => w.remove();
+    go.onclick = async () => {
+      const pic = picChanged ? 'changed' : P ? w.querySelector('[name="pbPic"]:checked').value : 'new';
+      if (pic === 'change') { msg.innerHTML = '<b>Change the picture first</b> (ask Claude in chat, or use the picture editor), then mark it done and publish. Nothing was published.'; go.disabled = true; return; }
+      const old = P ? clone(P) : null;
+      T.published = { hash: textHash(T), qhash: qHash(L), at: new Date().toISOString(), by: 'owner', issues, forced: issues.length > 0, picture: pic, snap: snapOf(L) };
+      change(`${L.id}: published${issues.length ? ` with ${issues.length} open problem${issues.length > 1 ? 's' : ''}` : ''}`);
+      w.querySelectorAll('button,input').forEach(x => { x.disabled = true; });
+      try { msg.textContent = 'Saving the plan…'; await saveAll(`Publish ${L.id}`); }
+      catch (err) {                                     // nothing saved: take the publish back in this browser too
+        if (old) T.published = old; else delete T.published; CHANGES.pop(); keep();
+        msg.textContent = 'Could not save: ' + (err.message || err) + '. Nothing was published.';
+        w.querySelector('#pbBack').disabled = false; w.querySelector('#pbBack').textContent = 'Close'; w.querySelector('#pbBack').onclick = () => { w.remove(); redraw(); };
+        return;
+      }
+      try {
+        msg.textContent = 'Rebuilding the app…';
+        const nonce = await adm.rebuild(), t0 = Date.now();
+        const r = await adm.waitRebuild(nonce, () => { msg.textContent = `Rebuilding the app and making voice clips… ${Math.round((Date.now() - t0) / 1000)} s`; });
+        if (!r.ok) {                                   // the app was not rebuilt: take the publish back so the plan says what children see
+          const Lx = DRAFT.lessons[idx(L.id)];
+          if (old) Lx.text.published = old; else delete Lx.text.published;
+          change(`${L.id}: publish undone (the app could not be rebuilt)`);
+          await saveAll(`${L.id}: publish undone`);
+          msg.innerHTML = `<b>Not published:</b> the app could not be rebuilt, so children still see ${old ? 'the earlier version' : 'nothing of this lesson'}. Send this to Claude:<pre>${esc(r.error)}</pre>`;
+          w.querySelector('#pbBack').disabled = false; w.querySelector('#pbBack').textContent = 'Close'; w.querySelector('#pbBack').onclick = () => { w.remove(); redraw(); };
+          return;
+        }
+        w.remove(); app.toast(`${L.id} published${r.newClips.length ? ` · ${r.newClips.length} new voice clip${r.newClips.length > 1 ? 's' : ''}` : ''}. The site updates in about a minute.`); redraw();
+      } catch (err) {
+        msg.innerHTML = `<b>Something went wrong:</b> ${esc(err.message || err)}. Check the Course plan status after a reload; ask Claude if it looks wrong.`;
+        w.querySelector('#pbBack').disabled = false; w.querySelector('#pbBack').textContent = 'Close'; w.querySelector('#pbBack').onclick = () => { w.remove(); redraw(); };
+      }
+    };
+  }
   // ----- save / discard -----
   view.querySelector('#prDiscard')?.addEventListener('click', () => { if (!confirm('Discard all unsaved changes?')) return; DRAFT = clone(PLAN); CHANGES = []; localStorage.removeItem(DKEY); sel = null; redraw(); });
   view.querySelector('#prReview')?.addEventListener('click', () => review());
