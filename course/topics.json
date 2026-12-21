@@ -150,6 +150,86 @@
      "textApproved": {
       "at": "2026-12-21",
       "hash": "b5939717"
+     },
+     "reviewed": {
+      "hash": "b5939717",
+      "scene": {
+       "bg": "kitchen",
+       "alt": "The family making dumplings together; one of Leo’s has come open",
+       "props": [],
+       "people": [
+        {
+         "who": "mom",
+         "x": 130,
+         "facing": 1,
+         "pose": "hold",
+         "mood": "happy"
+        },
+        {
+         "who": "mia",
+         "x": 285,
+         "facing": 1,
+         "pose": "point",
+         "mood": "surprise"
+        },
+        {
+         "who": "leo",
+         "x": 500,
+         "facing": -1,
+         "pose": "hold",
+         "mood": "surprise"
+        },
+        {
+         "who": "dad",
+         "x": 675,
+         "facing": -1,
+         "pose": "hold",
+         "mood": "happy"
+        }
+       ],
+       "front": [
+        {
+         "type": "table",
+         "x": 400,
+         "y": 490,
+         "size": 2.1
+        },
+        {
+         "type": "dumplings",
+         "x": 262,
+         "y": 335,
+         "size": 0.85
+        },
+        {
+         "type": "dumpling",
+         "x": 440,
+         "y": 342,
+         "size": 1.25,
+         "open": true
+        },
+        {
+         "type": "dumpling",
+         "x": 535,
+         "y": 342,
+         "size": 0.7
+        }
+       ]
+      },
+      "at": "2026-12-21T10:35:50.324Z",
+      "by": "owner",
+      "checks": {
+       "natural": true,
+       "standalone": true,
+       "collocation": true,
+       "logic": true,
+       "repeat": true,
+       "positive": true,
+       "english": true,
+       "pinyin": true,
+       "picture": true,
+       "question": true
+      },
+      "issues": []
      }
     },
     {
