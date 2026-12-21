@@ -18,7 +18,7 @@ const page = (y, h) => `<rect x="12" y="${y}" width="236" height="${h}" rx="8" f
 const bar = (g, at = 'top', o = {}) => {
   const y = at === 'top' ? 12 : 72, row = o.row;
   const inside = row ? row.map((n, i) => { const x = 28 + i * (204 / (row.length - 1)) - 10; return ic(n, x, y + 7) + (n === g ? ring(x - 7, y, 34, 34) : ''); }).join('')
-    : `<rect x="14" y="${y + 2}" width="${o.inBox ? 232 : 192}" height="30" rx="15" fill="#fff"/><text x="28" y="${y + 22}" font-size="12" fill="#8a8a8e">dogdad317.github.io</text>${ic(g, 217, y + 7)}${ring(210, y, 34, 34)}`;
+    : `<rect x="14" y="${y + 2}" width="${o.inBox ? 232 : 192}" height="30" rx="15" fill="#fff"/><text x="28" y="${y + 22}" font-size="12" fill="#8a8a8e">${location.hostname}</text>${ic(g, 217, y + 7)}${ring(210, y, 34, 34)}`;
   return pic(118, page(at === 'top' ? 54 : 12, 52) + inside);
 };
 // a menu or share list with the row to tap ringed (pick)

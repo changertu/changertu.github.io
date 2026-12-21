@@ -146,8 +146,8 @@ ul{margin:6px 0 0;padding-left:22px}
   const $ = s => document.querySelector(s);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   // owner/repo from the GitHub Pages address (owner.github.io/repo/), with this project's repo as fallback
-  const owner = location.hostname.endsWith('.github.io') ? location.hostname.split('.')[0] : 'dogdad317';
-  const repo = location.hostname.endsWith('.github.io') ? location.pathname.split('/')[1] : 'shadowchinese';
+  const owner = location.hostname.endsWith('.github.io') ? location.hostname.split('.')[0] : 'longears';
+  const repo = location.hostname.endsWith('.github.io') && location.pathname.split('/')[1] === 'shadowchinese' ? 'shadowchinese' : `${owner}.github.io`;
   const wfUrl = `https://github.com/${owner}/${repo}/actions/workflows/voice.yml`;
   $('#ghLink').href = wfUrl;
   // header like the app's: Back goes to the page before (the app, when opened from its Admin menu), streak and stars from this device
