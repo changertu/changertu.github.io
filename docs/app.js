@@ -964,7 +964,9 @@ function lesson(id, stepArg, subArg) {
     const frame = (look, ops, doneAll, cur = -1, foot, noList = false) => {
       // which character: a character's page (or its Write page) k/n; Find it after a group: characters met so far; summary n/n; warm-up: none
       const pg = P[m.pos] || {}, k = pg.all ? n : pg.find ? groups.slice(0, pg.gi + 1).reduce((a, g) => a + g.length, 0) : pg.warm != null ? 0 : idxOf(pg) + 1;
-      view.innerHTML = (pg.warm != null ? head('Warm-up', `${pg.warm + 1}/${W.length}`, true) : head('Characters', `${k}/${n}`)) +
+      // Find it: which question of this round (one per character of the group); it stays inside the Characters block
+      view.innerHTML = (pg.warm != null ? head('Warm-up', `${pg.warm + 1}/${W.length}`, true)
+        : pg.find ? head('Find it', `${pg.fi + 1}/${groups[pg.gi].length}`) : head('Characters', `${k}/${n}`)) +
         `<div class="duo meet-duo"><section class="card meet-card" id="mc">${look}</section>
          <div class="mc-ops" id="ops">${ops || ''}</div>${doneAll || noList ? '' : list(cur)}</div>${foot ?? bar('Next')}`;
       view.querySelectorAll('#mlist button').forEach(b => b.onclick = () => { const [c, w, h] = NC[+b.dataset.k]; sayCharWord(c, w, h); });
