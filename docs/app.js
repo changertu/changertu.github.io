@@ -921,11 +921,10 @@ function lesson(id, stepArg, subArg) {
       });
       speak(h);
     };
-    // All met: every character on the left; on the right one big button that reads them all, lighting each one.
+    // All met: every character on the left (tap one to hear it); on the right the cheer and what was done. Next goes on to Listen.
     const finished = () => {
       frame(`<div class="mc-all">${NC.map(([c, , h]) => `<button data-h="${esc(h)}" aria-label="${esc(c)}">${tzg(c)}<small>${esc(charPy[c] || '')}</small></button>`).join('')}</div>`,
-        `<button class="round huge listen" id="hearAll" aria-label="Hear them all">${ICON.speaker}</button>
-         <h2 class="cheer">${m.said.length >= n / 2 ? 'Great start!' : 'Nice work!'}</h2>
+        `<h2 class="cheer">${m.said.length >= n / 2 ? 'Great start!' : 'Nice work!'}</h2>
          <ul class="achv">
            <li>${ICON.book}<b>${n}</b><small>new characters met</small></li>
            <li>${ICON.mic}<b>${m.said.length}</b><small>said out loud</small></li>
@@ -936,8 +935,6 @@ function lesson(id, stepArg, subArg) {
       let run = 0;
       const one = async (b, my) => { btns.forEach(x => x.classList.toggle('playing', x === b)); await speak(b.dataset.h); if (run === my) b.classList.remove('playing'); };
       btns.forEach(b => b.onclick = () => one(b, ++run));
-      $('#hearAll').onclick = async () => { const my = ++run; for (const b of btns) { if (run !== my || !b.isConnected) return; await one(b, my); await new Promise(r => setTimeout(r, 250)); } if (run === my) nudge($('#nx')); };
-      nudge($('#hearAll'));
     };
     // Write page (only when the parents' "Stroke order" setting is on): watch the strokes once, then write them
     // with a finger or the mouse. The first finished try decides the star: at most 2 wrong strokes.
