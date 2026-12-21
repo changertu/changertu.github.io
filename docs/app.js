@@ -9,6 +9,7 @@ const ICON = {
   speaker: '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>',
   mic: '<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>',
   stop: '<svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/></svg>',
+  play: '<svg viewBox="0 0 24 24"><path d="M8.5 5.8v12.4a.8.8 0 0 0 1.2.7l9.6-6.2a.8.8 0 0 0 0-1.4L9.7 5.1a.8.8 0 0 0-1.2.7z" fill="currentColor" stroke="none"/></svg>',   // play a video (Watch the strokes)
   replay: '<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg>',
   gem: '<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>',   // spendable stars (data still lives in S.gems)
   map: '<svg viewBox="0 0 24 24"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg>',
@@ -1043,7 +1044,7 @@ function lesson(id, stepArg, subArg) {
       const canWin = !(c in m.wrote) && !got.has('w' + c);
       frame(`<p class="mc-tag">Write it · watch, then trace</p><div class="tzg wr" id="wr"></div><p class="mc-cue wr-msg" id="wrMsg">Watch the strokes</p>`,
         `<div class="qstar ${canWin ? '' : 'again'}" id="qstar">${canWin ? starRow(1, 1) : `<span class="again-tag">Try again</span>${starRow(0, 1)}`}</div>
-         <div class="controls"><button class="round listen" id="watch" aria-label="Watch again">${ICON.replay}<small>Watch</small></button>
+         <div class="controls"><button class="round listen" id="watch" aria-label="Watch again">${ICON.play}<small>Watch</small></button>
            <button class="round" id="redo" aria-label="Write again">${ICON.pencil}<small>Write</small></button></div>`, false, idx);
       const box = $('#wr'), msg = $('#wrMsg'), say = t => { if (msg.isConnected) msg.textContent = t; };
       let HW;
