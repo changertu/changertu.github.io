@@ -636,7 +636,7 @@ function micCheck({ first = false, into = null } = {}) {
       : take.peak < 0.004 ? 'Very quiet. Move closer to the device, or check that the right microphone is chosen, then try again.'
       : `Heard: ${r.text || '(nothing)'}. Listen again in step 2, then try once more.`;
     chime(good);
-    if (good) { S.mic = { ok: true, ts: Date.now() }; micIssue.n = 0; save(); const d = q('#mDone'); if (d) { d.classList.remove('ghost'); d.textContent = first ? 'Start' : 'Done'; nudge(d); } }
+    if (good) { S.mic = { ok: true, ts: Date.now() }; micIssue.n = 0; save(); document.dispatchEvent(new Event('sc-micok')); const d = q('#mDone'); if (d) { d.classList.remove('ghost'); d.textContent = first ? 'Start' : 'Done'; nudge(d); } }
     playTake(take);
   };
   nudge(q('#mHear'));
@@ -974,13 +974,17 @@ function lesson(id, stepArg, subArg, topic = false) {
   const slot = topic ? 'tcur' : 'cur', base = `#${topic ? 'topic' : 'lesson'}-${id}`;
   const STEPS = topic ? ['words', 'listen', 'shadow', 'question', 'done'] : ['meet', 'listen', 'shadow', 'check', 'question', 'done'];
   if (topic) { const f = new Set(L.faint); [...L.lines, ...L.words].forEach(x => x.tokens.forEach(t => { t.pv = f.has(t.c) && !S.learned.includes(t.c); })); }
-  let cur = S[slot] && S[slot].id === id ? S[slot] : null;
+  // Every lesson keeps its own place (2026-12-22): the one open now is S[slot]; one left in the middle waits in S.runs.
+  let cur = S[slot]?.id === id ? S[slot] : S.runs?.[slot + id] || null;
   if (cur?.finished && stepArg !== STEPS.length - 1) cur = null;                    // finished: a new visit starts again; the done page itself stays
-  if (!cur) {
-    cur = S[slot] = { id, step: 0, max: 0, started: Date.now(), g0: S.gems.total,
+  if (!cur) cur = { id, step: 0, max: 0, started: Date.now(), g0: S.gems.total,
       st: { lineIdx: 0, best: L.lines.map(() => null), quizRight: 0, quizTotal: 0, quizPts: 0, qRight: false, qTries: 0, got: [], takes: {}, meet: null } };
-    save();
+  if (S[slot] !== cur) {
+    if (S[slot] && !S[slot].finished) (S.runs ||= {})[slot + S[slot].id] = S[slot];   // park the lesson that was open
+    S[slot] = cur;
   }
+  if (S.runs) delete S.runs[slot + id];
+  save();
   if (stepArg == null || stepArg > cur.max) { stepArg = stepArg == null ? cur.step : cur.max; history.replaceState(history.state, '', `${base}/${stepArg}`); }
   cur.step = stepArg; save();
   const st = cur.st;
@@ -1693,8 +1697,8 @@ function resetAsk() {
   w.querySelector('form').onsubmit = e => {
     e.preventDefault(); if (!inp.value.trim()) return inp.focus();
     if (Number(inp.value) !== n * n) { w.querySelector('#rsS').textContent = 'Not right. Try this one.'; return ask(); }
-    const { homeTipShown, homeInstalled } = S;                            // about this device, not the learning record
-    S = Object.assign(blank(), { homeTipShown, homeInstalled }); useShared(); save(); w.remove(); renderStats(); setPy(); toast('Progress cleared'); family('settings');
+    const { homeTipShown, homeInstalled, onb } = S;                       // about this device, not the learning record
+    S = Object.assign(blank(), { homeTipShown, homeInstalled, onb }); useShared(); save(); w.remove(); renderStats(); setPy(); toast('Progress cleared'); family('settings');
   };
 }
 // Admin → Settings (#admin-settings): for everyone. Save writes docs/data/app-settings.json; devices read it when the app opens.
@@ -1886,13 +1890,65 @@ function adminPage() {
   };
 }
 
+/* ---------- first run (course/DESIGN.md 首次引导, 2026-12-22): who is using the app? ----------
+   The app opens on this question until a parent has pressed the button on any setup step. A child is asked to fetch a parent.
+   Devices that already have progress never see it. */
+if (!S.onb && (Object.keys(S.done).length || S.cur || S.placement || S.learned.length)) { S.onb = true; save(); }
+const SETUP = () => [IS_PHONE && !FROM_ICON() && !S.homeInstalled ? 'home' : null, 'account', 'mic', 'settings', 'level'].filter(Boolean);
+const MASCOT = '<img class="ob-mascot" src="mascot.svg" alt="" width="196" height="545">';
+function welcome(sub) {
+  view.innerHTML = sub === 'child'
+    ? `<div class="ob">${MASCOT}<h1>Hi there!</h1><p class="sub">Please ask a parent to set up the app for you.</p>
+        <div class="ob-btns"><button class="btn wide big" data-go="#setup/${SETUP()[0]}">${ICON.parent}<span>A parent is here</span></button></div></div>`
+    : `<div class="ob">${MASCOT}<h1>Welcome!</h1><p class="sub">Who is using the app now?</p>
+        <div class="ob-btns"><button class="btn wide big" data-go="#setup/${SETUP()[0]}">${ICON.parent}<span>I’m a parent</span></button>
+        <button class="btn wide big ghost" data-go="#welcome/child">${ICON.book}<span>I’m a child</span></button></div></div>`;
+}
+// One button per step (its label says whether the step was done). Pressing it, or either choice on the last step, ends the first run.
+function setup(k) {
+  const steps = SETUP(); let i = steps.indexOf(k); if (i < 0) { i = 0; k = steps[0]; }
+  const nextTo = i + 1 < steps.length ? `#setup/${steps[i + 1]}` : '#home';
+  const head = (title, sub) => `<p class="kicker">Set-up · step ${i + 1} of ${steps.length}</p><h1>${title}</h1>${sub ? `<p class="sub ob-sub">${sub}</p>` : ''}`;
+  const bar = label => `<div class="ob-bar"><button class="btn" id="obGo">${label}</button></div>`;
+  const leave = to => { S.onb = true; save(); go(to); };
+  if (k === 'home') {
+    S.homeTipShown = true; save();                       // the parents' page won't pop the same steps up again
+    view.innerHTML = head('Add it to the Home Screen', IS_IOS ? 'Do this before your child starts.' : '')
+      + '<section class="card"><div class="field" id="homeRow"></div></section>' + bar('Next');
+    homeRow($('#homeRow'));
+  } else if (k === 'account') {
+    view.innerHTML = head('Save progress online', 'Coming soon: a parent account that keeps progress safe and works on more than one device.')
+      + '<section class="card ob-note"><p>For now, progress is saved <b>on this device only</b>. Clearing the browser data or changing devices loses it.</p><p class="sub">You’ll be able to create the account later in <b>For parents</b>.</p></section>' + bar('Continue');
+  } else if (k === 'mic') {
+    view.innerHTML = head('Check the microphone', 'Your child reads out loud and the app listens. Check it once on this device: listen to one word, then say it back.')
+      + '<div id="obMic"></div>' + bar(S.mic?.ok ? 'Next' : 'Skip for now');
+    micCheck({ into: $('#obMic') });
+    const ok = () => { const b = $('#obGo'); if (b && view.contains($('#obMic'))) { b.textContent = 'Next'; nudge(b); } };
+    document.addEventListener('sc-micok', ok, { once: true });
+  } else if (k === 'settings') {
+    settings();
+    view.querySelector('h1')?.remove(); $('#reset')?.closest('.field')?.remove(); $('#homeRow')?.remove();
+    view.insertAdjacentHTML('afterbegin', head('Settings', 'These are the usual choices. You can change them any time in For parents → Settings.'));
+    view.insertAdjacentHTML('beforeend', bar('Next'));
+  } else {
+    view.innerHTML = head('Where should your child start?', 'The level test can also be taken later, in For parents → Level test.')
+      + `<div class="ob-pick"><button class="card ob-choice" id="obStart"><b>Start from the first lesson</b><span class="sub">For a child who reads few or no characters yet.</span></button>
+         <button class="card ob-choice" id="obTest"><b>Find the right level</b><span class="sub">You answer one question, then your child does a short test. A few minutes.</span></button></div>`;
+    $('#obStart').onclick = () => leave('#home');
+    $('#obTest').onclick = () => leave('#family/test');
+    return;
+  }
+  $('#obGo').onclick = () => leave(nextTo);
+}
+
 /* ---------- router ---------- */
 function route() {
   route.ran = true;
   if (recording) recording.stop();
   stopSound();
   const h = location.hash.slice(1) || 'home';
-  $('#backBtn').hidden = h === 'home';
+  if (!S.onb && !/^(welcome|setup\/|admin|record|plan|family|badges)/.test(h)) { history.replaceState(history.state, '', '#welcome'); return route(); }
+  $('#backBtn').hidden = h === 'home' || h.startsWith('welcome');
   $('#famBtn').hidden = h !== 'home';
   if (h.startsWith('lesson-') && needReview()) { history.replaceState(history.state, '', '#review/' + h.split('/')[0]); review(h.split('/')[0]); }   // today's review comes first
   else if (h.startsWith('lesson-') && !S.met && !Object.keys(S.done).length && !S.cur && C.people) { history.replaceState(history.state, '', '#people/' + h); people(h); }
@@ -1902,6 +1958,8 @@ function route() {
   else if (h.startsWith('meet/')) { const t = h.slice(5), L = lessonById[t.slice(7).split('/')[0]]; people(t, L?.newPeople || []); }
   else if (h.startsWith('people')) people(h.split('/').slice(1).join('/') || '');
   else if (h.startsWith('lesson-')) { const [id, step, sub] = h.slice(7).split('/'); lesson(id, step == null ? null : +step, sub == null ? null : +sub); }
+  else if (h.startsWith('welcome')) welcome(h.split('/')[1]);
+  else if (h.startsWith('setup/')) setup(h.split('/')[1]);
   else if (h === 'topics') topicsPage();
   else if (h.startsWith('topic-')) { const [id, step, sub] = h.slice(6).split('/'); lesson(id, step == null ? null : +step, sub == null ? null : +sub, true); }
   else if (h.startsWith('review')) { const [, t, sub] = h.split('/'); review(t, sub == null || sub === '' ? null : +sub); }
@@ -1947,4 +2005,4 @@ $('#backBtn').onclick = () => {
 window.addEventListener('hashchange', () => { markNav(); route(); });
 history.replaceState({ n: 0 }, '');
 setPy(); renderStats(); route();
-if (!S.mic?.ok && !/^#(admin|record|edit-|scene-|badges)/.test(location.hash)) micCheck({ first: true });
+if (S.onb && !S.mic?.ok && !/^#(admin|record|edit-|scene-|badges)/.test(location.hash)) micCheck({ first: true });
