@@ -1237,3 +1237,7 @@ h1.step-title{flex-wrap:nowrap;white-space:nowrap}
 .done-mark svg{width:44px;height:44px;flex:none;color:var(--good)}
 .card.done .cheer,.meet-card .cheer{margin:4px 0 8px}
 @media (orientation:landscape) and (max-height:600px){ .done-mark{font-size:20px} .done-mark svg{width:34px;height:34px} }
+/* character list under the card: centred when it doesn't fill the row; still scrolls from the first one when it does
+   (auto margins, not justify-content:center, which would cut off the start of a long row) */
+.mc-list .meet.mini>button:first-child{margin-left:auto}
+.mc-list .meet.mini>button:last-child{margin-right:auto}
