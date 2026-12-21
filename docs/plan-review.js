@@ -280,6 +280,7 @@ function derive(P, written, people = {}) {
 }
 
 
+const SIDEBAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>';
 const WRENCH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8V21h3.2l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>';
 const rePub = L => textState(L) === 'published' && reviewedNow(L) && L.text.reviewed.at > L.text.published.at;
 const canPub = L => !!L.text && (textState(L) === 'reviewed' || rePub(L));
@@ -325,7 +326,8 @@ export async function planPage(view, app, sub, adm) {
     const head = g !== lastGroup ? `<div class="wb-unit">${esc(g)}</div>` : ''; lastGroup = g;
     return `${head}<button class="wb-row ${sub === L.id ? 'on' : ''}" data-id="${esc(L.id)}"><b>${esc(L.id)}</b><span class="zh">${esc(L.chars.map(g => g.c).join(''))}</span>${stLabel(L)}<span class="pr-flag">${flags(L, i)}</span></button>`; }).join('')
     || `<p class="sub">${todo ? 'Nothing waiting here.' : 'Nothing found.'}</p>`;
-  const lvStats = filter === 'all' ? Object.values(D.stats).reduce((a, v) => { for (const k in v) a[k] = (a[k] || 0) + v[k]; return a; }, {}) : D.stats[filter] || {};
+  const sumStats = Object.values(D.stats).reduce((a, v) => { for (const k in v) a[k] = (a[k] || 0) + v[k]; return a; }, {});
+  const tip = (name, v = {}) => `${name}: ${v.lessons || 0} lessons · ${v.chars || 0} 字 · ${v.words || 0} 词 · ${(v.patterns || 0) + (v.grammar || 0)} 句/语法`;
   const nTodo = Ls.filter(isTodo).length, ready = Ls.filter(canPub);
   const findInfo = () => {
     if (!q) return '';
@@ -337,11 +339,8 @@ export async function planPage(view, app, sub, adm) {
     }
     return parts.length ? `<p class="pr-find">${parts.join('<br>')}</p>` : '';
   };
-  const rail = `<aside class="wb-rail"><div class="wb-railhead"><button class="pill sm" id="wbRail" aria-expanded="${railOpen}">${railOpen ? '‹ Lessons' : 'Lessons ›'}</button></div>
-    <div class="wb-railbody">
-      <input id="prQ" type="search" placeholder="Find a character, word or grammar point" value="${esc(query)}">
-      <div class="wb-levels"><button class="${filter === 'all' ? 'on' : ''}" data-lv="all">All</button>${levels.map(l => `<button class="${filter === String(l) ? 'on' : ''}" data-lv="${l}">L${l}</button>`).join('')}</div>
-      <p class="sub wb-stats">${lvStats.lessons || 0} lessons · ${lvStats.chars || 0} 字 · ${lvStats.words || 0} 词 · ${(lvStats.patterns || 0) + (lvStats.grammar || 0)} 句/语法</p>
+  const rail = `<aside class="wb-rail"><div class="wb-railbody">
+      <div class="wb-levels"><button class="${filter === 'all' ? 'on' : ''}" data-lv="all" title="${esc(tip('All levels', sumStats))}">All</button>${levels.map(l => `<button class="${filter === String(l) ? 'on' : ''}" data-lv="${l}" title="${esc(tip('L' + l, D.stats[l]))}">L${l}</button>`).join('')}</div>
       <div class="wb-todo"><label><input type="checkbox" id="prTodo" ${todo ? 'checked' : ''}> To do only (${nTodo})</label>
         ${ready.length && !job ? `<button class="pill sm" id="prPubAll">Publish all reviewed (${ready.length})</button>` : ''}</div>
       ${findInfo()}
@@ -366,15 +365,14 @@ export async function planPage(view, app, sub, adm) {
     const on = (kind, k) => sel && sel.kind === kind && sel.k === k ? 'sel' : '';
     const items = (arr, kind) => arr.map((g, k) => `<li class="${on(kind, k)}" data-pick="${kind}" data-k="${k}"><b>${esc(g.name)}</b>${g.review ? ' <i class="pr-rev">practised again</i>' : ''} <small>HSK ${esc(g.hsk)} · ${esc(g.id)}</small>${g.ex ? `<div class="zh pr-ex">${esc(g.ex)}</div>` : ''}</li>`).join('');
     const add = (kind, ph) => ed('targets') ? `<div class="pr-add"><input data-add="${kind}" placeholder="${ph}"><button class="pill" data-addgo="${kind}">Add</button></div>` : '';
-    const textHtml = T ? (ed('text') ? textEditor(T) : `<p class="sub"><b class="zh">${esc(T.title)}</b> ${esc(T.titlePinyin)} · ${esc(T.en)}${(T.preview || []).length ? ` · preview characters: <span class="zh pr-pre">${esc(T.preview.join(''))}</span>` : ''}</p>
+    const textHtml = T ? (ed('text') ? textEditor(T) : `<p class="sub"><b class="zh">${esc(T.title)}</b> ${esc(T.titlePinyin)} · ${esc(T.en)}</p>
         <ol class="pr-lines">${T.lines.map(ln => { const key = `${ln.s}|${ln.zh}`;
           return `<li>${app.who(ln.s)}<div><span class="zh">${[...ln.zh].map(c => (T.preview || []).includes(c) ? `<i class="pr-pre">${esc(c)}</i>` : esc(c)).join('')}</span><small>${esc(ln.py)}</small><small>${esc(ln.en)}</small></div>
           <span class="wb-lbtn"><button class="pr-say" data-say="${esc(ln.zh)}" aria-label="Hear">▶</button>${fixable(key) ? `<button class="pr-say wb-fix" data-fix="${esc(key)}" data-text="${esc(ln.zh)}" data-role="${esc(ln.s)}" aria-label="Fix this sound" title="Fix the sound children hear">${WRENCH}</button>` : ''}</span></li>`; }).join('')}</ol>`)
       : old ? `<p class="sub">Written before this plan (to be rewritten):</p><ol class="pr-lines">${old.lines.map(ln => `<li>${app.who(ln.s)}<div><span class="zh">${esc(ln.zh)}</span><small>${esc(ln.en)}</small></div></li>`).join('')}</ol>`
       : '<p class="sub">Not written yet.</p>';
-    return `<div class="pr-dh"><h2>${esc(L.id)} ${T ? `<span class="zh">${esc(T.title)}</span>` : ''} <small>L${L.level} · Unit ${L.unit}</small></h2>
+    return `<div class="pr-dh"><h2 class="wb-title"><b class="wb-id">${esc(L.id)}</b>${T ? `<span class="zh">${esc(T.title)}</span>` : ''}<small>L${L.level} · Unit ${L.unit}</small></h2>
         <span class="pr-nav">${prev ? `<a href="#plan/${prev.id}" aria-label="Previous lesson">‹</a>` : ''}${next ? `<a href="#plan/${next.id}" aria-label="Next lesson">›</a>` : ''}</span></div>
-      ${T ? `${secHead('Picture', null, '<button class="pill sm" id="picEdit">Edit picture</button>')}<div class="pr-scene">${app.sceneSvg({ scene: T.scene })}</div><p class="sub">${esc(T.scene?.alt || '')}</p>` : ''}
       ${secHead('Text', T ? 'text' : null)}${textHtml}
       ${secHead(`New characters <small>${L.chars.length}</small> · words <small>${L.words.length}</small>`, 'targets')}
       ${editorFor(L)}
@@ -382,6 +380,7 @@ export async function planPage(view, app, sub, adm) {
       ${add('chars', 'Characters to add or move here, e.g. 青清')}
       <div class="pr-words">${L.words.map((w, k) => `<button class="${on('words', k)}" data-say="${esc(w.w)}" data-pick="words" data-k="${k}"><span class="zh">${esc(w.w)}</span><small>${esc(w.py)}</small>${w.en ? `<span class="pr-en">${esc(w.en)}</span>` : ''}<span class="pr-tags">${tag(w)}</span></button>`).join('') || '<span class="sub">No new words.</span>'}</div>
       ${add('words', 'Words to add or move here, separated by spaces')}
+      ${T ? `<p class="sub wb-pre">Preview characters: ${(T.preview || []).length ? `<span class="zh pr-pre">${esc(T.preview.join(''))}</span>` : 'none'}${ed('targets') ? ' <span class="wb-small">(change them under Text → Edit)</span>' : ''}</p>` : ''}
       <h3>Sentence patterns <small>${L.patterns.length}</small></h3><ul class="pr-g">${items(L.patterns, 'patterns') || '<li class="sub">None</li>'}</ul>
       <h3>Grammar points <small>${L.grammar.length}</small></h3><ul class="pr-g">${items(L.grammar, 'grammar') || '<li class="sub">None</li>'}</ul>
       ${add('patterns', 'Find a pattern or grammar point to move here (name or example)')}
@@ -395,7 +394,8 @@ export async function planPage(view, app, sub, adm) {
           ${qform && qform.ei === ei ? qformHtml(Ty, qform) : ''}</li>`; }).join('')}</ol>
       ${ed('exercises') ? `<div class="pr-add"><select id="exAddT">${Object.entries(TYPES).map(([k, Ty]) => `<option value="${k}">${esc(Ty.zh)} · ${esc(Ty.en)}${Ty.built ? '' : ' (not in the app yet)'}</option>`).join('')}</select><button class="pill" id="exAdd">Add exercise</button></div>` : ''}
       ${D.warm[i].length ? `<p class="sub">Warm-up before the lesson (characters whose recurrence window ends here): <span class="zh">${esc(D.warm[i].join(''))}</span></p>` : ''}
-      ${L.notes ? `<h3>Notes</h3><ul class="pr-notes">${L.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}`;
+      ${L.notes ? `<h3>Notes</h3><ul class="pr-notes">${L.notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
+      ${T ? `${secHead('Picture', null, '<button class="pill sm" id="picEdit">Edit picture</button>')}<div class="pr-scene">${app.sceneSvg({ scene: T.scene })}</div><p class="sub">${esc(T.scene?.alt || '')}</p>` : ''}`;
   };
 
   // ----- right: status, review, publish, checks, recordings -----
@@ -446,7 +446,7 @@ export async function planPage(view, app, sub, adm) {
       <p class="sub wb-small">● = not recorded yet: tap to record. ✓ = a person's recording.</p></div>`; };
   const ops = L ? `${L.text ? (panel === 'review' ? reviewPanel(L) : statusCard(L)) : ''}${checksCard(i0)}${recCard(L)}` : '';
 
-  view.innerHTML = `<div class="wb ${railOpen ? '' : 'rail-closed'}"><div class="wb-head"><h1>Course plan</h1><span id="prSave" class="wb-save"></span><span id="prJob" class="wb-jobhead">${job ? `Publishing ${esc(job.ids.join(' '))}… ${esc(job.msg)}` : ''}</span></div>
+  view.innerHTML = `<div class="wb ${railOpen ? '' : 'rail-closed'}"><div class="wb-head"><button class="wb-railbtn" id="wbRail" aria-expanded="${railOpen}" aria-label="${railOpen ? 'Hide' : 'Show'} the lesson list" title="${railOpen ? 'Hide' : 'Show'} the lesson list">${SIDEBAR}</button><h1>Course plan</h1><span id="prSave" class="wb-save"></span><span id="prJob" class="wb-jobhead">${job ? `Publishing ${esc(job.ids.join(' '))}… ${esc(job.msg)}` : ''}</span><input id="prQ" class="wb-search" type="search" placeholder="Find a character, word or grammar point" value="${esc(query)}"></div>
     <div class="wb-grid">${rail}<section class="wb-main card">${main()}</section><aside class="wb-ops">${ops}</aside></div></div>`;
   paintSave();
 

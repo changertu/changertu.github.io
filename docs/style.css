@@ -915,6 +915,9 @@ main:has(.pr){max-width:1280px}
 .pr-flag .bad,.pr-checks .bad{background:var(--miss)}.pr-flag .warn,.pr-checks .warn{background:var(--ok)}
 .pr-detail{position:sticky;top:70px;max-height:calc(100dvh - 90px);overflow:auto}
 .pr-dh{display:flex;justify-content:space-between;align-items:center}.pr-dh h2{margin:0}.pr-dh small{font-size:14px;color:var(--sub)}
+.wb-title{display:flex;align-items:baseline;gap:10px;min-width:0;white-space:nowrap;overflow:hidden}.wb-title .wb-id{color:var(--red);font-size:20px}
+.wb-title .zh{font-size:22px;overflow:hidden;text-overflow:ellipsis}.wb-title small{font-size:13px;font-weight:600}
+.wb-pre{margin:8px 0 0}
 .pr-nav a{font-size:28px;padding:0 10px;text-decoration:none;color:var(--red)}
 .pr-checks{list-style:none;padding:0;margin:8px 0;display:grid;gap:4px}.pr-checks li{color:#fff;padding:6px 10px;border-radius:10px;font-size:14px}
 .pr-ok{color:var(--good);font-weight:700}
@@ -1145,15 +1148,18 @@ main:has(.rec-dock){padding-bottom:184px}
 .pr-cl .zh{font-size:16px}.pr-cl li>div:first-child{line-height:1.35}
 /* ===== Course plan workbench (plan-review.js): lessons | content | status and actions ===== */
 main:has(.wb){max-width:1560px}
-.wb-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:12px;margin-bottom:10px}.wb-head h1{margin:0}
+.wb-head{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:10px}.wb-head h1{margin:0}
+.wb-railbtn{width:36px;height:36px;display:grid;place-items:center;border-radius:8px;background:var(--paper);flex:none}
+.wb-railbtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2}.wb-railbtn[aria-expanded="false"]{color:var(--sub)}
+.wb-search{margin-left:auto;width:min(380px,100%);padding:8px 12px;border:1px solid var(--line);border-radius:10px;font:inherit}
 .wb-save{font-size:13px;color:var(--sub)}.wb-save.err{color:var(--miss);font-weight:700}.wb-save .link{font-size:13px}
 .wb-jobhead{font-size:13px;font-weight:700;color:var(--blue)}
-.wb-grid{display:grid;grid-template-columns:260px minmax(0,1fr) 340px;gap:14px;align-items:start}
-.wb.rail-closed .wb-grid{grid-template-columns:96px minmax(0,1fr) 340px}.wb.rail-closed .wb-railbody{display:none}
+.wb-grid{display:grid;grid-template-columns:330px minmax(0,1fr) 300px;gap:14px;align-items:start}
+.wb.rail-closed .wb-grid{grid-template-columns:minmax(0,1fr) 300px}.wb.rail-closed .wb-rail{display:none}
 .wb-rail,.wb-ops{position:sticky;top:70px;max-height:calc(100dvh - 84px);overflow:auto;scrollbar-width:none}
 .wb-rail::-webkit-scrollbar,.wb-ops::-webkit-scrollbar{display:none}
 .wb-rail input[type=search]{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font:inherit;margin:6px 0}
-.wb-levels{display:flex;flex-wrap:wrap;gap:4px}.wb-levels button{padding:3px 9px;border-radius:8px;background:var(--paper);font-size:13px;font-weight:700}
+.wb-levels{display:flex;gap:3px;margin:4px 0 8px}.wb-levels button{flex:1 1 0;min-width:0;padding:4px 0;border-radius:8px;background:var(--paper);font-size:13px;font-weight:700}
 .wb-levels button.on{background:var(--red);color:#fff}
 .wb-stats{font-size:12px;margin:6px 0}
 .wb-todo{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;font-size:13px;margin-bottom:6px}
@@ -1176,6 +1182,6 @@ main:has(.wb){max-width:1560px}
 .wb-recs .ok{color:var(--good)}.wb-recs a{color:var(--miss)}
 .wb-publist{list-style:none;padding:0;display:grid;gap:4px}.wb-publist .bad-t{color:var(--miss);font-size:13px}.wb-publist .warn-t{color:#b45309;font-size:13px}.wb-publist .ok-t{color:var(--good)}
 .wb-ops .pr-cl li{grid-template-columns:1fr}.wb-ops .pr-clb{justify-content:flex-start}
-@media (max-width:1100px){ .wb-grid,.wb.rail-closed .wb-grid{grid-template-columns:minmax(0,1fr) 320px} .wb-rail{grid-column:1/-1;position:static;max-height:none} .wb-rail .wb-list{max-height:40dvh;overflow:auto;scrollbar-width:none} }
+@media (max-width:1100px){ .wb-grid,.wb.rail-closed .wb-grid{grid-template-columns:minmax(0,1fr) 300px} .wb-rail{grid-column:1/-1;position:static;max-height:none} .wb-rail .wb-list{max-height:40dvh;overflow:auto;scrollbar-width:none} }
 @media (max-width:760px){ .wb-grid,.wb.rail-closed .wb-grid{grid-template-columns:minmax(0,1fr)} .wb-ops{position:static;max-height:none} }
 .wb-err{white-space:pre-wrap;font-size:12px;background:#f6f6f6;padding:8px;border-radius:8px;max-height:40vh;overflow:auto}
