@@ -974,7 +974,7 @@ function lesson(id, stepArg, subArg) {
       const pg = P[m.pos] || {}, k = pg.all ? n : pg.find ? groups.slice(0, pg.gi + 1).reduce((a, g) => a + g.length, 0) : pg.warm != null ? 0 : idxOf(pg) + 1;
       // Find it (titled "Quick check"): which question of this round (one per character of the group); it stays inside the Characters block
       view.innerHTML = (pg.warm != null ? head('Warm-up', `${pg.warm + 1}/${W.length}`, true)
-        : pg.find ? head('Quick check', `${pg.fi + 1}/${groups[pg.gi].length}`) : head('Characters', `${k}/${n}`)) +
+        : pg.find ? head('Quick check', `${pg.fi + 1}/${groups[pg.gi].length}`) : head('New characters', `${k}/${n}`)) +
         `<div class="duo meet-duo"><section class="card meet-card" id="mc">${look}</section>
          <div class="mc-ops" id="ops">${ops || ''}</div>${doneAll || noList ? '' : pg.warm != null ? list(pg.warm, true) : list(cur)}</div>${foot ?? bar('Next')}`;
       // on warm-up pages the list shows the characters being reviewed (the current one lit), not the new ones
@@ -1033,7 +1033,7 @@ function lesson(id, stepArg, subArg) {
     // All met: every character on the left (tap one to hear it); on the right the cheer and what was done. Next goes on to Listen.
     const finished = () => {
       frame(`<h2 class="cheer pop">${m.said.length >= n / 2 ? 'Great start!' : 'Nice work!'}</h2><div class="mc-all">${NC.map(([c], k) => `<button data-k="${k}" aria-label="${esc(c)}">${tzg(c)}<small>${esc(charPy[c] || '')}</small></button>`).join('')}</div>`,
-        `<p class="done-mark">${ICON.check}<b>Characters done!</b></p>
+        `<p class="done-mark">${ICON.check}<b>New characters done!</b></p>
          <ul class="achv">
            <li>${ICON.book}<b>${n}</b><small>new characters met</small></li>
            <li>${ICON.mic}<b>${m.said.length}</b><small>said out loud</small></li>
