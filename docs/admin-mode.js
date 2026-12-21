@@ -158,7 +158,7 @@ export async function waitRebuild(nonce, onTick) {
       const f = await getFile('docs/data/rebuild-status.json');
       if (f) { const st = JSON.parse(new TextDecoder().decode(f.bytes)); if (st.nonce === nonce) return { ok: st.ok, error: st.error || '', newClips: st.newClips || [] }; }
     } catch (e) { /* keep waiting */ }
-    if (Date.now() - t0 > 12 * 60e3) throw new Error('No result after 12 minutes. Check the job on GitHub.');
+    if (Date.now() - t0 > 60 * 60e3) throw new Error('No result after 60 minutes. Check the job on GitHub.');
     await new Promise(r => setTimeout(r, 6000));
   }
 }
