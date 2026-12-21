@@ -376,7 +376,11 @@ export async function planPage(view, app, sub, adm) {
       ${secHead('Text', T ? 'text' : null)}${textHtml}
       ${secHead(`New characters <small>${L.chars.length}</small> · words <small>${L.words.length}</small>`, 'targets')}
       ${editorFor(L)}
-      <div class="pr-chargrid">${L.chars.map((g, k) => `<button class="pr-c ${on('chars', k)}" data-say="${esc(g.c)}" data-pick="chars" data-k="${k}"><span class="zh">${esc(g.c)}</span><small>${esc(g.py)}</small>${g.en ? `<span class="pr-en">${esc(g.en)}</span>` : ''}${g.family ? `<em>${esc(g.family)}</em>` : ''}<span class="pr-tags">${tag(g)}</span></button>`).join('')}</div>
+      <div class="pr-chargrid">${L.chars.map((g, k) => { const cue = app.cueFor ? app.cueFor(g.c) : g.c, st = k => app.clipState ? app.clipState(k) : null;
+        // the cue (大，大小的大) and the character alone (大) are two clips; either one fixed or recorded marks the character
+        const both = [st(cue), st(g.c)], cs = both.includes('human') ? 'human' : both.includes('fixed') ? 'fixed' : both[0] || both[1];
+        const mod = x => x === 'human' || x === 'fixed', play = mod(both[0]) || !mod(both[1]) ? cue : g.c;   // the changed clip if there is one
+        return `<button class="pr-c ${on('chars', k)}" data-char="${esc(play)}" data-pick="chars" data-k="${k}" title="${esc(play)}: ${cs === 'human' ? 'a person’s recording' : cs === 'fixed' ? 'changed with Fix this sound (the newest version plays)' : cs === 'made' ? 'voice made by the build' : 'no clip in the app yet (browser voice)'}">${cs === 'fixed' || cs === 'human' ? `<i class="wb-mod ${cs}">${cs === 'human' ? 'rec' : 'fixed'}</i>` : cs ? '' : '<i class="wb-mod none">no clip</i>'}<span class="zh">${esc(g.c)}</span><small>${esc(g.py)}</small>${g.en ? `<span class="pr-en">${esc(g.en)}</span>` : ''}${g.family ? `<em>${esc(g.family)}</em>` : ''}<span class="pr-tags">${tag(g)}</span></button>`; }).join('')}</div>
       ${add('chars', 'Characters to add or move here, e.g. 青清')}
       <div class="pr-words">${L.words.map((w, k) => `<button class="${on('words', k)}" data-say="${esc(w.w)}" data-pick="words" data-k="${k}"><span class="zh">${esc(w.w)}</span><small>${esc(w.py)}</small>${w.en ? `<span class="pr-en">${esc(w.en)}</span>` : ''}<span class="pr-tags">${tag(w)}</span></button>`).join('') || '<span class="sub">No new words.</span>'}</div>
       ${add('words', 'Words to add or move here, separated by spaces')}
@@ -464,6 +468,8 @@ export async function planPage(view, app, sub, adm) {
   // ----- wiring: middle -----
   view.querySelectorAll('[data-sec]').forEach(b => b.onclick = () => { const k = b.dataset.sec; editSec = editSec === k ? null : k; sel = null; qform = null; if (editSec) panel = null; redraw(); });
   view.querySelectorAll('[data-say]').forEach(b => b.addEventListener('click', () => { if (!ed('targets')) app.speakText(b.dataset.say); }));
+  // a new character plays what children hear for it in the app now: its cue clip (大，大小的大), the newest fixed version if it was fixed
+  view.querySelectorAll('[data-char]').forEach(b => b.addEventListener('click', () => { if (!ed('targets')) app.playKey(b.dataset.char); }));
   view.querySelectorAll('[data-fix]').forEach(b => b.onclick = () => adm.openFix({ key: b.dataset.fix, text: b.dataset.text, role: b.dataset.role }));
   view.querySelector('#picEdit')?.addEventListener('click', () => {
     const T = L.text;

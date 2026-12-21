@@ -1185,3 +1185,5 @@ main:has(.wb){max-width:1560px}
 @media (max-width:1100px){ .wb-grid,.wb.rail-closed .wb-grid{grid-template-columns:minmax(0,1fr) 300px} .wb-rail{grid-column:1/-1;position:static;max-height:none} .wb-rail .wb-list{max-height:40dvh;overflow:auto;scrollbar-width:none} }
 @media (max-width:760px){ .wb-grid,.wb.rail-closed .wb-grid{grid-template-columns:minmax(0,1fr)} .wb-ops{position:static;max-height:none} }
 .wb-err{white-space:pre-wrap;font-size:12px;background:#f6f6f6;padding:8px;border-radius:8px;max-height:40vh;overflow:auto}
+.pr-c{position:relative}.wb-mod{position:absolute;top:3px;right:3px;font-style:normal;font-size:10px;font-weight:800;padding:0 5px;border-radius:6px;background:#b45309;color:#fff;line-height:16px}
+.wb-mod.human{background:var(--good)}.wb-mod.none{background:#999}
