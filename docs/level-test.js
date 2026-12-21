@@ -4,14 +4,16 @@ let P, app;
 // view = the block under the parents' tabs; a test or a check takes the whole page (app.view)
 export async function levelTestPage(view, a, q) {
   app = a; P ||= await import('./placement.js' + q);
-  const { S, esc, ICON } = app, R = S.placement?.v === 2 ? S.placement : null;      // results of the first version (never above L1) are ignored
-  view.innerHTML = `${R ? resultHtml(R) : ''}<section class="card lt">
-    <p class="sub">Finds the best level to start at. Your child first hears a character and taps it; higher levels read words out loud. It gets harder or easier with the answers, and takes about 3–6 minutes (at most ${P.RULES.MAX} questions). Let your child answer alone; “I don’t know” is a good answer.</p>
-    ${S.mic?.ok ? '' : `<p class="sub">Levels L3 and up need the microphone, which is not set up on this device (Mic check).</p>`}
-    <button class="btn ${R ? 'ghost' : 'big'}" id="ltGo">${R ? 'Test again' : 'Start the test'}</button></section>`;
-  app.$('#ltGo').onclick = () => ask(app.view);
-  if (R) bindResult(app.view);
+  const { S } = app, R = S.placement?.v === 2 ? S.placement : null;                 // results of the first version (never above L1) are ignored
+  // pages (in the address, so Back goes one page back): the result, if there is one → /ask the question to the parents → /start what the test is
+  const page = location.hash.split('/')[2];
+  if (page === 'start' && parent) return intro(view);
+  if (!R || page) return ask(view);
+  view.innerHTML = `${resultHtml(R)}<button class="btn ghost" id="ltAgain">Test again</button>`;
+  app.$('#ltAgain').onclick = () => app.go('#family/test/ask');
+  bindResult(app.view);
 }
+let parent = null;                                                                    // the parents' answer (one of P.PARENT)
 const data = () => fetch('data/placement.json', { cache: 'no-cache' }).then(r => r.json());
 const appTop = () => Math.max(...app.C.lessons.map(L => L.level));                    // the highest level with lessons in the app today
 const here = view => () => view.isConnected && /^#family\/test/.test(location.hash) && !!view.querySelector('.lt-run');
@@ -56,18 +58,28 @@ function read(view, it, top, sound) {
   });
 }
 
-// First the parent's own guess: a soft correction of the result; "none" needs no test at all (placement.js PARENT).
+// Page 1, the parent's own guess: a soft correction of the result; "none" needs no test at all (placement.js PARENT).
 function ask(view) {
-  const { S, $, esc } = app;
-  view.innerHTML = `<div class="lt-run"><div class="lt-prog"><h1 class="step-title">For parents: what can your child read alone?</h1></div>
+  const { S, esc } = app;
+  view.innerHTML = `<h2 class="lt-q">What can your child read alone?</h2>
     <p class="sub">Without pinyin or help. Pick the hardest one that is easy for your child.</p>
-    <div class="lt-ask">${P.PARENT.map(o => `<button data-k="${o.k}"><b>${esc(o.label)}</b>${o.chars ? `<small>about ${o.chars} characters</small>` : '<small>the test will find out</small>'}${o.zh ? `<span class="zh">${esc(o.zh)}</span>` : ''}</button>`).join('')}</div></div>`;
+    <div class="lt-ask">${P.PARENT.map(o => `<button data-k="${o.k}"><b>${esc(o.label)}</b>${o.chars ? `<small>about ${o.chars} characters</small>` : '<small>the test will find out</small>'}${o.zh ? `<span class="zh">${esc(o.zh)}</span>` : ''}</button>`).join('')}</div>`;
   view.querySelectorAll('.lt-ask button').forEach(b => b.onclick = () => {
-    const o = P.PARENT.find(x => x.k === b.dataset.k);
-    if (!o.skip) return run(view, o);
-    S.placement = { v: 2, level: 0, top: 6, n: 0, right: 0, known: [], parent: o.k, ts: Date.now() }; S.gapRun = null; S.startAt = 0;
-    app.save(); app.reload();
+    parent = P.PARENT.find(x => x.k === b.dataset.k);
+    if (!parent.skip) return app.go('#family/test/start');
+    S.placement = { v: 2, level: 0, top: 6, n: 0, right: 0, known: [], parent: parent.k, ts: Date.now() }; S.gapRun = null; S.startAt = 0;
+    app.save(); history.replaceState(history.state, '', '#family/test'); app.reload();
   });
+}
+// Page 2: what the test is. Start is the main action; Skip goes home and saves nothing.
+function intro(view) {
+  const { S, $ } = app;
+  view.innerHTML = `<section class="card lt">
+    <p class="sub">Finds the best level to start at. Your child first hears a character and taps it; higher levels read words out loud. It gets harder or easier with the answers, and takes about 3–6 minutes (at most ${P.RULES.MAX} questions). Let your child answer alone; “I don’t know” is a good answer.</p>
+    ${S.mic?.ok ? '' : `<p class="sub">Levels L3 and up need the microphone, which is not set up on this device (Mic check).</p>`}
+    <div class="lt-start"><button class="btn big" id="ltGo">Start the test</button><button class="btn ghost" id="ltSkip">Skip for now</button></div></section>`;
+  $('#ltGo').onclick = () => run(app.view, parent); $('#ltSkip').onclick = () => app.go('#home');
+  app.nudge($('#ltGo'));
 }
 
 async function run(view, parent) {

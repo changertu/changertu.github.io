@@ -1277,3 +1277,5 @@ h1.step-title{flex-wrap:nowrap;white-space:nowrap}
 .lt-warn{background:color-mix(in srgb,var(--star) 22%,var(--paper));border-radius:12px;padding:10px 12px;font-size:15px}
 @media (orientation:landscape){.lt-ask{grid-template-columns:1fr 1fr}}
 @media (orientation:landscape) and (max-height:600px){.lt-ask{gap:6px}.lt-ask button{padding:5px 12px;font-size:15px}.lt-ask .zh{font-size:15px}}
+.lt-q{margin:6px 0 2px}#ltAgain{margin-top:12px}
+.lt-start{display:flex;flex-wrap:wrap;gap:12px;align-items:center}

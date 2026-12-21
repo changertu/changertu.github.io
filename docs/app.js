@@ -870,7 +870,7 @@ const FTABS = [['report', ICON.chart, 'Parent report', () => parent()], ['test',
   ['mic', ICON.mic, 'Mic check', () => { view.innerHTML = `<h1>Mic check</h1><p class="sub">Check the microphone and the speech checker on this device: listen to one word, then say it back.</p>`; micCheck({ into: view }); }], ['settings', ICON.gear, 'Settings', () => settings()]];
 /* ---------- level test: its own file (level-test.js; rules in placement.js) ---------- */
 function levelTest() {
-  const TEST_APP = { $, view, S, C, esc, tzg, ICON, shuffle, toneless, charPy, cueFor, AUDIO, speak, playFile, stopSound, chime, nudge, toast, recDock, listenOnce, keepTake,
+  const TEST_APP = { $, view, go, S, C, esc, tzg, ICON, shuffle, toneless, charPy, cueFor, AUDIO, speak, playFile, stopSound, chime, nudge, toast, recDock, listenOnce, keepTake,
     save, stopRecording: () => { if (recording) recording.stop(); }, addGaps, dropGaps, addKnown, reload: () => { family('test'); window.scrollTo(0, 0); } };
   const box = document.createElement('div'); view.innerHTML = ''; view.append(box); box.className = 'lt-host';
   const q = new URL(import.meta.url).search;
