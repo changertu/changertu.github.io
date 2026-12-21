@@ -2,6 +2,18 @@
 
 > 暂时搁置的事都在 course/BACKLOG.md（带触发条件）。新增“以后再做”的事必须写进那里。
 
+## 品牌与命名（2026-12-22 定）
+| | 中文 | 英文 |
+|---|---|---|
+| 品牌（也是吉祥物兔子的名字） | 长耳兔 | LongEars |
+| 产品 | 长耳兔·读中文 | LongEars Chinese |
+| 口号 | 会说，就会读 | They can speak. Now they can read. |
+- 品牌与语言、功能无关，以后的产品沿用：LongEars + 语言名。
+- 吉祥物：朗读兔（米白色，绿外套，捧着写“字”的红书）；标准图 metarial/HanziTu.svg。兔子在 App 里带路、鼓励、提示，在课文插图里陪伴，不说课文台词。
+- “影子跟读”保留为功能名（英文 Shadow Reading），不再作产品名：App Store 已有同名 App “Shadow Chinese”。
+- 英文不用 Long Ear Bunny（英语里是商品描述，搜不到、难注册）。
+- 待办：域名（longears.app / longearskids.com 等）、商标查询（新西兰、澳洲、美国，第 9、41 类），之后改 App 名称、图标、网址和 Firebase 授权域名。
+
 ## 学习者
 - 8–12 岁海外华裔儿童；能听会说，不认字。简体字。
 - 课文"字简单、题材不幼稚"：学校、朋友、家人、运动、冷知识，避免儿歌腔。
