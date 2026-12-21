@@ -353,8 +353,10 @@ button.admin-badge{border:0;cursor:pointer;font:inherit;font-weight:800;font-siz
 .gem-plus{position:fixed;z-index:51;pointer-events:none;font-weight:800;font-size:22px;color:#1e88e5;text-shadow:0 2px 0 #fff,0 0 8px #fff}
 .planet{margin:12px 0;line-height:0}
 .planet svg{width:100%;height:auto;stroke:none}
-.planet .isle.open,.planet .pd{cursor:pointer}
+.planet .isle.open,.planet .pd[data-go]{cursor:pointer}
 .planet .pd{fill:#fff;stroke:#2b1b3d;stroke-width:1.5}
+.planet .isle.locked{opacity:1;filter:none}
+.planet .pd.off{fill:#c9c9ce;stroke:#85858e}
 .planet .pd.done{fill:#ffc21a}
 .planet .pd.next{fill:#e8503a;animation:blink 1.2s infinite}
 .planet .rocket{animation:bob 2s ease-in-out infinite}
@@ -728,7 +730,8 @@ table.rep .stars svg{width:16px;height:16px}
 .stat-ic svg:not(.pring){color:var(--red)}
 .home-btn svg{width:56px;height:56px;padding:14px}
 /* progress page */
-.prog-r .tabs{margin:10px 0 6px}
+.prog-r .tabs{margin:10px 0 6px;flex-wrap:nowrap}
+.prog-r .tabs .pill{flex:0 1 auto;padding:0 clamp(8px,3.4vw,14px);white-space:nowrap} /* all badge groups on one row, also on a 320px phone */
 @media (orientation:landscape) and (min-width:640px){
   .done-duo{align-items:center;min-height:calc(100dvh - 150px)}
   .prog-duo .planet{margin:0}

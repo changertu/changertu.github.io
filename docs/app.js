@@ -1718,7 +1718,7 @@ function adminSettings() {
 
 
 /* ---------- progress planet + badge shop ---------- */
-const ISLES = [[110, 318], [196, 352], [286, 322], [322, 246], [292, 168], [214, 124], [128, 146], [84, 222], [168, 232], [252, 238]];
+const ISLES = [[110, 318], [196, 352], [286, 322], [322, 246], [292, 168], [214, 124], [128, 146], [84, 222], [156, 215], [230, 208], [238, 266], [172, 280]];   // one per unit (12)
 let shopTheme = 'all';
 function planetSvg(next) {
   const done = L => !!S.done[L.id];
@@ -1727,18 +1727,20 @@ function planetSvg(next) {
   const isles = C.units.map((u, k) => {
     const [x, y] = ISLES[k] || [200, 220];
     const ls = C.lessons.filter(L => L.unit === u.n);
-    const allDone = ls.length && ls.every(done), isCur = next && next.unit === u.n, open = ls.length > 0;
-    const fill = allDone ? '#ffc21a' : isCur ? '#7cc95a' : open ? '#9ad66b' : '#cfc8dc';
+    const allDone = ls.length && ls.every(done), isCur = next && next.unit === u.n;
+    // Units not reached yet are grey and can't be tapped. Units skipped after the Level test stay open.
+    const open = isCur || ls.some(L => done(L) || L.level < (S.startAt || 0));
+    const fill = allDone ? '#ffc21a' : isCur ? '#7cc95a' : open ? '#9ad66b' : '#c9c9ce';
     const dots = ls.map((L, j) => {
-      const dx = (j - (ls.length - 1) / 2) * 15, cls = done(L) ? 'pd done' : L === next ? 'pd next' : 'pd';
-      return `<circle class="${cls}" cx="${x + dx}" cy="${y - 30}" r="5.5" data-go="#lesson-${L.id}"><title>Lesson ${L.id} ${L.title}</title></circle>`;
+      const dx = (j - (ls.length - 1) / 2) * 15, cls = !open ? 'pd off' : done(L) ? 'pd done' : L === next ? 'pd next' : 'pd';
+      return `<circle class="${cls}" cx="${x + dx}" cy="${y - 30}" r="5.5" ${open ? `data-go="#lesson-${L.id}"` : ''}><title>Lesson ${L.id} ${L.title}</title></circle>`;
     }).join('');
     const go = open ? `data-go="#lesson-${(ls.find(L => !done(L)) || ls[0]).id}"` : '';
-    return `<g class="isle ${open ? 'open' : 'locked'}" ${go}>
-      <ellipse cx="${x}" cy="${y + 5}" rx="31" ry="19" fill="${open ? '#5a9e46' : '#a59cb8'}"/>
+    return `<g class="isle ${open ? 'open' : 'locked'}" ${open ? go : 'aria-disabled="true"'}>
+      <ellipse cx="${x}" cy="${y + 5}" rx="31" ry="19" fill="${open ? '#5a9e46' : '#9a9aa3'}"/>
       <ellipse cx="${x}" cy="${y}" rx="31" ry="19" fill="${fill}"/>
       <circle cx="${x}" cy="${y}" r="11" fill="#fff" opacity=".92"/>
-      <text x="${x}" y="${y + 4.5}" text-anchor="middle" font-size="13" font-weight="800" fill="#2b1b3d">${u.n}</text>
+      <text x="${x}" y="${y + 4.5}" text-anchor="middle" font-size="13" font-weight="800" fill="${open ? '#2b1b3d' : '#7d7d86'}">${u.n}</text>
       ${open ? '' : `<path d="M${x + 18} ${y - 12}h10v8h-10zM${x + 20} ${y - 12}v-3a3 3 0 0 1 6 0v3" fill="none" stroke="#6b5d7a" stroke-width="2"/>`}
       <title>Unit ${u.n}: ${u.chars.filter(c => S.learned.includes(c)).length}/${u.chars.length} characters</title></g>${dots}`;
   }).join('');
@@ -1754,7 +1756,7 @@ function planetSvg(next) {
     ${isles}${rocket}</svg>`;
 }
 function progress() {
-  const next = C.lessons.find(L => !S.done[L.id]);
+  const next = todoLessons()[0];
   const themes = { all: 'All', ...BADGES.themes };
   const list = BADGES.badges.filter(b => shopTheme === 'all' || b.theme === shopTheme).sort((a, b) => a.price - b.price);
   view.innerHTML = `<div class="duo prog-duo"><div class="planet">${planetSvg(next)}</div>
