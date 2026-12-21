@@ -1816,7 +1816,8 @@ function prevPage(h) {
 $('#backBtn').onclick = () => {
   const h0 = location.hash;
   const fallback = () => location.replace(prevPage(h0));                // replace, so the browser's own Back keeps working the same way
-  if ((history.state?.n || 0) > 0) { history.back(); setTimeout(() => { if (location.hash === h0) fallback(); }, 400); }
+  if ((history.state?.n || 0) > 0) { let moved = false; addEventListener('hashchange', () => { moved = true; }, { once: true });      // it worked, even if the same page is opened again at once
+    history.back(); setTimeout(() => { if (!moved && location.hash === h0) fallback(); }, 400); }
   else fallback();
 };
 window.addEventListener('hashchange', () => { markNav(); route(); });
