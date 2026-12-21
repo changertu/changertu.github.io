@@ -1243,3 +1243,11 @@ h1.step-title{flex-wrap:nowrap;white-space:nowrap}
 .mc-list .meet.mini>button:last-child{margin-right:auto}
 /* finished pages: centred by placeDock like every split page (the old full-height rule centred them a bit off) */
 @media (orientation:landscape) and (min-width:640px){ .done-duo{min-height:0} }
+/* landscape split pages (set by placeDock): the block fills the free space; both columns centred in it */
+.vcenter{align-items:center!important;align-content:center!important}
+.vcenter>*{align-self:center!important}
+.meet-duo.vcenter{grid-template-rows:auto auto}
+@media (orientation:landscape) and (min-width:640px){
+  /* no character list (Quick check, summary): one row, so the card and the right side share the same middle */
+  .meet-duo:not(:has(.mc-list)){grid-template-areas:"card ops";grid-template-rows:auto}
+}

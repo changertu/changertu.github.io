@@ -620,31 +620,40 @@ const recDock = ({ hear = true, hearWhy = '', next = false, nextLabel = 'Next', 
   <button class="rd-next" id="nx" aria-label="${esc(nextAria)}" ${next ? '' : 'hidden'}>${esc(nextLabel)}${ICON.chev}</button></div></div>`;
 // Landscape: the dock fills the right half below the step title, its row centred both ways (Next stays bottom-right).
 const wideLand = matchMedia('(orientation:landscape) and (min-width:640px)');
-// Landscape, any page split into left | right: the content on the left is centred up and down in the space below the
-// step title — on pages with recording, on the recording row's line. The whole split block moves (the right side keeps
-// its place next to the left), and only into space that is free: never extra space or scrolling; portrait untouched.
+// Landscape, any page split into left | right: both sides centred up and down in the space below the step title.
+// Pages with recording: the left block lines up with the recording row (the whole block moves down); other split pages:
+// the split block fills the free space and each column is centred in it. Only free space is used — never extra space
+// or scrolling (anything below the block, like a Next bar, keeps its room); portrait untouched.
 const splitOf = () => [...view.querySelectorAll('.duo, .meet-duo, .pr-duo')].find(e => (e.parentElement === view || e.parentElement.parentElement === view)
   && getComputedStyle(e).gridTemplateColumns.split(' ').length >= 2);
-const boxOf = el => el && (el.parentElement === view ? el : el.parentElement);   // what moves: the page's own block
+const boxOf = el => el && (el.parentElement === view ? el : el.parentElement);   // the page's own block (a direct child of the page)
 const placeDock = () => {
   const d = view.querySelector('.rec-dock'), el = splitOf() || view.querySelector(':scope>.shadow-card'), box = boxOf(el);
   if (box) box.style.marginTop = '';
+  if (el) { el.style.minHeight = ''; el.classList.remove('vcenter'); }
   if (!wideLand.matches) { if (d) d.style.top = ''; return; }
   const head = view.querySelector('.stephead'), top = Math.round((head || view).getBoundingClientRect()[head ? 'bottom' : 'top']);
   if (d) d.style.top = top + 'px';
   if (!el) return;
-  // the left block: the card and its list (New characters), the sentence card (Shadow, review), else the first column
+  const padB = parseFloat(getComputedStyle(view).paddingBottom);
+  if (!d) {                                                               // fill the free space, centre both columns in it
+    if (el.matches('.think-duo')) return;                                // the question page already fills the screen
+    let after = parseFloat(getComputedStyle(el).marginBottom);
+    for (let n = box.nextElementSibling; n; n = n.nextElementSibling) {
+      const cs = getComputedStyle(n); if (/fixed|absolute/.test(cs.position) || !n.getClientRects().length) continue;
+      after += n.getBoundingClientRect().height + parseFloat(cs.marginTop) + parseFloat(cs.marginBottom);
+    }
+    const avail = Math.floor(innerHeight - padB - after - el.getBoundingClientRect().top);
+    if (avail > el.getBoundingClientRect().height + 1) { el.style.minHeight = avail + 'px'; el.classList.add('vcenter'); }
+    return;
+  }
+  // pages with recording: the left block (the card and its list, the sentence card, the word card) on the recording row's line
   const parts = el.classList.contains('meet-duo') ? [...el.querySelectorAll('#mc, .mc-list')]
     : el.classList.contains('shadow-card') ? [el] : [el.querySelector('.lt-card') || el.firstElementChild];
   const rs = parts.filter(Boolean).map(e => e.getBoundingClientRect()).filter(r => r.height); if (!rs.length) return;
   const t0 = Math.min(...rs.map(r => r.top)), h = Math.max(...rs.map(r => r.bottom)) - t0;
-  const row = d?.querySelector('.rd-row').getBoundingClientRect();
-  const padB = parseFloat(getComputedStyle(view).paddingBottom);
-  // room left on the screen below the page's own content (none if it scrolls); fixed parts (dock, pop-ups) don't count
-  const flow = [...view.children].filter(e => !/fixed|absolute/.test(getComputedStyle(e).position) && e.getClientRects().length);
-  const free = innerHeight - padB - Math.max(...flow.map(e => e.getBoundingClientRect().bottom + parseFloat(getComputedStyle(e).marginBottom)));
-  const mid = row ? (row.top + row.bottom) / 2 : (top + innerHeight - padB) / 2;
-  const move = Math.min(mid - h / 2 - t0, d ? innerHeight - h - t0 : free);
+  const row = d.querySelector('.rd-row').getBoundingClientRect();
+  const move = Math.min((row.top + row.bottom) / 2 - h / 2 - t0, innerHeight - h - t0);
   if (move <= 1) return;
   // margins between siblings collapse, so measure the gap from the element above rather than adding to the margin
   const prev = box.previousElementSibling, bTop = box.getBoundingClientRect().top + move;
