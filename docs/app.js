@@ -169,6 +169,17 @@ function playFile(src, rate) {
 let playTok = 0;
 // a clip's file name, the same as build_course.py: sha1 of the key, 12 hex digits
 async function clipFile(k) { const d = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(k)); return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 12) + '.mp3'; }
+// Meeting a new character: say it alone, then its example word (下 … 下来), lighting up what is being said, so the child
+// knows what each sound is; saying either one counts (course/DESIGN.md 每课流程 1). Quizzes use the long hint (下，下来的下).
+// Until the word clips exist (made on the next rebuild) the long hint plays as before.
+async function sayCharWord(c, w, h, bigEl, wordEl) {
+  const lit = (el, on) => el && el.classList.toggle('hl', on);
+  if (w && w !== c && !(AUDIO[c] && AUDIO[w])) return speak(h);
+  lit(bigEl, true); await speak(c); lit(bigEl, false);
+  if (!w || w === c) return;
+  await new Promise(r => setTimeout(r, 300));
+  lit(wordEl, true); await speak(w); lit(wordEl, false);
+}
 const clipUrl = k => LOCAL[k] || ('audio/' + AUDIO[k] + '?v=' + (OVR[k] || C.audioVersion || '1'));
 const speakKey = (k, text) => AUDIO[k] ? playFile(clipUrl(k), S.settings.rate) : speak(text || k);
 const speakLine = (ln, rate) => AUDIO[`${ln.s}|${ln.zh}`] ? playFile(clipUrl(`${ln.s}|${ln.zh}`), rate ?? S.settings.rate) : speak(ln.zh, rate);
@@ -849,7 +860,7 @@ function lesson(id, stepArg, subArg) {
     // slid to the middle, both ends fading out while there is more that way.
     const list = cur => `<div class="mc-list"><div class="meet mini" id="mlist">${NC.map(([c, , h], k) => {
       const lit = k < m.seen || k === cur;
-      return `<button data-h="${esc(h)}" class="${k === cur ? 'cur' : lit ? '' : 'off'}" ${lit ? '' : 'disabled'} aria-label="${esc(c)}">${tzg(c)}<small>${esc(charPy[c] || '')}</small></button>`; }).join('')}</div></div>`;
+      return `<button data-k="${k}" class="${k === cur ? 'cur' : lit ? '' : 'off'}" ${lit ? '' : 'disabled'} aria-label="${esc(c)}">${tzg(c)}<small>${esc(charPy[c] || '')}</small></button>`; }).join('')}</div></div>`;
     const fitList = () => {
       const box = $('#mlist'); if (!box) return;
       const ends = () => { const x = box.scrollLeft, max = box.scrollWidth - box.clientWidth;
@@ -870,7 +881,7 @@ function lesson(id, stepArg, subArg) {
       view.innerHTML = head('Characters') +
         `<div class="duo meet-duo"><section class="card meet-card" id="mc">${look}</section>
          <div class="mc-ops" id="ops">${ops || ''}</div>${doneAll ? '' : list(cur)}</div>${foot ?? bar('Next')}`;
-      view.querySelectorAll('#mlist button').forEach(b => b.onclick = () => speak(b.dataset.h));
+      view.querySelectorAll('#mlist button').forEach(b => b.onclick = () => { const [c, w, h] = NC[+b.dataset.k]; sayCharWord(c, w, h); });
       requestAnimationFrame(fitList);
       if ($('#nx')) $('#nx').onclick = () => { if (recording) recording.stop(); if (doneAll) next(); else ahead(); };
       if (doneAll) nudge($('#nx'));
@@ -882,8 +893,8 @@ function lesson(id, stepArg, subArg) {
       frame(`<div class="mc-big">${tzg(c, 'xl')}<small>${esc(charPy[c] || '')}</small></div>
         <p class="mc-cue"><span class="zh">${esc(w || h)}</span></p>`,
         '', false, idx, recDock({ next: skipRec() || m.pos < m.maxP }));
-      const card = $('#mc');
-      $('#say').onclick = () => speak(h);
+      const card = $('#mc'), say = () => sayCharWord(c, w, h, card.querySelector('.mc-big'), card.querySelector('.mc-cue'));
+      $('#say').onclick = say;
       $('#mic').onclick = async () => {
         const r = await listenOnce({ mic: $('#mic'), hint: { set textContent(t) { if (/blocked|No microphone|could not|failed/.test(t)) toast(t); } }, pg: $('#pg'), maxSecs: 4, prompt: '' });
         if (!r) { nudge($('#mic')); return; }
@@ -892,14 +903,14 @@ function lesson(id, stepArg, subArg) {
         if (ok && !m.said.includes(c)) { m.said.push(c); save(); }
         chime(ok); card.classList.toggle('good', ok);
         if (ok) setTimeout(() => { if (card.isConnected) $('#nx').click(); }, 900);
-        else { await speak(h); nudge($('#mic')); }                        // not quite: hear it again, then try
+        else { await say(); nudge($('#mic')); }                           // not quite: hear it again, then try
       };
-      speak(h).then(() => nudge($('#mic')));
+      say().then(() => nudge($('#mic')));
     };
     const findIt = p => {
       const grp = groups[p.gi], key = `${p.gi}-${p.fi}`;
       const order = m.order[p.gi] ||= shuffle(grp.map((_, i) => i)); save();     // every character of the group once, in a fixed random order
-      const [c, , h] = grp[order[p.fi]];
+      const [c] = grp[order[p.fi]], h = cueFor(c);                      // a quiz: the long hint (下，下来的下)
       const opts = shuffle([c, ...shuffle(grp.map(x => x[0]).filter(x => x !== c)).slice(0, 3)]);   // at most 4 choices
       const canWin = !(key in m.finds) && !got.has('f' + c);
       frame(`<div class="q-look"><div class="qstar ${canWin ? '' : 'again'}" id="qstar">${canWin ? starRow(1, 1) : `${ICON.replay}${starRow(0, 1)}`}</div>
@@ -923,7 +934,7 @@ function lesson(id, stepArg, subArg) {
     };
     // All met: every character on the left (tap one to hear it); on the right the cheer and what was done. Next goes on to Listen.
     const finished = () => {
-      frame(`<div class="mc-all">${NC.map(([c, , h]) => `<button data-h="${esc(h)}" aria-label="${esc(c)}">${tzg(c)}<small>${esc(charPy[c] || '')}</small></button>`).join('')}</div>`,
+      frame(`<div class="mc-all">${NC.map(([c], k) => `<button data-k="${k}" aria-label="${esc(c)}">${tzg(c)}<small>${esc(charPy[c] || '')}</small></button>`).join('')}</div>`,
         `<h2 class="cheer">${m.said.length >= n / 2 ? 'Great start!' : 'Nice work!'}</h2>
          <ul class="achv">
            <li>${ICON.book}<b>${n}</b><small>new characters met</small></li>
@@ -933,13 +944,13 @@ function lesson(id, stepArg, subArg) {
          </ul>`, true);
       const btns = [...view.querySelectorAll('.mc-all button')];
       let run = 0;
-      const one = async (b, my) => { btns.forEach(x => x.classList.toggle('playing', x === b)); await speak(b.dataset.h); if (run === my) b.classList.remove('playing'); };
+      const one = async (b, my) => { btns.forEach(x => x.classList.toggle('playing', x === b)); const [c, w, h] = NC[+b.dataset.k]; await sayCharWord(c, w, h); if (run === my) b.classList.remove('playing'); };
       btns.forEach(b => b.onclick = () => one(b, ++run));
     };
     // Write page (only when the parents' "Stroke order" setting is on): watch the strokes once, then write them
     // with a finger or the mouse. The first finished try decides the star: at most 2 wrong strokes.
     const writeIt = async p => {
-      const [c, , h] = groups[p.gi][p.ci], idx = idxOf(p);
+      const [c, w, h] = groups[p.gi][p.ci], idx = idxOf(p);
       const canWin = !(c in m.wrote) && !got.has('w' + c);
       frame(`<p class="mc-tag">Write it · watch, then trace</p><div class="tzg wr" id="wr"></div><p class="mc-cue wr-msg" id="wrMsg">Watch the strokes</p>`,
         `<div class="qstar ${canWin ? '' : 'again'}" id="qstar">${canWin ? starRow(1, 1) : `${ICON.replay}${starRow(0, 1)}`}</div>
@@ -976,7 +987,7 @@ function lesson(id, stepArg, subArg) {
       };
       $('#watch').onclick = watch;
       $('#redo').onclick = trace;
-      speak(h); watch();
+      sayCharWord(c, w, h); watch();
     };
     // Warm-up page: a character met before; hear it, say it. Saying it right counts as a review.
     const warmUp = p => {
@@ -986,8 +997,8 @@ function lesson(id, stepArg, subArg) {
       frame(`<p class="mc-tag">Warm-up · ${p.warm + 1} of ${W.length} · you know this one</p><div class="mc-big">${tzg(c, 'xl')}<small>${esc(charPy[c] || '')}</small></div>
         <p class="mc-cue"><span class="zh">${esc(w || h)}</span></p>`,
         '', false, -1, recDock({ next: skipRec() || m.pos < m.maxP }));
-      const card = $('#mc');
-      $('#say').onclick = () => speak(h);
+      const card = $('#mc'), say = () => sayCharWord(c, w, h, card.querySelector('.mc-big'), card.querySelector('.mc-cue'));
+      $('#say').onclick = say;
       $('#mic').onclick = async () => {
         const r = await listenOnce({ mic: $('#mic'), hint: { set textContent(t) { if (/blocked|No microphone|could not|failed/.test(t)) toast(t); } }, pg: $('#pg'), maxSecs: 4, prompt: '' });
         if (!r) { nudge($('#mic')); return; }
@@ -995,9 +1006,9 @@ function lesson(id, stepArg, subArg) {
         const ok = saidChar(c, r.text);
         m.warmed ||= {}; if (!(c in m.warmed)) { m.warmed[c] = ok; if (S.srs[c]) srsMark(c, ok); save(); }
         chime(ok); card.classList.toggle('good', ok);
-        if (ok) setTimeout(() => { if (card.isConnected) $('#nx').click(); }, 900); else { await speak(h); nudge($('#mic')); }
+        if (ok) setTimeout(() => { if (card.isConnected) $('#nx').click(); }, 900); else { await say(); nudge($('#mic')); }
       };
-      speak(h).then(() => nudge($('#mic')));
+      say().then(() => nudge($('#mic')));
     };
     const p = P[m.pos];
     if (p.all) finished(); else if (p.warm != null) warmUp(p); else if (p.find) findIt(p); else if (p.write) writeIt(p); else show(p);
@@ -1566,7 +1577,7 @@ const ADMIN_APP = {
   // 'human' (a person's recording), 'fixed' (redone with Redo sound), 'made' (voice made by the build),
   // 'new' (made ahead with Redo sound for a draft; children hear it after publishing) or null (no clip yet)
   clipState: k => AUDIO[k] ? (HUMAN_TEXTS.has(k) ? 'human' : OVR[k] ? 'fixed' : 'made') : OVR[k] ? 'new' : null,
-  clipFile: k => clipFile(k), inApp: c => !!CHAR[c],
+  clipFile: k => clipFile(k), inApp: c => !!CHAR[c], sayCharWord: (c, w, h) => sayCharWord(c, w, h),
   setHuman: (key, h, charBytes, wordBytes) => {
     HUMAN[key] = h; applyHuman(key, h);
     const url = b => URL.createObjectURL(new Blob([b], { type: 'audio/mpeg' }));

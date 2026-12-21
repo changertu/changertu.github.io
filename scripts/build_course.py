@@ -176,9 +176,9 @@ if errors:
 
 # Everything the app says aloud. Lesson lines are spoken by their character (role = mia/leo/mom, key "role|text");
 # character cues and single characters by the narrator (key = text). Clip file = sha1(key)[:12] + .mp3
-def cue(c, w, py=None):                 # spoken hint: "这，这个的这" (的 itself: "的，我的", never "我的的的")
+def cue(c, w, py=None):                 # long hint for quizzes: "这，这个的这"; a word ending in 的: "我，我的" (never "我的的我")
     if w == c: return c
-    return f'{c}，{w}' if c == '的' else f'{c}，{w}的{c}'
+    return f'{c}，{w}' if c == '的' or w.endswith('的') else f'{c}，{w}的{c}'
 def rec_key(c, py): return c if py == default_py.get(c) else f'{c}|{py}'
 def word_for(c, py, lesson_word=None):    # a person's recording > the lesson's word > suggested word
     h = human.get(rec_key(c, py))
@@ -189,7 +189,9 @@ for L in src['lessons']:
                      for c, w, *rest in L['newChars']]
     # new words are said on their own from L2 (Read the new words, course/DESIGN.md 每课流程 1b), by the narrator
     wordItems = [('narrator', w, w) for w in L.get('words', [])] if L.get('level', 0) >= 2 else []
-    for k in [(ln['s'], f"{ln['s']}|{ln['zh']}", ln['zh']) for ln in L['lines']] + [('narrator', h, h) for c, w, h in L['newChars']] + wordItems:
+    # meeting a character says it alone, then its example word (course/DESIGN.md 每课流程 1): the word is a clip of its own
+    exWords = [('narrator', n[1], n[1]) for n in L['newChars'] if n[1] != n[0]]
+    for k in [(ln['s'], f"{ln['s']}|{ln['zh']}", ln['zh']) for ln in L['lines']] + [('narrator', n[2], n[2]) for n in L['newChars']] + exWords + wordItems:
         items.append(k); used_in.setdefault(k[1], []).append(L['id'])
 # what a person can record: every character's main reading, plus other readings taught in lessons
 record = [{'key': ch['c'], 'c': ch['c'], 'py': ch['py'], 'unit': ch['u']} for ch in chars]

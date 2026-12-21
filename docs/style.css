@@ -1180,3 +1180,7 @@ main:has(.wb){max-width:1560px}
 .wb-redo{font-size:11px;font-weight:700;padding:1px 7px;border-radius:7px;background:#eef2ff;color:#2a5bb8;cursor:pointer;border:0;line-height:18px}
 .pr-c .wb-redo,.wb-wordc .wb-redo{display:inline-block;margin-top:3px}.wb-mod.new{background:var(--blue)}
 .wb-wordc .wb-mod{position:absolute;top:2px;right:2px}.wb-redochoice{display:flex;flex-wrap:wrap;gap:8px}
+/* meeting a character: what is being said lights up (the character, then its example word) */
+.mc-big.hl .tzg,.mc-big.hl>*:first-child{outline:3px solid var(--star);border-radius:14px}
+.mc-cue.hl .zh{background:var(--star);color:#2b1b3d;border-radius:8px;padding:0 6px}
+.wb-redochoice{display:grid;gap:8px;margin:10px 0}.wb-rc{text-align:left;display:grid;grid-template-columns:auto auto 1fr;gap:10px;align-items:baseline}.wb-rc small{color:var(--sub);text-align:right}

@@ -46,7 +46,7 @@ const qText = (T, q) => (T.fields || []).map(([k, , kind]) => { const v = q[k]; 
 // PLAN = the plan as last saved to GitHub (PLANSHA = its file fingerprint); DRAFT = what the page shows, with CHANGES not saved yet.
 // editSec = the part of the open lesson being edited ('text' | 'targets' | 'exercises'); panel = 'review' while reviewing.
 let PLAN = null, PLANSHA = null, DRAFT = null, CHANGES = [], filter = 'all', query = '', todo = false, railOpen = true,
-  editSec = null, sel = null, qform = null, panel = null, reviewAns = null, ADM = null;   // qform = { ei, qi } (qi = -1: new)
+  editSec = null, sel = null, qform = null, panel = null, reviewAns = null, ADM = null, APP = null;   // qform = { ei, qi } (qi = -1: new)
 let saving = null, saveErr = null, saveTimer = null, savedAt = '', job = null;
 
 const clone = o => JSON.parse(JSON.stringify(o));
@@ -288,13 +288,19 @@ const MARK = { human: '<i class="wb-mod human">rec</i>', fixed: '<i class="wb-mo
 const TITLE = { human: 'a person’s recording', fixed: 'redone with Redo sound (the newest version plays)', made: 'voice made by the build',
   new: 'made ahead with Redo sound: children hear it after this lesson is published', none: 'no clip yet: the browser voice plays; a voice is made when the lesson is published' };
 const redoBtn = (key, text, role, tag = 'button') => `<${tag} class="wb-redo" ${tag === 'span' ? 'role="button" tabindex="0"' : ''} data-redo="${esc(key)}" data-text="${esc(text)}" data-role="${esc(role)}" title="Redo sound">Redo</${tag}>`;
+function exampleOf(L, c) {
+  const live = APP?.course().lessons.find(x => x.id === L.id)?.newChars.find(n => n[0] === c);
+  const w = live?.[1] || L.words.map(x => x.w).find(x => x.includes(c) && x.length > 1) || c;
+  // the long hint is the app's (chosen per character by the build); a character not in the app yet has none until published
+  return { w, h: APP?.inApp?.(c) ? APP.cueFor(c) : c };
+}
 const rePub = L => textState(L) === 'published' && reviewedNow(L) && L.text.reviewed.at > L.text.published.at;
 const canPub = L => !!L.text && (textState(L) === 'reviewed' || rePub(L));
 const isTodo = L => !!L.text && (['draft', 'changed', 'reviewed'].includes(textState(L)) || rePub(L));
 
 // The Course plan workbench: lesson list (left), the open lesson's content (middle), its status and actions (right).
 export async function planPage(view, app, sub, adm) {
-  ADM = adm;
+  ADM = adm; APP = app;
   if (!PLAN) {
     view.innerHTML = '<p class="sub" id="prLoad">Loading the course plan from GitHub…</p>';
     const t0 = Date.now(), tick = setInterval(() => { const el = document.getElementById('prLoad'); if (el) el.textContent = `Loading the course plan from GitHub… ${Math.round((Date.now() - t0) / 1000)} s`; }, 1000);
@@ -381,11 +387,10 @@ export async function planPage(view, app, sub, adm) {
       ${secHead('Text', T ? 'text' : null)}${textHtml}
       ${secHead(`New characters <small>${L.chars.length}</small> · words <small>${L.words.length}</small>`, 'targets')}
       ${editorFor(L)}
-      <div class="pr-chargrid">${L.chars.map((g, k) => { const cue = app.cueFor ? app.cueFor(g.c) : g.c, st = k => app.clipState ? app.clipState(k) : null;
-        // the cue (大，大小的大) and the character alone (大) are two clips; either one fixed or recorded marks the character
-        const both = [st(cue), st(g.c)], cs = ['human', 'fixed', 'new', 'made'].find(x => both.includes(x)) || null;
-        const mod = x => x === 'human' || x === 'fixed' || x === 'new', play = mod(both[0]) || !mod(both[1]) ? cue : g.c;   // the changed clip if there is one
-        return `<button class="pr-c ${on('chars', k)}" data-char="${esc(play)}" data-pick="chars" data-k="${k}" title="${esc(play)}: ${esc(TITLE[cs] ?? TITLE.none)}">${MARK[cs] ?? MARK.none}<span class="zh">${esc(g.c)}</span><small>${esc(g.py)}</small>${g.en ? `<span class="pr-en">${esc(g.en)}</span>` : ''}${g.family ? `<em>${esc(g.family)}</em>` : ''}<span class="pr-tags">${tag(g)}</span><span class="wb-redo" role="button" tabindex="0" data-redochar="${esc(g.c)}" data-cue="${esc(cue)}" title="Redo sound">Redo</span></button>`; }).join('')}</div>
+      <div class="pr-chargrid">${L.chars.map((g, k) => { const { w, h } = exampleOf(L, g.c), st = k => app.clipState ? app.clipState(k) : null;
+        // three sounds: the character alone and its example word (played when meeting it), and the long hint for quizzes
+        const all = [st(g.c), w !== g.c ? st(w) : 'made', st(h)], cs = ['human', 'fixed', 'new', 'made'].find(x => all.includes(x)) || null;
+        return `<button class="pr-c ${on('chars', k)}" data-char="${esc(g.c)}" data-w="${esc(w)}" data-h="${esc(h)}" data-pick="chars" data-k="${k}" title="Plays ${esc(g.c)}${w !== g.c ? ` … ${esc(w)}` : ''} (as when meeting it); quizzes use ${esc(h)}. ${esc(TITLE[cs] ?? TITLE.none)}">${MARK[cs] ?? MARK.none}<span class="zh">${esc(g.c)}</span><small>${esc(g.py)}</small>${g.en ? `<span class="pr-en">${esc(g.en)}</span>` : ''}${g.family ? `<em>${esc(g.family)}</em>` : ''}<span class="pr-tags">${tag(g)}</span><span class="wb-redo" role="button" tabindex="0" data-redochar="${esc(g.c)}" data-w="${esc(w)}" data-h="${esc(h)}" title="Redo sound">Redo</span></button>`; }).join('')}</div>
       ${add('chars', 'Characters to add or move here, e.g. 青清')}
       <div class="pr-words">${L.words.map((w, k) => { const m = clipMark(app, w.w); return `<button class="wb-wordc ${on('words', k)}" data-clip="${esc(w.w)}" data-text="${esc(w.w)}" data-pick="words" data-k="${k}" title="${esc(m.title)}">${m.mark}<span class="zh">${esc(w.w)}</span><small>${esc(w.py)}</small>${w.en ? `<span class="pr-en">${esc(w.en)}</span>` : ''}<span class="pr-tags">${tag(w)}</span>${redoBtn(w.w, w.w, 'narrator', 'span')}</button>`; }).join('') || '<span class="sub">No new words.</span>'}</div>
       ${add('words', 'Words to add or move here, separated by spaces')}
@@ -475,18 +480,19 @@ export async function planPage(view, app, sub, adm) {
   // play what children hear: the clip in the app (newest fixed version), or the browser voice when there is none yet
   view.querySelectorAll('[data-clip]').forEach(b => b.addEventListener('click', () => { if (ed('targets') && b.dataset.pick) return; app.playKey(b.dataset.clip, b.dataset.text); }));
   // a new character plays what children hear for it in the app now: its cue clip (大，大小的大), the newest fixed version if it was fixed
-  view.querySelectorAll('[data-char]').forEach(b => b.addEventListener('click', () => { if (!ed('targets')) app.playKey(b.dataset.char); }));
+  view.querySelectorAll('[data-char]').forEach(b => b.addEventListener('click', () => { if (!ed('targets')) app.sayCharWord(b.dataset.char, b.dataset.w, b.dataset.h); }));
   const redo = (key, text, role) => adm.openFix({ key, text, role, onSaved: () => redraw() });
   const onAct = (el, fn) => { el.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); fn(); });
     el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.stopPropagation(); e.preventDefault(); fn(); } }); };
   view.querySelectorAll('[data-redo]').forEach(b => onAct(b, () => redo(b.dataset.redo, b.dataset.text, b.dataset.role)));
   view.querySelectorAll('[data-redochar]').forEach(b => onAct(b, () => {
-    const c = b.dataset.redochar, cue = b.dataset.cue, hintKnown = cue !== c || app.inApp?.(c);
+    const c = b.dataset.redochar, wd = b.dataset.w, h = b.dataset.h, hintKnown = h !== c || app.inApp?.(c);
+    const opt = (k, label, use) => `<button class="btn ghost wb-rc" data-k="${esc(k)}"><b>${label}</b> <span class="zh">${esc(k)}</span><small>${use}</small></button>`;
     const w = document.createElement('div'); w.className = 'sheet-wrap mc-wrap';
     w.innerHTML = `<div class="sheet pr-review" role="dialog" aria-modal="true"><h2>Redo sound · <span class="zh">${esc(c)}</span></h2>
-      <p class="sub">A new character has two sounds: the hint children hear when they meet it, and the character alone.</p>
-      <div class="row wb-redochoice">${hintKnown ? `<button class="btn" data-k="${esc(cue)}">Hint: <span class="zh">${esc(cue)}</span></button>` : '<p class="sub">The hint (with its example word) is made when the lesson is published.</p>'}
-        <button class="btn" data-k="${esc(c)}">Character alone: <span class="zh">${esc(c)}</span></button></div>
+      <p class="sub">A new character has three sounds.</p>
+      <div class="wb-redochoice">${opt(c, 'Character alone', 'meeting it, then…')}${wd !== c ? opt(wd, 'Example word', '…meeting it') : ''}
+        ${hintKnown ? opt(h, 'Long hint', 'quizzes: Find it, Character check') : '<p class="sub">The long hint for quizzes is made when the lesson is published.</p>'}</div>
       <div class="row"><button class="btn ghost" id="rcX">Cancel</button></div></div>`;
     document.body.appendChild(w);
     w.querySelector('#rcX').onclick = () => w.remove();
