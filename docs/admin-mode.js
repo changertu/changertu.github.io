@@ -151,6 +151,9 @@ export async function saveTopics(data, message, baseSha) {
   return blobSha(bytes);
 }
 
+/* ---------- settings for everyone (Admin → Settings) ---------- */
+export const saveAppSettings = data => putFile('docs/data/app-settings.json', new TextEncoder().encode(JSON.stringify(data, null, 1) + '\n'), 'App settings changed in the app');
+
 /* ---------- badges ---------- */
 // uploads: [{ path: 'docs/badges/x.png', bytes }]
 export async function saveBadges(data, uploads) {

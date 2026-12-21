@@ -50,6 +50,11 @@ let OVR = {}; const LOCAL = {};                  // per-clip fixes made in admin
 try { OVR = await (await fetch('data/audio-overrides.json', { cache: 'no-cache' })).json(); } catch (e) { /* none yet */ }
 let HUMAN = {};                         // single characters recorded by a person: { 大: { v } }
 try { HUMAN = await (await fetch('data/human-audio.json', { cache: 'no-cache' })).json(); } catch (e) { /* none yet */ }
+// Settings the owner sets for everyone (Admin → Settings → Save). Copied into S.settings, so a device that is offline keeps the last ones.
+let SHARED = {};
+try { SHARED = await (await fetch('data/app-settings.json', { cache: 'no-cache' })).json(); } catch (e) { /* keep this device's copy */ }
+const useShared = () => { for (const k of ['skipRecording', 'rate']) if (SHARED[k] != null) S.settings[k] = SHARED[k]; };
+useShared(); save();
 let ALIKE = {};                         // quiz choices that make a child look twice: { 字: [look-alikes, homophones] } (scripts/build_placement.py)
 try { ALIKE = await (await fetch('data/alike.json', { cache: 'no-cache' })).json(); } catch (e) { /* random choices */ }
 const { stepsHtml } = await import('./install-guide.js' + new URL(import.meta.url).search);
@@ -1592,7 +1597,7 @@ function parent() {
     ${topicRows ? `<h2>Topics</h2><section class="card"><table class="rep"><thead><tr><th>Text</th><th>Stars</th><th>Shadowing</th><th>Last</th></tr></thead><tbody>${topicRows}</tbody></table></section>` : ''}
     <h2>Lessons learned</h2>${since(`${doneL.length} ${doneL.length === 1 ? 'lesson' : 'lessons'}`, `${weekL.length} ${weekL.length === 1 ? 'lesson' : 'lessons'}`)}
     ${weekL.length ? `<section class="card"><table class="rep"><thead><tr><th>Lesson</th><th>Stars</th><th>Shadowing</th><th>Character check</th><th>Last</th></tr></thead><tbody>
-      ${weekL.map(L => { const r = S.done[L.id]; return `<tr><td>${esc(L.id)} ${esc(L.title)}</td><td>${starRow(r.stars)}</td><td>${r.shadow ?? '–'}${r.shadow == null ? '' : '%'}</td><td>${r.check ?? '–'}${r.check == null ? '' : '%'}</td><td>${new Date(r.ts).toLocaleDateString()}</td></tr>`; }).join('')}
+      ${weekL.map(L => { const r = S.done[L.id]; return `<tr><td>${esc(L.id)} ${esc(L.title)}</td><td>${starRow(r.stars)}</td><td>${r.shadow ?? '–'}${r.shadow == null ? '' : '%'}</td><td>${r.check ?? '–'}${r.check == null ? '' : '%'}</td><td>${new Date(r.ts).toLocaleDateString(undefined, { month: 'numeric', day: 'numeric' })}</td></tr>`; }).join('')}
       </tbody></table></section>` : ''}
     <p class="note">Audio is never uploaded.</p>`;
 }
@@ -1660,10 +1665,10 @@ function settings() {
   view.innerHTML = `<h1>Settings</h1>
     <section class="card">
       ${field('Daily goal', 'Lessons per day', `<select id="goal">${[1, 2, 3, 4].map(n => `<option ${n === S.settings.goal ? 'selected' : ''}>${n}</option>`).join('')}</select>`)}
-      ${switchRow('review', 'Daily review', 'Turn off will skip reviewing old characters')}
+      ${switchRow('review', 'Daily review', 'Turn off to skip reviewing old characters')}
       ${switchRow('pinyin', 'Show pinyin')}
       ${switchRow('meaning', 'Show English meaning')}
-      ${switchRow('strokes', 'Practise writing', 'Watch then writes new characters, stroke by stroke')}
+      ${switchRow('strokes', 'Practise writing', 'Watch, then write new characters, stroke by stroke')}
       ${field('Reset progress', 'Delete ALL learning record and start from zero', '<button class="pill" id="reset">Reset</button>')}
       ${IS_PHONE && !FROM_ICON() ? '<div class="field" id="homeRow"></div>' : ''}
     </section>`;
@@ -1689,18 +1694,26 @@ function resetAsk() {
     e.preventDefault(); if (!inp.value.trim()) return inp.focus();
     if (Number(inp.value) !== n * n) { w.querySelector('#rsS').textContent = 'Not right. Try this one.'; return ask(); }
     const { homeTipShown, homeInstalled } = S;                            // about this device, not the learning record
-    S = Object.assign(blank(), { homeTipShown, homeInstalled }); save(); w.remove(); renderStats(); setPy(); toast('Progress cleared'); family('settings');
+    S = Object.assign(blank(), { homeTipShown, homeInstalled }); useShared(); save(); w.remove(); renderStats(); setPy(); toast('Progress cleared'); family('settings');
   };
 }
-// Admin → Settings (#admin-settings). Kept on this device, like the parents' Settings.
+// Admin → Settings (#admin-settings): for everyone. Save writes docs/data/app-settings.json; devices read it when the app opens.
 function adminSettings() {
-  view.innerHTML = `<p class="kicker">Admin</p><h1>Settings</h1><p class="sub" style="margin-bottom:12px">For this device only.</p>
+  const v = { skipRecording: !!S.settings.skipRecording, rate: S.settings.rate };
+  view.innerHTML = `<p class="kicker">Admin</p><h1>Settings</h1><p class="sub" style="margin-bottom:12px">For everyone who uses the app.</p>
     <section class="card">
-      ${switchRow('skipRecording', 'Skip recording', 'Can skip recording. Suggest OFF')}
-      ${field('Voice speed', '', `<select id="rate"><option value="0.65" ${S.settings.rate < 0.7 ? 'selected' : ''}>Slow</option><option value="0.8" ${S.settings.rate >= 0.7 && S.settings.rate < 0.9 ? 'selected' : ''}>Normal</option><option value="1" ${S.settings.rate >= 0.9 ? 'selected' : ''}>Natural</option></select>`)}
-    </section>`;
-  bindSwitches();
-  $('#rate').onchange = e => { S.settings.rate = +e.target.value; save(); speak('你好'); };
+      ${field('Skip recording', 'Can skip recording. Suggest OFF', `<button class="switch" id="skS" role="switch" aria-checked="${v.skipRecording}" aria-label="Skip recording"></button>`)}
+      ${field('Voice speed', '', `<select id="rate" aria-label="Voice speed"><option value="0.65" ${v.rate < 0.7 ? 'selected' : ''}>Slow</option><option value="0.8" ${v.rate >= 0.7 && v.rate < 0.9 ? 'selected' : ''}>Normal</option><option value="1" ${v.rate >= 0.9 ? 'selected' : ''}>Natural</option></select>`)}
+    </section>
+    <p class="status" id="asS" role="status"></p><button class="btn wide" id="asSave" disabled>Save</button>`;
+  const changed = () => { $('#asSave').disabled = false; $('#asS').textContent = 'Not saved yet.'; };
+  $('#skS').onclick = e => { v.skipRecording = !v.skipRecording; e.currentTarget.setAttribute('aria-checked', v.skipRecording); changed(); };
+  $('#rate').onchange = e => { v.rate = +e.target.value; speak('你好', v.rate); changed(); };
+  $('#asSave').onclick = async e => {
+    const b = e.currentTarget, st = $('#asS'), sent = { ...v }; b.disabled = true; st.textContent = 'Saving…';
+    try { await ADM.saveAppSettings(sent); SHARED = sent; useShared(); save(); st.textContent = 'Saved. Everyone gets it the next time they open the app (after about 1 minute).'; }
+    catch (err) { st.textContent = 'Saving failed: ' + err.message; b.disabled = false; }
+  };
 }
 
 
