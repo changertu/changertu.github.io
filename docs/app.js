@@ -29,12 +29,15 @@ const tzg = (c, cls = '') => `<span class="tzg ${cls}"><span>${esc(c)}</span></s
 /* ---------- state ---------- */
 const KEY = 'shadowchinese.v1';
 const today = () => new Date().toLocaleDateString('en-CA');
-const blank = () => ({ mic: { ok: false }, settings: { pinyin: false, goal: 2, rate: 0.8, meaning: false, review: 8, strokes: false, skipRecording: false }, srs: {}, reviewDay: '', done: {}, days: {}, learned: [], misses: {}, streak: { n: 0, last: '', best: 0 },
+const blank = () => ({ mic: { ok: false }, settings: { pinyin: true, goal: 2, rate: 0.8, meaning: true, review: true, strokes: true, skipRecording: false }, sv: 2, srs: {}, reviewDay: '', done: {}, days: {}, learned: [], learnedOn: {}, misses: {}, streak: { n: 0, last: '', best: 0 },
   gems: { balance: 0, total: 0 }, badges: { owned: [], worn: null } });
-let S;
-try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = blank(); }
-if (S.settings.skipShadow != null) { S.settings.skipRecording ??= S.settings.skipShadow; delete S.settings.skipShadow; }   // renamed 2026-12-20
-S.settings.review ??= 8; S.settings.strokes ??= false; S.srs ||= {};
+let S, S0 = {};                         // S0: what was stored on this device
+try { S0 = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { /* none */ }
+S = Object.assign(blank(), S0);
+// Settings of 2026-12-21 (sv 2): pinyin, English and writing are on by default; daily review is a switch (it was a number, 0 = off);
+// Skip recording moved to the admin Settings page and starts off. Applied once to devices that were used before.
+if (S0.settings && !S0.sv) S.settings = { ...blank().settings, goal: S0.settings.goal ?? 2, rate: S0.settings.rate ?? 0.8, review: S0.settings.review !== 0 };
+S.srs ||= {};
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private mode */ } };
 const dayRec = (d = today()) => (S.days[d] ||= { lessons: 0, secs: 0, scores: [] });
 
@@ -49,6 +52,7 @@ let HUMAN = {};                         // single characters recorded by a perso
 try { HUMAN = await (await fetch('data/human-audio.json', { cache: 'no-cache' })).json(); } catch (e) { /* none yet */ }
 let ALIKE = {};                         // quiz choices that make a child look twice: { 字: [look-alikes, homophones] } (scripts/build_placement.py)
 try { ALIKE = await (await fetch('data/alike.json', { cache: 'no-cache' })).json(); } catch (e) { /* random choices */ }
+const { stepsHtml } = await import('./install-guide.js' + new URL(import.meta.url).search);
 const ADM = await import('./admin-mode.js' + new URL(import.meta.url).search);
 const sceneSvg = L => L.scene ? renderScene(L.scene, C.artStyle || 'flat') : '';
 const lessonById = Object.fromEntries(C.lessons.map(L => [L.id, L]));
@@ -68,6 +72,15 @@ for (const L of C.lessons) for (const ln of L.lines) {
 const toTokens = (zh, py) => { const p = py.split(' '); let k = 0; return [...zh].map(ch => HAN.test(ch) ? { c: ch, py: p[k++] } : { c: ch }); };
 for (const L of Object.values(topicById)) { L.lines.forEach(ln => { ln.tokens = toTokens(ln.zh, ln.py); }); L.words.forEach(w => { w.tokens = toTokens(w.w, w.py); }); }
 
+
+// S.learnedOn: the day each character was collected (for the Learning report). Older records: the first day its lesson was done.
+// Characters known already at the Level test have no day: they count as collected, not as collected this week.
+function learn(c) { if (S.learned.includes(c)) return; S.learned.push(c); S.learnedOn[c] = today(); }
+if (!S0.learnedOn) {
+  const on = (id, day) => (lessonById[id]?.newChars || []).forEach(([c]) => { if (S.learned.includes(c)) S.learnedOn[c] ??= day; });
+  for (const day of Object.keys(S.days).sort()) (S.days[day].ids || []).forEach(id => on(id, day));
+  for (const [id, r] of Object.entries(S.done)) if (r.ts) on(id, new Date(r.ts).toLocaleDateString('en-CA'));
+}
 
 /* ---------- characters: distinct silhouettes (Mia: two buns · Leo: yellow cap · Mom: top bun, long hair, earrings · Dad: short hair, glasses) ---------- */
 const SKIN = '#ffd9c2', INK = '#2b1b3d';
@@ -422,6 +435,7 @@ function renderStats() {
       <a role="menuitem" href="#chars">All characters</a>
       <a role="menuitem" href="admin/">Choose Voices</a>
       <a role="menuitem" href="#badges-admin">Manage badges</a>
+      <a role="menuitem" href="#admin-settings">Settings</a>
       <button role="menuitem" id="admOut">Sign out on this device</button></span></span>` : '') + wornBadge() + `<a class="stat" href="#progress" title="Day streak">${ICON.flame}${S.streak.n}</a><a class="stat" id="gemStat" href="#progress" title="Stars">${ICON.gem}<b id="gemNum">${S.gems.balance}</b></a>`;
 }
 document.addEventListener('click', e => {           // admin menu in the header
@@ -481,7 +495,9 @@ function addKnown(cs) {
   save();
 }
 gapsIn();
-const needReview = () => S.settings.review > 0 && S.reviewDay !== today() && dueChars().length > 0;
+// how many old characters a day: by the level the child is at (low L0–L2, middle L3–L4, high L5–L6)
+const reviewN = () => { const lv = (todoLessons()[0] || C.lessons.at(-1)).level; return lv <= 2 ? 5 : lv <= 4 ? 8 : 12; };
+const needReview = () => S.settings.review && S.reviewDay !== today() && dueChars().length > 0;
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 /* ---------- compact step header: [progress ········ lesson tag] / [Title  hint] ---------- */
@@ -643,7 +659,7 @@ const micHtml = () => `<button class="mic" id="mic" aria-label="Record"><span cl
 // The recording dock (DESIGN 原则 21–23), the same on every page with recording: floating at the bottom centre
 // (right half in landscape). Red mic = the page's main action; Tutor (hear the example again) on its left, Me (hear
 // my last recording) on its right; a small Next in the bottom-right corner, hidden until the child has recorded —
-// always shown when the parents' "Skip recording when the mic has problems" switch is on.
+// always shown when the Skip recording switch (Admin → Settings) is on.
 const skipRec = () => !!S.settings.skipRecording;
 const recDock = ({ hear = true, me = true, hearWhy = '', next = false, nextLabel = 'Next', nextAria = 'Next' } = {}) => `<div class="rec-dock"><div class="rd-in">
   <div class="progress" id="pg" hidden><i></i></div>
@@ -836,7 +852,7 @@ function reviewCount() {
   if (S.rv?.day === today()) return S.rv.items.filter(x => !x.again).length;
   const learned = new Set(S.learned);
   const lines = C.lessons.filter(L => S.done[L.id]).flatMap(L => L.lines).filter(l => l.tokens.every(t => !t.py || learned.has(t.c))).length;
-  const due = dueChars().slice(0, S.settings.review || 8);
+  const due = dueChars().slice(0, reviewN());
   return due.length + due.filter(c => S.gapNew?.[c]).length + (lines ? (lines > 3 ? 2 : 1) : 0);
 }
 // active: 'review' / 'lesson' while doing one — its segment is the "now" one, with sub = its blocks (an extra lesson
@@ -845,7 +861,7 @@ function todaySegs(active, sub) {
   const d = dayRec(), goal = S.settings.goal, segs = [], ids = d.ids || [];
   const live = S.cur && !S.cur.finished && lessonById[S.cur.id] ? S.cur : null;
   const up = [...new Set([live && lessonById[live.id], ...todoLessons()].filter(Boolean))];   // the lessons still to do, in order
-  if (S.settings.review > 0 && (needReview() || S.reviewDay === today())) segs.push({ k: 'review', c: needReview() ? '' : 'done', n: Math.max(1, reviewCount()) });
+  if (S.settings.review && (needReview() || S.reviewDay === today())) segs.push({ k: 'review', c: needReview() ? '' : 'done', n: Math.max(1, reviewCount()) });
   for (let i = 0; i < Math.max(goal, d.lessons); i++) {
     const L = i < d.lessons ? lessonById[ids[i]] : up[i - d.lessons];
     segs.push({ k: 'lesson', c: i < d.lessons ? 'done' : '', n: L ? lessonSteps(L) : 5, L });
@@ -892,9 +908,9 @@ function home() {
 }
 
 /* ---------- for parents: one door, a few rooms (no gate) ---------- */
-// For parents: tabs on one page; Parent report is open first. Switching tabs does not add Back steps.
+// For parents: tabs on one page; Learning report is open first. Switching tabs does not add Back steps.
 // All lessons and All characters are pages of their own (#lessons, #chars), opened from the Admin menu (2026-12-21).
-const FTABS = [['report', ICON.chart, 'Parent report', () => parent()], ['test', ICON.target, 'Level test', () => levelTest()],
+const FTABS = [['report', ICON.chart, 'Learning report', () => parent()], ['test', ICON.target, 'Level test', () => levelTest()],
   ['mic', ICON.mic, 'Mic check', () => { view.innerHTML = `<h1>Mic check</h1><p class="sub">Check the microphone and the speech checker on this device: listen to one word, then say it back.</p>`; micCheck({ into: view }); }], ['settings', ICON.gear, 'Settings', () => settings()]];
 /* ---------- level test: its own file (level-test.js; rules in placement.js) ---------- */
 function levelTest() {
@@ -911,7 +927,6 @@ function family(tab = 'report') {
   view.querySelector('h1')?.remove();
   view.insertAdjacentHTML('afterbegin', `<h1 class="fam-title">For parents</h1><div class="ftabs" role="tablist">${FTABS.map(([k, ic, name]) =>
     `<button role="tab" class="ftab ${k === T[0] ? 'on' : ''}" aria-selected="${k === T[0]}" data-tab="${k}">${ic}<span>${name}</span></button>`).join('')}</div>`);
-  view.insertAdjacentHTML('beforeend', `<a class="admin-key" href="#admin" aria-label="Admin"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></svg></a>`);
   view.querySelectorAll('.ftab').forEach(b => b.onclick = () => {
     if (b.classList.contains('on')) return;
     history.replaceState(history.state, '', b.dataset.tab === 'report' ? '#family' : `#family/${b.dataset.tab}`);
@@ -1000,7 +1015,7 @@ function lesson(id, stepArg, subArg, topic = false) {
     say().then(() => nudge($('#mic')));
   }
 
-  // The end of a topic lesson: stars, then home or another topic lesson. Not a lesson of the day; the minutes count in the parent report.
+  // The end of a topic lesson: stars, then home or another topic lesson. Not a lesson of the day; the minutes count in the Learning report.
   function topicDone() {
     if (!cur.result) {
       const pct = Math.round(st.best.reduce((a, b) => a + (b?.pct ?? 0), 0) / st.best.length), total = pct * 0.9 + (st.qRight ? 10 : 0);
@@ -1027,7 +1042,7 @@ function lesson(id, stepArg, subArg, topic = false) {
     const W = (L.warm || []).filter(c => charPy[c]);                  // warm-up (course/DESIGN.md 复现规则): old characters to bring back
     const P = W.map((c, wi) => ({ warm: wi }));                          // the pages: warm-up, each character, then "Find it" after each group
     // After each group: "Find it" once for every character of the group (each right first try = 1 star).
-    const WR = !!S.settings.strokes;                                     // parents' Settings: stroke order on = a Write page after each character
+    const WR = !!S.settings.strokes;                                     // parents' Settings: Practise writing on = a Write page after each character
     groups.forEach((g, gi) => { g.forEach((_, ci) => { P.push({ gi, ci }); if (WR) P.push({ gi, ci, write: true }); }); if (g.length > 1) g.forEach((_, fi) => P.push({ gi, find: true, fi })); });
     P.push({ all: true });
     const m = st.meet ||= { pos: 0, maxP: 0 };
@@ -1138,7 +1153,7 @@ function lesson(id, stepArg, subArg, topic = false) {
       const one = async (b, my) => { btns.forEach(x => x.classList.toggle('playing', x === b)); const [c, w, h] = NC[+b.dataset.k]; await sayCharWord(c, w, h); if (run === my) b.classList.remove('playing'); };
       btns.forEach(b => b.onclick = () => one(b, ++run));
     };
-    // Write page (only when the parents' "Stroke order" setting is on): watch the strokes once, then write them
+    // Write page (only when the parents' "Practise writing" setting is on): watch the strokes once, then write them
     // with a finger or the mouse. The first finished try decides the star: at most 2 wrong strokes.
     const writeIt = async p => {
       const [c, w, h] = groups[p.gi][p.ci], idx = idxOf(p);
@@ -1260,7 +1275,7 @@ function lesson(id, stepArg, subArg, topic = false) {
     const reach = st.best.findIndex(x => !x);
     st.lineIdx = subPage(st.lineIdx, reach < 0 ? L.lines.length - 1 : reach); save();
     const i = st.lineIdx, ln = L.lines[i], b = st.best[i];
-    // The recording dock: Next appears after recording (always, with the parents' skip switch on; a skipped line scores nothing).
+    // The recording dock: Next appears after recording (always, with the Skip recording switch on; a skipped line scores nothing).
     const nextLbl = i + 1 < L.lines.length ? 'Next line' : 'Next';
     view.innerHTML = head('Shadow it', `${i + 1}/${L.lines.length}`) +
       `<section class="card shadow-card solo">
@@ -1432,7 +1447,7 @@ function lesson(id, stepArg, subArg, topic = false) {
       const prev = S.done[L.id];
       S.done[L.id] = { stars: Math.max(stars, prev?.stars || 0), best: Math.max(total, prev?.best || 0), last: total, ts: Date.now(), shadow: shadowPct, check: quizPct };
       const newOnes = L.newChars.map(([c]) => c).filter(c => !S.learned.includes(c));
-      S.learned.push(...newOnes); L.newChars.forEach(([c]) => srsAdd(c));
+      newOnes.forEach(learn); L.newChars.forEach(([c]) => srsAdd(c));
       const d = dayRec(); d.lessons++; (d.ids ||= []).push(L.id); d.secs += Math.round((Date.now() - cur.started) / 1000); d.scores.push(shadowPct);
       const t = today();
       if (S.streak.last !== t) {
@@ -1471,7 +1486,7 @@ function review(then, subArg) {
   const base = `#review/${then}`;
   let R = S.rv;
   if (!R || R.day !== today()) {
-    const chars = dueChars().slice(0, S.settings.review || 8);
+    const chars = dueChars().slice(0, reviewN());
     const learned = new Set(S.learned), dueSet = new Set(chars);
     // sentences from finished lessons that use only learned characters; prefer ones with characters due today
     const lines = C.lessons.filter(L => S.done[L.id]).flatMap(L => L.lines.map((l, li) => ({ l, lid: L.id, li }))).filter(x => x.l.tokens.every(t => !t.py || learned.has(t.c)));
@@ -1506,7 +1521,7 @@ function review(then, subArg) {
         <p class="mc-cue"><span class="zh">${esc(word)}</span></p></section>
       <div class="done-ops"><button class="round huge listen" id="again" aria-label="Hear it again">${ICON.speaker}</button><button class="btn wide" id="nx">Next</button></div></div>`;
     const say = () => speak(cueFor(it.c));
-    $('#again').onclick = say; $('#nx').onclick = () => { if (S.gapNew?.[it.c]) { delete S.gapNew[it.c]; if (!S.learned.includes(it.c)) S.learned.push(it.c); save(); } ahead(); };
+    $('#again').onclick = say; $('#nx').onclick = () => { if (S.gapNew?.[it.c]) { delete S.gapNew[it.c]; learn(it.c); save(); } ahead(); };
     say().then(() => nudge($('#nx'))); return;
   }
   if (it.t === 'c') {
@@ -1560,61 +1575,48 @@ function chars() {
 function parent() {
   const days = [...Array(7)].map((_, i) => new Date(Date.now() - (6 - i) * 864e5).toLocaleDateString('en-CA'));
   const recs = days.map(d => S.days[d] || { lessons: 0, secs: 0, scores: [] });
-  const maxL = Math.max(S.settings.goal, ...recs.map(r => r.lessons));
+  const maxS = Math.max(60, ...recs.map(r => r.secs));
   const allScores = recs.flatMap(r => r.scores);
   const avg = allScores.length ? Math.round(allScores.reduce((a, b) => a + b, 0) / allScores.length) : '–';
-  const weak = Object.entries(S.misses).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([c]) => c);
   const mins = Math.round(recs.reduce((a, r) => a + r.secs, 0) / 60);
   const doneL = C.lessons.filter(L => S.done[L.id]);
+  const weekL = doneL.filter(L => new Date(S.done[L.id].ts).toLocaleDateString('en-CA') >= days[0]);
+  const weekC = S.learned.filter(c => S.learnedOn[c] >= days[0]);
+  const since = (all, week) => `<p class="since"><b>Since the beginning</b><span>${all}</span></p><p class="since"><b>Last 7 days</b><span>${week}</span></p>`;
   const topicRows = Object.values(topicById).filter(L => S.tdone?.[L.id]).map(L => { const r = S.tdone[L.id]; return `<tr><td>${esc(L.title)}</td><td>${starRow(r.stars)}</td><td>${r.shadow}%</td><td>${new Date(r.ts).toLocaleDateString()}</td></tr>`; }).join('');
-  view.innerHTML = `<h1>Parent report</h1><p class="sub">Last 7 days on this device.</p>
+  view.innerHTML = `<h1>Learning report</h1><p class="sub">Last 7 days on this device.</p>
     <div class="kpis"><div><b>${recs.reduce((a, r) => a + r.lessons, 0)}</b><small>lessons</small></div><div><b>${mins}</b><small>minutes</small></div><div><b>${avg}${avg === '–' ? '' : '%'}</b><small>avg shadowing</small></div><div><b>${S.streak.n}</b><small>day streak (best ${S.streak.best || S.streak.n})</small></div></div>
-    <section class="card"><div class="bars">${recs.map((r, i) => `<div class="bar"><span>${new Date(days[i] + 'T12:00').toLocaleDateString('en', { weekday: 'short' })}</span><div><i style="width:${(r.lessons / maxL * 100).toFixed(0)}%"></i></div><span>${r.lessons} · ${Math.round(r.secs / 60)} min</span></div>`).join('')}</div></section>
+    <h2>Learning time</h2><section class="card"><div class="bars">${recs.map((r, i) => `<div class="bar"><span>${new Date(days[i] + 'T12:00').toLocaleDateString('en', { weekday: 'short' })}${i === 6 ? ' (Today)' : ''}</span><div><i style="width:${(r.secs / maxS * 100).toFixed(0)}%"></i></div><span>${r.lessons} · ${Math.round(r.secs / 60)} min</span></div>`).join('')}</div></section>
     ${S.placement?.v === 2 ? `<h2>Level test</h2><p class="sub">${S.placement.level > S.placement.top ? `L${S.placement.top} or above` : `Start at level L${S.placement.level}`} · ${new Date(S.placement.ts).toLocaleDateString()}${S.gapRun?.unknown.length ? ` · ${S.gapRun.unknown.length} characters of earlier levels to learn` : ''}</p>` : ''}
-    <h2>Characters</h2><p class="sub">${S.learned.length} of ${C.chars.length} collected · ${dueChars().length} due for review${S.reviewDay === today() ? ' (today’s review done)' : ''}</p>
-    <h2>Needs practice</h2><p class="${weak.length ? 'weak' : 'sub'}">${weak.length ? esc(weak.join('')) : 'Nothing yet.'}</p>
+    <h2>Characters</h2>${since(`${S.learned.length} of ${C.chars.length} collected`, `${weekC.length} collected`)}${weekC.length ? `<p class="weak">${esc(weekC.join(''))}</p>` : ''}
     ${topicRows ? `<h2>Topics</h2><section class="card"><table class="rep"><thead><tr><th>Text</th><th>Stars</th><th>Shadowing</th><th>Last</th></tr></thead><tbody>${topicRows}</tbody></table></section>` : ''}
-    ${doneL.length ? `<h2>Lessons</h2><section class="card"><table class="rep"><thead><tr><th>Lesson</th><th>Stars</th><th>Shadowing</th><th>Character check</th><th>Last</th></tr></thead><tbody>
-      ${doneL.map(L => { const r = S.done[L.id]; return `<tr><td>${esc(L.id)} ${esc(L.title)}</td><td>${starRow(r.stars)}</td><td>${r.shadow ?? '–'}${r.shadow == null ? '' : '%'}</td><td>${r.check ?? '–'}${r.check == null ? '' : '%'}</td><td>${new Date(r.ts).toLocaleDateString()}</td></tr>`; }).join('')}
+    <h2>Lessons learned</h2>${since(`${doneL.length} ${doneL.length === 1 ? 'lesson' : 'lessons'}`, `${weekL.length} ${weekL.length === 1 ? 'lesson' : 'lessons'}`)}
+    ${weekL.length ? `<section class="card"><table class="rep"><thead><tr><th>Lesson</th><th>Stars</th><th>Shadowing</th><th>Character check</th><th>Last</th></tr></thead><tbody>
+      ${weekL.map(L => { const r = S.done[L.id]; return `<tr><td>${esc(L.id)} ${esc(L.title)}</td><td>${starRow(r.stars)}</td><td>${r.shadow ?? '–'}${r.shadow == null ? '' : '%'}</td><td>${r.check ?? '–'}${r.check == null ? '' : '%'}</td><td>${new Date(r.ts).toLocaleDateString()}</td></tr>`; }).join('')}
       </tbody></table></section>` : ''}
     <p class="note">Audio is never uploaded.</p>`;
 }
 
-/* ---------- Add to Home Screen (last row of Settings; phones only, hidden when the app was opened from its icon).
-   Android Chrome: the browser's own install box. iPhone/iPad: no install API, so the two taps are described. ---------- */
+/* ---------- Use as an APP: add to the home screen (last row of Settings; phones only, hidden when the app was opened from its icon).
+   Android Chrome: the browser's own install box. iPhone/iPad: no install API, so the taps are described. Steps with pictures, per browser: install-guide.js. ---------- */
 const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 const IS_PHONE = IS_IOS || /Android/i.test(navigator.userAgent);
 const FROM_ICON = () => matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
 let installEvt = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; document.dispatchEvent(new Event('sc-installable')); });
 addEventListener('appinstalled', () => { installEvt = null; S.homeInstalled = true; save(); document.dispatchEvent(new Event('sc-installed')); });
-const SHARE_SVG = '<svg viewBox="0 0 24 24" class="shareic" aria-label="Share"><path d="M12 3v12M8 7l4-4 4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
-// Steps differ per browser. Browsers that say who they are get their own steps; the rest (e.g. Via, which looks like a
-// plain Android WebView) get the general menu wording plus the Via long-press.
-// what adding it gets you; said after the steps
-const homeResult = () => `Then open Shadow Chinese from its icon: it starts full screen, like an app.${IS_IOS ? ' (Stars and progress from the browser don’t move over, so add it before your child starts.)' : ''}`;
-function homeSteps() {
-  const ua = navigator.userAgent;
-  if (IS_IOS) return `Tap ${SHARE_SVG} <b>Share</b> → <b>Add to Home Screen</b>.`;
-  if (/MicroMessenger|WeChat/i.test(ua)) return 'WeChat can’t add it. Tap <b>⋯</b> → <b>Open in browser</b>, then add it from the browser.';
-  if (/SamsungBrowser/.test(ua)) return 'Menu <b>☰</b> → <b>Add page to</b> → <b>Home screen</b>.';
-  if (/Firefox\//.test(ua)) return 'Menu <b>⋮</b> → <b>Add to Home screen</b> (or <b>Install</b>).';
-  if (/EdgA\//.test(ua)) return 'Menu <b>⋯</b> → <b>Add to phone</b>.';
-  if (/MiuiBrowser|XiaoMi/i.test(ua)) return 'Menu <b>☰</b> → <b>添加到桌面</b> (Add to home screen).';
-  if (/HuaweiBrowser|HONORBrowser/i.test(ua)) return 'Menu <b>⋮</b> → <b>添加至</b> → <b>桌面</b> (Add to home screen).';
-  if (/UCBrowser|Quark|MQQBrowser/i.test(ua)) return 'Open the browser menu and look for <b>添加到桌面</b> (Add to home screen).';
-  const chrome = /Chrome\//.test(ua) && !/; wv\)|Version\/4\.0|OPR\/|YaBrowser|Brave/.test(ua);
-  if (chrome) return installEvt ? 'Tap <b>Add</b>.' : 'Menu <b>⋮</b> → <b>Add to Home screen</b> (or <b>Install app</b>).';
-  return 'Open the browser menu and look for <b>Add to Home screen</b> or <b>添加到桌面</b>. In <b>Via</b>: open the menu and long-press <b>添加书签</b> (Add bookmark). If your browser has neither, open this page in Chrome.';
-}
+// what adding it gets you; said before the steps
+const homeResult = () => `Add Shadow Chinese to the home screen and open it from its icon: it starts full screen, like an app.${IS_IOS ? ' (Stars and progress from the browser don’t move over, so add it before your child starts.)' : ''}`;
+const homeSteps = () => (installEvt && !IS_IOS ? '<p>Tap <b>Add</b>, or use the browser menu:</p>' : '')
+  + stepsHtml({ ua: navigator.userAgent, ios: IS_IOS, ipad: /iPad|Macintosh/.test(navigator.userAgent) });
 // Once per device: the first time the parents' page opens on a phone (not from the icon), show the same steps
 // as a pop-up. After it is closed, the steps live only in Settings.
 function homeTip() {
   if (!IS_PHONE || FROM_ICON() || S.homeInstalled || S.homeTipShown || $('.sheet-wrap')) return;
   S.homeTipShown = true; save();
   const w = document.createElement('div'); w.className = 'sheet-wrap';
-  w.innerHTML = `<div class="sheet home-tip" role="dialog" aria-modal="true" aria-labelledby="htT"><h2 id="htT">Add to Home Screen</h2>
-    <p id="htHow"></p><p class="sub" id="htWhy"></p>
+  w.innerHTML = `<div class="sheet home-tip" role="dialog" aria-modal="true" aria-labelledby="htT"><h2 id="htT">Use as an APP</h2>
+    <p class="sub" id="htWhy"></p><div id="htHow"></div>
     <p class="sub">You can find this again in <b>Settings</b>.</p>
     <div class="row"><button class="btn ghost" id="htClose">Close</button></div></div>`;
   document.body.appendChild(w);
@@ -1637,8 +1639,9 @@ function homeTip() {
 function homeRow(row) {
   const draw = () => {
     if (!row.isConnected) return;
-    row.innerHTML = `<span><b>Add to Home Screen</b><br><span class="sub">${S.homeInstalled ? '<span class="mstat ok">Added. Open it from the home screen from now on.</span>' : homeSteps() + ' ' + homeResult()}</span></span>`
-      + (!S.homeInstalled && installEvt && !IS_IOS ? '<button class="pill" id="homeAdd">Add</button>' : '');
+    row.innerHTML = `<span><b>Use as an APP</b><br><span class="sub">${S.homeInstalled ? '<span class="mstat ok">Added. Open it from the home screen from now on.</span>' : homeResult()}</span></span>`
+      + (!S.homeInstalled && installEvt && !IS_IOS ? '<button class="pill" id="homeAdd">Add</button>' : '')
+      + (S.homeInstalled ? '' : `<div class="ig-row">${homeSteps()}</div>`);
     const add = row.querySelector('#homeAdd');
     if (add) add.onclick = async () => { const ev = installEvt; installEvt = null; ev.prompt(); const { outcome } = await ev.userChoice.catch(() => ({})); if (outcome === 'accepted') { S.homeInstalled = true; save(); } draw(); };
   };
@@ -1648,38 +1651,56 @@ function homeRow(row) {
 }
 
 /* ---------- settings ---------- */
+const field = (name, sub, ctl) => `<div class="field"><span><b>${name}</b>${sub ? `<br><span class="sub">${sub}</span>` : ''}</span>${ctl}</div>`;
+const switchRow = (k, name, sub) => field(name, sub, `<button class="switch" data-set="${k}" role="switch" aria-checked="${!!S.settings[k]}" aria-label="${name}"></button>`);
+function bindSwitches() {
+  view.querySelectorAll('[data-set]').forEach(b => b.onclick = () => { const k = b.dataset.set; S.settings[k] = !S.settings[k]; save(); setPy(); b.setAttribute('aria-checked', S.settings[k]); });
+}
 function settings() {
   view.innerHTML = `<h1>Settings</h1>
     <section class="card">
-      <div class="field"><span><b>Daily goal</b><br><span class="sub">Lessons per day</span></span>
-        <select id="goal">${[1, 2, 3, 4].map(n => `<option ${n === S.settings.goal ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
-      <div class="field"><span><b>Daily review</b><br><span class="sub">Old characters reviewed before the day's first lesson</span></span>
-        <select id="rev">${[[0, 'Off'], [5, '5 a day'], [8, '8 a day'], [12, '12 a day']].map(([v, t]) => `<option value="${v}" ${v === S.settings.review ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
-      <div class="field"><span><b>Show pinyin</b><br><span class="sub">Turn off when your child is ready</span></span>
-        <button class="switch" id="py" role="switch" aria-checked="${S.settings.pinyin}" aria-label="Show pinyin"></button></div>
-      <div class="field"><span><b>Show English meaning</b></span>
-        <button class="switch" id="mn" role="switch" aria-checked="${S.settings.meaning}" aria-label="Show English meaning"></button></div>
-      <div class="field"><span><b>Stroke order</b><br><span class="sub">Off: reading only. On: in each lesson, your child watches and then writes every new character, stroke by stroke</span></span>
-        <button class="switch" id="wrS" role="switch" aria-checked="${S.settings.strokes}" aria-label="Stroke order"></button></div>
-      <div class="field"><span><b>Skip recording when the mic has problems</b><br><span class="sub">Off: on every page with the red microphone, Next appears only after your child records. On: Next is always there, so your child can move on without recording (no stars for what is skipped)</span></span>
-        <button class="switch" id="skS" role="switch" aria-checked="${!!S.settings.skipRecording}" aria-label="Skip recording when the mic has problems"></button></div>
-      <div class="field"><span><b>Voice speed</b></span>
-        <select id="rate"><option value="0.65" ${S.settings.rate < 0.7 ? 'selected' : ''}>Slow</option><option value="0.8" ${S.settings.rate >= 0.7 && S.settings.rate < 0.9 ? 'selected' : ''}>Normal</option><option value="1" ${S.settings.rate >= 0.9 ? 'selected' : ''}>Natural</option></select></div>
-      <div class="field"><span><b>Reset progress</b><br><span class="sub">Clears stars, streak and report</span></span><button class="pill" id="reset">Reset</button></div>
+      ${field('Daily goal', 'Lessons per day', `<select id="goal">${[1, 2, 3, 4].map(n => `<option ${n === S.settings.goal ? 'selected' : ''}>${n}</option>`).join('')}</select>`)}
+      ${switchRow('review', 'Daily review', 'Turn off will skip reviewing old characters')}
+      ${switchRow('pinyin', 'Show pinyin')}
+      ${switchRow('meaning', 'Show English meaning')}
+      ${switchRow('strokes', 'Practise writing', 'Watch then writes new characters, stroke by stroke')}
+      ${field('Reset progress', 'Delete ALL learning record and start from zero', '<button class="pill" id="reset">Reset</button>')}
       ${IS_PHONE && !FROM_ICON() ? '<div class="field" id="homeRow"></div>' : ''}
     </section>`;
   if ($('#homeRow')) homeRow($('#homeRow'));
+  bindSwitches();
   $('#goal').onchange = e => { S.settings.goal = +e.target.value; save(); };
-  $('#rev').onchange = e => { S.settings.review = +e.target.value; save(); };
-  $('#rate').onchange = e => { S.settings.rate = +e.target.value; save(); speak('你好'); };
-  $('#py').onclick = e => { S.settings.pinyin = !S.settings.pinyin; save(); setPy(); e.currentTarget.setAttribute('aria-checked', S.settings.pinyin); };
-  $('#wrS').onclick = e => { S.settings.strokes = !S.settings.strokes; save(); e.currentTarget.setAttribute('aria-checked', S.settings.strokes); };
-  $('#skS').onclick = e => { S.settings.skipRecording = !S.settings.skipRecording; save(); e.currentTarget.setAttribute('aria-checked', S.settings.skipRecording); };
-  $('#mn').onclick = e => { S.settings.meaning = !S.settings.meaning; save(); e.currentTarget.setAttribute('aria-checked', S.settings.meaning); };
-  $('#reset').onclick = e => {
-    if (e.currentTarget.dataset.sure) { S = blank(); save(); renderStats(); setPy(); toast('Progress cleared'); family('settings'); }
-    else { e.currentTarget.dataset.sure = 1; e.currentTarget.textContent = 'Tap again to confirm'; }
+  $('#reset').onclick = resetAsk;
+}
+// Reset: a grown-up's question first (the square of a two-digit number); a wrong answer brings a new one.
+function resetAsk() {
+  const w = document.createElement('div'); w.className = 'sheet-wrap';
+  w.innerHTML = `<form class="sheet reset-ask" role="dialog" aria-modal="true" aria-labelledby="rsT"><h2 id="rsT">Reset progress</h2>
+    <p>This deletes ALL learning record. It can’t be undone. To go on, answer:</p>
+    <label for="rsA" class="rs-q" id="rsQ"></label><input id="rsA" inputmode="numeric" autocomplete="off" maxlength="5">
+    <p class="status" id="rsS" role="alert"></p>
+    <div class="row"><button type="button" class="btn ghost" id="rsNo">Cancel</button><button class="btn">Reset</button></div></form>`;
+  document.body.appendChild(w);
+  let n = 0; const inp = w.querySelector('#rsA');
+  const ask = () => { let k; do k = 11 + Math.floor(Math.random() * 89); while (k === n || k % 10 === 0); n = k; w.querySelector('#rsQ').innerHTML = `${n}<sup>2</sup> = ?`; inp.value = ''; inp.focus(); };
+  ask();
+  w.querySelector('#rsNo').onclick = () => w.remove();
+  w.querySelector('form').onsubmit = e => {
+    e.preventDefault(); if (!inp.value.trim()) return inp.focus();
+    if (Number(inp.value) !== n * n) { w.querySelector('#rsS').textContent = 'Not right. Try this one.'; return ask(); }
+    const { homeTipShown, homeInstalled } = S;                            // about this device, not the learning record
+    S = Object.assign(blank(), { homeTipShown, homeInstalled }); save(); w.remove(); renderStats(); setPy(); toast('Progress cleared'); family('settings');
   };
+}
+// Admin → Settings (#admin-settings). Kept on this device, like the parents' Settings.
+function adminSettings() {
+  view.innerHTML = `<p class="kicker">Admin</p><h1>Settings</h1><p class="sub" style="margin-bottom:12px">For this device only.</p>
+    <section class="card">
+      ${switchRow('skipRecording', 'Skip recording', 'Can skip recording. Suggest OFF')}
+      ${field('Voice speed', '', `<select id="rate"><option value="0.65" ${S.settings.rate < 0.7 ? 'selected' : ''}>Slow</option><option value="0.8" ${S.settings.rate >= 0.7 && S.settings.rate < 0.9 ? 'selected' : ''}>Normal</option><option value="1" ${S.settings.rate >= 0.9 ? 'selected' : ''}>Natural</option></select>`)}
+    </section>`;
+  bindSwitches();
+  $('#rate').onchange = e => { S.settings.rate = +e.target.value; save(); speak('你好'); };
 }
 
 
@@ -1873,7 +1894,8 @@ function route() {
   else if (h === 'lessons') lessonsPage();
   else if (h === 'chars') chars();
   else if (['parent', 'settings'].includes(h)) family(h === 'parent' ? 'report' : h);
-  else if (h === 'admin') adminPage();
+  else if (h === 'admin') adminPage();                                     // no link in the app: the owner types /#admin
+  else if (h === 'admin-settings' && ADM.isAdmin()) adminSettings();
   else if (h === 'progress') progress();
   else if (h === 'badges-admin' && ADM.isAdmin()) badgesAdmin();
   else if (h.startsWith('plan/topic') && ADM.isAdmin()) import('./topic-review.js' + new URL(import.meta.url).search).then(m => m.topicPage(view, ADMIN_APP, h.split('/')[1].replace(/^topics?-?/, ''), ADM))

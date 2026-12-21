@@ -178,7 +178,7 @@ h2{font-size:21px;margin:22px 0 8px}
 .switch[aria-checked=true]{background:var(--good)}
 .switch[aria-checked=true]::after{left:30px}
 .bars{display:grid;gap:6px}
-.bar{display:grid;grid-template-columns:44px 1fr 72px;gap:8px;align-items:center;font-size:15px}
+.bar{display:grid;grid-template-columns:92px 1fr 72px;gap:8px;align-items:center;font-size:15px}
 .bar div{height:14px;border-radius:9px;background:var(--bg)}
 .bar div i{display:block;height:100%;border-radius:9px;background:var(--red)}
 .bar span:last-child{text-align:right;white-space:nowrap}
@@ -311,8 +311,6 @@ h2{font-size:21px;margin:22px 0 8px}
 .ed-row input[type=range]{width:100%;accent-color:var(--red)}
 .ed-row .iconx{margin-left:auto}
 .ed-sec{color:var(--sub)}
-.admin-key{position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));width:36px;height:36px;display:grid;place-items:center;color:var(--line);opacity:.7}
-.admin-key svg{width:20px;height:20px}
 
 /* lesson editor (admin) */
 .le-sec{margin:12px 0}
@@ -1327,3 +1325,21 @@ h1.step-title{flex-wrap:nowrap;white-space:nowrap}
 .tp-words{display:flex;flex-wrap:wrap;gap:10px}.tp-wc{display:grid;justify-items:center;gap:2px;padding:10px;border-radius:14px;background:var(--bg);min-width:120px}
 .tp-wc>svg{width:84px;height:84px;stroke:none}.tp-wc>.zh{font:600 24px var(--hz)}.tp-wc small{color:var(--sub)}
 .pr-scene svg{stroke:none}.wb-unit .zh{font-size:inherit}
+
+/* Learning report: since the beginning / last 7 days */
+.since{display:flex;gap:12px;margin:4px 0}.since b{flex:none;width:172px}.since span{color:var(--sub)}
+.weak{overflow-wrap:anywhere}
+/* Use as an APP: steps with pictures (install-guide.js) */
+.ig-row{grid-column:1/-1}
+.ig{list-style:none;counter-reset:ig;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px}
+.ig li{counter-increment:ig;display:grid;grid-template-columns:28px 1fr;gap:6px 10px;align-content:start}
+.ig li::before{content:counter(ig);width:28px;height:28px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-weight:800;font-size:15px}
+.ig li p{margin:0;font-size:16px}
+.ig-pic{grid-column:2;display:block;width:100%;max-width:266px;height:auto;stroke:none;font-family:system-ui,"PingFang SC","Noto Sans SC",sans-serif}
+.ig-shot{grid-column:2;position:relative;display:block;max-width:266px;border-radius:14px;overflow:hidden;border:1px solid #d8d0ca}
+.ig-shot::after{content:"";position:absolute;left:1%;right:1%;top:26%;height:30%;border:3px solid var(--red);border-radius:12px}
+.home-tip .row{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));background:var(--paper);padding:10px 0 calc(18px + env(safe-area-inset-bottom));margin-bottom:calc(-18px - env(safe-area-inset-bottom))}
+/* Reset: the question */
+.reset-ask h2{margin:0 0 8px}.reset-ask p{margin:0 0 10px}
+.rs-q{display:block;font-size:32px;font-weight:800}
+.reset-ask input{font:inherit;font-size:22px;min-height:52px;width:100%;border-radius:12px;border:2px solid var(--line);padding:0 14px;background:var(--paper);color:var(--ink)}
