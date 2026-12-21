@@ -39,7 +39,7 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch
 const dayRec = (d = today()) => (S.days[d] ||= { lessons: 0, secs: 0, scores: [] });
 
 /* ---------- course ---------- */
-const { renderScene, KIT } = await import('./scene-kit.js' + new URL(import.meta.url).search);
+const { renderScene, renderWordPic, KIT } = await import('./scene-kit.js' + new URL(import.meta.url).search);
 const C = await (await fetch('data/course.json', { cache: 'no-cache' })).json();   // always revalidate (cheap ETag check)
 let BADGES = { themes: {}, badges: [] };
 try { BADGES = await (await fetch('data/badges.json', { cache: 'no-cache' })).json(); } catch (e) { /* none */ }
@@ -52,6 +52,11 @@ try { ALIKE = await (await fetch('data/alike.json', { cache: 'no-cache' })).json
 const ADM = await import('./admin-mode.js' + new URL(import.meta.url).search);
 const sceneSvg = L => L.scene ? renderScene(L.scene, C.artStyle || 'flat') : '';
 const lessonById = Object.fromEntries(C.lessons.map(L => [L.id, L]));
+// Topic lessons (course/DESIGN.md 主题课): free-choice reading beside the course. One appears once its level is finished (or was
+// skipped after the Level test). They have their own records (S.tcur, S.tdone) and never count as the day's lessons.
+const topicById = Object.fromEntries((C.topics || []).flatMap(t => t.lessons.map(L => [L.id, Object.assign(L, { isTopic: true, topicEn: t.en, topicZh: t.zh, newChars: [], preview: [] })])));
+const topicOpen = L => C.lessons.every(x => x.level > L.after || S.done[x.id] || x.level < (S.startAt || 0));
+const openTopics = () => Object.values(topicById).filter(topicOpen);
 const todoLessons = () => C.lessons.filter(L => !S.done[L.id] && L.level >= (S.startAt || 0));   // S.startAt: the level chosen after the Level test
 const charPy = Object.fromEntries(C.chars.map(c => [c.c, c.py]));
 for (const L of C.lessons) for (const ln of L.lines) {
@@ -59,6 +64,9 @@ for (const L of C.lessons) for (const ln of L.lines) {
   ln.tokens = [...ln.zh].map(ch => HAN.test(ch) ? { c: ch, py: py[k++], pv: pv.has(ch) } : { c: ch });
   for (const t of ln.tokens) if (t.py && !charPy[t.c]) charPy[t.c] = t.py;
 }
+// topic texts and words: tokens only (a character met only here is not a course character: no quizzes, no review)
+const toTokens = (zh, py) => { const p = py.split(' '); let k = 0; return [...zh].map(ch => HAN.test(ch) ? { c: ch, py: p[k++] } : { c: ch }); };
+for (const L of Object.values(topicById)) { L.lines.forEach(ln => { ln.tokens = toTokens(ln.zh, ln.py); }); L.words.forEach(w => { w.tokens = toTokens(w.w, w.py); }); }
 
 
 /* ---------- characters: distinct silhouettes (Mia: two buns · Leo: yellow cap · Mom: top bun, long hair, earrings · Dad: short hair, glasses) ---------- */
@@ -484,7 +492,10 @@ const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { cons
 // Its width follows its number of steps, so all the blocks are the same size.
 const todayBar = (active, sub) => `<div class="today" aria-label="Today"><span>Today</span><div class="steps">${todaySegs(active, sub).map(x =>
   `<i class="seg ${x.c}" style="flex-grow:${x.b.length}"${x.c === 'now' && x.b.includes('now') ? ` aria-label="Step ${x.b.indexOf('now') + 1} of ${x.b.length}"` : ''}>${x.b.map(y => `<b class="${y}"></b>`).join('')}</i>`).join('')}</div></div>`;
-const stepHead = (states, tag, title, sub, active) => todayBar(active, states) + `<div class="stephead"><h1 class="step-title">${title}${sub ? ` <span class="sub">${sub}</span>` : ''}</h1>
+// a topic lesson is not one of today's tasks: its bar shows only its own steps
+const topicBar = (L, s) => `<div class="today" aria-label="${esc(L.topicEn)}"><span>${esc(L.topicEn)}</span><div class="steps"><i class="seg now" style="flex-grow:4">${[0, 1, 2, 3].map(i => `<b class="${i < s ? 'done' : i === s ? 'now' : ''}"></b>`).join('')}</i></div></div>`;
+// states null: active is the bar itself (topic lessons)
+const stepHead = (states, tag, title, sub, active) => (states ? todayBar(active, states) : active) + `<div class="stephead"><h1 class="step-title">${title}${sub ? ` <span class="sub">${sub}</span>` : ''}</h1>
   <span class="lessontag">${tag}</span></div>`;
 
 /* ---------- microphone check (3 steps): 1 microphone + speech checker details, 2 listen to a short line, 3 say it back.
@@ -874,7 +885,8 @@ function home() {
         ${prev ? `<p class="prev">${starRow(prev.stars)}</p>` : ''}
         <button class="btn wide big ${needReview() ? 'review' : ''}" id="heroGo" data-go="${to}">${label}</button>
       </div>
-    </article>`;
+    </article>
+    ${openTopics().length ? `<button class="topic-link" data-go="#topics">${ICON.book}<span>Topics</span><small>${esc([...new Set(openTopics().map(L => L.topicEn))].join(' · '))}</small>${ICON.chev}</button>` : ''}`;
   $('#micBar')?.addEventListener('click', () => micCheck());
   nudge($('#heroGo'));
 }
@@ -924,37 +936,88 @@ function lessonsPage() {
   }).join('');
 }
 
+/* ---------- topics: the topic lessons a child can read now ---------- */
+function topicsPage() {
+  const ready = openTopics(); if (!ready.length) return go('#home');
+  view.innerHTML = (C.topics || []).map(t => { const ls = t.lessons.filter(topicOpen); if (!ls.length) return '';
+    return `<h1 class="tp-title"><span class="zh">${esc(t.zh)}</span> <small>${esc(t.en)}</small></h1>
+      <div class="tp-grid">${ls.map(L => `<button class="tp-card" data-go="#topic-${esc(L.id)}"><span class="scene">${sceneSvg(L)}</span>
+        <span class="tp-t"><b>${esc(L.title)}</b><small>${esc(L.en)}</small></span>${S.tdone?.[L.id] ? starRow(S.tdone[L.id].stars) : ''}</button>`).join('')}</div>`; }).join('');
+}
+
 /* ---------- lesson player ----------
    Each step is a page in the browser history (#lesson-1-1/2), so Back goes one step back.
    The run is saved in S.cur, so leaving and coming back continues where the child stopped. */
-function lesson(id, stepArg, subArg) {
-  const L = lessonById[id]; if (!L) return go('#home');
-  let cur = S.cur && S.cur.id === id ? S.cur : null;
-  if (cur?.finished && stepArg !== 5) cur = null;                    // finished: a new visit starts again; the done page itself stays
+// Topic lessons (#topic-spring-1/2) run here too: topic words → listen → shadow → question; their run is S.tcur.
+function lesson(id, stepArg, subArg, topic = false) {
+  const L = (topic ? topicById : lessonById)[id]; if (!L) return go('#home');
+  const slot = topic ? 'tcur' : 'cur', base = `#${topic ? 'topic' : 'lesson'}-${id}`;
+  const STEPS = topic ? ['words', 'listen', 'shadow', 'question', 'done'] : ['meet', 'listen', 'shadow', 'check', 'question', 'done'];
+  if (topic) { const f = new Set(L.faint); [...L.lines, ...L.words].forEach(x => x.tokens.forEach(t => { t.pv = f.has(t.c) && !S.learned.includes(t.c); })); }
+  let cur = S[slot] && S[slot].id === id ? S[slot] : null;
+  if (cur?.finished && stepArg !== STEPS.length - 1) cur = null;                    // finished: a new visit starts again; the done page itself stays
   if (!cur) {
-    cur = S.cur = { id, step: 0, max: 0, started: Date.now(), g0: S.gems.total,
+    cur = S[slot] = { id, step: 0, max: 0, started: Date.now(), g0: S.gems.total,
       st: { lineIdx: 0, best: L.lines.map(() => null), quizRight: 0, quizTotal: 0, quizPts: 0, qRight: false, qTries: 0, got: [], takes: {}, meet: null } };
     save();
   }
-  if (stepArg == null || stepArg > cur.max) { stepArg = stepArg == null ? cur.step : cur.max; history.replaceState(history.state, '', `#lesson-${id}/${stepArg}`); }
+  if (stepArg == null || stepArg > cur.max) { stepArg = stepArg == null ? cur.step : cur.max; history.replaceState(history.state, '', `${base}/${stepArg}`); }
   cur.step = stepArg; save();
   const st = cur.st;
-  preloadClips([...L.newChars.map(n => n[2]), ...L.lines.map(l => `${l.s}|${l.zh}`)].filter(k => AUDIO[k]).map(clipUrl));
-  const STEPS = ['meet', 'listen', 'shadow', 'check', 'question', 'done'];
+  preloadClips([...L.newChars.map(n => n[2]), ...(topic ? L.words.map(w => w.w) : []), ...L.lines.map(l => `${l.s}|${l.zh}`)].filter(k => AUDIO[k]).map(clipUrl));
   const [un, ln] = L.id.split('-');
-  const head = (title, sub, onWarm) => stepHead(lessonBlocks(L, cur.step, onWarm), `<small>Unit ${un} · Lesson ${ln}</small>${esc(L.title)}`, title, sub, 'lesson');
+  const head = (title, sub, onWarm) => topic ? stepHead(null, esc(L.title), title, sub, topicBar(L, cur.step)) : stepHead(lessonBlocks(L, cur.step, onWarm), `<small>Unit ${un} · Lesson ${ln}</small>${esc(L.title)}`, title, sub, 'lesson');
   const bar = (label, why) => `<div class="actionbar"><button class="btn wide big ${why ? 'locked' : ''}" id="nx" ${why ? `aria-disabled="true" data-why="${esc(why)}"` : ''}>${label}</button></div>`;
   const qHead = () => head('').replace(/<h1 class="step-title">.*?<\/h1>/s, '');
   const got = new Set(st.got); const gotAdd = k => { got.add(k); st.got = [...got]; save(); };
-  const next = () => { stopSound(); const n = cur.step + 1; cur.max = Math.max(cur.max, n); save(); go(`#lesson-${id}/${n}`); };
+  const next = () => { stopSound(); const n = cur.step + 1; cur.max = Math.max(cur.max, n); save(); go(`${base}/${n}`); };
   // Pages inside a step (each character in Meet, each line in Shadow) are history entries too: Back = the previous page.
   const subPage = (at, maxAt) => {
     let k = subArg == null ? at : Math.max(0, Math.min(subArg, maxAt));
-    if (subArg !== k) history.replaceState(history.state, '', `#lesson-${id}/${cur.step}/${k}`);
+    if (subArg !== k) history.replaceState(history.state, '', `${base}/${cur.step}/${k}`);
     return k;
   };
-  const goSub = k => { stopSound(); go(`#lesson-${id}/${cur.step}/${k}`); };
-  ({ meet, listen, shadow, check, question, done })[STEPS[cur.step]](); view.focus();
+  const goSub = k => { stopSound(); go(`${base}/${cur.step}/${k}`); };
+  ({ words, meet, listen, shadow, check, question, done: topic ? topicDone : done })[STEPS[cur.step]](); view.focus();
+
+  // Topic words: one word at a time, with its picture — hear it, say it (no score, not tested, not reviewed later).
+  function words() {
+    const W = L.words, m = st.words ||= { pos: 0, maxP: 0 };
+    const k = m.pos = subPage(m.pos, m.maxP), w = W[k]; save();
+    const big = x => `<span class="tw-chars">${x.tokens.map(t => `<span class="${t.pv ? 'pv' : ''}">${tzg(t.c)}<small>${esc(t.py)}</small></span>`).join('')}</span>`;
+    view.innerHTML = head('Topic words', `${k + 1}/${W.length}`) + `<div class="duo meet-duo topic-duo"><section class="card meet-card" id="mc"><div class="tw-pic">${renderWordPic(w.pic, C.artStyle || 'flat')}</div>
+        ${big(w)}${S.settings.meaning ? `<p class="tw-en">${esc(w.en)}</p>` : ''}</section><div class="mc-ops" id="ops"></div></div>${recDock({ next: skipRec() || k < m.maxP })}`;
+    const card = $('#mc'), say = async () => { const el = card.querySelector('.tw-chars'); el.classList.add('hl'); await speak(w.w); el.classList.remove('hl'); };
+    const ahead = () => { if (k + 1 < W.length) { m.pos = k + 1; m.maxP = Math.max(m.maxP, k + 1); save(); goSub(k + 1); } else next(); };
+    $('#say').onclick = say; $('#nx').onclick = () => { if (recording) recording.stop(); ahead(); };
+    $('#mic').onclick = async () => {
+      const r = await listenOnce({ mic: $('#mic'), hint: { set textContent(t) { if (/blocked|No microphone|could not|failed/.test(t)) toast(t); } }, pg: $('#pg'), maxSecs: 4, prompt: '' });
+      if (!r) { nudge($('#mic')); return; }
+      keepTake(r.take); showNext();
+      const ok = score(w.tokens, r.text).stars >= 2; chime(ok); card.classList.toggle('good', ok);
+      if (ok) setTimeout(() => { if (card.isConnected) $('#nx').click(); }, 900); else { await say(); nudge($('#mic')); }
+    };
+    say().then(() => nudge($('#mic')));
+  }
+
+  // The end of a topic lesson: stars, then home or another topic lesson. Not a lesson of the day; the minutes count in the parent report.
+  function topicDone() {
+    if (!cur.result) {
+      const pct = Math.round(st.best.reduce((a, b) => a + (b?.pct ?? 0), 0) / st.best.length), total = pct * 0.9 + (st.qRight ? 10 : 0);
+      const stars = total >= 85 ? 3 : total >= 60 ? 2 : 1, prev = (S.tdone ||= {})[id];
+      S.tdone[id] = { stars: Math.max(stars, prev?.stars || 0), shadow: pct, ts: Date.now() };
+      dayRec().secs += Math.round((Date.now() - cur.started) / 1000);
+      cur.result = { stars, earned: Math.max(0, S.gems.total - cur.g0) }; cur.finished = true; save(); renderStats(); chime(true);
+    }
+    const { stars, earned } = cur.result, ls = openTopics(), more = ls.find(x => x.id !== id && !S.tdone[x.id]);
+    view.innerHTML = topicBar(L, 4) + `<div class="duo done-duo"><section class="card done"><h1 class="cheer pop">${['', 'Good job!', 'Great job!', 'Amazing!'][stars]}</h1>
+        <div class="tw-row">${L.words.map((w, k) => `<button data-k="${k}" aria-label="${esc(w.w)}">${renderWordPic(w.pic, C.artStyle || 'flat')}<span class="zh">${esc(w.w)}</span></button>`).join('')}</div></section>
+      <div class="done-ops"><p class="done-mark">${ICON.check}<b>${esc(L.title)}</b></p>
+        <ul class="achv"><li>${ICON.star}<b>+${earned}</b><small>stars</small></li></ul>
+        <div class="done-btns"><button class="btn ghost" data-go="#home">Home</button>${more ? `<button class="btn" id="nextL" data-go="#topic-${esc(more.id)}">${esc(more.title)} ${ICON.chev}</button>` : ''}</div></div></div>`;
+    view.querySelectorAll('.tw-row button').forEach(b => b.onclick = () => speak(L.words[+b.dataset.k].w));
+    nudge($('#nextL'));
+  }
 
   // Meet: one character at a time — hear it, say it (no score, just speaking); every few characters "Find it!".
   function meet() {
@@ -1242,9 +1305,9 @@ function lesson(id, stepArg, subArg) {
       $('#txt').innerHTML = zhHtml(ln.tokens, res.marks);
       $('#sc').innerHTML = `<span class="pop">${starRow(res.stars)}</span>`;
       if (!S.seenLegend) { $('#lg').hidden = false; S.seenLegend = true; }
-      if (res.stars && (st.takes[i] || 0) < 3) { st.takes[i] = (st.takes[i] || 0) + 1; setTimeout(() => award($('#sc').querySelectorAll('.stars .on')), 450); }
+      if (res.stars && (st.takes[i] || 0) < 3) { st.takes[i] = (st.takes[i] || 0) + 1; const won = [...$('#sc').querySelectorAll('.stars .on')]; setTimeout(() => award(won), 450); }   // kept even if the child taps Next at once
       chime(res.stars >= 2);
-      const missed = ln.tokens.filter(t => t.py).filter((t, k) => res.marks[k] === 'miss').map(t => t.c);
+      const missed = ln.tokens.filter(t => t.py).filter((t, k) => res.marks[k] === 'miss' && !(topic && !charPy[t.c]) && !t.pv).map(t => t.c);
       missed.forEach(c => S.misses[c] = (S.misses[c] || 0) + 1);
       ln.tokens.filter(t => t.py).forEach((t, k) => { if (res.marks[k] !== 'miss' && S.srs[t.c] && S.srs[t.c].due <= today()) srsMark(t.c, true); });
       save();
@@ -1477,7 +1540,7 @@ function review(then, subArg) {
     $('#txt').innerHTML = zhHtml(ln.tokens, res.marks); $('#txt').classList.remove('hidepy');
     $('#sc').innerHTML = `<span class="pop">${starRow(res.stars)}</span>`;
     chime(res.stars >= 2);
-    if (!it.scored && res.stars && !helped) { it.scored = true; save(); setTimeout(() => award($('#sc').querySelectorAll('.stars .on')), 450); }
+    if (!it.scored && res.stars && !helped) { it.scored = true; save(); const won = [...$('#sc').querySelectorAll('.stars .on')]; setTimeout(() => award(won), 450); }
     ln.tokens.filter(t => t.py).forEach((t, j) => { if (res.marks[j] === 'miss') srsMark(t.c, false); });
     unlock($('#say'));
     setTimeout(() => speakLineHL(ln, $('#txt')).then(() => { if ($('#nx')) { showNext(); nudge($('#nx')); } }), 700);
@@ -1503,12 +1566,14 @@ function parent() {
   const weak = Object.entries(S.misses).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([c]) => c);
   const mins = Math.round(recs.reduce((a, r) => a + r.secs, 0) / 60);
   const doneL = C.lessons.filter(L => S.done[L.id]);
+  const topicRows = Object.values(topicById).filter(L => S.tdone?.[L.id]).map(L => { const r = S.tdone[L.id]; return `<tr><td>${esc(L.title)}</td><td>${starRow(r.stars)}</td><td>${r.shadow}%</td><td>${new Date(r.ts).toLocaleDateString()}</td></tr>`; }).join('');
   view.innerHTML = `<h1>Parent report</h1><p class="sub">Last 7 days on this device.</p>
     <div class="kpis"><div><b>${recs.reduce((a, r) => a + r.lessons, 0)}</b><small>lessons</small></div><div><b>${mins}</b><small>minutes</small></div><div><b>${avg}${avg === '–' ? '' : '%'}</b><small>avg shadowing</small></div><div><b>${S.streak.n}</b><small>day streak (best ${S.streak.best || S.streak.n})</small></div></div>
     <section class="card"><div class="bars">${recs.map((r, i) => `<div class="bar"><span>${new Date(days[i] + 'T12:00').toLocaleDateString('en', { weekday: 'short' })}</span><div><i style="width:${(r.lessons / maxL * 100).toFixed(0)}%"></i></div><span>${r.lessons} · ${Math.round(r.secs / 60)} min</span></div>`).join('')}</div></section>
     ${S.placement?.v === 2 ? `<h2>Level test</h2><p class="sub">${S.placement.level > S.placement.top ? `L${S.placement.top} or above` : `Start at level L${S.placement.level}`} · ${new Date(S.placement.ts).toLocaleDateString()}${S.gapRun?.unknown.length ? ` · ${S.gapRun.unknown.length} characters of earlier levels to learn` : ''}</p>` : ''}
     <h2>Characters</h2><p class="sub">${S.learned.length} of ${C.chars.length} collected · ${dueChars().length} due for review${S.reviewDay === today() ? ' (today’s review done)' : ''}</p>
     <h2>Needs practice</h2><p class="${weak.length ? 'weak' : 'sub'}">${weak.length ? esc(weak.join('')) : 'Nothing yet.'}</p>
+    ${topicRows ? `<h2>Topics</h2><section class="card"><table class="rep"><thead><tr><th>Text</th><th>Stars</th><th>Shadowing</th><th>Last</th></tr></thead><tbody>${topicRows}</tbody></table></section>` : ''}
     ${doneL.length ? `<h2>Lessons</h2><section class="card"><table class="rep"><thead><tr><th>Lesson</th><th>Stars</th><th>Shadowing</th><th>Character check</th><th>Last</th></tr></thead><tbody>
       ${doneL.map(L => { const r = S.done[L.id]; return `<tr><td>${esc(L.id)} ${esc(L.title)}</td><td>${starRow(r.stars)}</td><td>${r.shadow ?? '–'}${r.shadow == null ? '' : '%'}</td><td>${r.check ?? '–'}${r.check == null ? '' : '%'}</td><td>${new Date(r.ts).toLocaleDateString()}</td></tr>`; }).join('')}
       </tbody></table></section>` : ''}
@@ -1763,7 +1828,7 @@ const ADMIN_APP = {
   },
   // ASR check for a recording of one character: does what was heard contain c (or a homophone)?
   checkChar: async (samples, sampleRate, c) => { await asrInit(); const r = await recognize(samples, sampleRate); return { text: r.text, ok: saidChar(c, r.text) }; },
-  charPy: c => charPy[c] || '', units: () => C.units, course: () => C, sceneSvg, editScene: (lesson, save, back) => sceneEditor(lesson, save, back), speakText: t => speak(t), who: (k, cls) => who(k, cls),
+  charPy: c => charPy[c] || '', wordPic: n => renderWordPic(n, C.artStyle || 'flat'), units: () => C.units, course: () => C, sceneSvg, editScene: (lesson, save, back) => sceneEditor(lesson, save, back), speakText: t => speak(t), who: (k, cls) => who(k, cls),
   voiceOf: role => (C.voices || {})[role] ?? '',
   setOverride: (k, v, bytes) => { OVR[k] = v; LOCAL[k] = URL.createObjectURL(new Blob([bytes], { type: 'audio/mpeg' })); },
   record: opts => record(opts), isRecording: () => !!recording, stopRecording: () => recording && recording.stop(),
@@ -1801,6 +1866,8 @@ function route() {
   else if (h.startsWith('meet/')) { const t = h.slice(5), L = lessonById[t.slice(7).split('/')[0]]; people(t, L?.newPeople || []); }
   else if (h.startsWith('people')) people(h.split('/').slice(1).join('/') || '');
   else if (h.startsWith('lesson-')) { const [id, step, sub] = h.slice(7).split('/'); lesson(id, step == null ? null : +step, sub == null ? null : +sub); }
+  else if (h === 'topics') topicsPage();
+  else if (h.startsWith('topic-')) { const [id, step, sub] = h.slice(6).split('/'); lesson(id, step == null ? null : +step, sub == null ? null : +sub, true); }
   else if (h.startsWith('review')) { const [, t, sub] = h.split('/'); review(t, sub == null || sub === '' ? null : +sub); }
   else if (h.startsWith('family')) family(h.split('/')[1]);
   else if (h === 'lessons') lessonsPage();
@@ -1809,6 +1876,8 @@ function route() {
   else if (h === 'admin') adminPage();
   else if (h === 'progress') progress();
   else if (h === 'badges-admin' && ADM.isAdmin()) badgesAdmin();
+  else if (h.startsWith('plan/topic') && ADM.isAdmin()) import('./topic-review.js' + new URL(import.meta.url).search).then(m => m.topicPage(view, ADMIN_APP, h.split('/')[1].replace(/^topics?-?/, ''), ADM))
+    .catch(e => { view.innerHTML = `<p class="sub">The topic lessons page hit an error. Send this to Claude:</p><pre class="wb-err">${esc(String(e && (e.stack || e.message) || e))}</pre>`; });
   else if (h.startsWith('plan') && ADM.isAdmin()) import('./plan-review.js' + new URL(import.meta.url).search).then(m => m.planPage(view, ADMIN_APP, decodeURIComponent(h.split('/')[1] || ''), ADM))
     .catch(e => { view.innerHTML = `<p class="sub">The Course plan page hit an error. Send this to Claude:</p><pre class="wb-err">${esc(String(e && (e.stack || e.message) || e))}</pre><button class="btn" onclick="location.reload()">Reload</button>`; });
   else if (h.startsWith('record') && ADM.isAdmin()) import('./recorder.js' + new URL(import.meta.url).search).then(m => m.recordPage(view, ADMIN_APP, ADM, decodeURIComponent(h.split('/')[1] || '')));
@@ -1825,6 +1894,8 @@ const markNav = () => { if (history.state?.n == null) history.replaceState({ n: 
 function prevPage(h) {
   let m = h.match(/^#lesson-([\d-]+)\/(\d+)(?:\/(\d+))?$/);
   if (m) { const [, id, st, sub] = m; if (sub > 0) return `#lesson-${id}/${st}/${sub - 1}`; return +st > 0 ? `#lesson-${id}/${st - 1}` : '#home'; }
+  m = h.match(/^#topic-([\w-]+)(?:\/(\d+)(?:\/(\d+))?)?$/);
+  if (m) { const [, id, st, sub] = m; if (sub > 0) return `#topic-${id}/${st}/${sub - 1}`; return +st > 0 ? `#topic-${id}/${st - 1}` : '#topics'; }
   m = h.match(/^#review\/([^/]*)\/(\d+)$/);
   if (m && +m[2] > 0) return `#review/${m[1]}/${m[2] - 1}`;
   return '#home';

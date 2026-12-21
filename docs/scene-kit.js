@@ -26,6 +26,7 @@ const POSES = {
   cover: { front: [[34, -10], [-8, -50]], back: [[-34, -10], [8, -50]], over: true },   // hands over the eyes (hide and seek)
   ear:   { front: [[40, 0], [22, -40]],   back: [[-6, 34], [-10, 70]], over: true },     // hand cupped at the ear
   head:  { front: [[42, -30], [-6, -86]], back: [[-6, 34], [-10, 70]], over: true },     // hand on the head (ouch)
+  bai:   { front: [[22, 58], [-19, 12]],  back: [[-22, 58], [19, 12]] },                   // hands together in front of the chest (New Year greeting)
   show:  { front: [[28, 20], [54, 6]],    back: [[40, 24], [44, 12]] },                 // both hands held out in front                  // both hands held out, palms up
 };
 
@@ -524,7 +525,75 @@ function rabbit(P, { x, y, size = 1, facing = 1 }) {   // a white rabbit (y = gr
     P.detail(`<ellipse cx="${x + 16 * k * f}" cy="${y - 62 * k}" rx="${2 * k}" ry="${10 * k}" fill="#ffc0cb"/><circle cx="${x + 25 * k * f}" cy="${y - 36 * k}" r="${2 * k}" fill="${INK}"/><circle cx="${x - 22 * k * f}" cy="${y - 20 * k}" r="${6 * k}" fill="#f2f2f2"/>`);
 }
 
-const PROPS = { bug, bread, bamboo, rabbit, fire, coat, doll, photo, toycar, plane, blanket, bag, crown, egg, dragon, caterpillar, sheep, stall, coin, teddy, easel, pig, tank, watch, pond, dog, watermelon, apple, phone, heart, ball, book, cake, flower, table, cat, cup, snack, candy, bush, rain, bowl, fish, lantern, grass, can, fence, horse, cow, bird, darkcloud, wind };
+const PROPS = { bug, bread, bamboo, rabbit, fire, coat, doll, photo, toycar, plane, blanket, bag, crown, egg, dragon, caterpillar, dumpling, dumplings, meat, redpacket, firecracker, nian, bubble, fu, sheep, stall, coin, teddy, easel, pig, tank, watch, pond, dog, watermelon, apple, phone, heart, ball, book, cake, flower, table, cat, cup, snack, candy, bush, rain, bowl, fish, lantern, grass, can, fence, horse, cow, bird, darkcloud, wind };
+
+/* ---------- Chinese New Year (topic lessons, 2026-12-21) ---------- */
+function dumpling(P, { x, y, size = 1, open = false }) {   // a dumpling (y = bottom); open: the edge has come apart and the filling shows
+  const k = size;
+  let s = P.shape('path', `d="M${x - 40 * k} ${y - 14 * k}Q${x - 36 * k} ${y - 52 * k} ${x} ${y - 52 * k}Q${x + 36 * k} ${y - 52 * k} ${x + 40 * k} ${y - 14 * k}Q${x} ${y + 6 * k} ${x - 40 * k} ${y - 14 * k}z"`, '#fbeccb');
+  if (open) s += P.shape('path', `d="M${x - 25 * k} ${y - 42 * k}Q${x} ${y - 72 * k} ${x + 25 * k} ${y - 42 * k}Q${x} ${y - 20 * k} ${x - 25 * k} ${y - 42 * k}z"`, '#b9553f') +
+    P.detail(`<circle cx="${x - 8 * k}" cy="${y - 45 * k}" r="${3.5 * k}" fill="#6cc45a"/><circle cx="${x + 9 * k}" cy="${y - 40 * k}" r="${3 * k}" fill="#6cc45a"/><circle cx="${x + 3 * k}" cy="${y - 51 * k}" r="${2.5 * k}" fill="#e98a72"/>`);
+  else s += P.detail(`<path d="M${x - 27 * k} ${y - 43 * k}l${5 * k} ${11 * k}M${x - 14 * k} ${y - 49 * k}l${3 * k} ${12 * k}M${x} ${y - 51 * k}v${12 * k}M${x + 14 * k} ${y - 49 * k}l${-3 * k} ${12 * k}M${x + 27 * k} ${y - 43 * k}l${-5 * k} ${11 * k}" stroke="#d9bd86" stroke-width="${3.5 * k}" stroke-linecap="round"/>`);
+  return s + P.detail(`<path d="M${x - 38 * k} ${y - 14 * k}Q${x} ${y + 5 * k} ${x + 38 * k} ${y - 14 * k}" stroke="#d9bd86" stroke-width="${3 * k}" fill="none"/>`);
+}
+function dumplings(P, { x, y, size = 1 }) {     // a plate of dumplings (y = plate)
+  const k = size;
+  return P.shape('ellipse', `cx="${x}" cy="${y}" rx="${78 * k}" ry="${16 * k}"`, '#ffffff') +
+    P.detail(`<ellipse cx="${x}" cy="${y}" rx="${78 * k}" ry="${16 * k}" fill="none" stroke="#c9d6e3" stroke-width="${3 * k}"/>`) +
+    [[-24, -18], [24, -18], [-44, 0], [0, 2], [44, 0]].map(([dx, dy]) => dumpling(P, { x: x + dx * k, y: y + dy * k, size: .56 * k })).join('');
+}
+function meat(P, { x, y, size = 1 }) {          // a piece of meat (y = bottom)
+  const k = size;
+  return P.shape('path', `d="M${x - 46 * k} ${y - 26 * k}Q${x - 48 * k} ${y - 62 * k} ${x - 6 * k} ${y - 62 * k}Q${x + 46 * k} ${y - 64 * k} ${x + 48 * k} ${y - 28 * k}Q${x + 46 * k} ${y} ${x} ${y}Q${x - 42 * k} ${y} ${x - 46 * k} ${y - 26 * k}z"`, '#f7d9d0') +
+    P.shape('path', `d="M${x - 37 * k} ${y - 27 * k}Q${x - 38 * k} ${y - 54 * k} ${x - 4 * k} ${y - 54 * k}Q${x + 38 * k} ${y - 55 * k} ${x + 39 * k} ${y - 28 * k}Q${x + 36 * k} ${y - 8 * k} ${x} ${y - 8 * k}Q${x - 34 * k} ${y - 8 * k} ${x - 37 * k} ${y - 27 * k}z"`, '#d8574a') +
+    P.detail(`<path d="M${x - 24 * k} ${y - 38 * k}q${14 * k} ${-10 * k} ${28 * k} 0t${26 * k} ${-2 * k}M${x - 20 * k} ${y - 22 * k}q${12 * k} ${-8 * k} ${24 * k} 0t${20 * k} 0" stroke="#f7d9d0" stroke-width="${4 * k}" fill="none" stroke-linecap="round"/>`);
+}
+function redpacket(P, { x, y, size = 1 }) {     // a red envelope (y = bottom)
+  const k = size;
+  return P.shape('rect', `x="${x - 24 * k}" y="${y - 70 * k}" width="${48 * k}" height="${70 * k}" rx="${5 * k}"`, '#e8302a') +
+    P.shape('path', `d="M${x - 24 * k} ${y - 65 * k}q0 ${-5 * k} ${5 * k} ${-5 * k}h${38 * k}q${5 * k} 0 ${5 * k} ${5 * k}v${8 * k}Q${x} ${y - 32 * k} ${x - 24 * k} ${y - 57 * k}z"`, '#c4201c') +
+    P.shape('circle', `cx="${x}" cy="${y - 42 * k}" r="${9 * k}"`, '#ffc21a') +
+    P.detail(`<rect x="${x - 3 * k}" y="${y - 45 * k}" width="${6 * k}" height="${6 * k}" fill="#c4201c"/>`);
+}
+function firecracker(P, { x, y, size = 1, bang = true }) {   // a string of firecrackers hanging from y, sparks at the end
+  const k = size; let s = P.detail(`<path d="M${x} ${y}v${132 * k}" stroke="#a8743f" stroke-width="${3 * k}"/>`);
+  for (let i = 0; i < 6; i++) for (const f of [-1, 1]) {
+    const cy = y + (18 + i * 19) * k;
+    s += `<g transform="rotate(${f * 28} ${x} ${cy})">` + P.shape('rect', `x="${f > 0 ? x + 2 * k : x - 26 * k}" y="${cy - 6 * k}" width="${24 * k}" height="${12 * k}" rx="${3 * k}"`, '#e8302a') +
+      P.detail(`<rect x="${f > 0 ? x + 20 * k : x - 26 * k}" y="${cy - 6 * k}" width="${6 * k}" height="${12 * k}" fill="#ffc21a"/>`) + '</g>';
+  }
+  if (!bang) return s;
+  const cy = y + 146 * k, pts = Array.from({ length: 20 }, (_, i) => { const a = i * Math.PI / 10, r = (i % 2 ? 13 : 32) * k; return `${(x + Math.cos(a) * r).toFixed(1)} ${(cy + Math.sin(a) * r).toFixed(1)}`; }).join('L');
+  return s + P.shape('path', `d="M${pts}z"`, '#ffc21a') + P.shape('circle', `cx="${x}" cy="${cy}" r="${9 * k}"`, '#ff7a1a');
+}
+function nian(P, { x, y, size = 1, facing = 1, scared = true }) {   // the New Year monster: shaggy, one horn, more funny than frightening (y = ground)
+  const k = size, f = facing >= 0 ? 1 : -1, X = d => x + d * k * f, Y = d => y - d * k;
+  let s = P.limb(`M${X(-62)} ${Y(56)}Q${X(-104)} ${Y(66)} ${X(-92)} ${Y(104)}`, '#2f8f86', 13 * k) + P.shape('circle', `cx="${X(-92)}" cy="${Y(108)}" r="${14 * k}"`, '#ff8a3c');
+  for (const d of [-48, -20, 20, 46]) s += P.shape('rect', `x="${X(d) - 11 * k}" y="${Y(38)}" width="${22 * k}" height="${38 * k}" rx="${8 * k}"`, '#2f8f86');
+  s += P.shape('ellipse', `cx="${X(-4)}" cy="${Y(58)}" rx="${66 * k}" ry="${36 * k}"`, '#36a89d') +
+    P.detail(`<g fill="#2f8f86"><circle cx="${X(-34)}" cy="${Y(70)}" r="${7 * k}"/><circle cx="${X(-14)}" cy="${Y(54)}" r="${6 * k}"/><circle cx="${X(-44)}" cy="${Y(48)}" r="${5 * k}"/></g>`);
+  for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; s += P.shape('circle', `cx="${X(50) + Math.cos(a) * 42 * k}" cy="${Y(100) + Math.sin(a) * 42 * k}" r="${15 * k}"`, '#ff8a3c'); }
+  s += P.shape('circle', `cx="${X(50)}" cy="${Y(100)}" r="${43 * k}"`, '#4cc0b4') +
+    P.shape('path', `d="M${X(40)} ${Y(138)}L${X(53)} ${Y(188)}L${X(66)} ${Y(138)}z"`, '#ffe08a') +
+    P.shape('circle', `cx="${X(34)}" cy="${Y(108)}" r="${11 * k}"`, '#ffffff') + P.shape('circle', `cx="${X(68)}" cy="${Y(108)}" r="${11 * k}"`, '#ffffff');
+  const look = scared ? -4 : 3;
+  s += P.detail(`<circle cx="${X(34 + look)}" cy="${Y(107)}" r="${4.5 * k}" fill="${INK}"/><circle cx="${X(68 + look)}" cy="${Y(107)}" r="${4.5 * k}" fill="${INK}"/>`) +
+    P.shape('ellipse', `cx="${X(51)}" cy="${Y(93)}" rx="${8 * k}" ry="${5 * k}"`, '#2b6f69');
+  return s + P.detail(scared
+    ? `<path d="M${X(32)} ${Y(74)}q${5 * k * f} ${-9 * k} ${10 * k * f} 0t${10 * k * f} 0t${10 * k * f} 0t${8 * k * f} 0" stroke="${INK}" stroke-width="${3.5 * k}" fill="none" stroke-linecap="round"/><path d="M${X(98)} ${Y(142)}q${9 * k} ${13 * k} 0 ${17 * k}q${-9 * k} ${-4 * k} 0 ${-17 * k}z" fill="#8fd3ff"/>`
+    : `<path d="M${X(30)} ${Y(80)}Q${X(51)} ${Y(58)} ${X(72)} ${Y(80)}z" fill="${INK}"/><path d="M${X(37)} ${Y(80)}l${5 * k * f} ${8 * k} ${5 * k * f} ${-8 * k}zM${X(56)} ${Y(80)}l${5 * k * f} ${8 * k} ${5 * k * f} ${-8 * k}z" fill="#fff"/>`);
+}
+function bubble(P, { x, y, size = 1, facing = 1 }) {   // a story / thought bubble (x, y = its middle); the small dots lead to the teller
+  const k = size, f = facing >= 0 ? 1 : -1;
+  const c = [[-150, 0, 66], [-92, -44, 70], [-10, -58, 78], [80, -46, 72], [148, -2, 66], [90, 44, 70], [0, 54, 76], [-88, 46, 70]];
+  return c.map(([dx, dy, r]) => P.shape('circle', `cx="${x + dx * k}" cy="${y + dy * k}" r="${r * k}"`, '#fffaf0')).join('') + P.shape('ellipse', `cx="${x}" cy="${y}" rx="${160 * k}" ry="${80 * k}"`, '#fffaf0') +
+    P.shape('circle', `cx="${x + 172 * k * f}" cy="${y + 84 * k}" r="${15 * k}"`, '#fffaf0') + P.shape('circle', `cx="${x + 196 * k * f}" cy="${y + 108 * k}" r="${9 * k}"`, '#fffaf0');
+}
+function fu(P, { x, y, size = 1 }) {            // the red 福 paper on a door (x, y = its middle)
+  const k = size, r = 36 * k;
+  return P.shape('path', `d="M${x} ${y - r}L${x + r} ${y}L${x} ${y + r}L${x - r} ${y}z"`, '#e8302a') +
+    P.detail(`<text x="${x}" y="${y + 13 * k}" text-anchor="middle" font-size="${36 * k}" fill="#ffd34d" font-family="KaiTi,STKaiti,'Noto Serif SC',serif">福</text>`);
+}
 
 /* ---------- people ---------- */
 function mouth(mood, cx, cy, f) {
@@ -633,4 +702,21 @@ export function renderScene(spec, style = 'flat') {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="${spec.alt || 'Lesson picture'}">` +
     `<defs>${P.defs()}</defs>${bg}${props}${people}${front}</svg>`;
 }
+// Small pictures for topic words (course/topics.json words[].pic): one thing on a soft round background, viewBox 200 x 200.
+const WORD_PICS = {
+  spring: P => lantern(P, { x: 62, y: 22, size: .95 }) + lantern(P, { x: 138, y: 40, size: .95 }),
+  dumpling: P => dumpling(P, { x: 100, y: 138, size: 1.6 }),
+  meat: P => meat(P, { x: 100, y: 146, size: 1.4 }),
+  greet: P => `<g transform="translate(100 186) scale(.6) translate(-100 -186)">${person(P, { who: 'leo', x: 28, y: 186, facing: 1, pose: 'bai', mood: 'grin' })}${person(P, { who: 'mia', x: 172, y: 186, facing: -1, pose: 'bai', mood: 'grin' })}</g>`,
+  redpacket: P => redpacket(P, { x: 100, y: 160, size: 1.75 }),
+  nian: P => nian(P, { x: 92, y: 160, size: .72, scared: false }),
+  red: P => P.shape('path', 'd="M40 118C30 70 70 42 104 48C150 38 176 76 162 112C166 150 120 160 98 150C66 164 42 146 40 118z"', '#e8302a') + P.detail('<path d="M66 84q16 -18 38 -16" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" opacity=".55"/>'),
+  firecracker: P => firecracker(P, { x: 100, y: 16, size: .95 }),
+};
+export function renderWordPic(name, style = 'flat') {
+  if (!WORD_PICS[name]) return '';
+  const P = makePainter(style), body = WORD_PICS[name](P);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" aria-hidden="true"><defs>${P.defs()}</defs><circle cx="100" cy="100" r="98" fill="#fff3dc"/>${body}</svg>`;
+}
+export const WORD_PIC_NAMES = Object.keys(WORD_PICS);
 export const KIT = { people: Object.keys(PEOPLE), poses: Object.keys(POSES), moods: ['happy', 'grin', 'pout', 'surprise', 'think'], backgrounds: Object.keys(BACKGROUNDS), props: Object.keys(PROPS) };

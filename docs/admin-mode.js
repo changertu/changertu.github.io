@@ -137,6 +137,20 @@ export async function savePlan(plan, message, baseSha) {
   return blobSha(bytes);
 }
 
+/* ---------- topic lessons (course/topics.json, Course plan → Topics) ---------- */
+const TOPIC_PATH = 'course/topics.json';
+export async function loadTopics() {
+  const meta = await gh(`/contents/${TOPIC_PATH}?ref=main`, { accept: 'application/vnd.github.object' });
+  return { data: await gh(`/contents/${TOPIC_PATH}?ref=main`, { accept: 'application/vnd.github.raw' }), sha: meta.sha };
+}
+export async function saveTopics(data, message, baseSha) {
+  const meta = await gh(`/contents/${TOPIC_PATH}?ref=main`, { accept: 'application/vnd.github.object' });
+  if (meta.sha !== baseSha) { const e = new Error('The topic lessons were changed somewhere else. Reload this page to get the newest version, then make your last edits again.'); e.code = 'stale'; throw e; }
+  const bytes = new TextEncoder().encode(JSON.stringify(data, null, 1));
+  await commitFiles([{ path: TOPIC_PATH, bytes }], message);
+  return blobSha(bytes);
+}
+
 /* ---------- badges ---------- */
 // uploads: [{ path: 'docs/badges/x.png', bytes }]
 export async function saveBadges(data, uploads) {

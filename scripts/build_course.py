@@ -193,6 +193,32 @@ for L in src['lessons']:
     exWords = [('narrator', n[1], n[1]) for n in L['newChars'] if n[1] != n[0]]
     for k in [(ln['s'], f"{ln['s']}|{ln['zh']}", ln['zh']) for ln in L['lines']] + [('narrator', n[2], n[2]) for n in L['newChars']] + exWords + wordItems:
         items.append(k); used_in.setdefault(k[1], []).append(L['id'])
+# Topic lessons (course/topics.json, course/DESIGN.md 主题课): only published ones, from their snapshots.
+# faint = characters of the topic words the course has not taught by the end of the lesson's level: never tested, shown in a faded colour.
+topics = []
+if plan_mode and os.path.exists(f'{R}/course/topics.json'):
+    lv = {}
+    for L in PLAN['lessons']:
+        for g in L['chars']: lv[g['c']] = min(lv.get(g['c'], 99), L['level'])
+    for t in json.load(open(f'{R}/course/topics.json', encoding='utf-8'))['topics']:
+        out_l = []
+        for X in t['lessons']:
+            Z = (X.get('published') or {}).get('snap')
+            if not Z: continue
+            lines = [{**{k: ln[k] for k in ('s', 'zh', 'en')}, 'py': er_split(ln['zh'], ln['py'])} for ln in Z['lines']]
+            for ln in lines:
+                if len(HAN.findall(ln['zh'])) != len(ln['py'].split()): errors.append(f"{X['id']} pinyin count: {ln['zh']}")
+            for w in Z['words']:
+                if len(HAN.findall(w['w'])) != len(w['py'].split()): errors.append(f"{X['id']} pinyin count: {w['w']}")
+            wc = {c for w in Z['words'] for c in w['w']}
+            out_l.append({'id': X['id'], 'topic': t['id'], 'after': Z['after'], 'title': Z['title'], 'titlePinyin': Z['titlePinyin'], 'en': Z['en'],
+                          'words': Z['words'], 'lines': lines, 'scene': Z['scene'], 'faint': sorted(c for c in wc if lv.get(c, 99) > Z['after']),
+                          'question': {'type': 'choice', 'q': Z['question']['q'], 'options': Z['question']['options'], 'answer': Z['question']['answer'] - 1}})
+            for k in [(ln['s'], f"{ln['s']}|{ln['zh']}", ln['zh']) for ln in lines] + [('narrator', w['w'], w['w']) for w in Z['words']]:
+                items.append(k); used_in.setdefault(k[1], []).append(X['id'])
+        if out_l: topics.append({'id': t['id'], 'zh': t['zh'], 'en': t['en'], 'lessons': out_l})
+if errors:
+    print('\n'.join(errors)); sys.exit(1)
 # what a person can record: every character's main reading, plus other readings taught in lessons
 record = [{'key': ch['c'], 'c': ch['c'], 'py': ch['py'], 'unit': ch['u']} for ch in chars]
 for L in src['lessons']:
@@ -226,6 +252,7 @@ out = {
     'units': [{'n': u, 'chars': units[u]} for u in sorted(units)],
     'chars': chars,
     'lessons': src['lessons'],
+    'topics': topics,
     'readings': readings,
     'audio': audio,
     'record': record,

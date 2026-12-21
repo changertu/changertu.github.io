@@ -49,7 +49,7 @@ let PLAN = null, PLANSHA = null, DRAFT = null, CHANGES = [], filter = 'all', que
   editSec = null, sel = null, qform = null, panel = null, reviewAns = null, ADM = null, APP = null;   // qform = { ei, qi } (qi = -1: new)
 let saving = null, saveErr = null, saveTimer = null, savedAt = '', job = null;
 
-const clone = o => JSON.parse(JSON.stringify(o));
+export const clone = o => JSON.parse(JSON.stringify(o));
 // Text status (course/DESIGN.md 课文状态): a fingerprint of what the child sees; any edit changes it, so an edited text
 // drops back to Draft by itself. Same function as scripts/text_hash.py.
 export const textHash = T => {
@@ -62,9 +62,9 @@ export const textHash = T => {
 // text.picture = { at, scene }                              — the picture was marked done for exactly this scene
 // text.published = { hash, at, issues, forced, picture, snap } — snap is what children see (scripts/publish_snap.py)
 const STATUS_KEYS = ['reviewed', 'confirmed', 'published', 'picture', 'aiReviewed'];
-const fnv = s => { let h = 0x811c9dc5; for (const b of new TextEncoder().encode(s)) { h ^= b; h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); };
+export const fnv = s => { let h = 0x811c9dc5; for (const b of new TextEncoder().encode(s)) { h ^= b; h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); };
 const qHash = L => fnv(JSON.stringify(L.exercises || []));
-const eq = (a, b) => { if (a === b) return true; if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b)) return false;
+export const eq = (a, b) => { if (a === b) return true; if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b)) return false;
   const ka = Object.keys(a).filter(k => a[k] !== undefined), kb = Object.keys(b).filter(k => b[k] !== undefined);
   return ka.length === kb.length && ka.every(k => eq(a[k], b[k])); };
 // what children see of a lesson: same fields as snap_of() in scripts/publish_snap.py
@@ -82,7 +82,7 @@ const pictureOk = L => { const T = L.text, s = T.scene;
   return !!((T.picture && eq(T.picture.scene, s)) || (T.published?.snap && eq(T.published.snap.text.scene, s))); };
 const pubIssues = L => L.text?.published?.issues || [];
 // The owner's checklist (course/TEXT_REVIEW.md): what a script cannot judge.
-const CHECKLIST = [
+export const CHECKLIST = [
   ['natural', '自然', 'Would a child or parent of 8–12 really say each line in this scene? Nothing forced to fit the characters.'],
   ['standalone', '不靠图也能懂', 'Every line makes sense without the picture: 大的 / 这个 / 那儿 refer to something already named.'],
   ['collocation', '搭配成立', 'Measure words, verb–object and adjective–noun pairs all work (not 大的水).'],
@@ -287,12 +287,12 @@ function derive(P, written, people = {}) {
 
 const SIDEBAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>';
 // what children hear for a clip key: 'human' (a person's recording), 'fixed' (changed with Fix this sound), 'made', or null (no clip yet)
-const clipMark = (app, key) => { const cs = app.clipState ? app.clipState(key) : null;
+export const clipMark = (app, key) => { const cs = app.clipState ? app.clipState(key) : null;
   return { cs, mark: MARK[cs] ?? MARK.none, title: TITLE[cs] ?? TITLE.none }; };
 const MARK = { human: '<i class="wb-mod human">rec</i>', fixed: '<i class="wb-mod">fixed</i>', new: '<i class="wb-mod new">new</i>', made: '', none: '<i class="wb-mod none">no clip</i>' };
 const TITLE = { human: 'a person’s recording', fixed: 'redone with Redo sound (the newest version plays)', made: 'voice made by the build',
   new: 'made ahead with Redo sound: children hear it after this lesson is published', none: 'no clip yet: the browser voice plays; a voice is made when the lesson is published' };
-const redoBtn = (key, text, role, tag = 'button') => `<${tag} class="wb-redo" ${tag === 'span' ? 'role="button" tabindex="0"' : ''} data-redo="${esc(key)}" data-text="${esc(text)}" data-role="${esc(role)}" title="Redo sound">Redo</${tag}>`;
+export const redoBtn = (key, text, role, tag = 'button') => `<${tag} class="wb-redo" ${tag === 'span' ? 'role="button" tabindex="0"' : ''} data-redo="${esc(key)}" data-text="${esc(text)}" data-role="${esc(role)}" title="Redo sound">Redo</${tag}>`;
 function exampleOf(L, c) {
   const live = APP?.course().lessons.find(x => x.id === L.id)?.newChars.find(n => n[0] === c);
   const w = live?.[1] || L.words.map(x => x.w).find(x => x.includes(c) && x.length > 1) || c;
@@ -357,7 +357,7 @@ export async function planPage(view, app, sub, adm) {
     return parts.length ? `<p class="pr-find">${parts.join('<br>')}</p>` : '';
   };
   const rail = `<aside class="wb-rail"><div class="wb-railbody">
-      <div class="wb-levels"><button class="${filter === 'all' ? 'on' : ''}" data-lv="all" title="${esc(tip('All levels', sumStats))}">All</button>${levels.map(l => `<button class="${filter === String(l) ? 'on' : ''}" data-lv="${l}" title="${esc(tip('L' + l, D.stats[l]))}">L${l}</button>`).join('')}</div>
+      <div class="wb-levels"><button class="${filter === 'all' ? 'on' : ''}" data-lv="all" title="${esc(tip('All levels', sumStats))}">All</button>${levels.map(l => `<button class="${filter === String(l) ? 'on' : ''}" data-lv="${l}" title="${esc(tip('L' + l, D.stats[l]))}">L${l}</button>`).join('')}<a class="wb-topics" href="#plan/topics" title="Topic lessons (主题课)">Topics</a></div>
       <div class="wb-todo"><label><input type="checkbox" id="prTodo" ${todo ? 'checked' : ''}> To do only (${nTodo})</label>
         ${ready.length && !job ? `<button class="pill sm" id="prPubAll">Publish all reviewed (${ready.length})</button>` : ''}</div>
       ${findInfo()}

@@ -1,5 +1,5 @@
 {
- "_note": "主题课（course/DESIGN.md“主题课”）。after = 学完哪一级后出现；words = 主题词（整词认读，不考、不进复习、不计入识字数）。检查：python3 scripts/topics_check.py",
+ "_note": "主题课（course/DESIGN.md“主题课”）。after = 学完哪一级后出现；words = 主题词（整词认读，不考、不进复习、不计入识字数），pic = 主题词小图（docs/scene-kit.js WORD_PICS）；textApproved = 负责人在对话里通过的课文指纹；reviewed / picture / published 由课程工作台写入。检查：python3 scripts/topics_check.py",
  "topics": [
   {
    "id": "spring",
@@ -9,74 +9,438 @@
     {
      "id": "spring-1",
      "after": 0,
-     "status": "draft",
      "title": "包饺子",
      "titlePinyin": "bāo jiǎo zi",
      "en": "Making dumplings",
      "words": [
-      {"w": "春节", "py": "chūn jié", "en": "Chinese New Year"},
-      {"w": "饺子", "py": "jiǎo zi", "en": "dumplings"},
-      {"w": "肉", "py": "ròu", "en": "meat"}
+      {
+       "w": "春节",
+       "py": "chūn jié",
+       "en": "Chinese New Year",
+       "pic": "spring"
+      },
+      {
+       "w": "饺子",
+       "py": "jiǎo zi",
+       "en": "dumplings",
+       "pic": "dumpling"
+      },
+      {
+       "w": "肉",
+       "py": "ròu",
+       "en": "meat",
+       "pic": "meat"
+      }
      ],
      "lines": [
-      {"s": "mom", "zh": "明天是春节，我们一起包饺子吧！", "py": "míng tiān shì chūn jié, wǒ men yì qǐ bāo jiǎo zi ba", "en": "Tomorrow is Chinese New Year. Let's make dumplings together!"},
-      {"s": "leo", "zh": "你们看，我的饺子好大！", "py": "nǐ men kàn, wǒ de jiǎo zi hǎo dà", "en": "Look, my dumpling is so big!"},
-      {"s": "mia", "zh": "哥哥，你的饺子开口了！", "py": "gē ge, nǐ de jiǎo zi kāi kǒu le", "en": "Leo, your dumpling has come open!"},
-      {"s": "dad", "zh": "肉太多，饺子就会开口。", "py": "ròu tài duō, jiǎo zi jiù huì kāi kǒu", "en": "If there's too much meat, a dumpling comes open."},
-      {"s": "leo", "zh": "我知道了！我再包一个小的。", "py": "wǒ zhī dào le! wǒ zài bāo yí gè xiǎo de", "en": "I see! I'll make another one, a small one."},
-      {"s": "mia", "zh": "这个没开口，真好看！", "py": "zhè ge méi kāi kǒu, zhēn hǎo kàn", "en": "This one hasn't come open. It looks really nice!"},
-      {"s": "mom", "zh": "大家包的饺子，明天一起吃！", "py": "dà jiā bāo de jiǎo zi, míng tiān yì qǐ chī", "en": "We all made these dumplings, and tomorrow we'll eat them together!"}
+      {
+       "s": "mom",
+       "zh": "明天是春节，我们一起包饺子吧！",
+       "py": "míng tiān shì chūn jié, wǒ men yì qǐ bāo jiǎo zi ba",
+       "en": "Tomorrow is Chinese New Year. Let's make dumplings together!"
+      },
+      {
+       "s": "leo",
+       "zh": "你们看，我的饺子好大！",
+       "py": "nǐ men kàn, wǒ de jiǎo zi hǎo dà",
+       "en": "Look, my dumpling is so big!"
+      },
+      {
+       "s": "mia",
+       "zh": "哥哥，你的饺子开口了！",
+       "py": "gē ge, nǐ de jiǎo zi kāi kǒu le",
+       "en": "Leo, your dumpling has come open!"
+      },
+      {
+       "s": "dad",
+       "zh": "肉太多，饺子就会开口。",
+       "py": "ròu tài duō, jiǎo zi jiù huì kāi kǒu",
+       "en": "If there's too much meat, a dumpling comes open."
+      },
+      {
+       "s": "leo",
+       "zh": "我知道了！我再包一个小的。",
+       "py": "wǒ zhī dào le! wǒ zài bāo yí gè xiǎo de",
+       "en": "I see! I'll make another one, a small one."
+      },
+      {
+       "s": "mia",
+       "zh": "这个没开口，真好看！",
+       "py": "zhè ge méi kāi kǒu, zhēn hǎo kàn",
+       "en": "This one hasn't come open. It looks really nice!"
+      },
+      {
+       "s": "mom",
+       "zh": "大家包的饺子，明天一起吃！",
+       "py": "dà jiā bāo de jiǎo zi, míng tiān yì qǐ chī",
+       "en": "We all made these dumplings, and tomorrow we'll eat them together!"
+      }
      ],
-     "question": {"q": "What does Leo do after his dumpling comes open?", "options": ["再包一个大的", "再包一个小的", "不包了"], "answer": 2}
+     "question": {
+      "q": "What does Leo do after his dumpling comes open?",
+      "options": [
+       "再包一个大的",
+       "再包一个小的",
+       "不包了"
+      ],
+      "answer": 2
+     },
+     "scene": {
+      "bg": "kitchen",
+      "alt": "The family making dumplings together; one of Leo’s has come open",
+      "props": [],
+      "people": [
+       {
+        "who": "mom",
+        "x": 130,
+        "facing": 1,
+        "pose": "hold",
+        "mood": "happy"
+       },
+       {
+        "who": "mia",
+        "x": 285,
+        "facing": 1,
+        "pose": "point",
+        "mood": "surprise"
+       },
+       {
+        "who": "leo",
+        "x": 500,
+        "facing": -1,
+        "pose": "hold",
+        "mood": "surprise"
+       },
+       {
+        "who": "dad",
+        "x": 675,
+        "facing": -1,
+        "pose": "hold",
+        "mood": "happy"
+       }
+      ],
+      "front": [
+       {
+        "type": "table",
+        "x": 400,
+        "y": 490,
+        "size": 2.1
+       },
+       {
+        "type": "dumplings",
+        "x": 262,
+        "y": 335,
+        "size": 0.85
+       },
+       {
+        "type": "dumpling",
+        "x": 440,
+        "y": 342,
+        "size": 1.25,
+        "open": true
+       },
+       {
+        "type": "dumpling",
+        "x": 535,
+        "y": 342,
+        "size": 0.7
+       }
+      ]
+     },
+     "textApproved": {
+      "at": "2026-12-21",
+      "hash": "b5939717"
+     }
     },
     {
      "id": "spring-2",
      "after": 1,
-     "status": "draft",
      "title": "去拜年",
      "titlePinyin": "qù bài nián",
      "en": "New Year visit",
      "words": [
-      {"w": "春节", "py": "chūn jié", "en": "Chinese New Year"},
-      {"w": "拜年", "py": "bài nián", "en": "to visit and wish someone a happy New Year"},
-      {"w": "红包", "py": "hóng bāo", "en": "red envelope with money inside"}
+      {
+       "w": "春节",
+       "py": "chūn jié",
+       "en": "Chinese New Year",
+       "pic": "spring"
+      },
+      {
+       "w": "拜年",
+       "py": "bài nián",
+       "en": "to visit and wish someone a happy New Year",
+       "pic": "greet"
+      },
+      {
+       "w": "红包",
+       "py": "hóng bāo",
+       "en": "red envelope with money inside",
+       "pic": "redpacket"
+      }
      ],
      "lines": [
-      {"s": "mom", "zh": "今天是春节，我们去给爷爷奶奶拜年！", "py": "jīn tiān shì chūn jié, wǒ men qù gěi yé ye nǎi nai bài nián", "en": "It's Chinese New Year today. Let's go and wish Grandpa and Grandma a happy New Year!"},
-      {"s": "mia", "zh": "妈妈，拜年的时候要说什么？", "py": "mā ma, bài nián de shí hou yào shuō shén me", "en": "Mom, what do we say on a New Year visit?"},
-      {"s": "mom", "zh": "先说新年快乐，再说好听的话。", "py": "xiān shuō xīn nián kuài lè, zài shuō hǎo tīng de huà", "en": "First say Happy New Year, then say something nice."},
-      {"s": "leo", "zh": "我要跟奶奶说，您最好看！", "py": "wǒ yào gēn nǎi nai shuō, nín zuì hǎo kàn", "en": "I'm going to tell Grandma, you're the prettiest!"},
-      {"s": "dad", "zh": "说得好！拜年的时候，爷爷奶奶可能会给你们红包。", "py": "shuō de hǎo! bài nián de shí hou, yé ye nǎi nai kě néng huì gěi nǐ men hóng bāo", "en": "Well said! On a New Year visit, Grandpa and Grandma may give you red envelopes."},
-      {"s": "mia", "zh": "我可以马上打开红包吗？", "py": "wǒ kě yǐ mǎ shàng dǎ kāi hóng bāo ma", "en": "Can I open my red envelope right away?"},
-      {"s": "mom", "zh": "先说谢谢，回家再打开。", "py": "xiān shuō xiè xie, huí jiā zài dǎ kāi", "en": "Say thank you first, and open it when we get home."},
-      {"s": "leo", "zh": "我要用红包里的钱给奶奶买花！", "py": "wǒ yào yòng hóng bāo li de qián gěi nǎi nai mǎi huā", "en": "I'm going to use my red envelope money to buy flowers for Grandma!"},
-      {"s": "dad", "zh": "奶奶一定很喜欢！", "py": "nǎi nai yí dìng hěn xǐ huan", "en": "I'm sure Grandma will love them!"}
+      {
+       "s": "mom",
+       "zh": "今天是春节，我们去给爷爷奶奶拜年！",
+       "py": "jīn tiān shì chūn jié, wǒ men qù gěi yé ye nǎi nai bài nián",
+       "en": "It's Chinese New Year today. Let's go and wish Grandpa and Grandma a happy New Year!"
+      },
+      {
+       "s": "mia",
+       "zh": "妈妈，拜年的时候要说什么？",
+       "py": "mā ma, bài nián de shí hou yào shuō shén me",
+       "en": "Mom, what do we say on a New Year visit?"
+      },
+      {
+       "s": "mom",
+       "zh": "先说新年快乐，再说好听的话。",
+       "py": "xiān shuō xīn nián kuài lè, zài shuō hǎo tīng de huà",
+       "en": "First say Happy New Year, then say something nice."
+      },
+      {
+       "s": "leo",
+       "zh": "我要跟奶奶说，您最好看！",
+       "py": "wǒ yào gēn nǎi nai shuō, nín zuì hǎo kàn",
+       "en": "I'm going to tell Grandma, you're the prettiest!"
+      },
+      {
+       "s": "dad",
+       "zh": "说得好！拜年的时候，爷爷奶奶可能会给你们红包。",
+       "py": "shuō de hǎo! bài nián de shí hou, yé ye nǎi nai kě néng huì gěi nǐ men hóng bāo",
+       "en": "Well said! On a New Year visit, Grandpa and Grandma may give you red envelopes."
+      },
+      {
+       "s": "mia",
+       "zh": "我可以马上打开红包吗？",
+       "py": "wǒ kě yǐ mǎ shàng dǎ kāi hóng bāo ma",
+       "en": "Can I open my red envelope right away?"
+      },
+      {
+       "s": "mom",
+       "zh": "先说谢谢，回家再打开。",
+       "py": "xiān shuō xiè xie, huí jiā zài dǎ kāi",
+       "en": "Say thank you first, and open it when we get home."
+      },
+      {
+       "s": "leo",
+       "zh": "我要用红包里的钱给奶奶买花！",
+       "py": "wǒ yào yòng hóng bāo li de qián gěi nǎi nai mǎi huā",
+       "en": "I'm going to use my red envelope money to buy flowers for Grandma!"
+      },
+      {
+       "s": "dad",
+       "zh": "奶奶一定很喜欢！",
+       "py": "nǎi nai yí dìng hěn xǐ huan",
+       "en": "I'm sure Grandma will love them!"
+      }
      ],
-     "question": {"q": "When does Mom say Mia can open her red envelope?", "options": ["回家以后", "马上", "明天"], "answer": 1}
+     "question": {
+      "q": "When does Mom say Mia can open her red envelope?",
+      "options": [
+       "回家以后",
+       "马上",
+       "明天"
+      ],
+      "answer": 1
+     },
+     "scene": {
+      "bg": "home",
+      "alt": "The family ready to go on a New Year visit; Leo practises his greeting",
+      "props": [
+       {
+        "type": "fu",
+        "x": 125,
+        "y": 210,
+        "size": 1
+       },
+       {
+        "type": "lantern",
+        "x": 270,
+        "y": 0,
+        "size": 0.9
+       },
+       {
+        "type": "lantern",
+        "x": 520,
+        "y": 0,
+        "size": 0.9
+       }
+      ],
+      "people": [
+       {
+        "who": "mom",
+        "x": 215,
+        "facing": 1,
+        "pose": "idle",
+        "mood": "happy"
+       },
+       {
+        "who": "mia",
+        "x": 350,
+        "facing": 1,
+        "pose": "idle",
+        "mood": "grin"
+       },
+       {
+        "who": "leo",
+        "x": 505,
+        "facing": -1,
+        "pose": "bai",
+        "mood": "grin"
+       },
+       {
+        "who": "dad",
+        "x": 650,
+        "facing": -1,
+        "pose": "hips",
+        "mood": "happy"
+       }
+      ],
+      "front": []
+     },
+     "textApproved": {
+      "at": "2026-12-21",
+      "hash": "0c47824d"
+     }
     },
     {
      "id": "spring-3",
      "after": 1,
-     "status": "draft",
      "title": "年兽怕什么？",
      "titlePinyin": "nián shòu pà shén me",
      "en": "What is the Nian monster afraid of?",
      "words": [
-      {"w": "年兽", "py": "nián shòu", "en": "Nian, the New Year monster"},
-      {"w": "红色", "py": "hóng sè", "en": "red"},
-      {"w": "鞭炮", "py": "biān pào", "en": "firecrackers"}
+      {
+       "w": "年兽",
+       "py": "nián shòu",
+       "en": "Nian, the New Year monster",
+       "pic": "nian"
+      },
+      {
+       "w": "红色",
+       "py": "hóng sè",
+       "en": "red",
+       "pic": "red"
+      },
+      {
+       "w": "鞭炮",
+       "py": "biān pào",
+       "en": "firecrackers",
+       "pic": "firecracker"
+      }
      ],
      "lines": [
-      {"s": "mia", "zh": "爸爸，过年的时候，为什么有这么多红色的东西？", "py": "bà ba, guò nián de shí hou, wèi shén me yǒu zhè me duō hóng sè de dōng xi", "en": "Dad, why are there so many red things at New Year?"},
-      {"s": "dad", "zh": "老人说，很早以前有一只怪物，叫年兽。", "py": "lǎo rén shuō, hěn zǎo yǐ qián yǒu yì zhī guài wu, jiào nián shòu", "en": "Old people say that long, long ago there was a monster called Nian."},
-      {"s": "leo", "zh": "它会吃人吗？", "py": "tā huì chī rén ma", "en": "Did it eat people?"},
-      {"s": "dad", "zh": "会！每年最后一天，它都会出来，大家都怕它。", "py": "huì! měi nián zuì hòu yì tiān, tā dōu huì chū lái, dà jiā dōu pà tā", "en": "Yes! It came out on the last day of every year, and everyone was afraid of it."},
-      {"s": "mia", "zh": "那怎么办？", "py": "nà zěn me bàn", "en": "So what did they do?"},
-      {"s": "dad", "zh": "后来有人发现，年兽怕红色，也怕鞭炮。", "py": "hòu lái yǒu rén fā xiàn, nián shòu pà hóng sè, yě pà biān pào", "en": "Later someone found out that Nian was afraid of red, and of firecrackers too."},
-      {"s": "leo", "zh": "所以过年的时候，人们会放鞭炮！", "py": "suǒ yǐ guò nián de shí hou, rén men huì fàng biān pào", "en": "So that's why people set off firecrackers at New Year!"},
-      {"s": "mia", "zh": "我的衣服是红色的，年兽不敢来！", "py": "wǒ de yī fu shì hóng sè de, nián shòu bù gǎn lái", "en": "My clothes are red. Nian won't dare to come!"}
+      {
+       "s": "mia",
+       "zh": "爸爸，过年的时候，为什么有这么多红色的东西？",
+       "py": "bà ba, guò nián de shí hou, wèi shén me yǒu zhè me duō hóng sè de dōng xi",
+       "en": "Dad, why are there so many red things at New Year?"
+      },
+      {
+       "s": "dad",
+       "zh": "老人说，很早以前有一只怪物，叫年兽。",
+       "py": "lǎo rén shuō, hěn zǎo yǐ qián yǒu yì zhī guài wu, jiào nián shòu",
+       "en": "Old people say that long, long ago there was a monster called Nian."
+      },
+      {
+       "s": "leo",
+       "zh": "它会吃人吗？",
+       "py": "tā huì chī rén ma",
+       "en": "Did it eat people?"
+      },
+      {
+       "s": "dad",
+       "zh": "会！每年最后一天，它都会出来，大家都怕它。",
+       "py": "huì! měi nián zuì hòu yì tiān, tā dōu huì chū lái, dà jiā dōu pà tā",
+       "en": "Yes! It came out on the last day of every year, and everyone was afraid of it."
+      },
+      {
+       "s": "mia",
+       "zh": "那怎么办？",
+       "py": "nà zěn me bàn",
+       "en": "So what did they do?"
+      },
+      {
+       "s": "dad",
+       "zh": "后来有人发现，年兽怕红色，也怕鞭炮。",
+       "py": "hòu lái yǒu rén fā xiàn, nián shòu pà hóng sè, yě pà biān pào",
+       "en": "Later someone found out that Nian was afraid of red, and of firecrackers too."
+      },
+      {
+       "s": "leo",
+       "zh": "所以过年的时候，人们会放鞭炮！",
+       "py": "suǒ yǐ guò nián de shí hou, rén men huì fàng biān pào",
+       "en": "So that's why people set off firecrackers at New Year!"
+      },
+      {
+       "s": "mia",
+       "zh": "我的衣服是红色的，年兽不敢来！",
+       "py": "wǒ de yī fu shì hóng sè de, nián shòu bù gǎn lái",
+       "en": "My clothes are red. Nian won't dare to come!"
+      }
      ],
-     "question": {"q": "What does Mia think will keep Nian away?", "options": ["爸爸的车", "好吃的东西", "她的衣服"], "answer": 3}
+     "question": {
+      "q": "What does Mia think will keep Nian away?",
+      "options": [
+       "爸爸的车",
+       "好吃的东西",
+       "她的衣服"
+      ],
+      "answer": 3
+     },
+     "scene": {
+      "bg": "home",
+      "alt": "Dad tells the story of the Nian monster, who is afraid of red and of firecrackers",
+      "props": [
+       {
+        "type": "bubble",
+        "x": 215,
+        "y": 150,
+        "size": 1
+       },
+       {
+        "type": "nian",
+        "x": 165,
+        "y": 225,
+        "size": 0.9,
+        "facing": -1
+       },
+       {
+        "type": "firecracker",
+        "x": 318,
+        "y": 70,
+        "size": 0.88
+       }
+      ],
+      "people": [
+       {
+        "who": "mia",
+        "x": 440,
+        "facing": 1,
+        "pose": "hips",
+        "mood": "grin"
+       },
+       {
+        "who": "leo",
+        "x": 565,
+        "facing": 1,
+        "pose": "idle",
+        "mood": "surprise"
+       },
+       {
+        "who": "dad",
+        "x": 695,
+        "facing": -1,
+        "pose": "idle",
+        "mood": "happy"
+       }
+      ],
+      "front": []
+     },
+     "textApproved": {
+      "at": "2026-12-21",
+      "hash": "ad4ad528"
+     }
     }
    ]
   }

@@ -16,6 +16,7 @@
 | `course/L1_chars.csv` | L1 的 300 字，分 10 单元 |
 | `course/L1_lessons.json` | L1 课文源文件（人工审校后在这里改） |
 | `course/DESIGN.md` | 课程与产品设计决定 |
+| `course/topics.json` | 主题课（春节等），和系列课分开；`scripts/topics_check.py` 检查 |
 | `scripts/` | 字表生成、课程数据生成、评分测试 |
 
 ## 管理后台：更换示范声音
