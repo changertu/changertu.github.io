@@ -3,9 +3,9 @@
 // Used by the Course plan workbench: load and save the plan, publish (rebuild), fix one clip, record characters.
 const TOKEN_KEY = 'shadowchinese.admin.token';
 // Which repository serves this page: a project site is owner.github.io/<repo>/ (the old dogdad317.github.io/shadowchinese/);
-// the organization site longears.github.io is served at the root by the repository longears.github.io (2026-12-22).
+// the organization site changertu.github.io is served at the root by the repository longears.github.io (2026-12-22).
 const ON_GH = location.hostname.endsWith('.github.io'), PATH_REPO = location.pathname.split('/')[1];
-const OWNER = ON_GH ? location.hostname.split('.')[0] : 'longears';
+const OWNER = ON_GH ? location.hostname.split('.')[0] : 'changertu';
 const REPO = ON_GH && PATH_REPO === 'shadowchinese' ? PATH_REPO : `${OWNER}.github.io`;
 const API = `https://api.github.com/repos/${OWNER}/${REPO}`;
 let token = null;
