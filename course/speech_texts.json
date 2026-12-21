@@ -8765,6 +8765,96 @@
 ]
 },
 {
+"role": "mom",
+"key": "mom|明天是春节，我们一起包饺子吧！",
+"text": "明天是春节，我们一起包饺子吧！",
+"file": "ce496789b4ac.mp3",
+"lessons": [
+"spring-1"
+]
+},
+{
+"role": "leo",
+"key": "leo|你们看，我的饺子好大！",
+"text": "你们看，我的饺子好大！",
+"file": "94f2f0299d3d.mp3",
+"lessons": [
+"spring-1"
+]
+},
+{
+"role": "mia",
+"key": "mia|哥哥，你的饺子开口了！",
+"text": "哥哥，你的饺子开口了！",
+"file": "3365739809f9.mp3",
+"lessons": [
+"spring-1"
+]
+},
+{
+"role": "dad",
+"key": "dad|肉太多，饺子就会开口。",
+"text": "肉太多，饺子就会开口。",
+"file": "6f7c22dcec3c.mp3",
+"lessons": [
+"spring-1"
+]
+},
+{
+"role": "leo",
+"key": "leo|我知道了！我再包一个小的。",
+"text": "我知道了！我再包一个小的。",
+"file": "7b3af0afc02a.mp3",
+"lessons": [
+"spring-1"
+]
+},
+{
+"role": "mia",
+"key": "mia|这个没开口，真好看！",
+"text": "这个没开口，真好看！",
+"file": "421005f7ca32.mp3",
+"lessons": [
+"spring-1"
+]
+},
+{
+"role": "mom",
+"key": "mom|大家包的饺子，明天一起吃！",
+"text": "大家包的饺子，明天一起吃！",
+"file": "d0e58a575208.mp3",
+"lessons": [
+"spring-1"
+]
+},
+{
+"role": "narrator",
+"key": "春节",
+"text": "春节",
+"file": "33960ae6d599.mp3",
+"lessons": [
+"spring-1"
+]
+},
+{
+"role": "narrator",
+"key": "饺子",
+"text": "饺子",
+"file": "a313eb639766.mp3",
+"lessons": [
+"spring-1"
+]
+},
+{
+"role": "narrator",
+"key": "肉",
+"text": "肉",
+"file": "6759709d6002.mp3",
+"lessons": [
+"spring-1"
+]
+},
+{
 "role": "narrator",
 "key": "吃，好吃的吃",
 "text": "吃，好吃的吃",
