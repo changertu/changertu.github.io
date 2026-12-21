@@ -13,7 +13,7 @@ export const PARENT = [
   { k: 'none', label: 'None, or only a few', chars: '0–30', zh: '一 二 三', skip: true },
   { k: 'some', label: 'Some simple characters', chars: '30–150', zh: '大山　小鸟　爸爸', m: 0.6, from: 0 },
   { k: 'lines', label: 'Short, simple sentences', chars: '150–400', zh: '今天下雨，我们在家里玩。', m: 1.6, from: 0 },
-  { k: 'books', label: 'Easy children’s books', chars: '400–1,000', zh: '小兔子跑进森林，找到了丢掉的帽子。', m: 3, from: 1 },
+  { k: 'books', label: 'Easy children’s books', chars: '400–1,000', zh: '小兔子跑进森林，找到了丢掉的苹果。', m: 3, from: 1 },
   { k: 'school', label: 'Longer stories', chars: '1,000+', zh: '春天来了，池塘边的柳树长出了嫩绿的叶子。', m: 5, from: 3 },
   { k: 'unsure', label: 'I’m not sure', from: 0 },
 ];
