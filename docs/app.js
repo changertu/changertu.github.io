@@ -407,6 +407,8 @@ function renderStats() {
   $('#stats').innerHTML = (ADM.isAdmin() ? `<span class="admin-menu"><button class="admin-badge" id="admMenu" aria-expanded="false" aria-haspopup="true">Admin ▾</button>
     <span class="admin-drop" id="admDrop" hidden role="menu">
       <a role="menuitem" href="#plan" id="admPlan">Course plan</a>
+      <a role="menuitem" href="#lessons">All lessons</a>
+      <a role="menuitem" href="#chars">All characters</a>
       <a role="menuitem" href="admin/">Choose Voices</a>
       <a role="menuitem" href="#badges-admin">Manage badges</a>
       <button role="menuitem" id="admOut">Sign out on this device</button></span></span>` : '') + wornBadge() + `<a class="stat" href="#progress" title="Day streak">${ICON.flame}${S.streak.n}</a><a class="stat" id="gemStat" href="#progress" title="Stars">${ICON.gem}<b id="gemNum">${S.gems.balance}</b></a>`;
@@ -804,10 +806,10 @@ function home() {
   nudge($('#heroGo'));
 }
 
-/* ---------- for parents: one door, four rooms (no gate) ---------- */
-// For parents: four tabs on one page; Parent report is open first. Switching tabs does not add Back steps.
-const FTABS = [['report', ICON.chart, 'Parent report', () => parent()], ['lessons', ICON.map, 'All lessons', () => lessonsPage()],
-  ['chars', ICON.book, 'All characters', () => chars()], ['test', ICON.target, 'Level test', () => levelTest()],
+/* ---------- for parents: one door, a few rooms (no gate) ---------- */
+// For parents: tabs on one page; Parent report is open first. Switching tabs does not add Back steps.
+// All lessons and All characters are pages of their own (#lessons, #chars), opened from the Admin menu (2026-12-21).
+const FTABS = [['report', ICON.chart, 'Parent report', () => parent()], ['test', ICON.target, 'Level test', () => levelTest()],
   ['mic', ICON.mic, 'Mic check', () => { view.innerHTML = `<h1>Mic check</h1><p class="sub">Check the microphone and the speech checker on this device: listen to one word, then say it back.</p>`; micCheck({ into: view }); }], ['settings', ICON.gear, 'Settings', () => settings()]];
 /* ---------- level test (placement): read 5 words of each level aloud; 4 right → the next level; the first level
    that isn't passed is where to start. Words come from the course plan (docs/data/plan.json). ---------- */
@@ -862,6 +864,7 @@ async function runLevelTest() {
     <button class="btn" data-go="#family/test">Done</button></section>`;
 }
 function family(tab = 'report') {
+  if (tab === 'lessons' || tab === 'chars') { history.replaceState(history.state, '', '#' + tab); return tab === 'lessons' ? lessonsPage() : chars(); }   // old links
   const T = FTABS.find(t => t[0] === tab) || FTABS[0];
   T[3]();                                                                 // the tab's own content, then the tab bar on top
   view.querySelector('h1')?.remove();
@@ -1732,7 +1735,9 @@ function route() {
   else if (h.startsWith('lesson-')) { const [id, step, sub] = h.slice(7).split('/'); lesson(id, step == null ? null : +step, sub == null ? null : +sub); }
   else if (h.startsWith('review')) { const [, t, sub] = h.split('/'); review(t, sub == null || sub === '' ? null : +sub); }
   else if (h.startsWith('family')) family(h.split('/')[1]);
-  else if (['parent', 'lessons', 'chars', 'settings'].includes(h)) family(h === 'parent' ? 'report' : h);
+  else if (h === 'lessons') lessonsPage();
+  else if (h === 'chars') chars();
+  else if (['parent', 'settings'].includes(h)) family(h === 'parent' ? 'report' : h);
   else if (h === 'admin') adminPage();
   else if (h === 'progress') progress();
   else if (h === 'badges-admin' && ADM.isAdmin()) badgesAdmin();
