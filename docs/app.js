@@ -877,10 +877,11 @@ function lesson(id, stepArg, subArg) {
     // One Next only: the big bar. On a character page it goes to the next page; on the summary page, on to Listen.
     // noBar: Find it moves on by itself after the answer, so it has no Next (a button that never works is a fake one).
     // foot: undefined = the big Next bar; '' = none; else e.g. the recording dock.
-    const frame = (look, ops, doneAll, cur = -1, foot) => {
+    // noList: Find it is a quiz, so the list of the lesson's characters is not shown.
+    const frame = (look, ops, doneAll, cur = -1, foot, noList = false) => {
       view.innerHTML = head('Characters') +
         `<div class="duo meet-duo"><section class="card meet-card" id="mc">${look}</section>
-         <div class="mc-ops" id="ops">${ops || ''}</div>${doneAll ? '' : list(cur)}</div>${foot ?? bar('Next')}`;
+         <div class="mc-ops" id="ops">${ops || ''}</div>${doneAll || noList ? '' : list(cur)}</div>${foot ?? bar('Next')}`;
       view.querySelectorAll('#mlist button').forEach(b => b.onclick = () => { const [c, w, h] = NC[+b.dataset.k]; sayCharWord(c, w, h); });
       requestAnimationFrame(fitList);
       if ($('#nx')) $('#nx').onclick = () => { if (recording) recording.stop(); if (doneAll) next(); else ahead(); };
@@ -915,7 +916,7 @@ function lesson(id, stepArg, subArg) {
       const canWin = !(key in m.finds) && !got.has('f' + c);
       frame(`<div class="q-look"><div class="qstar ${canWin ? '' : 'again'}" id="qstar">${canWin ? starRow(1, 1) : `${ICON.replay}${starRow(0, 1)}`}</div>
           <button class="round huge listen" id="again" aria-label="Hear it again">${ICON.speaker}</button></div>`,
-        `<div class="quiz tiles n${opts.length}">${opts.map(o => `<button data-o="${esc(o)}" aria-label="${esc(o)}">${tzg(o)}</button>`).join('')}</div>`, false, -1, '');
+        `<div class="quiz tiles n${opts.length}">${opts.map(o => `<button data-o="${esc(o)}" aria-label="${esc(o)}">${tzg(o)}</button>`).join('')}</div>`, false, -1, '', true);
       $('#mc').classList.add('find');
       $('#again').onclick = () => speak(h);
       let locked = false;
