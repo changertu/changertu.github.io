@@ -51,7 +51,7 @@ async function markOverride(key) {                    // tells every browser to 
   const cur = await getFile(path);
   const map = cur ? JSON.parse(new TextDecoder().decode(cur.bytes) || '{}') : {};
   map[key] = String(Date.now());
-  await putFile(path, new TextEncoder().encode(JSON.stringify(map, null, 1)), `Audio fixed: ${key}`);
+  await putFile(path, new TextEncoder().encode(JSON.stringify(map, null, 1)), `Audio redone: ${key}`);
   return map[key];
 }
 /* ---------- several files in ONE commit (Git Data API), retried if someone else commits first ---------- */
@@ -202,18 +202,23 @@ async function toMp3(samples, sr) {
 
 function playBytes(bytes) { sheetAudio.pause(); sheetAudio.src = URL.createObjectURL(new Blob([bytes], { type: 'audio/mpeg' })); sheetAudio.play().catch(() => {}); }
 
-export function openFix({ key, text, role }) {
-  const item = app.clipInfo(key);
-  if (!item) { app.toast('This sound has no clip file yet.'); return; }
-  if (item.human) { app.toast('This is a person’s recording. Re-record it on the “Record characters” page.'); location.hash = '#record/' + encodeURIComponent(item.recordKey || key); return; }
+// Redo sound: new takes from the voice model (or your own recording) for one clip. Works for a clip in the app and for a
+// draft line not in the app yet (the take is made ahead with the file name the build will use; publishing then uses it).
+export async function openFix({ key, text, role, onSaved }) {
+  let item = app.clipInfo(key);
+  const draft = !item;
+  if (draft) item = { file: await app.clipFile(key), human: false };
+  if (item.human) { app.toast('This is a person’s recording. Re-record it on the recording page.'); location.hash = '#record/' + encodeURIComponent(item.recordKey || key); return; }
   const stem = item.file.replace(/\.mp3$/, '');
   const roleVoice = app.voiceOf(role);
   const wrap = document.createElement('div');
   wrap.className = 'sheet-wrap';
-  wrap.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="Fix this sound">
-    <div class="sheet-head"><div><p class="kicker">Fix this sound · ${esc(role)} · voice ${roleVoice}</p><h2 class="sheet-zh">${esc(text)}</h2></div>
+  const st = app.clipState(key);
+  wrap.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="Redo sound">
+    <div class="sheet-head"><div><p class="kicker">Redo sound · ${esc(role)} · voice ${roleVoice}</p><h2 class="sheet-zh">${esc(text)}</h2></div>
       <button class="iconx" data-x aria-label="Close">✕</button></div>
-    <button class="pill" data-cur>▶ Current sound</button>
+    <button class="pill" data-cur>▶ ${st === 'new' ? 'Version made for the draft' : draft ? 'No clip yet: browser voice' : 'Current sound'}</button>
+    ${draft ? '<p class="note left">This line is not in the app yet. The version you pick is used when the lesson is published; lines you leave alone get a voice made then.</p>' : ''}
     <h3>Make new versions</h3>
     <div class="fixrow"><label>Say it as <input id="sayAs" placeholder="${esc(text)}" autocomplete="off"></label>
       <label>Voice <input id="fxVoice" inputmode="numeric" placeholder="${roleVoice}" autocomplete="off"></label></div>
@@ -230,14 +235,15 @@ export function openFix({ key, text, role }) {
   let closed = false, take = null, mp3 = null;
   const close = () => { closed = true; sheetAudio.pause(); if (app.isRecording()) app.stopRecording(); wrap.remove(); };
   wrap.addEventListener('click', e => { if (e.target === wrap || e.target.closest('[data-x]')) close(); });
-  $('[data-cur]').onclick = () => app.speakKey(key);
+  $('[data-cur]').onclick = () => app.playKey(key, text);
 
   const useBytes = async (bytes, label) => {
     status('Saving…');
-    await putFile(`docs/audio/${item.file}`, bytes, `Audio fixed (${label}): ${key}`);
+    await putFile(`docs/audio/${item.file}`, bytes, `Audio redone (${label}): ${key}`);
     const v = await markOverride(key);
     app.setOverride(key, v, bytes);
-    status('Saved. Everyone hears the new sound after the site updates (about 1 minute).');
+    status(draft ? 'Saved. It is used when this lesson is published.' : 'Saved. Everyone hears the new sound after the site updates (about 1 minute).');
+    onSaved && onSaved();
   };
 
   $('[data-gen]').onclick = async (e) => {

@@ -1,4 +1,4 @@
-"""Make candidate takes for ONE clip, for the admin to audition in the app.
+"""Make candidate takes for ONE clip (Redo sound in the Course plan workbench), also for a draft line not in the app yet.
 
   python3 scripts/make_clip.py <model-dir> --key "leo|不要，我要大的！" [--say-as 孩] [--voice 183] [--n 3] [--nonce abc]
 
@@ -18,7 +18,11 @@ ap.add_argument('--nonce', default='')
 a = ap.parse_args()
 items = {i['key']: i for i in json.load(open(T.ROOT + 'course/speech_texts.json', encoding='utf-8'))}
 it = items.get(a.key)
-if not it: raise SystemExit(f'Unknown clip key: {a.key}')
+if not it:   # not in the app yet (a draft in the course plan): the same role and file name the build will use
+    import hashlib
+    role, text = a.key.split('|', 1) if '|' in a.key else ('narrator', a.key)
+    if not text.strip() or len(text) > 80: raise SystemExit(f'Bad clip key: {a.key}')
+    it = {'key': a.key, 'role': role, 'text': text, 'file': hashlib.sha1(a.key.encode('utf-8')).hexdigest()[:12] + '.mp3'}
 import os
 _hp = T.ROOT + 'docs/data/human-audio.json'
 _h = json.load(open(_hp, encoding='utf-8')) if os.path.exists(_hp) else {}

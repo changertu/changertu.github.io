@@ -167,6 +167,8 @@ function playFile(src, rate) {
   });
 }
 let playTok = 0;
+// a clip's file name, the same as build_course.py: sha1 of the key, 12 hex digits
+async function clipFile(k) { const d = await crypto.subtle.digest('SHA-1', new TextEncoder().encode(k)); return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 12) + '.mp3'; }
 const clipUrl = k => LOCAL[k] || ('audio/' + AUDIO[k] + '?v=' + (OVR[k] || C.audioVersion || '1'));
 const speakKey = (k, text) => AUDIO[k] ? playFile(clipUrl(k), S.settings.rate) : speak(text || k);
 const speakLine = (ln, rate) => AUDIO[`${ln.s}|${ln.zh}`] ? playFile(clipUrl(`${ln.s}|${ln.zh}`), rate ?? S.settings.rate) : speak(ln.zh, rate);
@@ -1565,9 +1567,12 @@ const ADMIN_APP = {
   toast, speakKey,
   clipInfo: k => AUDIO[k] ? { file: AUDIO[k], human: HUMAN_TEXTS.has(k), recordKey: Object.keys(HUMAN).find(q => q === k || HUMAN[q].cue === k) } : null,
   human: () => HUMAN, humanFile, recordItems: () => C.record || [],
-  playKey: (k, text) => AUDIO[k] ? playFile(clipUrl(k), 1) : speak(text || k), cueFor,
-  // what children hear for this text: 'human' (a person's recording), 'fixed' (changed with Fix this sound), 'made' (voice made by the build) or null (no clip yet)
-  clipState: k => AUDIO[k] ? (HUMAN_TEXTS.has(k) ? 'human' : OVR[k] ? 'fixed' : 'made') : null,
+  // play a clip: the one in the app (newest version), one made ahead for a draft (Redo sound), or the browser voice when there is none
+  playKey: async (k, text) => AUDIO[k] ? playFile(clipUrl(k), 1) : OVR[k] ? playFile(LOCAL[k] || `audio/${await clipFile(k)}?v=${OVR[k]}`, 1) : speak(text || k), cueFor,
+  // 'human' (a person's recording), 'fixed' (redone with Redo sound), 'made' (voice made by the build),
+  // 'new' (made ahead with Redo sound for a draft; children hear it after publishing) or null (no clip yet)
+  clipState: k => AUDIO[k] ? (HUMAN_TEXTS.has(k) ? 'human' : OVR[k] ? 'fixed' : 'made') : OVR[k] ? 'new' : null,
+  clipFile: k => clipFile(k), inApp: c => !!CHAR[c],
   setHuman: (key, h, charBytes, wordBytes) => {
     HUMAN[key] = h; applyHuman(key, h);
     const url = b => URL.createObjectURL(new Blob([b], { type: 'audio/mpeg' }));

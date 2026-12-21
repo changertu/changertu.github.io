@@ -94,7 +94,8 @@ if os.path.exists(f'{R}/course/plan.json'):
                             'lines': [{**{k: ln[k] for k in ('s', 'zh', 'py', 'en')}, 'py': er_split(ln['zh'], ln['py'])} for ln in T['lines']],
                             'newChars': [[g['c'], cue_word(g['c'])] for g in L['chars']],
                             'question': {'type': 'choice', 'q': q['qs'][0]['q'], 'options': q['qs'][0]['options'], 'answer': q['qs'][0]['answer'] - 1} if q else None,
-                            'scene': T.get('scene'), 'preview': T.get('preview') or [], 'warm': warm[i], 'newPeople': list(dict.fromkeys(sp))})
+                            'scene': T.get('scene'), 'preview': T.get('preview') or [], 'warm': warm[i], 'newPeople': list(dict.fromkeys(sp)),
+                            'words': [w['w'] for w in L['words']]})
         src = {**src, 'lessons': lessons}
 default_py = {ch['c']: ch['py'] for ch in chars}
 TONED = set('āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ')
@@ -186,7 +187,9 @@ items, used_in = [], {}
 for L in src['lessons']:
     L['newChars'] = [[c, word_for(c, rest[0] if rest else default_py.get(c), w if w != c else None), cue(c, word_for(c, rest[0] if rest else default_py.get(c), w if w != c else None), rest[0] if rest else None)] + ([rest[0]] if rest else [])
                      for c, w, *rest in L['newChars']]
-    for k in [(ln['s'], f"{ln['s']}|{ln['zh']}", ln['zh']) for ln in L['lines']] + [('narrator', h, h) for c, w, h in L['newChars']]:
+    # new words are said on their own from L2 (Read the new words, course/DESIGN.md 每课流程 1b), by the narrator
+    wordItems = [('narrator', w, w) for w in L.get('words', [])] if L.get('level', 0) >= 2 else []
+    for k in [(ln['s'], f"{ln['s']}|{ln['zh']}", ln['zh']) for ln in L['lines']] + [('narrator', h, h) for c, w, h in L['newChars']] + wordItems:
         items.append(k); used_in.setdefault(k[1], []).append(L['id'])
 # what a person can record: every character's main reading, plus other readings taught in lessons
 record = [{'key': ch['c'], 'c': ch['c'], 'py': ch['py'], 'unit': ch['u']} for ch in chars]

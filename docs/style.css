@@ -1188,3 +1188,6 @@ main:has(.wb){max-width:1560px}
 .pr-c{position:relative}.wb-mod{position:absolute;top:3px;right:3px;font-style:normal;font-size:10px;font-weight:800;padding:0 5px;border-radius:6px;background:#b45309;color:#fff;line-height:16px}
 .wb-mod.human{background:var(--good)}.wb-mod.none{background:#999}
 .wb-wordc{position:relative}.wb-lbtn .wb-mod{position:static;margin-right:2px}
+.wb-redo{font-size:11px;font-weight:700;padding:1px 7px;border-radius:7px;background:#eef2ff;color:#2a5bb8;cursor:pointer;border:0;line-height:18px}
+.pr-c .wb-redo,.wb-wordc .wb-redo{display:inline-block;margin-top:3px}.wb-mod.new{background:var(--blue)}
+.wb-wordc .wb-mod{position:absolute;top:2px;right:2px}.wb-redochoice{display:flex;flex-wrap:wrap;gap:8px}
