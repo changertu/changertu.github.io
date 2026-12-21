@@ -705,16 +705,16 @@ function charQuestion(host, c, dir, pool, { star = true } = {}) {
       setTimeout(() => resolve(ok), ok ? (star ? 1400 : 800) : 2400);
     };
     if (dir === 'hear') {
-      host.innerHTML = `<div class="duo qduo"><div class="duo-a q-look"><p class="q-hint">Tap what you hear</p>${starEl}
+      host.innerHTML = `<div class="duo qduo"><div class="duo-a q-look">${starEl}
           <button class="round huge listen" id="again" aria-label="Hear it again">${ICON.speaker}</button></div>
-        <div class="duo-b"><div class="quiz tiles n${opts.length}">${opts.map(o => `<button data-o="${esc(o)}" aria-label="${esc(o)}">${tzg(o)}</button>`).join('')}</div></div></div>`;
+        <div class="duo-b"><div class="quiz tiles n${opts.length}">${opts.map(o => `<button data-o="${esc(o)}" aria-label="${esc(o)}">${tzg(o)}</button>`).join('')}</div><p class="q-hint">Tap what you hear</p></div></div>`;
       host.querySelector('#again').onclick = () => speak(cue);
       host.querySelectorAll('.quiz button').forEach(b => b.onclick = () => { if (!locked) finish(b.dataset.o === c, b); });
       speak(cue);
     } else {
-      host.innerHTML = `<div class="duo qduo"><div class="duo-a q-look"><p class="q-hint">Pick the right sound</p>${starEl}<div class="seechar">${tzg(c, 'xl')}</div>
+      host.innerHTML = `<div class="duo qduo"><div class="duo-a q-look">${starEl}<div class="seechar">${tzg(c, 'xl')}</div>
           <button class="round listen" id="again" aria-label="Play the sounds again">${ICON.replay}</button></div>
-        <div class="duo-b"><div class="sounds">${opts.map((o, i) => `<button class="snd" data-o="${esc(o)}" aria-label="Sound ${i + 1}"><b>${i + 1}</b><span class="wave"><i></i><i></i><i></i><i></i></span></button>`).join('')}</div></div></div>`;
+        <div class="duo-b"><div class="sounds">${opts.map((o, i) => `<button class="snd" data-o="${esc(o)}" aria-label="Sound ${i + 1}"><b>${i + 1}</b><span class="wave"><i></i><i></i><i></i><i></i></span></button>`).join('')}</div><p class="q-hint">Pick the right sound</p></div></div>`;
       const cards = [...host.querySelectorAll('.snd')];
       const cycle = async () => {                                         // play 1 → 2 → 3, lighting up each card while it speaks
         const my = ++cycling;
@@ -1001,9 +1001,9 @@ function lesson(id, stepArg, subArg) {
       const [c] = grp[order[p.fi]], h = cueFor(c);                      // a quiz: the long hint (下，下来的下)
       const opts = shuffle([c, ...shuffle(grp.map(x => x[0]).filter(x => x !== c)).slice(0, 3)]);   // at most 4 choices
       const canWin = !(key in m.finds) && !got.has('f' + c);
-      frame(`<div class="q-look"><p class="q-hint">Tap what you hear</p><div class="qstar ${canWin ? '' : 'again'}" id="qstar">${canWin ? starRow(1, 1) : `<span class="again-tag">Try again</span>${starRow(0, 1)}`}</div>
+      frame(`<div class="q-look"><div class="qstar ${canWin ? '' : 'again'}" id="qstar">${canWin ? starRow(1, 1) : `<span class="again-tag">Try again</span>${starRow(0, 1)}`}</div>
           <button class="round huge listen" id="again" aria-label="Hear it again">${ICON.speaker}</button></div>`,
-        `<div class="quiz tiles n${opts.length}">${opts.map(o => `<button data-o="${esc(o)}" aria-label="${esc(o)}">${tzg(o)}</button>`).join('')}</div>`, false, -1, '', true);
+        `<div class="quiz tiles n${opts.length}">${opts.map(o => `<button data-o="${esc(o)}" aria-label="${esc(o)}">${tzg(o)}</button>`).join('')}</div><p class="q-hint">Tap what you hear</p>`, false, -1, '', true);
       $('#mc').classList.add('find');
       $('#again').onclick = () => speak(h);
       let locked = false;

@@ -1220,3 +1220,14 @@ h1.step-title{flex-wrap:nowrap;white-space:nowrap}
 }
 /* a question asked again wins no star: "Try again" + a grey star (not the replay arrow, which means "play again") */
 .again-tag{font-size:13px;font-weight:800;color:var(--sub);margin-right:2px}
+/* the hint sits right under the options (2026-12-21), with room above it for the pinyin that shows under the bottom
+   row after a wrong pick (tiles: bottom:-22px), so it never moves */
+.quiz.tiles+.q-hint{margin:26px 0 0}
+.quiz.tiles:has(+ .q-hint){padding-bottom:0!important}
+.sounds+.q-hint{margin:10px 0 0}
+.mc-ops:has(.q-hint),.qduo .duo-b:has(.q-hint){flex-direction:column!important}
+@media (orientation:portrait){ :root{--tile:min(27vw,118px,calc((100dvh - 420px) / 2))} }
+/* sound cards: the pinyin shows under the card (like the tiles), in space kept for it, so nothing moves */
+.snd{position:relative}
+.snd .py{position:absolute;left:0;right:0;bottom:-22px}
+.sounds+.q-hint{margin:26px 0 0}
