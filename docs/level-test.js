@@ -9,7 +9,7 @@ export async function levelTestPage(view, a, q) {
     <p class="sub">Finds the best level to start at. Your child first hears a character and taps it; higher levels read words out loud. It gets harder or easier with the answers, and takes about 3–6 minutes (at most ${P.RULES.MAX} questions). Let your child answer alone; “I don’t know” is a good answer.</p>
     ${S.mic?.ok ? '' : `<p class="sub">Levels L3 and up need the microphone, which is not set up on this device (Mic check).</p>`}
     <button class="btn ${R ? 'ghost' : 'big'}" id="ltGo">${R ? 'Test again' : 'Start the test'}</button></section>`;
-  app.$('#ltGo').onclick = () => run(app.view);
+  app.$('#ltGo').onclick = () => ask(app.view);
   if (R) bindResult(app.view);
 }
 const data = () => fetch('data/placement.json', { cache: 'no-cache' }).then(r => r.json());
@@ -56,7 +56,21 @@ function read(view, it, top, sound) {
   });
 }
 
-async function run(view) {
+// First the parent's own guess: a soft correction of the result; "none" needs no test at all (placement.js PARENT).
+function ask(view) {
+  const { S, $, esc } = app;
+  view.innerHTML = `<div class="lt-run"><div class="lt-prog"><h1 class="step-title">For parents: what can your child read alone?</h1></div>
+    <p class="sub">Without pinyin or help. Pick the hardest one that is easy for your child.</p>
+    <div class="lt-ask">${P.PARENT.map(o => `<button data-k="${o.k}"><b>${esc(o.label)}</b>${o.chars ? `<small>about ${o.chars} characters</small>` : '<small>the test will find out</small>'}${o.zh ? `<span class="zh">${esc(o.zh)}</span>` : ''}</button>`).join('')}</div></div>`;
+  view.querySelectorAll('.lt-ask button').forEach(b => b.onclick = () => {
+    const o = P.PARENT.find(x => x.k === b.dataset.k);
+    if (!o.skip) return run(view, o);
+    S.placement = { v: 2, level: 0, top: 6, n: 0, right: 0, known: [], parent: o.k, ts: Date.now() }; S.gapRun = null; S.startAt = 0;
+    app.save(); app.reload();
+  });
+}
+
+async function run(view, parent) {
   view.innerHTML = '<div class="lt-run"></div>';                                       // leave the start page at once, before the data arrives
   const { S } = app, D = await data();
   const { pinyin } = await import('./vendor/pinyin-pro/index.mjs');
@@ -64,8 +78,8 @@ async function run(view) {
   const top = S.mic?.ok ? D.levels.length - 1 : D.pick;                                // no microphone: only the listening levels
   const levels = D.levels.map(l => l.chars.map(x => x.d)), A = [], used = new Set(), alive = here(view);
   const items = l => (l <= D.pick ? D.levels[l].chars.filter(canHear) : D.levels[l].words);
-  while (!P.finished(A, levels, top)) {
-    const l = P.nextLevel(A, top), mode = l <= D.pick ? 'pick' : 'read';
+  while (!P.finished(A, levels, top, parent.m)) {
+    const l = P.nextLevel(A, top, parent.from), mode = l <= D.pick ? 'pick' : 'read';
     const it = app.shuffle(items(l).filter(x => !used.has(x.c || x.w)))[0]; used.add(it.c || it.w);
     const bar = `<div class="lt-prog"><h1 class="step-title">Level test</h1><div class="progress"><i style="width:${Math.round(A.length / P.RULES.MAX * 100)}%"></i></div></div>`;
     const ok = mode === 'pick' ? await pick(view, it, items(l), bar) : await read(view, it, bar, sound);
@@ -73,10 +87,11 @@ async function run(view) {
     A.push({ level: l, d: it.d, mode, ok, x: it.c || it.w });
   }
   app.stopSound();
-  const E = P.estimate(A, levels, top), asked = Math.max(...A.map(a => a.level));
-  S.placement = { v: 2, level: E.level, top, sure: +E.sure.toFixed(2), n: A.length, right: A.filter(a => a.ok).length, known: E.known.slice(0, asked + 1).map(x => Math.round(x * 100)), ts: Date.now() };
+  const E = P.estimate(A, levels, top, parent.m), asked = Math.max(...A.map(a => a.level));
+  S.placement = { v: 2, level: E.level, top, sure: +E.sure.toFixed(2), n: A.length, right: A.filter(a => a.ok).length, known: E.known.slice(0, asked + 1).map(x => Math.round(x * 100)), ts: Date.now(),
+    parent: parent.k, far: P.far(A, levels, top, parent.m) ? (P.estimate(A, levels, top).level > parent.m ? 'above' : 'below') : '' };
   // characters answered wrong below the start level are known gaps already: checking the levels skipped starts with them
-  S.gapRun = E.level > 0 ? { wrong: A.filter(a => !a.ok && a.mode === 'pick' && a.level < E.level).map(a => a.x), lv: Math.min(E.level - 1, D.pick), page: 0, counts: [], from: Math.min(E.level - 1, D.pick), unknown: [], checked: 0 } : null;
+  S.gapRun = E.level > 0 ? { wrong: A.filter(a => !a.ok && a.mode === 'pick' && a.level < E.level).map(a => a.x), lv: Math.min(E.level - 1, D.pick), page: 0, counts: [], miss: 0, from: Math.min(E.level - 1, D.pick), unknown: [], checked: 0 } : null;
   app.save(); app.chime(true);
   history.replaceState(history.state, '', '#family/test'); app.reload();
 }
@@ -87,8 +102,10 @@ function resultHtml(R) {
   const title = over ? `Level L${top} or above` : `Start at level L${R.level}`;
   const note = over && top < 6 ? 'Set up the microphone (Mic check) and test again to find the exact level.'
     : !first ? `The app has lessons up to L${appTop()} today, so this level’s lessons are not ready yet.` : '';
-  return `<section class="card lt" id="ltRes"><p class="lt-res"><b>${title}</b> <span class="sub">${new Date(R.ts).toLocaleDateString()} · ${R.right} of ${R.n} right</span></p>
-    <p class="sub">Characters known, estimated:</p><ul class="lt-known">${R.known.map((k, l) => `<li><span>L${l}</span><div class="progress"><i style="width:${k}%"></i></div><span>≈ ${k}%</span></li>`).join('')}</ul>
+  return `<section class="card lt" id="ltRes"><p class="lt-res"><b>${title}</b> <span class="sub">${new Date(R.ts).toLocaleDateString()} · ${R.n ? `${R.right} of ${R.n} right` : 'no test needed'}</span></p>
+    ${R.lowered != null ? `<p class="lt-warn">The test said L${R.lowered}, but too many characters of L${R.level} turned out to be unknown, so L${R.level} is the better start.</p>`
+      : R.far ? `<p class="lt-warn">The answers were much ${R.far === 'above' ? 'better' : 'weaker'} than what you told us. ${R.far === 'above' ? 'If your child had help or guessed, test again, or check the earlier characters below: that corrects the level.' : 'If the sound was off or your child was tired, test again another day.'}</p>` : ''}
+    ${R.known.length ? '<p class="sub">Characters known, estimated:</p>' : ''}<ul class="lt-known">${R.known.map((k, l) => `<li><span>L${l}</span><div class="progress"><i style="width:${k}%"></i></div><span>≈ ${k}%</span></li>`).join('')}</ul>
     ${note ? `<p class="sub">${note}</p>` : ''}
     ${first && R.level > 0 ? (at ? `<p>${app.ICON.check} Lessons start at L${R.level} (lesson ${esc(first.id)}). <button class="link" id="ltUndo">Start at L0 instead</button></p>`
       : `<button class="btn ${G && !G.done ? 'ghost' : ''}" id="ltUse">Start lessons at L${R.level} (lesson ${esc(first.id)})</button>`) : ''}
@@ -113,12 +130,13 @@ function bindResult(view) {
 async function gaps(view) {
   view.innerHTML = '<div class="lt-run"></div>';
   const { S, $, esc, tzg, shuffle } = app, G = S.gapRun, D = await data(), alive = here(view);
+  const next = () => { G.lv--; G.page = 0; G.counts = []; G.miss = 0; };
   while (G.lv >= 0) {
-    const chars = D.levels[G.lv].chars, pages = P.gapPages(chars);
+    G.miss ??= 0; const chars = D.levels[G.lv].chars, pages = P.gapPages(chars);
     if (P.gapDone(G.counts, pages.length, G.lv)) {                                            // this level is done; pages not shown count as known
       known(pages.slice(G.page).flat().map(x => x.c).filter(c => !G.wrong.includes(c)));
       miss(pages.slice(G.page).flat().map(x => x.c).filter(c => G.wrong.includes(c)));
-      G.lv--; G.page = 0; G.counts = []; app.save(); continue;
+      next(); app.save(); continue;
     }
     const pg = pages[G.page], off = new Set(pg.map(x => x.c).filter(c => G.wrong.includes(c)));
     await new Promise(res => {
@@ -137,7 +155,14 @@ async function gaps(view) {
       if (ok) clean++; else { off.add(it.c); clean = 0; }
     }
     miss([...off]); known(pg.map(x => x.c).filter(c => !off.has(c)));
-    G.counts.push(off.size); G.page++; G.checked += pg.length; app.save();
+    G.miss += off.size; G.counts.push(off.size); G.page++; G.checked += pg.length;
+    if (P.tooMany(G.miss, chars.length)) { G.start = G.lv; next(); }                        // not really known: lessons start here, no need to look further at this level
+    app.save();
+  }
+  if (G.start != null && G.start < S.placement.level) {                                 // these characters are taught in the lessons, not in the review
+    S.placement.lowered = S.placement.level; S.placement.level = G.start; S.placement.known = []; if (S.startAt > G.start) S.startAt = G.start;
+    const taught = new Set(D.levels.slice(G.start).flatMap(l => l.chars.map(x => x.c)));
+    app.dropGaps(G.unknown.filter(c => taught.has(c))); G.unknown = G.unknown.filter(c => !taught.has(c));
   }
   G.done = true; app.save(); app.chime(true); app.reload();
 }

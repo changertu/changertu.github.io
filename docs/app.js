@@ -464,6 +464,8 @@ function gapsIn() {
   S.gaps = S.gaps.filter(c => !charPy[c]); save();
 }
 function addGaps(cs) { S.gaps = [...new Set([...(S.gaps || []), ...cs.filter(c => !S.gapNew?.[c])])]; gapsIn(); }
+function dropGaps(cs) { for (const c of cs) if (S.gapNew?.[c]) { delete S.gapNew[c]; delete S.srs[c]; } S.gaps = (S.gaps || []).filter(c => !cs.includes(c));
+  Object.keys(S.gapNew || {}).forEach((c, k) => { S.srs[c] = { box: 1, due: addDays(Math.floor(k / GAP_DAY)) }; }); save(); }   // the ones left move up
 function addKnown(cs) {
   for (const c of cs) if (charPy[c] && !S.learned.includes(c) && !S.gapNew?.[c]) { S.learned.push(c); S.srs[c] = { box: 4, due: addDays(14 + Math.floor(Math.random() * 60)) }; }
   save();
@@ -869,7 +871,7 @@ const FTABS = [['report', ICON.chart, 'Parent report', () => parent()], ['test',
 /* ---------- level test: its own file (level-test.js; rules in placement.js) ---------- */
 function levelTest() {
   const TEST_APP = { $, view, S, C, esc, tzg, ICON, shuffle, toneless, charPy, cueFor, AUDIO, speak, playFile, stopSound, chime, nudge, toast, recDock, listenOnce, keepTake,
-    save, stopRecording: () => { if (recording) recording.stop(); }, addGaps, addKnown, reload: () => { family('test'); window.scrollTo(0, 0); } };
+    save, stopRecording: () => { if (recording) recording.stop(); }, addGaps, dropGaps, addKnown, reload: () => { family('test'); window.scrollTo(0, 0); } };
   const box = document.createElement('div'); view.innerHTML = ''; view.append(box); box.className = 'lt-host';
   const q = new URL(import.meta.url).search;
   import('./level-test.js' + q).then(m => m.levelTestPage(box, TEST_APP, q));

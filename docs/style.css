@@ -1271,3 +1271,9 @@ h1.step-title{flex-wrap:nowrap;white-space:nowrap}
 .lt-run #idk{display:flex;margin:14px auto 0}
 .lt p{margin:0}.lt .weak{font-size:22px}
 @media (orientation:landscape) and (max-height:600px){.lt-run .qduo{min-height:0}.lt-run .quiz.tiles{--tile:min(72px,calc((100dvh - 210px)/2));row-gap:10px}.lt-run .q-hint{display:none}.lt-run #idk{margin-top:8px;min-height:42px}.lt-grid .tzg{font-size:min(36px,10dvh)}.lt-foot .btn{min-height:44px}}
+.lt-ask{display:grid;gap:10px;margin-top:10px}
+.lt-ask button{display:grid;grid-template-columns:1fr auto;gap:2px 10px;text-align:left;padding:10px 14px;border-radius:16px;background:var(--paper);box-shadow:0 3px 0 var(--line);color:var(--ink);font-size:17px}
+.lt-ask small{color:var(--sub);align-self:center;font-size:13px}.lt-ask .zh{grid-column:1/-1;font-size:20px;color:var(--sub)}
+.lt-warn{background:color-mix(in srgb,var(--star) 22%,var(--paper));border-radius:12px;padding:10px 12px;font-size:15px}
+@media (orientation:landscape){.lt-ask{grid-template-columns:1fr 1fr}}
+@media (orientation:landscape) and (max-height:600px){.lt-ask{gap:6px}.lt-ask button{padding:5px 12px;font-size:15px}.lt-ask .zh{font-size:15px}}

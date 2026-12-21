@@ -140,23 +140,34 @@ class Dicts:
 
 WINDOWS = [(1, 2), (3, 5), (6, 10)]                     # recurrence windows in lessons after a character is taught (course/DESIGN.md 复现规则)
 
-def pick_words(lessons, D, cfg):
+SKIP_FILE = __import__('pathlib').Path(__file__).resolve().parent.parent / 'course/skip_words.txt'
+def skip_words():                                      # words never taught or tested: not fit for 8–12-year-olds (course/skip_words.txt)
+    return {w for line in open(SKIP_FILE, encoding='utf-8') if not line.startswith('#') for w in line.split()}
+
+def pick_words(lessons, D, cfg, keep=0):
     """Words for every lesson: at least one for each new character when possible, then words that bring back characters
-    due in a recurrence window (taught 1–2, 3–5 or 6–10 lessons ago and not seen in that window yet)."""
+    due in a recurrence window (taught 1–2, 3–5 or 6–10 lessons ago and not seen in that window yet).
+    The first `keep` lessons keep the words they have (they have texts); their words are not picked again later."""
+    skip = skip_words(); level = {g['c']: L['level'] for L in lessons for g in L['chars']}
     n = len(lessons); first = {}; seen_at = collections.defaultdict(list); used = set(); known = set()
     cands = sorted({w for w in {w for w in D.wf if D.wf[w] >= 30} | set(D.tbw) | {w for w, l in D.hskw.items() if l in '123456'}
-                    if 2 <= len(w) <= 4 and len(HAN(w)) == len(w)}, key=lambda w: -(math.log1p(D.wf.get(w, 0)) + (2 if w in D.tbw else 0) + (1 if D.hskw.get(w, '9') in '1234' else 0)))
+                    if 2 <= len(w) <= 4 and len(HAN(w)) == len(w) and w not in skip}, key=lambda w: -(math.log1p(D.wf.get(w, 0)) + (2 if w in D.tbw else 0) + (1 if D.hskw.get(w, '9') in '1234' else 0)))
     for i, L in enumerate(lessons):
         new = [g['c'] for g in L['chars']]
         for c in new: first.setdefault(c, i)
         known |= set(new)
+        if i < keep:
+            for w in L['words']:
+                used.add(w['w'])
+                for c in w['w']: seen_at[c].append(i)
+            continue
         t = i / max(1, n - 1); want = round(ramp(t, cfg['start'], cfg['end'], cfg['full']))
         def due(c):
             k = i - first[c]
             for a, b in WINDOWS:
                 if a <= k <= b: return not any(first[c] + a <= j < i for j in seen_at[c])
             return False
-        ok = [w for w in cands if w not in used and all(c in known for c in w) and not (len(set(w)) == 1 and w[0] in '啊呀吧呢吗了的么哦哈')
+        ok = [w for w in cands if w not in used and (L['level'] < 3 or max(level.get(c, 9) for c in w) >= max(2, L['level'] - 2)) and all(c in known for c in w) and not (len(set(w)) == 1 and w[0] in '啊呀吧呢吗了的么哦哈')
               and (t >= 0.3 or (len(w) <= 3 and (w in D.tbw or D.hskw.get(w, '9') in '123')))]   # early on: textbook / HSK 1–3 words, short
         ws = []
         for c in new:                                                  # one word for each new character

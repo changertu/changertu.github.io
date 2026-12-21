@@ -99,7 +99,7 @@ function playBuf(y, sr) {
 }
 
 /* ---------- the page ---------- */
-const cueText = (c, w) => c === '的' ? `${c}，${w}` : `${c}，${w}的${c}`;
+const cueText = (c, w) => c === '的' || w.endsWith('的') ? `${c}，${w}` : `${c}，${w}的${c}`;
 const sayHtml = (c, w) => `Read: <b class="zh">${esc(c)}</b> — short pause — <b class="zh">${esc(cueText(c, w).slice(2))}</b>`;
 export function recordPage(view, app, ADM, startKey) {
   const items = app.recordItems(), H = () => app.human();
@@ -150,6 +150,7 @@ export function recordPage(view, app, ADM, startKey) {
     if (stopRec) return stopRec();
     if (busy) return;
     if (!word.includes(cur.c)) { hint(`The example word must contain ${cur.c}.`); return; }
+    if (/(.)\1\1/.test(word)) { hint(`“${word}” repeats a character three times: check the example word.`); return; }
     const btn = view.querySelector('#rcRec'), it = cur, cue = cueText(it.c, word);
     try {
       btn.classList.add('rec'); btn.innerHTML = '⏹ Listening… read it'; take = null;

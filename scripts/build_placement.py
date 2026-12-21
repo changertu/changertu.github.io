@@ -12,8 +12,7 @@ ap = argparse.ArgumentParser(); ap.add_argument('--tts', default=''); a = ap.par
 ROOT = Path(__file__).resolve().parent.parent
 load = lambda p: json.load(open(ROOT / p, encoding='utf-8'))
 P, C, EASE = load('course/plan.json'), load('docs/data/course.json'), load('course/char_ease.json')
-# not for a children's test (some are still target words in the plan: course/BACKLOG.md)
-SKIP = set('自杀 凶手 死亡 伤亡 胸部 诱人 高潮 食欲 恋爱 喝酒 抽烟 炒股 股票 炒作 坐牢 子弹 炸弹 爆炸 战争 仇人 减肥 屁股 尿床 残酷 瞎子 小鬼 老婆 马丁 啊哈 啊哦 哇哦 哎哎 哇哇 哎呀 汪汪 喵喵 豆丁 峰会'.split())
+SKIP = {w for line in open(ROOT / 'course/skip_words.txt', encoding='utf-8') if not line.startswith('#') for w in line.split()}
 PICK = 2                                               # the highest level tested by listening
 top = max(L['level'] for L in P['lessons'])
 chars = [(g['c'], L['level'], g['py'].split('/')[0]) for L in P['lessons'] for g in L['chars']]

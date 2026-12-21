@@ -218,7 +218,7 @@ function derive(P, written, people = {}) {
   const firstSeen = {};                     // where each character first speaks: a card introduces a later character there
   Ls.forEach((L, i) => (L.text?.lines || []).forEach(l => { firstSeen[l.s] ??= i; }));
   // Work put off until a level gets its first text (course/BACKLOG.md): shown on that level's first lesson with a text
-  const DUE = { 2: 'BACKLOG 1, 2, 7, 8 are due: Read the new words, word matching, words not fit for children, characters taught too late',
+  const DUE = { 2: 'BACKLOG 1, 2 are due: Read the new words, word matching',
     3: 'BACKLOG 3, 4, 6 are due: sentence questions in the Level test, L3–L4 exercise types, reviews with words', 5: 'BACKLOG 5 is due: L5–L6 exercise types' };
   const firstText = {}; Ls.forEach(L => { if (L.text) firstText[L.level] ??= L.id; });
   const checks = Ls.map((L, i) => {
