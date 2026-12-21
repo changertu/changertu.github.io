@@ -1187,3 +1187,4 @@ main:has(.wb){max-width:1560px}
 .wb-err{white-space:pre-wrap;font-size:12px;background:#f6f6f6;padding:8px;border-radius:8px;max-height:40vh;overflow:auto}
 .pr-c{position:relative}.wb-mod{position:absolute;top:3px;right:3px;font-style:normal;font-size:10px;font-weight:800;padding:0 5px;border-radius:6px;background:#b45309;color:#fff;line-height:16px}
 .wb-mod.human{background:var(--good)}.wb-mod.none{background:#999}
+.wb-wordc{position:relative}.wb-lbtn .wb-mod{position:static;margin-right:2px}

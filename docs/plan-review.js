@@ -282,6 +282,10 @@ function derive(P, written, people = {}) {
 
 const SIDEBAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>';
 const WRENCH = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8V21h3.2l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>';
+// what children hear for a clip key: 'human' (a person's recording), 'fixed' (changed with Fix this sound), 'made', or null (no clip yet)
+const clipMark = (app, key) => { const cs = app.clipState ? app.clipState(key) : null;
+  return { cs, mark: cs === 'human' ? '<i class="wb-mod human">rec</i>' : cs === 'fixed' ? '<i class="wb-mod">fixed</i>' : cs ? '' : '<i class="wb-mod none">no clip</i>',
+    title: cs === 'human' ? 'a person’s recording' : cs === 'fixed' ? 'changed with Fix this sound (the newest version plays)' : cs === 'made' ? 'voice made by the build' : 'no clip in the app yet: the browser voice plays instead' }; };
 const rePub = L => textState(L) === 'published' && reviewedNow(L) && L.text.reviewed.at > L.text.published.at;
 const canPub = L => !!L.text && (textState(L) === 'reviewed' || rePub(L));
 const isTodo = L => !!L.text && (['draft', 'changed', 'reviewed'].includes(textState(L)) || rePub(L));
@@ -368,7 +372,7 @@ export async function planPage(view, app, sub, adm) {
     const textHtml = T ? (ed('text') ? textEditor(T) : `<p class="sub"><b class="zh">${esc(T.title)}</b> ${esc(T.titlePinyin)} · ${esc(T.en)}</p>
         <ol class="pr-lines">${T.lines.map(ln => { const key = `${ln.s}|${ln.zh}`;
           return `<li>${app.who(ln.s)}<div><span class="zh">${[...ln.zh].map(c => (T.preview || []).includes(c) ? `<i class="pr-pre">${esc(c)}</i>` : esc(c)).join('')}</span><small>${esc(ln.py)}</small><small>${esc(ln.en)}</small></div>
-          <span class="wb-lbtn"><button class="pr-say" data-say="${esc(ln.zh)}" aria-label="Hear">▶</button>${fixable(key) ? `<button class="pr-say wb-fix" data-fix="${esc(key)}" data-text="${esc(ln.zh)}" data-role="${esc(ln.s)}" aria-label="Fix this sound" title="Fix the sound children hear">${WRENCH}</button>` : ''}</span></li>`; }).join('')}</ol>`)
+          <span class="wb-lbtn">${(m => `${m.mark}<button class="pr-say" data-clip="${esc(key)}" data-text="${esc(ln.zh)}" aria-label="Hear" title="${esc(m.title)}">▶</button>`)(clipMark(app, key))}${fixable(key) ? `<button class="pr-say wb-fix" data-fix="${esc(key)}" data-text="${esc(ln.zh)}" data-role="${esc(ln.s)}" aria-label="Fix this sound" title="Fix the sound children hear">${WRENCH}</button>` : ''}</span></li>`; }).join('')}</ol>`)
       : old ? `<p class="sub">Written before this plan (to be rewritten):</p><ol class="pr-lines">${old.lines.map(ln => `<li>${app.who(ln.s)}<div><span class="zh">${esc(ln.zh)}</span><small>${esc(ln.en)}</small></div></li>`).join('')}</ol>`
       : '<p class="sub">Not written yet.</p>';
     return `<div class="pr-dh"><h2 class="wb-title"><b class="wb-id">${esc(L.id)}</b>${T ? `<span class="zh">${esc(T.title)}</span>` : ''}<small>L${L.level} · Unit ${L.unit}</small></h2>
@@ -382,7 +386,7 @@ export async function planPage(view, app, sub, adm) {
         const mod = x => x === 'human' || x === 'fixed', play = mod(both[0]) || !mod(both[1]) ? cue : g.c;   // the changed clip if there is one
         return `<button class="pr-c ${on('chars', k)}" data-char="${esc(play)}" data-pick="chars" data-k="${k}" title="${esc(play)}: ${cs === 'human' ? 'a person’s recording' : cs === 'fixed' ? 'changed with Fix this sound (the newest version plays)' : cs === 'made' ? 'voice made by the build' : 'no clip in the app yet (browser voice)'}">${cs === 'fixed' || cs === 'human' ? `<i class="wb-mod ${cs}">${cs === 'human' ? 'rec' : 'fixed'}</i>` : cs ? '' : '<i class="wb-mod none">no clip</i>'}<span class="zh">${esc(g.c)}</span><small>${esc(g.py)}</small>${g.en ? `<span class="pr-en">${esc(g.en)}</span>` : ''}${g.family ? `<em>${esc(g.family)}</em>` : ''}<span class="pr-tags">${tag(g)}</span></button>`; }).join('')}</div>
       ${add('chars', 'Characters to add or move here, e.g. 青清')}
-      <div class="pr-words">${L.words.map((w, k) => `<button class="${on('words', k)}" data-say="${esc(w.w)}" data-pick="words" data-k="${k}"><span class="zh">${esc(w.w)}</span><small>${esc(w.py)}</small>${w.en ? `<span class="pr-en">${esc(w.en)}</span>` : ''}<span class="pr-tags">${tag(w)}</span></button>`).join('') || '<span class="sub">No new words.</span>'}</div>
+      <div class="pr-words">${L.words.map((w, k) => { const m = clipMark(app, w.w); return `<button class="wb-wordc ${on('words', k)}" data-clip="${esc(w.w)}" data-text="${esc(w.w)}" data-pick="words" data-k="${k}" title="${esc(m.cs ? m.title : 'the app does not say new words on their own: the browser voice plays')}">${m.cs ? m.mark : ''}<span class="zh">${esc(w.w)}</span><small>${esc(w.py)}</small>${w.en ? `<span class="pr-en">${esc(w.en)}</span>` : ''}<span class="pr-tags">${tag(w)}</span></button>`; }).join('') || '<span class="sub">No new words.</span>'}</div>
       ${add('words', 'Words to add or move here, separated by spaces')}
       ${T ? `<p class="sub wb-pre">Preview characters: ${(T.preview || []).length ? `<span class="zh pr-pre">${esc(T.preview.join(''))}</span>` : 'none'}${ed('targets') ? ' <span class="wb-small">(change them under Text → Edit)</span>' : ''}</p>` : ''}
       <h3>Sentence patterns <small>${L.patterns.length}</small></h3><ul class="pr-g">${items(L.patterns, 'patterns') || '<li class="sub">None</li>'}</ul>
@@ -467,7 +471,8 @@ export async function planPage(view, app, sub, adm) {
 
   // ----- wiring: middle -----
   view.querySelectorAll('[data-sec]').forEach(b => b.onclick = () => { const k = b.dataset.sec; editSec = editSec === k ? null : k; sel = null; qform = null; if (editSec) panel = null; redraw(); });
-  view.querySelectorAll('[data-say]').forEach(b => b.addEventListener('click', () => { if (!ed('targets')) app.speakText(b.dataset.say); }));
+  // play what children hear: the clip in the app (newest fixed version), or the browser voice when there is none yet
+  view.querySelectorAll('[data-clip]').forEach(b => b.addEventListener('click', () => { if (ed('targets') && b.dataset.pick) return; app.playKey(b.dataset.clip, b.dataset.text); }));
   // a new character plays what children hear for it in the app now: its cue clip (大，大小的大), the newest fixed version if it was fixed
   view.querySelectorAll('[data-char]').forEach(b => b.addEventListener('click', () => { if (!ed('targets')) app.playKey(b.dataset.char); }));
   view.querySelectorAll('[data-fix]').forEach(b => b.onclick = () => adm.openFix({ key: b.dataset.fix, text: b.dataset.text, role: b.dataset.role }));

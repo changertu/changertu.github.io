@@ -1565,7 +1565,7 @@ const ADMIN_APP = {
   toast, speakKey,
   clipInfo: k => AUDIO[k] ? { file: AUDIO[k], human: HUMAN_TEXTS.has(k), recordKey: Object.keys(HUMAN).find(q => q === k || HUMAN[q].cue === k) } : null,
   human: () => HUMAN, humanFile, recordItems: () => C.record || [],
-  playKey: k => AUDIO[k] ? playFile(clipUrl(k), 1) : speak(k), cueFor,
+  playKey: (k, text) => AUDIO[k] ? playFile(clipUrl(k), 1) : speak(text || k), cueFor,
   // what children hear for this text: 'human' (a person's recording), 'fixed' (changed with Fix this sound), 'made' (voice made by the build) or null (no clip yet)
   clipState: k => AUDIO[k] ? (HUMAN_TEXTS.has(k) ? 'human' : OVR[k] ? 'fixed' : 'made') : null,
   setHuman: (key, h, charBytes, wordBytes) => {
