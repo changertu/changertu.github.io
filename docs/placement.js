@@ -8,12 +8,13 @@
 // 3. Start level: the first level where the child is expected to know less than KNOWN of the characters.
 // What a parent can say. m = the place on the scale it stands for, from = the level the test begins at (one below, so it is checked too).
 // skip: no test, start at L0 (L0 has 145 characters: a child who knows a few would start there anyway).
+// zh: each example stands for its level through its characters: never shorten it for the layout.
 export const PARENT = [
   { k: 'none', label: 'None, or only a few', chars: '0–30', zh: '一 二 三', skip: true },
   { k: 'some', label: 'Some simple characters', chars: '30–150', zh: '大山　小鸟　爸爸', m: 0.6, from: 0 },
   { k: 'lines', label: 'Short, simple sentences', chars: '150–400', zh: '今天下雨，我们在家里玩。', m: 1.6, from: 0 },
   { k: 'books', label: 'Easy children’s books', chars: '400–1,000', zh: '小兔子跑进森林，找到了丢掉的帽子。', m: 3, from: 1 },
-  { k: 'school', label: 'Longer stories', chars: '1,000+', zh: '春天来了，柳树长出了嫩绿的叶子。', m: 5, from: 3 },
+  { k: 'school', label: 'Longer stories', chars: '1,000+', zh: '春天来了，池塘边的柳树长出了嫩绿的叶子。', m: 5, from: 3 },
   { k: 'unsure', label: 'I’m not sure', from: 0 },
 ];
 export const RULES = { RUN_UP: 3, DOWN: 2, MIN: 12, MAX: 36, SURE: 0.8, KNOWN: 0.8, SLOPE: 1.7, SLIP: 0.04, GUESS: { pick: 0.12, read: 0.04 }, SPREAD: 1.2, FAR: 2, MIN_FAR: 24, REDO: 0.2 };

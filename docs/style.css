@@ -1279,7 +1279,7 @@ h1.step-title{flex-wrap:nowrap;white-space:nowrap}
 .lt-ask button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line);border-color:var(--red)}
 .lt-ask b,.lt-ask small{white-space:nowrap}
 .lt-ask small{color:var(--sub);font-size:12px;font-weight:600}.lt-ask i{font-style:normal}
-.lt-ask .zh{grid-column:1/3;grid-row:2;font-size:clamp(12px,3.95vw,17px);line-height:1.4;color:var(--red);white-space:nowrap}
+.lt-ask .zh{grid-column:1/3;grid-row:2;font-size:clamp(12.5px,3.55vw,17px);line-height:1.4;color:var(--red);white-space:nowrap}
 .lt-ask svg{grid-column:3;grid-row:1/3;width:26px;height:26px;padding:4px;border-radius:50%;background:var(--red);color:#fff;transform:rotate(-90deg)}
 .lt-ask .plain{min-height:48px;background:transparent;box-shadow:none;border-style:dashed}
 .lt-ask .plain svg{grid-row:1;background:transparent;color:var(--sub)}
@@ -1288,4 +1288,4 @@ h1.step-title{flex-wrap:nowrap;white-space:nowrap}
 .lt-q{margin:6px 0 2px}#ltAgain{margin-top:12px}
 .lt-start{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 @media (max-width:375px){.lt-q{font-size:20px}.lt-ask button{font-size:14.5px}}
-@media (max-width:350px){.lt-q{font-size:18px}.lt-ask button{font-size:13.5px}.lt-ask i{display:none}}
+@media (max-width:350px){.lt-q{font-size:18px}.lt-ask button{font-size:13.5px}.lt-ask i{display:none}.lt-ask .zh{white-space:normal}}
