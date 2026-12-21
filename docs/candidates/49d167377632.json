@@ -1,0 +1,23 @@
+{
+ "key": "mia|我小，小的是我的。",
+ "target": "49d167377632.mp3",
+ "text": "我小，小的是我的。",
+ "sayAs": "我小，小的是我的。",
+ "voice": 185,
+ "nonce": "0oyiywqa",
+ "created": 1797815358,
+ "candidates": [
+  {
+   "file": "49d167377632-1.mp3",
+   "soundError": 0.14
+  },
+  {
+   "file": "49d167377632-2.mp3",
+   "soundError": 0.0
+  },
+  {
+   "file": "49d167377632-3.mp3",
+   "soundError": 0.0
+  }
+ ]
+}
