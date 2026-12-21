@@ -1160,10 +1160,9 @@ function lesson(id, stepArg, subArg) {
     const i = st.lineIdx, ln = L.lines[i], b = st.best[i];
     // The recording dock: Next appears after recording (always, with the parents' skip switch on; a skipped line scores nothing).
     const nextLbl = i + 1 < L.lines.length ? 'Next line' : 'Next';
-    const dots = L.lines.map((_, k) => `<i class="${k < i ? 'done' : k === i ? 'now' : ''}"></i>`).join('');
     view.innerHTML = head('Shadow it', `${i + 1}/${L.lines.length}`) +
       `<section class="card shadow-card solo">
-        <div class="sc-l"><div class="lineno">${who(ln.s, 'inline')}<span class="ldots" aria-label="Line ${i + 1} of ${L.lines.length}">${dots}</span></div>
+        <div class="sc-l"><div class="lineno">${who(ln.s, 'inline')}</div>
         <div id="txt">${zhHtml(ln.tokens, b?.marks)}</div>
         ${S.settings.meaning ? `<div class="en">${esc(ln.en)}</div>` : ''}
         <div class="score" id="sc">${b && !b.skipped ? starRow(b.stars) : ''}</div>
