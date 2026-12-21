@@ -1241,3 +1241,5 @@ h1.step-title{flex-wrap:nowrap;white-space:nowrap}
    (auto margins, not justify-content:center, which would cut off the start of a long row) */
 .mc-list .meet.mini>button:first-child{margin-left:auto}
 .mc-list .meet.mini>button:last-child{margin-right:auto}
+/* finished pages: centred by placeDock like every split page (the old full-height rule centred them a bit off) */
+@media (orientation:landscape) and (min-width:640px){ .done-duo{min-height:0} }

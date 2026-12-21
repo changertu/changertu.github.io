@@ -620,27 +620,39 @@ const recDock = ({ hear = true, hearWhy = '', next = false, nextLabel = 'Next', 
   <button class="rd-next" id="nx" aria-label="${esc(nextAria)}" ${next ? '' : 'hidden'}>${esc(nextLabel)}${ICON.chev}</button></div></div>`;
 // Landscape: the dock fills the right half below the step title, its row centred both ways (Next stays bottom-right).
 const wideLand = matchMedia('(orientation:landscape) and (min-width:640px)');
-// Landscape: the content to look at (left) is centred up and down in the same space as the recording row (right).
-const leftOf = () => view.querySelector(':scope>.meet-duo,:scope>.shadow-card,:scope>.duo');
+// Landscape, any page split into left | right: the content on the left is centred up and down in the space below the
+// step title — on pages with recording, on the recording row's line. The whole split block moves (the right side keeps
+// its place next to the left), and only into space that is free: never extra space or scrolling; portrait untouched.
+const splitOf = () => [...view.querySelectorAll('.duo, .meet-duo, .pr-duo')].find(e => (e.parentElement === view || e.parentElement.parentElement === view)
+  && getComputedStyle(e).gridTemplateColumns.split(' ').length >= 2);
+const boxOf = el => el && (el.parentElement === view ? el : el.parentElement);   // what moves: the page's own block
 const placeDock = () => {
-  const d = view.querySelector('.rec-dock'), el = leftOf();
-  if (el) el.style.marginTop = '';
-  if (!d || !wideLand.matches) { if (d) d.style.top = ''; return; }
+  const d = view.querySelector('.rec-dock'), el = splitOf() || view.querySelector(':scope>.shadow-card'), box = boxOf(el);
+  if (box) box.style.marginTop = '';
+  if (!wideLand.matches) { if (d) d.style.top = ''; return; }
   const head = view.querySelector('.stephead'), top = Math.round((head || view).getBoundingClientRect()[head ? 'bottom' : 'top']);
-  d.style.top = top + 'px';
+  if (d) d.style.top = top + 'px';
   if (!el) return;
-  // the visible block: the card and its list (Meet), the sentence card (Shadow, review), or the word card (level test)
-  const parts = el.classList.contains('meet-duo') ? [...el.querySelectorAll('#mc, .mc-list')] : [el.querySelector('.lt-card') || el];
-  const rs = parts.map(e => e.getBoundingClientRect()), t0 = Math.min(...rs.map(r => r.top)), h = Math.max(...rs.map(r => r.bottom)) - t0;
-  const row = d.querySelector('.rd-row').getBoundingClientRect();          // line up with the recording row's middle
-  const want = Math.max(top, Math.min((row.top + row.bottom) / 2 - h / 2, innerHeight - h));
-  if (want <= t0) return;
+  // the left block: the card and its list (New characters), the sentence card (Shadow, review), else the first column
+  const parts = el.classList.contains('meet-duo') ? [...el.querySelectorAll('#mc, .mc-list')]
+    : el.classList.contains('shadow-card') ? [el] : [el.querySelector('.lt-card') || el.firstElementChild];
+  const rs = parts.filter(Boolean).map(e => e.getBoundingClientRect()).filter(r => r.height); if (!rs.length) return;
+  const t0 = Math.min(...rs.map(r => r.top)), h = Math.max(...rs.map(r => r.bottom)) - t0;
+  const row = d?.querySelector('.rd-row').getBoundingClientRect();
+  const padB = parseFloat(getComputedStyle(view).paddingBottom);
+  // room left on the screen below the page's own content (none if it scrolls); fixed parts (dock, pop-ups) don't count
+  const flow = [...view.children].filter(e => !/fixed|absolute/.test(getComputedStyle(e).position) && e.getClientRects().length);
+  const free = innerHeight - padB - Math.max(...flow.map(e => e.getBoundingClientRect().bottom + parseFloat(getComputedStyle(e).marginBottom)));
+  const mid = row ? (row.top + row.bottom) / 2 : (top + innerHeight - padB) / 2;
+  const move = Math.min(mid - h / 2 - t0, d ? innerHeight - h - t0 : free);
+  if (move <= 1) return;
   // margins between siblings collapse, so measure the gap from the element above rather than adding to the margin
-  const prev = el.previousElementSibling, elTop = el.getBoundingClientRect().top + (want - t0);
-  el.style.marginTop = Math.round(prev ? elTop - prev.getBoundingClientRect().bottom : parseFloat(getComputedStyle(el).marginTop) + want - t0) + 'px';
+  const prev = box.previousElementSibling, bTop = box.getBoundingClientRect().top + move;
+  box.style.marginTop = Math.round(prev ? bTop - prev.getBoundingClientRect().bottom : parseFloat(getComputedStyle(box).marginTop) + move) + 'px';
 };
 const dockRO = new ResizeObserver(() => requestAnimationFrame(placeDock));
-new MutationObserver(() => { placeDock(); dockRO.disconnect(); const el = leftOf(); if (el && view.querySelector('.rec-dock')) dockRO.observe(el); }).observe(view, { childList: true });
+new MutationObserver(() => { placeDock(); dockRO.disconnect(); const el = splitOf() || view.querySelector(':scope>.shadow-card'); if (el) { dockRO.observe(el); [...el.children].forEach(c => dockRO.observe(c)); } })
+  .observe(view, { childList: true, subtree: true });
 addEventListener('resize', placeDock);
 const showNext = () => { const n = $('#nx'); if (n?.hidden) { n.hidden = false; nudge(n); } };
 let myTake = null;                                                       // the last recording, for "Me"
