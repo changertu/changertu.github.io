@@ -455,8 +455,10 @@ const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { cons
 // Today's tasks stay on top everywhere in a lesson or review; the steps inside are small dots (like Shadow's line dots).
 // Today bar: one segment per task today (the review, each lesson). Inside a lesson or the review, that task's segment
 // is split into flat blocks, one per step (2026-12-21; this replaced the step dots next to the title).
-const todayBar = (active, sub) => `<div class="today" aria-label="Today"><span>Today</span><div class="steps">${todaySegs(active).map(c =>
-  c === 'now' && sub ? `<i class="now split" aria-label="Step ${sub.indexOf('now') + 1} of ${sub.length}">${sub.map(x => `<b class="${x}"></b>`).join('')}</i>` : `<i class="${c}"></i>`).join('')}</div></div>`;
+// Every segment is split into its steps (2026-12-21): a lesson 5, or 6 with warm-up characters; the review one per item.
+// Its width follows its number of steps, so all the blocks are the same size.
+const todayBar = (active, sub) => `<div class="today" aria-label="Today"><span>Today</span><div class="steps">${todaySegs(active, sub).map(x =>
+  `<i class="seg ${x.c}" style="flex-grow:${x.b.length}"${x.c === 'now' && x.b.includes('now') ? ` aria-label="Step ${x.b.indexOf('now') + 1} of ${x.b.length}"` : ''}>${x.b.map(y => `<b class="${y}"></b>`).join('')}</i>`).join('')}</div></div>`;
 const stepHead = (states, tag, title, sub, active) => todayBar(active, states) + `<div class="stephead"><h1 class="step-title">${title}${sub ? ` <span class="sub">${sub}</span>` : ''}</h1>
   <span class="lessontag">${tag}</span></div>`;
 
@@ -734,14 +736,46 @@ function charQuestion(host, c, dir, pool, { star = true } = {}) {
 /* ---------- home ---------- */
 // active: 'review' / 'lesson' while doing one — its segment is the "now" one (an extra lesson beyond the goal gets
 // a segment of its own); elsewhere the first unfinished task is "now".
-function todaySegs(active) {
-  const d = dayRec(), goal = S.settings.goal, segs = [];
-  if (S.settings.review > 0 && (needReview() || S.reviewDay === today())) segs.push({ k: 'review', c: needReview() ? '' : 'done' });
-  for (let i = 0; i < Math.max(goal, d.lessons); i++) segs.push({ k: 'lesson', c: i < d.lessons ? 'done' : '' });
+// steps of a lesson: Warm-up (only when it has warm-up characters), Characters, Listen, Shadow, Character check, Question
+const warmOf = L => (L?.warm || []).filter(c => charPy[c]);
+const lessonSteps = L => 5 + (warmOf(L).length ? 1 : 0);
+// the blocks of lesson L at step s (0–4; 5 = finished); onWarm: on a warm-up page of step 0
+function lessonBlocks(L, s, onWarm) {
+  const w = warmOf(L).length ? 1 : 0, n = 5 + w, at = s >= 5 ? n : s === 0 && onWarm ? 0 : s + w;
+  return Array.from({ length: n }, (_, i) => i < at ? 'done' : i === at ? 'now' : '');
+}
+// items in today's review (the same count review() builds: due characters + 1 or 2 sentences)
+function reviewCount() {
+  if (S.rv?.day === today()) return S.rv.items.filter(x => !x.again).length;
+  const learned = new Set(S.learned);
+  const lines = C.lessons.filter(L => S.done[L.id]).flatMap(L => L.lines).filter(l => l.tokens.every(t => !t.py || learned.has(t.c))).length;
+  return dueChars().slice(0, S.settings.review || 8).length + (lines ? (lines > 3 ? 2 : 1) : 0);
+}
+// active: 'review' / 'lesson' while doing one — its segment is the "now" one, with sub = its blocks (an extra lesson
+// beyond the goal gets a segment of its own); elsewhere the first unfinished task is "now".
+function todaySegs(active, sub) {
+  const d = dayRec(), goal = S.settings.goal, segs = [], ids = d.ids || [];
+  const live = S.cur && !S.cur.finished && lessonById[S.cur.id] ? S.cur : null;
+  const up = [...new Set([live && lessonById[live.id], ...C.lessons.filter(L => !S.done[L.id])].filter(Boolean))];   // the lessons still to do, in order
+  if (S.settings.review > 0 && (needReview() || S.reviewDay === today())) segs.push({ k: 'review', c: needReview() ? '' : 'done', n: Math.max(1, reviewCount()) });
+  for (let i = 0; i < Math.max(goal, d.lessons); i++) {
+    const L = i < d.lessons ? lessonById[ids[i]] : up[i - d.lessons];
+    segs.push({ k: 'lesson', c: i < d.lessons ? 'done' : '', n: L ? lessonSteps(L) : 5, L });
+  }
   let at = segs.findIndex(x => x.c === '' && (!active || x.k === active));
-  if (active && at < 0) { segs.push({ k: active, c: '' }); at = segs.length - 1; }
+  if (active && at < 0) { segs.push({ k: active, c: '', n: sub?.length || 5 }); at = segs.length - 1; }
+  if (!active && at < 0 && live) { const L = lessonById[live.id]; segs.push({ k: 'lesson', c: '', n: lessonSteps(L), L }); at = segs.length - 1; }   // home: an extra lesson in progress
   if (at >= 0) segs[at].c = 'now';
-  return segs.map(x => x.c);
+  return segs.map(x => {
+    let b;
+    if (x.c === 'now' && sub) b = sub;
+    else if (x.c === 'now' && x.k === 'lesson' && live && x.L?.id === live.id)          // home: how far the lesson in progress has got
+      b = lessonBlocks(x.L, live.step, live.step === 0 && (live.st.meet?.pos || 0) < warmOf(x.L).length);
+    else if (x.c === 'now' && x.k === 'review' && S.rv?.day === today())
+      { const k = S.rv.items.slice(0, S.rv.at).filter(y => !y.again).length; b = Array.from({ length: x.n }, (_, i) => i < k ? 'done' : i === k ? 'now' : ''); }
+    else b = Array.from({ length: x.n }, (_, i) => x.c === 'done' ? 'done' : x.c === 'now' && i === 0 ? 'now' : '');
+    return { c: x.c, b };
+  });
 }
 function home() {
   const d = dayRec(), goal = S.settings.goal;
@@ -873,7 +907,7 @@ function lesson(id, stepArg, subArg) {
   preloadClips([...L.newChars.map(n => n[2]), ...L.lines.map(l => `${l.s}|${l.zh}`)].filter(k => AUDIO[k]).map(clipUrl));
   const STEPS = ['meet', 'listen', 'shadow', 'check', 'question', 'done'];
   const [un, ln] = L.id.split('-');
-  const head = (title, sub) => stepHead(STEPS.slice(0, 5).map((_, i) => i < cur.step ? 'done' : i === cur.step ? 'now' : ''), `<small>Unit ${un} · Lesson ${ln}</small>${esc(L.title)}`, title, sub, 'lesson');
+  const head = (title, sub, onWarm) => stepHead(lessonBlocks(L, cur.step, onWarm), `<small>Unit ${un} · Lesson ${ln}</small>${esc(L.title)}`, title, sub, 'lesson');
   const bar = (label, why) => `<div class="actionbar"><button class="btn wide big ${why ? 'locked' : ''}" id="nx" ${why ? `aria-disabled="true" data-why="${esc(why)}"` : ''}>${label}</button></div>`;
   const qHead = () => head('').replace(/<h1 class="step-title">.*?<\/h1>/s, '');
   const got = new Set(st.got); const gotAdd = k => { got.add(k); st.got = [...got]; save(); };
@@ -930,7 +964,7 @@ function lesson(id, stepArg, subArg) {
     const frame = (look, ops, doneAll, cur = -1, foot, noList = false) => {
       // which character: a character's page (or its Write page) k/n; Find it after a group: characters met so far; summary n/n; warm-up: none
       const pg = P[m.pos] || {}, k = pg.all ? n : pg.find ? groups.slice(0, pg.gi + 1).reduce((a, g) => a + g.length, 0) : pg.warm != null ? 0 : idxOf(pg) + 1;
-      view.innerHTML = head('Characters', k ? `${k}/${n}` : '') +
+      view.innerHTML = (pg.warm != null ? head('Warm-up', `${pg.warm + 1}/${W.length}`, true) : head('Characters', `${k}/${n}`)) +
         `<div class="duo meet-duo"><section class="card meet-card" id="mc">${look}</section>
          <div class="mc-ops" id="ops">${ops || ''}</div>${doneAll || noList ? '' : list(cur)}</div>${foot ?? bar('Next')}`;
       view.querySelectorAll('#mlist button').forEach(b => b.onclick = () => { const [c, w, h] = NC[+b.dataset.k]; sayCharWord(c, w, h); });
@@ -1047,7 +1081,7 @@ function lesson(id, stepArg, subArg) {
       const c = W[p.warm], h = HUMAN[c]?.cue || C.chars.find(x => x.c === c)?.cue || c;
       // show only the example word (like the character pages): the lesson's word, else the word in the cue "这，这个的这"
       const w = C.lessons.flatMap(L => L.newChars).find(n => n[0] === c)?.[1] || (h.split('，')[1] || h).replace(new RegExp('的' + c + '$'), '');
-      frame(`<p class="mc-tag">Warm-up · ${p.warm + 1} of ${W.length} · you know this one</p><div class="mc-big">${tzg(c, 'xl')}<small>${esc(charPy[c] || '')}</small></div>
+      frame(`<div class="mc-big">${tzg(c, 'xl')}<small>${esc(charPy[c] || '')}</small></div>
         <p class="mc-cue"><span class="zh">${esc(w || h)}</span></p>`,
         '', false, -1, recDock({ next: skipRec() || m.pos < m.maxP }));
       const card = $('#mc'), say = () => sayCharWord(c, w, h, card.querySelector('.mc-big'), card.querySelector('.mc-cue'));
@@ -1296,7 +1330,7 @@ function lesson(id, stepArg, subArg) {
       S.done[L.id] = { stars: Math.max(stars, prev?.stars || 0), best: Math.max(total, prev?.best || 0), last: total, ts: Date.now(), shadow: shadowPct, check: quizPct };
       const newOnes = L.newChars.map(([c]) => c).filter(c => !S.learned.includes(c));
       S.learned.push(...newOnes); L.newChars.forEach(([c]) => srsAdd(c));
-      const d = dayRec(); d.lessons++; d.secs += Math.round((Date.now() - cur.started) / 1000); d.scores.push(shadowPct);
+      const d = dayRec(); d.lessons++; (d.ids ||= []).push(L.id); d.secs += Math.round((Date.now() - cur.started) / 1000); d.scores.push(shadowPct);
       const t = today();
       if (S.streak.last !== t) {
         const y = new Date(Date.now() - 864e5).toLocaleDateString('en-CA');

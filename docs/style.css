@@ -1205,7 +1205,7 @@ h1.step-title{flex-wrap:nowrap;white-space:nowrap}
 /* Today bar (2026-12-21): the segment of what is being done now is split into flat blocks, one per step —
    done red, current yellow, not yet light; 2px gaps, only the segment's outer ends rounded, no lines */
 .today .steps{gap:8px}
-.today .steps i.split{display:flex;gap:2px;background:none;overflow:hidden}
-.today .steps i.split b{flex:1;background:var(--line)}
-.today .steps i.split b.done{background:var(--red)}
-.today .steps i.split b.now{background:var(--star)}
+.today .steps i.seg{display:flex;gap:2px;background:none;overflow:hidden;flex-basis:0;flex-shrink:1;min-width:0}
+.today .steps i.seg b{flex:1;min-width:0;background:var(--line)}
+.today .steps i.seg b.done{background:var(--red)}
+.today .steps i.seg b.now{background:var(--star)}
