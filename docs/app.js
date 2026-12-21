@@ -692,7 +692,7 @@ function charQuestion(host, c, dir, pool, { star = true } = {}) {
     const py = charPy[c] || '', cue = cueFor(c);
     const others = shuffle(pool.filter(x => x !== c && toneless(charPy[x] || '') !== toneless(py) && (dir === 'hear' || AUDIO[x]))).slice(0, dir === 'hear' ? 3 : 2);
     const opts = shuffle([c, ...others]);                                 // never more than 4 choices
-    const starEl = `<div class="qstar ${star ? '' : 'again'}" id="qstar">${star ? starRow(1, 1) : `${ICON.replay}${starRow(0, 1)}`}</div>`;   // a second try wins no star
+    const starEl = `<div class="qstar ${star ? '' : 'again'}" id="qstar">${star ? starRow(1, 1) : `<span class="again-tag">Try again</span>${starRow(0, 1)}`}</div>`;   // a second try wins no star
     let locked = false, cycling = 0;
     const reveal = el => { if (!el.querySelector('.py')) el.insertAdjacentHTML('beforeend', `<small class="py">${esc(py)}</small>`); };
     const finish = (ok, el) => {
@@ -1001,7 +1001,7 @@ function lesson(id, stepArg, subArg) {
       const [c] = grp[order[p.fi]], h = cueFor(c);                      // a quiz: the long hint (下，下来的下)
       const opts = shuffle([c, ...shuffle(grp.map(x => x[0]).filter(x => x !== c)).slice(0, 3)]);   // at most 4 choices
       const canWin = !(key in m.finds) && !got.has('f' + c);
-      frame(`<div class="q-look"><p class="q-hint">Tap what you hear</p><div class="qstar ${canWin ? '' : 'again'}" id="qstar">${canWin ? starRow(1, 1) : `${ICON.replay}${starRow(0, 1)}`}</div>
+      frame(`<div class="q-look"><p class="q-hint">Tap what you hear</p><div class="qstar ${canWin ? '' : 'again'}" id="qstar">${canWin ? starRow(1, 1) : `<span class="again-tag">Try again</span>${starRow(0, 1)}`}</div>
           <button class="round huge listen" id="again" aria-label="Hear it again">${ICON.speaker}</button></div>`,
         `<div class="quiz tiles n${opts.length}">${opts.map(o => `<button data-o="${esc(o)}" aria-label="${esc(o)}">${tzg(o)}</button>`).join('')}</div>`, false, -1, '', true);
       $('#mc').classList.add('find');
@@ -1042,7 +1042,7 @@ function lesson(id, stepArg, subArg) {
       const [c, w, h] = groups[p.gi][p.ci], idx = idxOf(p);
       const canWin = !(c in m.wrote) && !got.has('w' + c);
       frame(`<p class="mc-tag">Write it · watch, then trace</p><div class="tzg wr" id="wr"></div><p class="mc-cue wr-msg" id="wrMsg">Watch the strokes</p>`,
-        `<div class="qstar ${canWin ? '' : 'again'}" id="qstar">${canWin ? starRow(1, 1) : `${ICON.replay}${starRow(0, 1)}`}</div>
+        `<div class="qstar ${canWin ? '' : 'again'}" id="qstar">${canWin ? starRow(1, 1) : `<span class="again-tag">Try again</span>${starRow(0, 1)}`}</div>
          <div class="controls"><button class="round listen" id="watch" aria-label="Watch again">${ICON.replay}<small>Watch</small></button>
            <button class="round" id="redo" aria-label="Write again">${ICON.pencil}<small>Write</small></button></div>`, false, idx);
       const box = $('#wr'), msg = $('#wrMsg'), say = t => { if (msg.isConnected) msg.textContent = t; };

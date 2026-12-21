@@ -1218,3 +1218,5 @@ h1.step-title{flex-wrap:nowrap;white-space:nowrap}
   :root{--tile:min(27vw,118px,calc((100dvh - 410px) / 2))}
   .q-look{gap:6px}
 }
+/* a question asked again wins no star: "Try again" + a grey star (not the replay arrow, which means "play again") */
+.again-tag{font-size:13px;font-weight:800;color:var(--sub);margin-right:2px}
