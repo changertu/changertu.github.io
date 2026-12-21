@@ -1251,3 +1251,5 @@ h1.step-title{flex-wrap:nowrap;white-space:nowrap}
   /* no character list (Quick check, summary): one row, so the card and the right side share the same middle */
   .meet-duo:not(:has(.mc-list)){grid-template-areas:"card ops";grid-template-rows:auto}
 }
+/* parents' page, first visit on a phone: Add to Home Screen pop-up */
+.home-tip h2{margin:0 0 8px}.home-tip p{margin:0 0 10px}

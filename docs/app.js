@@ -913,6 +913,7 @@ function family(tab = 'report') {
     history.replaceState(history.state, '', b.dataset.tab === 'report' ? '#family' : `#family/${b.dataset.tab}`);
     family(b.dataset.tab); window.scrollTo(0, 0);
   });
+  homeTip();
 }
 
 /* ---------- course map (all lessons) ---------- */
@@ -1537,6 +1538,32 @@ function homeSteps() {
   const chrome = /Chrome\//.test(ua) && !/; wv\)|Version\/4\.0|OPR\/|YaBrowser|Brave/.test(ua);
   if (chrome) return installEvt ? 'Then open the app from the icon.' : 'Menu <b>⋮</b> → <b>Add to Home screen</b> (or <b>Install app</b>).';
   return 'Open the browser menu and look for <b>Add to Home screen</b> or <b>添加到桌面</b>. In <b>Via</b>: open the menu and long-press <b>添加书签</b> (Add bookmark). If your browser has neither, open this page in Chrome.';
+}
+// Once per device: the first time the parents' page opens on a phone (not from the icon), show the same steps
+// as a pop-up. After it is closed, the steps live only in Settings.
+function homeTip() {
+  if (!IS_PHONE || FROM_ICON() || S.homeInstalled || S.homeTipShown || $('.sheet-wrap')) return;
+  S.homeTipShown = true; save();
+  const w = document.createElement('div'); w.className = 'sheet-wrap';
+  w.innerHTML = `<div class="sheet home-tip" role="dialog" aria-modal="true" aria-labelledby="htT"><h2 id="htT">Add to Home Screen</h2>
+    <p>Open Shadow Chinese from an icon on your phone, like an app.</p><p class="sub" id="htHow"></p>
+    <p class="sub">You can find this again in <b>Settings</b>.</p>
+    <div class="row"><button class="btn ghost" id="htClose">Close</button></div></div>`;
+  document.body.appendChild(w);
+  const draw = () => {
+    if (!w.isConnected) return;
+    w.querySelector('#htHow').innerHTML = S.homeInstalled ? '<span class="mstat ok">Added. Open it from the home screen from now on.</span>' : homeSteps();
+    const row = w.querySelector('.row');
+    row.querySelector('#htAdd')?.remove();
+    if (!S.homeInstalled && installEvt && !IS_IOS) {
+      row.insertAdjacentHTML('beforeend', '<button class="btn" id="htAdd">Add</button>');
+      row.querySelector('#htAdd').onclick = async () => { const ev = installEvt; installEvt = null; ev.prompt(); const { outcome } = await ev.userChoice.catch(() => ({})); if (outcome === 'accepted') { S.homeInstalled = true; save(); } draw(); };
+    }
+  };
+  draw();
+  w.querySelector('#htClose').onclick = () => w.remove();
+  document.addEventListener('sc-installable', draw);
+  document.addEventListener('sc-installed', draw);
 }
 function homeRow(row) {
   const draw = () => {
