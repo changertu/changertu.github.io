@@ -1231,3 +1231,9 @@ h1.step-title{flex-wrap:nowrap;white-space:nowrap}
 .snd{position:relative}
 .snd .py{position:absolute;left:0;right:0;bottom:-22px}
 .sounds+.q-hint{margin:26px 0 0}
+
+/* finished pages (2026-12-21): the cheer on top of the left card; on the right a green check + "… done!" */
+.done-mark{display:flex;align-items:center;justify-content:center;gap:10px;margin:0;font-size:24px;font-weight:800;color:var(--good)}
+.done-mark svg{width:44px;height:44px;flex:none;color:var(--good)}
+.card.done .cheer,.meet-card .cheer{margin:4px 0 8px}
+@media (orientation:landscape) and (max-height:600px){ .done-mark{font-size:20px} .done-mark svg{width:34px;height:34px} }

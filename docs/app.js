@@ -9,6 +9,7 @@ const ICON = {
   speaker: '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>',
   mic: '<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>',
   stop: '<svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor"/></svg>',
+  check: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="currentColor" stroke="none"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',   // a finished step / lesson
   play: '<svg viewBox="0 0 24 24"><path d="M8.5 5.8v12.4a.8.8 0 0 0 1.2.7l9.6-6.2a.8.8 0 0 0 0-1.4L9.7 5.1a.8.8 0 0 0-1.2.7z" fill="currentColor" stroke="none"/></svg>',   // play a video (Watch the strokes)
   replay: '<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M10 9l5 3-5 3z" fill="currentColor"/></svg>',
   gem: '<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>',   // spendable stars (data still lives in S.gems)
@@ -1024,8 +1025,8 @@ function lesson(id, stepArg, subArg) {
     };
     // All met: every character on the left (tap one to hear it); on the right the cheer and what was done. Next goes on to Listen.
     const finished = () => {
-      frame(`<div class="mc-all">${NC.map(([c], k) => `<button data-k="${k}" aria-label="${esc(c)}">${tzg(c)}<small>${esc(charPy[c] || '')}</small></button>`).join('')}</div>`,
-        `<h2 class="cheer">${m.said.length >= n / 2 ? 'Great start!' : 'Nice work!'}</h2>
+      frame(`<h2 class="cheer pop">${m.said.length >= n / 2 ? 'Great start!' : 'Nice work!'}</h2><div class="mc-all">${NC.map(([c], k) => `<button data-k="${k}" aria-label="${esc(c)}">${tzg(c)}<small>${esc(charPy[c] || '')}</small></button>`).join('')}</div>`,
+        `<p class="done-mark">${ICON.check}<b>Characters done!</b></p>
          <ul class="achv">
            <li>${ICON.book}<b>${n}</b><small>new characters met</small></li>
            <li>${ICON.mic}<b>${m.said.length}</b><small>said out loud</small></li>
@@ -1347,10 +1348,10 @@ function lesson(id, stepArg, subArg) {
     const nextL = C.lessons[C.lessons.indexOf(L) + 1];
     const row = (ic, big, small) => `<li>${ic}<b>${big}</b><small>${small}</small></li>`;
     view.innerHTML = todayBar() + `<div class="duo done-duo"><section class="card done">
-        <span class="pop big-stars">${starRow(stars)}</span>
+        <h1 class="cheer pop">${['', 'Good job!', 'Great job!', 'Amazing!'][stars]}</h1>
         ${newOnes.length ? `<div class="collected">${newOnes.map(c => `<button data-c="${esc(c)}" aria-label="${esc(c)}">${tzg(c)}</button>`).join('')}</div>` : ''}
       </section>
-      <div class="done-ops"><h1 class="cheer">${['', 'Good job!', 'Great job!', 'Amazing!'][stars]}</h1>
+      <div class="done-ops"><p class="done-mark">${ICON.check}<b>Lesson done!</b></p>
         <ul class="achv">
           ${row(ICON.book, `+${newOnes.length}`, `new characters · ${S.learned.length} in all`)}
           ${row(ICON.star, `+${earned}`, 'stars')}
