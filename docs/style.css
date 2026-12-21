@@ -1191,3 +1191,13 @@ main:has(.wb){max-width:1560px}
 .stars .lost svg{filter:grayscale(1)}
 @keyframes starLost{0%{color:var(--star);transform:scale(1)}40%{transform:scale(.7)}100%{transform:scale(1)}}
 .stars .flown{opacity:.25;transition:opacity .3s}
+
+/* step header (2026-12-21): title + "n/m" + step dots stay on one line; a little smaller on narrow phones */
+h1.step-title{flex-wrap:nowrap;white-space:nowrap}
+@media (max-width:420px){
+  .stephead{gap:8px}
+  .stephead h1.step-title{font-size:20px;column-gap:6px}
+  .stephead h1.step-title .sub{font-size:13px}
+  .stephead .sdots{gap:4px}
+  .stephead .sdots i{width:7px;height:7px}
+}

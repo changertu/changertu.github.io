@@ -921,7 +921,7 @@ function lesson(id, stepArg, subArg) {
     // foot: undefined = the big Next bar; '' = none; else e.g. the recording dock.
     // noList: Find it is a quiz, so the list of the lesson's characters is not shown.
     const frame = (look, ops, doneAll, cur = -1, foot, noList = false) => {
-      view.innerHTML = head('Characters') +
+      view.innerHTML = head('Characters', `${m.pos + 1}/${P.length}`) +   // which page of the step, like Character check
         `<div class="duo meet-duo"><section class="card meet-card" id="mc">${look}</section>
          <div class="mc-ops" id="ops">${ops || ''}</div>${doneAll || noList ? '' : list(cur)}</div>${foot ?? bar('Next')}`;
       view.querySelectorAll('#mlist button').forEach(b => b.onclick = () => { const [c, w, h] = NC[+b.dataset.k]; sayCharWord(c, w, h); });
@@ -1116,7 +1116,7 @@ function lesson(id, stepArg, subArg) {
     // The recording dock: Next appears after recording (always, with the parents' skip switch on; a skipped line scores nothing).
     const nextLbl = i + 1 < L.lines.length ? 'Next line' : 'Next';
     const dots = L.lines.map((_, k) => `<i class="${k < i ? 'done' : k === i ? 'now' : ''}"></i>`).join('');
-    view.innerHTML = head('Shadow it') +
+    view.innerHTML = head('Shadow it', `${i + 1}/${L.lines.length}`) +
       `<section class="card shadow-card solo">
         <div class="sc-l"><div class="lineno">${who(ln.s, 'inline')}<span class="ldots" aria-label="Line ${i + 1} of ${L.lines.length}">${dots}</span></div>
         <div id="txt">${zhHtml(ln.tokens, b?.marks)}</div>
