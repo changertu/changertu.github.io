@@ -19,18 +19,18 @@
 },
 {
 "role": "narrator",
-"key": "我，我的",
-"text": "我，我的",
-"file": "57e105f3f444.mp3",
+"key": "我，我们的我",
+"text": "我，我们的我",
+"file": "cbdf3fd2ed87.mp3",
 "lessons": [
 "1-1"
 ]
 },
 {
 "role": "narrator",
-"key": "你，你的",
-"text": "你，你的",
-"file": "cdae4e2a54ca.mp3",
+"key": "你，你好的你",
+"text": "你，你好的你",
+"file": "053dc7f4c8e0.mp3",
 "lessons": [
 "1-1"
 ]
@@ -73,18 +73,29 @@
 },
 {
 "role": "narrator",
-"key": "我的",
-"text": "我的",
-"file": "a82c993d7388.mp3",
+"key": "我们",
+"text": "我们",
+"file": "080594935974.mp3",
 "lessons": [
-"1-1"
+"1-1",
+"2-3"
 ]
 },
 {
 "role": "narrator",
-"key": "你的",
-"text": "你的",
-"file": "06a360a3fc5e.mp3",
+"key": "你好",
+"text": "你好",
+"file": "440ee0853ad1.mp3",
+"lessons": [
+"1-1",
+"1-2"
+]
+},
+{
+"role": "narrator",
+"key": "我的",
+"text": "我的",
+"file": "a82c993d7388.mp3",
 "lessons": [
 "1-1"
 ]
@@ -239,15 +250,6 @@
 "key": "喝水",
 "text": "喝水",
 "file": "87f0a7a86f67.mp3",
-"lessons": [
-"1-2"
-]
-},
-{
-"role": "narrator",
-"key": "你好",
-"text": "你好",
-"file": "440ee0853ad1.mp3",
 "lessons": [
 "1-2"
 ]
@@ -452,9 +454,9 @@
 },
 {
 "role": "narrator",
-"key": "书",
-"text": "书",
-"file": "fe04274ceff3.mp3",
+"key": "书，书包的书",
+"text": "书，书包的书",
+"file": "0cc721244848.mp3",
 "lessons": [
 "1-4"
 ]
@@ -500,6 +502,15 @@
 "key": "这，这儿的这",
 "text": "这，这儿的这",
 "file": "f04736337785.mp3",
+"lessons": [
+"1-4"
+]
+},
+{
+"role": "narrator",
+"key": "书包",
+"text": "书包",
+"file": "5f186d7ba0c2.mp3",
 "lessons": [
 "1-4"
 ]
@@ -961,15 +972,6 @@
 "key": "明天",
 "text": "明天",
 "file": "b76ce230d32c.mp3",
-"lessons": [
-"2-3"
-]
-},
-{
-"role": "narrator",
-"key": "我们",
-"text": "我们",
-"file": "080594935974.mp3",
 "lessons": [
 "2-3"
 ]
@@ -1732,9 +1734,9 @@
 },
 {
 "role": "narrator",
-"key": "云",
-"text": "云",
-"file": "2ea617b5cf83.mp3",
+"key": "云，白云的云",
+"text": "云，白云的云",
+"file": "3da8c49b901c.mp3",
 "lessons": [
 "4-1"
 ]
@@ -1780,6 +1782,15 @@
 "key": "想，想你的想",
 "text": "想，想你的想",
 "file": "a2310b9023de.mp3",
+"lessons": [
+"4-1"
+]
+},
+{
+"role": "narrator",
+"key": "白云",
+"text": "白云",
+"file": "a2dcf0894185.mp3",
 "lessons": [
 "4-1"
 ]
@@ -1894,9 +1905,9 @@
 },
 {
 "role": "narrator",
-"key": "草",
-"text": "草",
-"file": "674477160929.mp3",
+"key": "草，小草的草",
+"text": "草，小草的草",
+"file": "f5b0dd453801.mp3",
 "lessons": [
 "4-2"
 ]
@@ -1951,6 +1962,15 @@
 "key": "小花",
 "text": "小花",
 "file": "35fc61cfa74a.mp3",
+"lessons": [
+"4-2"
+]
+},
+{
+"role": "narrator",
+"key": "小草",
+"text": "小草",
+"file": "90ec779ad29d.mp3",
 "lessons": [
 "4-2"
 ]
@@ -2218,9 +2238,9 @@
 },
 {
 "role": "narrator",
-"key": "鸟",
-"text": "鸟",
-"file": "9acc91a1f9a5.mp3",
+"key": "鸟，小鸟的鸟",
+"text": "鸟，小鸟的鸟",
+"file": "5f6989167651.mp3",
 "lessons": [
 "4-4"
 ]
@@ -2236,9 +2256,9 @@
 },
 {
 "role": "narrator",
-"key": "牛",
-"text": "牛",
-"file": "bf9b3e9c32c4.mp3",
+"key": "牛，牛奶的牛",
+"text": "牛，牛奶的牛",
+"file": "5b3457351753.mp3",
 "lessons": [
 "4-4"
 ]
@@ -2263,9 +2283,27 @@
 },
 {
 "role": "narrator",
+"key": "小鸟",
+"text": "小鸟",
+"file": "315a1bd4002c.mp3",
+"lessons": [
+"4-4"
+]
+},
+{
+"role": "narrator",
 "key": "马上",
 "text": "马上",
 "file": "4a7a8bebcfa0.mp3",
+"lessons": [
+"4-4"
+]
+},
+{
+"role": "narrator",
+"key": "牛奶",
+"text": "牛奶",
+"file": "4b3efd1d6e11.mp3",
 "lessons": [
 "4-4"
 ]
@@ -2363,18 +2401,18 @@
 },
 {
 "role": "narrator",
-"key": "火",
-"text": "火",
-"file": "efb2620838c4.mp3",
+"key": "火，大火的火",
+"text": "火，大火的火",
+"file": "1e6d3719481c.mp3",
 "lessons": [
 "5-1"
 ]
 },
 {
 "role": "narrator",
-"key": "虫",
-"text": "虫",
-"file": "01e3994b131c.mp3",
+"key": "虫，虫子的虫",
+"text": "虫，虫子的虫",
+"file": "24c63a76ab39.mp3",
 "lessons": [
 "5-1"
 ]
@@ -2420,6 +2458,24 @@
 "key": "木，木头的木",
 "text": "木，木头的木",
 "file": "80a41ce9409f.mp3",
+"lessons": [
+"5-1"
+]
+},
+{
+"role": "narrator",
+"key": "大火",
+"text": "大火",
+"file": "d78e3564147d.mp3",
+"lessons": [
+"5-1"
+]
+},
+{
+"role": "narrator",
+"key": "虫子",
+"text": "虫子",
+"file": "d9868a4ad5d8.mp3",
 "lessons": [
 "5-1"
 ]
@@ -2724,9 +2780,9 @@
 },
 {
 "role": "narrator",
-"key": "男",
-"text": "男",
-"file": "51625d909cf3.mp3",
+"key": "男，男孩的男",
+"text": "男，男孩的男",
+"file": "1aa31bf28474.mp3",
 "lessons": [
 "5-3"
 ]
@@ -2799,6 +2855,15 @@
 "key": "女儿",
 "text": "女儿",
 "file": "310c28d3183d.mp3",
+"lessons": [
+"5-3"
+]
+},
+{
+"role": "narrator",
+"key": "男孩",
+"text": "男孩",
+"file": "9690a0902a43.mp3",
 "lessons": [
 "5-3"
 ]
@@ -3509,9 +3574,9 @@
 },
 {
 "role": "narrator",
-"key": "刀",
-"text": "刀",
-"file": "c8f6dd0c320d.mp3",
+"key": "刀，小刀的刀",
+"text": "刀，小刀的刀",
+"file": "2181176e9b22.mp3",
 "lessons": [
 "6-3"
 ]
@@ -3567,6 +3632,15 @@
 "key": "一定",
 "text": "一定",
 "file": "03219c11a1b0.mp3",
+"lessons": [
+"6-3"
+]
+},
+{
+"role": "narrator",
+"key": "小刀",
+"text": "小刀",
+"file": "7e78f3b921df.mp3",
 "lessons": [
 "6-3"
 ]
@@ -4521,9 +4595,9 @@
 },
 {
 "role": "narrator",
-"key": "父",
-"text": "父",
-"file": "0b27d61a0761.mp3",
+"key": "父，父亲的父",
+"text": "父，父亲的父",
+"file": "f739e89fc1fd.mp3",
 "lessons": [
 "8-1"
 ]
@@ -4614,6 +4688,15 @@
 "key": "怎么办",
 "text": "怎么办",
 "file": "e32df4992baf.mp3",
+"lessons": [
+"8-1"
+]
+},
+{
+"role": "narrator",
+"key": "父亲",
+"text": "父亲",
+"file": "03cd6140de12.mp3",
 "lessons": [
 "8-1"
 ]
@@ -6512,18 +6595,18 @@
 },
 {
 "role": "narrator",
-"key": "土",
-"text": "土",
-"file": "90fbc9b1ac2e.mp3",
+"key": "土，土地的土",
+"text": "土，土地的土",
+"file": "631a004a1949.mp3",
 "lessons": [
 "10-2"
 ]
 },
 {
 "role": "narrator",
-"key": "羊",
-"text": "羊",
-"file": "de338f834aa2.mp3",
+"key": "羊，小羊的羊",
+"text": "羊，小羊的羊",
+"file": "850b8eed8697.mp3",
 "lessons": [
 "10-2"
 ]
@@ -6579,6 +6662,24 @@
 "key": "跳舞",
 "text": "跳舞",
 "file": "575d491eaa8c.mp3",
+"lessons": [
+"10-2"
+]
+},
+{
+"role": "narrator",
+"key": "土地",
+"text": "土地",
+"file": "010108fbb92b.mp3",
+"lessons": [
+"10-2"
+]
+},
+{
+"role": "narrator",
+"key": "小羊",
+"text": "小羊",
+"file": "3b3f2d6a4023.mp3",
 "lessons": [
 "10-2"
 ]
@@ -6955,9 +7056,9 @@
 },
 {
 "role": "narrator",
-"key": "田",
-"text": "田",
-"file": "2380e6711d81.mp3",
+"key": "田，种田的田",
+"text": "田，种田的田",
+"file": "4de5834239ba.mp3",
 "lessons": [
 "10-4"
 ]
@@ -7012,6 +7113,15 @@
 "key": "拉住",
 "text": "拉住",
 "file": "10a31a7ad3b5.mp3",
+"lessons": [
+"10-4"
+]
+},
+{
+"role": "narrator",
+"key": "种田",
+"text": "种田",
+"file": "fc1e1026cf37.mp3",
 "lessons": [
 "10-4"
 ]
@@ -7855,18 +7965,18 @@
 },
 {
 "role": "narrator",
-"key": "敢",
-"text": "敢",
-"file": "51eff838b1fb.mp3",
+"key": "敢，勇敢的敢",
+"text": "敢，勇敢的敢",
+"file": "9f6ae675dda4.mp3",
 "lessons": [
 "11-4"
 ]
 },
 {
 "role": "narrator",
-"key": "条",
-"text": "条",
-"file": "bce2ef61514a.mp3",
+"key": "条，面条的条",
+"text": "条，面条的条",
+"file": "c74b12df5289.mp3",
 "lessons": [
 "11-4"
 ]
@@ -7882,9 +7992,9 @@
 },
 {
 "role": "narrator",
-"key": "更",
-"text": "更",
-"file": "16f2481170f0.mp3",
+"key": "更，更好的更",
+"text": "更，更好的更",
+"file": "b4641c9ed53e.mp3",
 "lessons": [
 "11-4"
 ]
@@ -7900,9 +8010,9 @@
 },
 {
 "role": "narrator",
-"key": "买",
-"text": "买",
-"file": "b6c5a7139fda.mp3",
+"key": "买，买菜的买",
+"text": "买，买菜的买",
+"file": "0807b9a92d1f.mp3",
 "lessons": [
 "11-4"
 ]
@@ -7936,6 +8046,24 @@
 },
 {
 "role": "narrator",
+"key": "勇敢",
+"text": "勇敢",
+"file": "a5b49a429e14.mp3",
+"lessons": [
+"11-4"
+]
+},
+{
+"role": "narrator",
+"key": "面条",
+"text": "面条",
+"file": "280599352c83.mp3",
+"lessons": [
+"11-4"
+]
+},
+{
+"role": "narrator",
 "key": "老板",
 "text": "老板",
 "file": "940e0b06d077.mp3",
@@ -7945,9 +8073,27 @@
 },
 {
 "role": "narrator",
+"key": "更好",
+"text": "更好",
+"file": "7be8452b2c4e.mp3",
+"lessons": [
+"11-4"
+]
+},
+{
+"role": "narrator",
 "key": "奶奶",
 "text": "奶奶",
 "file": "fe4c23d62830.mp3",
+"lessons": [
+"11-4"
+]
+},
+{
+"role": "narrator",
+"key": "买菜",
+"text": "买菜",
+"file": "665b3047a22c.mp3",
 "lessons": [
 "11-4"
 ]
@@ -8062,9 +8208,9 @@
 },
 {
 "role": "narrator",
-"key": "远",
-"text": "远",
-"file": "e7338d5c8e4e.mp3",
+"key": "远，很远的远",
+"text": "远，很远的远",
+"file": "473272b6a9e8.mp3",
 "lessons": [
 "12-1"
 ]
@@ -8089,9 +8235,9 @@
 },
 {
 "role": "narrator",
-"key": "皮",
-"text": "皮",
-"file": "445ba2f95952.mp3",
+"key": "皮，皮球的皮",
+"text": "皮，皮球的皮",
+"file": "f24dc8ef3a80.mp3",
 "lessons": [
 "12-1"
 ]
@@ -8125,6 +8271,15 @@
 },
 {
 "role": "narrator",
+"key": "很远",
+"text": "很远",
+"file": "1193be69ee39.mp3",
+"lessons": [
+"12-1"
+]
+},
+{
+"role": "narrator",
 "key": "重要",
 "text": "重要",
 "file": "b7f46707527b.mp3",
@@ -8137,6 +8292,15 @@
 "key": "保安",
 "text": "保安",
 "file": "55c4e3624c2a.mp3",
+"lessons": [
+"12-1"
+]
+},
+{
+"role": "narrator",
+"key": "皮球",
+"text": "皮球",
+"file": "162020aed5e3.mp3",
 "lessons": [
 "12-1"
 ]
@@ -8242,27 +8406,27 @@
 },
 {
 "role": "narrator",
-"key": "冰",
-"text": "冰",
-"file": "6c20967f8a22.mp3",
+"key": "冰，冰块的冰",
+"text": "冰，冰块的冰",
+"file": "e8506676cb45.mp3",
 "lessons": [
 "12-2"
 ]
 },
 {
 "role": "narrator",
-"key": "张",
-"text": "张",
-"file": "9273cc90ea18.mp3",
+"key": "张，张开的张",
+"text": "张，张开的张",
+"file": "914a17304f1f.mp3",
 "lessons": [
 "12-2"
 ]
 },
 {
 "role": "narrator",
-"key": "强",
-"text": "强",
-"file": "2756809b4db9.mp3",
+"key": "强，强大的强",
+"text": "强，强大的强",
+"file": "b4c1b32e90b4.mp3",
 "lessons": [
 "12-2"
 ]
@@ -8308,6 +8472,33 @@
 "key": "作，工作的作",
 "text": "作，工作的作",
 "file": "ea59496095e1.mp3",
+"lessons": [
+"12-2"
+]
+},
+{
+"role": "narrator",
+"key": "冰块",
+"text": "冰块",
+"file": "de4ad1941b65.mp3",
+"lessons": [
+"12-2"
+]
+},
+{
+"role": "narrator",
+"key": "张开",
+"text": "张开",
+"file": "47ea757fae5f.mp3",
+"lessons": [
+"12-2"
+]
+},
+{
+"role": "narrator",
+"key": "强大",
+"text": "强大",
+"file": "0b95bd3a2e02.mp3",
 "lessons": [
 "12-2"
 ]
@@ -8458,18 +8649,18 @@
 },
 {
 "role": "narrator",
-"key": "笑",
-"text": "笑",
-"file": "740d1fff9cde.mp3",
+"key": "笑，大笑的笑",
+"text": "笑，大笑的笑",
+"file": "ee0703c6fbf9.mp3",
 "lessons": [
 "12-3"
 ]
 },
 {
 "role": "narrator",
-"key": "管",
-"text": "管",
-"file": "cb76c11dabd4.mp3",
+"key": "管，水管的管",
+"text": "管，水管的管",
+"file": "7ca74eabf9d8.mp3",
 "lessons": [
 "12-3"
 ]
@@ -8521,6 +8712,24 @@
 },
 {
 "role": "narrator",
+"key": "大笑",
+"text": "大笑",
+"file": "6a50f99fc5e9.mp3",
+"lessons": [
+"12-3"
+]
+},
+{
+"role": "narrator",
+"key": "水管",
+"text": "水管",
+"file": "5cffd789b54f.mp3",
+"lessons": [
+"12-3"
+]
+},
+{
+"role": "narrator",
 "key": "名字",
 "text": "名字",
 "file": "364bd1bf0580.mp3",
@@ -8554,20 +8763,6 @@
 "lessons": [
 "12-3"
 ]
-},
-{
-"role": "narrator",
-"key": "我，我们的我",
-"text": "我，我们的我",
-"file": "cbdf3fd2ed87.mp3",
-"lessons": []
-},
-{
-"role": "narrator",
-"key": "你，你好的你",
-"text": "你，你好的你",
-"file": "053dc7f4c8e0.mp3",
-"lessons": []
 },
 {
 "role": "narrator",
@@ -8655,23 +8850,9 @@
 },
 {
 "role": "narrator",
-"key": "雨",
-"text": "雨",
-"file": "8995b8979971.mp3",
-"lessons": []
-},
-{
-"role": "narrator",
 "key": "天，今天的天",
 "text": "天，今天的天",
 "file": "853a75d4fa7d.mp3",
-"lessons": []
-},
-{
-"role": "narrator",
-"key": "饭",
-"text": "饭",
-"file": "cded745e113a.mp3",
 "lessons": []
 },
 {
@@ -8683,16 +8864,9 @@
 },
 {
 "role": "narrator",
-"key": "洗",
-"text": "洗",
-"file": "cef2673e6282.mp3",
-"lessons": []
-},
-{
-"role": "narrator",
-"key": "山",
-"text": "山",
-"file": "0e248e5603d3.mp3",
+"key": "山，大山的山",
+"text": "山，大山的山",
+"file": "43b236d596be.mp3",
 "lessons": []
 },
 {
@@ -8711,16 +8885,16 @@
 },
 {
 "role": "narrator",
-"key": "黑",
-"text": "黑",
-"file": "1518fc4aa7c0.mp3",
+"key": "黑，黑色的黑",
+"text": "黑，黑色的黑",
+"file": "f9d9b3efa7af.mp3",
 "lessons": []
 },
 {
 "role": "narrator",
-"key": "口",
-"text": "口",
-"file": "1e7b07e7149d.mp3",
+"key": "口，门口的口",
+"text": "口，门口的口",
+"file": "b5aab606d257.mp3",
 "lessons": []
 },
 {
@@ -8795,20 +8969,6 @@
 },
 {
 "role": "narrator",
-"key": "石",
-"text": "石",
-"file": "04faff8adc51.mp3",
-"lessons": []
-},
-{
-"role": "narrator",
-"key": "木",
-"text": "木",
-"file": "8294db3a2006.mp3",
-"lessons": []
-},
-{
-"role": "narrator",
 "key": "门，开门的门",
 "text": "门，开门的门",
 "file": "50254f8e6419.mp3",
@@ -8816,9 +8976,9 @@
 },
 {
 "role": "narrator",
-"key": "衣",
-"text": "衣",
-"file": "cb6d35842549.mp3",
+"key": "衣，衣服的衣",
+"text": "衣，衣服的衣",
+"file": "90f6cec365b7.mp3",
 "lessons": []
 },
 {
@@ -8844,9 +9004,9 @@
 },
 {
 "role": "narrator",
-"key": "女",
-"text": "女",
-"file": "26bc84961cad.mp3",
+"key": "女，女孩的女",
+"text": "女，女孩的女",
+"file": "fd6d8ebadbe5.mp3",
 "lessons": []
 },
 {
@@ -8875,20 +9035,6 @@
 "key": "包，书包的包",
 "text": "包，书包的包",
 "file": "e826b413f238.mp3",
-"lessons": []
-},
-{
-"role": "narrator",
-"key": "兔",
-"text": "兔",
-"file": "c650d5c2c57d.mp3",
-"lessons": []
-},
-{
-"role": "narrator",
-"key": "竹",
-"text": "竹",
-"file": "7886d001a93a.mp3",
 "lessons": []
 },
 {
@@ -8980,13 +9126,6 @@
 "key": "话，说话的话",
 "text": "话，说话的话",
 "file": "4357896059c2.mp3",
-"lessons": []
-},
-{
-"role": "narrator",
-"key": "电",
-"text": "电",
-"file": "9a0508dd1d3e.mp3",
 "lessons": []
 },
 {
@@ -9138,128 +9277,30 @@
 },
 {
 "role": "narrator",
-"key": "许",
-"text": "许",
-"file": "9195985055ee.mp3",
+"key": "板，黑板的板",
+"text": "板，黑板的板",
+"file": "8a6bdcc77e90.mp3",
 "lessons": []
 },
 {
 "role": "narrator",
-"key": "直",
-"text": "直",
-"file": "ffc61428ed20.mp3",
+"key": "奶，牛奶的奶",
+"text": "奶，牛奶的奶",
+"file": "12255dfee566.mp3",
 "lessons": []
 },
 {
 "role": "narrator",
-"key": "板",
-"text": "板",
-"file": "2793c14d0a42.mp3",
+"key": "保，保护的保",
+"text": "保，保护的保",
+"file": "837308da4527.mp3",
 "lessons": []
 },
 {
 "role": "narrator",
-"key": "奶",
-"text": "奶",
-"file": "d449dfee7fb1.mp3",
-"lessons": []
-},
-{
-"role": "narrator",
-"key": "外",
-"text": "外",
-"file": "0e0faa1d8332.mp3",
-"lessons": []
-},
-{
-"role": "narrator",
-"key": "表",
-"text": "表",
-"file": "6a954390e365.mp3",
-"lessons": []
-},
-{
-"role": "narrator",
-"key": "重",
-"text": "重",
-"file": "3be8888544d5.mp3",
-"lessons": []
-},
-{
-"role": "narrator",
-"key": "保",
-"text": "保",
-"file": "3a9756bb4428.mp3",
-"lessons": []
-},
-{
-"role": "narrator",
-"key": "相",
-"text": "相",
-"file": "ad9efd1c35ca.mp3",
-"lessons": []
-},
-{
-"role": "narrator",
-"key": "工",
-"text": "工",
-"file": "a26028c0193e.mp3",
-"lessons": []
-},
-{
-"role": "narrator",
-"key": "空",
-"text": "空",
-"file": "82ca4a6ba635.mp3",
-"lessons": []
-},
-{
-"role": "narrator",
-"key": "叔",
-"text": "叔",
-"file": "63c2fc19c2d5.mp3",
-"lessons": []
-},
-{
-"role": "narrator",
-"key": "服",
-"text": "服",
-"file": "b5140a9fc3b0.mp3",
-"lessons": []
-},
-{
-"role": "narrator",
-"key": "鸡",
-"text": "鸡",
-"file": "51093a2d5833.mp3",
-"lessons": []
-},
-{
-"role": "narrator",
-"key": "名",
-"text": "名",
-"file": "81d4aecdad11.mp3",
-"lessons": []
-},
-{
-"role": "narrator",
-"key": "同",
-"text": "同",
-"file": "0b8b919983f5.mp3",
-"lessons": []
-},
-{
-"role": "narrator",
-"key": "合",
-"text": "合",
-"file": "1cb63f35c878.mp3",
-"lessons": []
-},
-{
-"role": "narrator",
-"key": "赛",
-"text": "赛",
-"file": "cdae71dbdeeb.mp3",
+"key": "鸡，小鸡的鸡",
+"text": "鸡，小鸡的鸡",
+"file": "49d2cd3ac86a.mp3",
 "lessons": []
 },
 {
@@ -9379,6 +9420,13 @@
 "key": "了",
 "text": "了",
 "file": "a5933e2a9e71.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "书",
+"text": "书",
+"file": "fe04274ceff3.mp3",
 "lessons": []
 },
 {
@@ -9523,6 +9571,13 @@
 },
 {
 "role": "narrator",
+"key": "雨",
+"text": "雨",
+"file": "8995b8979971.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
 "key": "去",
 "text": "去",
 "file": "033fd274f014.mp3",
@@ -9551,9 +9606,23 @@
 },
 {
 "role": "narrator",
+"key": "饭",
+"text": "饭",
+"file": "cded745e113a.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
 "key": "手",
 "text": "手",
 "file": "c08a56997a21.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "洗",
+"text": "洗",
+"file": "cef2673e6282.mp3",
 "lessons": []
 },
 {
@@ -9575,6 +9644,13 @@
 "key": "人",
 "text": "人",
 "file": "4912771a4216.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "山",
+"text": "山",
+"file": "0e248e5603d3.mp3",
 "lessons": []
 },
 {
@@ -9635,6 +9711,20 @@
 },
 {
 "role": "narrator",
+"key": "黑",
+"text": "黑",
+"file": "1518fc4aa7c0.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "口",
+"text": "口",
+"file": "1e7b07e7149d.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
 "key": "什",
 "text": "什",
 "file": "6f017db727c8.mp3",
@@ -9691,6 +9781,13 @@
 },
 {
 "role": "narrator",
+"key": "云",
+"text": "云",
+"file": "2ea617b5cf83.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
 "key": "风",
 "text": "风",
 "file": "534418ad36f9.mp3",
@@ -9729,6 +9826,13 @@
 "key": "花",
 "text": "花",
 "file": "9be4611e164b.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "草",
+"text": "草",
+"file": "674477160929.mp3",
 "lessons": []
 },
 {
@@ -9817,9 +9921,23 @@
 },
 {
 "role": "narrator",
+"key": "鸟",
+"text": "鸟",
+"file": "9acc91a1f9a5.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
 "key": "马",
 "text": "马",
 "file": "7d39044ed698.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "牛",
+"text": "牛",
+"file": "bf9b3e9c32c4.mp3",
 "lessons": []
 },
 {
@@ -9834,6 +9952,20 @@
 "key": "家",
 "text": "家",
 "file": "7de8177ce74b.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "火",
+"text": "火",
+"file": "efb2620838c4.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "虫",
+"text": "虫",
+"file": "01e3994b131c.mp3",
 "lessons": []
 },
 {
@@ -9859,9 +9991,30 @@
 },
 {
 "role": "narrator",
+"key": "石",
+"text": "石",
+"file": "04faff8adc51.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "木",
+"text": "木",
+"file": "8294db3a2006.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
 "key": "门",
 "text": "门",
 "file": "57b3e1356285.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "衣",
+"text": "衣",
+"file": "cb6d35842549.mp3",
 "lessons": []
 },
 {
@@ -9904,6 +10057,20 @@
 "key": "子",
 "text": "子",
 "file": "219e08c96026.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "女",
+"text": "女",
+"file": "26bc84961cad.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "男",
+"text": "男",
+"file": "51625d909cf3.mp3",
 "lessons": []
 },
 {
@@ -10041,6 +10208,20 @@
 },
 {
 "role": "narrator",
+"key": "兔",
+"text": "兔",
+"file": "c650d5c2c57d.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "竹",
+"text": "竹",
+"file": "7886d001a93a.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
 "key": "心",
 "text": "心",
 "file": "481e547b1aa5.mp3",
@@ -10121,6 +10302,13 @@
 "key": "日",
 "text": "日",
 "file": "15917f3b3261.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "刀",
+"text": "刀",
+"file": "c8f6dd0c320d.mp3",
 "lessons": []
 },
 {
@@ -10412,6 +10600,13 @@
 },
 {
 "role": "narrator",
+"key": "父",
+"text": "父",
+"file": "0b27d61a0761.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
 "key": "然",
 "text": "然",
 "file": "4e4ea6363b51.mp3",
@@ -10534,6 +10729,13 @@
 "key": "住",
 "text": "住",
 "file": "80b84acecf51.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "电",
+"text": "电",
+"file": "9a0508dd1d3e.mp3",
 "lessons": []
 },
 {
@@ -10965,6 +11167,20 @@
 },
 {
 "role": "narrator",
+"key": "土",
+"text": "土",
+"file": "90fbc9b1ac2e.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "羊",
+"text": "羊",
+"file": "de338f834aa2.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
 "key": "害",
 "text": "害",
 "file": "8ffbe70704e4.mp3",
@@ -11073,6 +11289,13 @@
 "key": "拉",
 "text": "拉",
 "file": "d6cd1c8761b6.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "田",
+"text": "田",
+"file": "2380e6711d81.mp3",
 "lessons": []
 },
 {
@@ -11259,6 +11482,13 @@
 },
 {
 "role": "narrator",
+"key": "许",
+"text": "许",
+"file": "9195985055ee.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
 "key": "告",
 "text": "告",
 "file": "0303a79fb4c3.mp3",
@@ -11273,6 +11503,55 @@
 },
 {
 "role": "narrator",
+"key": "直",
+"text": "直",
+"file": "ffc61428ed20.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "敢",
+"text": "敢",
+"file": "51eff838b1fb.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "条",
+"text": "条",
+"file": "bce2ef61514a.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "板",
+"text": "板",
+"file": "2793c14d0a42.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "更",
+"text": "更",
+"file": "16f2481170f0.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "奶",
+"text": "奶",
+"file": "d449dfee7fb1.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "买",
+"text": "买",
+"file": "b6c5a7139fda.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
 "key": "关",
 "text": "关",
 "file": "a3332f1c9467.mp3",
@@ -11280,9 +11559,156 @@
 },
 {
 "role": "narrator",
+"key": "外",
+"text": "外",
+"file": "0e0faa1d8332.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "表",
+"text": "表",
+"file": "6a954390e365.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "远",
+"text": "远",
+"file": "e7338d5c8e4e.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "重",
+"text": "重",
+"file": "3be8888544d5.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "保",
+"text": "保",
+"file": "3a9756bb4428.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "皮",
+"text": "皮",
+"file": "445ba2f95952.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "相",
+"text": "相",
+"file": "ad9efd1c35ca.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "冰",
+"text": "冰",
+"file": "6c20967f8a22.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "张",
+"text": "张",
+"file": "9273cc90ea18.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "强",
+"text": "强",
+"file": "2756809b4db9.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "工",
+"text": "工",
+"file": "a26028c0193e.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "空",
+"text": "空",
+"file": "82ca4a6ba635.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "叔",
+"text": "叔",
+"file": "63c2fc19c2d5.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "服",
+"text": "服",
+"file": "b5140a9fc3b0.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
 "key": "作",
 "text": "作",
 "file": "e8555020c4b3.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "笑",
+"text": "笑",
+"file": "740d1fff9cde.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "管",
+"text": "管",
+"file": "cb76c11dabd4.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "鸡",
+"text": "鸡",
+"file": "51093a2d5833.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "名",
+"text": "名",
+"file": "81d4aecdad11.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "同",
+"text": "同",
+"file": "0b8b919983f5.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "合",
+"text": "合",
+"file": "1cb63f35c878.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "赛",
+"text": "赛",
+"file": "cdae71dbdeeb.mp3",
 "lessons": []
 },
 {

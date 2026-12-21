@@ -47,6 +47,60 @@ if a.tts:
             if alt is not None and (got is None or alt[0] < got[0]): got = alt
         if got is None or got[0] > 0: print('not clear enough, left out:', k, got and round(got[0], 2), flush=True); continue
         T.encode(got[1], got[2], str(ROOT / 'docs/audio' / clip(k)))
+# Is every clip clear? The app's recognizer listens to it (with --tts); clips it mostly mishears (error over CLEAR) are made again
+# with more takes, and if that doesn't help the character is not asked by listening. A person's recordings are never replaced
+# and always asked. Results: course/cue_check.json {clip: [size, error]}, so without --tts the last results are used.
+CLEAR = 0.34
+human = load('docs/data/human-audio.json')
+CHECK = load('course/cue_check.json') if (ROOT / 'course/cue_check.json').exists() else {}
+def clip_of(c):
+    if c in human: return None
+    k = cues[c]['cue'] if c in cues else app[c]['cue'] if c in app else None
+    return (k, clip(k)) if k and (ROOT / 'docs/audio' / clip(k)).exists() else (k, None)
+if a.tts:
+    import subprocess, numpy as np
+    fixed = load('docs/data/audio-overrides.json')
+    def error(k, f):
+        raw = subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', str(f), '-f', 'f32le', '-ar', '16000', '-ac', '1', '-'], capture_output=True).stdout
+        return round(T.sound_err(k, T.recog(np.frombuffer(raw, np.float32), 16000)), 2)
+    if T.asr is None: T.init(a.tts)
+    redone = []
+    for c, lv, _ in chars:
+        got = clip_of(c) if lv <= PICK else None
+        if not got or not got[1] or '，' not in got[0]: continue
+        k, name = got; f = ROOT / 'docs/audio' / name; size = f.stat().st_size
+        if CHECK.get(name, [0])[0] == size: continue
+        e = error(k, f)
+        if e > CLEAR and k not in fixed:                # not a clip fixed by hand in the workbench
+            T.A.takes = 12; old = f.read_bytes()
+            for sid in (T.saved_voices()['narrator'], T.FALLBACK_VOICE):
+                n = T.synth(k, sid)
+                if n is None or n[0] >= e: continue
+                keep = f.read_bytes(); T.encode(n[1], n[2], str(f)); e2 = error(k, f)
+                if e2 < e: e = e2; redone.append(k)
+                else: f.write_bytes(keep)
+                if e == 0: break
+            size = f.stat().st_size
+        CHECK[name] = [size, e]
+    json.dump(CHECK, open(ROOT / 'course/cue_check.json', 'w', encoding='utf-8'), separators=(',', ':'), sort_keys=True)
+    print('made again:', len(redone), ' '.join(redone))
+def clear(c):
+    if c in human: return True
+    k, name = clip_of(c) or ('', None)
+    return bool(name) and '，' in k and CHECK.get(name, [0, 0])[1] <= CLEAR
+# Wrong answers that make a child look twice (course/char_alike.json): look-alikes `s` and homophones `h`. A homophone must not
+# fit the example word (他们 / 她们, 买菜 / 卖菜 would give two right answers), nor belong to a pair even adults mix up.
+from pypinyin.phrases_dict import phrases_dict
+ALIKE = load('course/char_alike.json')
+MIXED = ['他她它', '的地得', '作做', '象像', '坐座', '那哪', '在再', '吗嘛么', '啊阿呀', '带戴', '分份', '园圆', '已以', '和合', '须需']
+plan_words = {w['w'] for L in P['lessons'] for w in L['words']}
+def wrong(c, cue, lv):
+    word = cue.split('，')[-1][:len(cue.split('，')[-1]) - 2] if cue.endswith('的' + c) else cue.split('，')[-1]
+    bad = set(cue) | {x for g in MIXED if c in g for x in g}
+    def ok(x): return x not in bad and (w2 := word.replace(c, x)) not in phrases_dict and w2 not in plan_words
+    near = lambda xs: [x for x in xs if LV[x] <= lv + 2] + [x for x in xs if LV[x] > lv + 2]   # characters of about this level first
+    h = [x for x in near(ALIKE[c]['h']) if ok(x)][:4]
+    return ''.join([x for x in near(ALIKE[c]['s']) if x not in bad and (x not in ALIKE[c]['h'] or ok(x))][:6]), ''.join(h)
 levels = []
 for l in range(top + 1):
     cs = []
@@ -54,10 +108,14 @@ for l in range(top + 1):
         if lv != l: continue
         it = {'c': c, 'd': D[c], 'py': app[c]['py'] if c in app else cues[c]['py'] if c in cues else py}
         if c in cues and (ROOT / 'docs/audio' / clip(cues[c]['cue'])).exists(): it.update(cue=cues[c]['cue'], a=clip(cues[c]['cue']))
+        if l <= PICK and (c in app or 'a' in it) and not clear(c): it['no'] = 1         # the clip is not clear: never asked by listening
+        if l <= PICK and not it.get('no') and (c in app or 'a' in it):
+            it['s'], it['h'] = wrong(c, human[c]['cue'] if c in human else it.get('cue') or app[c]['cue'], l)
         cs.append(it)
     ws = sorted({(w['w'], w['py']) for L in P['lessons'] if L['level'] == l for w in L['words'] if len(w['w']) == 2 and w['w'] not in SKIP and any(LV.get(c) == l for c in w['w'])}) if l > PICK else []
     levels.append({'level': l, 'chars': cs, 'words': [{'w': w, 'd': max(D.get(c, l + .5) for c in w)} for w, _ in ws]})
-    ask = len(ws) if l > PICK else sum(bool(x.get('a') or (x['c'] in app and app[x['c']]['cue'] in C['audio'])) for x in cs)
+    ask = len(ws) if l > PICK else sum(not x.get('no') and bool(x.get('a') or (x['c'] in app and app[x['c']]['cue'] in C['audio'])) for x in cs)
+    if l <= PICK: print('  not asked (unclear):', ''.join(x['c'] for x in cs if x.get('no')))
     print(f'L{l}: {len(cs)} characters, {ask} items to ask')
     if ask < 20: raise SystemExit(f'L{l} has only {ask} items to ask: the Level test needs at least 20')
-json.dump({'pick': PICK, 'levels': levels}, open(ROOT / 'docs/data/placement.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+json.dump({'v': C.get('audioVersion', '1'), 'pick': PICK, 'levels': levels}, open(ROOT / 'docs/data/placement.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))

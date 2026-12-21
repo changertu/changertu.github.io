@@ -14,21 +14,25 @@ export async function levelTestPage(view, a, q) {
   bindResult(app.view);
 }
 let parent = null;                                                                    // the parents' answer (one of P.PARENT)
-const data = () => fetch('data/placement.json', { cache: 'no-cache' }).then(r => r.json());
+let ver = '1';
+const data = () => fetch('data/placement.json', { cache: 'no-cache' }).then(r => r.json()).then(d => { ver = d.v || '1'; return d; });
 const appTop = () => Math.max(...app.C.lessons.map(L => L.level));                    // the highest level with lessons in the app today
 const here = view => () => view.isConnected && /^#family\/test/.test(location.hash) && !!view.querySelector('.lt-run');
-const clipOf = it => it.a ? () => app.playFile('audio/' + it.a, app.S.settings.rate) : () => app.speak(app.cueFor(it.c));
+const clipOf = it => it.a ? () => app.playFile('audio/' + it.a + '?v=' + ver, app.S.settings.rate) : () => app.speak(app.cueFor(it.c));
 const cueOf = it => it.cue || (app.charPy[it.c] ? app.cueFor(it.c) : '');
-const canHear = it => !!it.a || !!(app.charPy[it.c] && app.AUDIO[app.cueFor(it.c)]);
+const canHear = it => !it.no && (!!it.a || !!(app.charPy[it.c] && app.AUDIO[app.cueFor(it.c)]));
 
 // hear a character → tap it: 6 choices and "I don't know". Neutral: no stars, no right answer shown.
 function pick(view, it, pool, top) {
   const { esc, tzg, ICON, shuffle, toneless } = app;
   const play = clipOf(it), cue = cueOf(it);
-  const opts = shuffle([it, ...shuffle(pool.filter(x => x.c !== it.c && !cue.includes(x.c) && toneless(x.py) !== toneless(it.py))).slice(0, 5)]);
+  // 5 wrong answers that make the child look twice: up to 2 homophones, look-alikes, and only then characters of the same level
+  const h = shuffle([...(it.h || '')]).slice(0, 2), s = shuffle([...(it.s || '')].filter(c => !h.includes(c))).slice(0, 5 - h.length);
+  const rest = shuffle(pool.filter(x => x.c !== it.c && !cue.includes(x.c) && !h.includes(x.c) && !s.includes(x.c) && toneless(x.py) !== toneless(it.py)).map(x => x.c));
+  const opts = shuffle([it.c, ...h, ...s, ...rest].slice(0, 6));
   return new Promise(res => {
     view.innerHTML = `<div class="lt-run">${top}<div class="duo qduo"><div class="duo-a q-look"><button class="round huge listen" id="again" aria-label="Hear it again">${ICON.speaker}</button></div>
-      <div class="duo-b"><div class="quiz tiles n6">${opts.map(o => `<button data-o="${esc(o.c)}" aria-label="${esc(o.c)}">${tzg(o.c)}</button>`).join('')}</div>
+      <div class="duo-b"><div class="quiz tiles n6">${opts.map(o => `<button data-o="${esc(o)}" aria-label="${esc(o)}">${tzg(o)}</button>`).join('')}</div>
       <p class="q-hint">Tap what you hear</p><button class="btn ghost" id="idk">I don’t know</button></div></div></div>`;
     let end = false;
     const done = (ok, el) => { if (end) return; end = true; app.stopSound(); el?.classList.add('picked'); setTimeout(() => res(ok), 350); };
@@ -41,7 +45,7 @@ function pick(view, it, pool, top) {
 function read(view, it, top, sound) {
   const { esc, $ } = app;
   return new Promise(res => {
-    view.innerHTML = `<div class="lt-run">${top}</div><div class="duo"><section class="card lt-card"><div class="lt-word zh">${esc(it.w)}</div><p class="q-hint">Read it out loud</p></section></div>${app.recDock({ hear: false, next: true, nextLabel: 'I don’t know', nextAria: 'I don’t know' })}`;
+    view.innerHTML = `<div class="lt-run">${top}</div><div class="duo"><section class="card lt-card"><div class="lt-word zh">${esc(it.w)}</div><p class="q-hint">Read it out loud</p></section></div>${app.recDock({ hear: false, me: false, next: true, nextLabel: 'I don’t know', nextAria: 'I don’t know' })}`;
     let tries = 0, end = false;
     const done = ok => { if (!end) { end = true; res(ok); } };
     $('#nx').onclick = () => { app.stopRecording(); done(false); };

@@ -8,16 +8,8 @@
   "teacher": 96,
   "narrator": 185
  },
- "version": "v1797817281",
- "avgSoundError": 0.029,
- "fallbacks": [
-  "哪儿 (narrator 185 → 114)",
-  "爸爸 (narrator 185 → 114)",
-  "办法 (narrator 185 → 114)",
-  "比较 (narrator 185 → 114)",
-  "黑色 (narrator 185 → 114)",
-  "试试 (narrator 185 → 114)",
-  "奶奶 (narrator 185 → 114)"
- ],
+ "version": "v1797844796",
+ "avgSoundError": 0.0,
+ "fallbacks": [],
  "lastRun": "all missing"
 }

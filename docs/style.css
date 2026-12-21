@@ -1285,7 +1285,7 @@ h1.step-title{flex-wrap:nowrap;white-space:nowrap}
 .lt-ask .plain svg{grid-row:1;background:transparent;color:var(--sub)}
 .lt-warn{background:color-mix(in srgb,var(--star) 22%,var(--paper));border-radius:12px;padding:10px 12px;font-size:15px}
 @media (orientation:landscape) and (max-height:600px){.lt-ask{width:100%;grid-template-rows:repeat(3,auto);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px 12px;margin-top:8px}.lt-ask button{padding:6px 10px 7px 12px}.lt-ask .zh{font-size:15px}}
-.lt-q{margin:6px 0 2px}#ltAgain{margin-top:12px}
+.lt-q{margin:6px 0 2px}#ltAgain{display:flex;margin:18px auto 0;min-width:200px}
 @media (max-width:375px){.lt-q{font-size:20px}.lt-ask button{font-size:14.5px}}
 @media (max-width:350px){.lt-q{font-size:18px}.lt-ask button{font-size:13.5px}.lt-ask i{display:none}.lt-ask .zh{white-space:normal}}
 /* level test, page 2: what the test is (left / top) and the two buttons (right / bottom) */

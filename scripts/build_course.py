@@ -201,6 +201,8 @@ for L in src['lessons']:
             record.append({'key': rec_key(n[0], n[3]), 'c': n[0], 'py': n[3], 'unit': L['unit'], 'lesson': L['id']})
 for r in record:
     r['neutral'] = neutral(r['py']); r['word'] = word_for(r['c'], r['py']); r['cue'] = cue(r['c'], r['word'], r['py'])
+alone = [r['c'] for r in record if r['word'] == r['c']]      # a character said alone is hardly understood: every one needs an example word
+if alone: print('WARNING no example word (add to course/cue_words.json):', ' '.join(alone))
 for ch in chars: ch['cue'] = next(r['cue'] for r in record if r['key'] == ch['c']); ch['neutral'] = neutral(ch['py'])
 items += [('narrator', r['cue'], r['cue']) for r in record]
 items += [('narrator', ch['c'], ch['c']) for ch in chars] + [('narrator', '你好', '你好')]

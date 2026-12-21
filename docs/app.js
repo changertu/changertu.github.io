@@ -632,10 +632,10 @@ const micHtml = () => `<button class="mic" id="mic" aria-label="Record"><span cl
 // my last recording) on its right; a small Next in the bottom-right corner, hidden until the child has recorded —
 // always shown when the parents' "Skip recording when the mic has problems" switch is on.
 const skipRec = () => !!S.settings.skipRecording;
-const recDock = ({ hear = true, hearWhy = '', next = false, nextLabel = 'Next', nextAria = 'Next' } = {}) => `<div class="rec-dock"><div class="rd-in">
+const recDock = ({ hear = true, me = true, hearWhy = '', next = false, nextLabel = 'Next', nextAria = 'Next' } = {}) => `<div class="rec-dock"><div class="rd-in">
   <div class="progress" id="pg" hidden><i></i></div>
   <div class="rd-row">${hear ? `<button class="round listen ${hearWhy ? 'locked' : ''}" id="say" ${hearWhy ? `aria-disabled="true" data-why="${esc(hearWhy)}"` : ''} aria-label="Hear the tutor again">${ICON.speaker}<small>Tutor</small></button>`
-    : '<span class="round" aria-hidden="true"></span>'}${micHtml()}<button class="round mine" id="me" disabled aria-label="Hear my voice">${ICON.replay}<small>Me</small></button></div>
+    : '<span class="round" aria-hidden="true"></span>'}${micHtml()}${me ? `<button class="round mine" id="me" disabled aria-label="Hear my voice">${ICON.replay}<small>Me</small></button>` : '<span class="round" aria-hidden="true"></span>'}</div>
   <button class="rd-next" id="nx" aria-label="${esc(nextAria)}" ${next ? '' : 'hidden'}>${esc(nextLabel)}${ICON.chev}</button></div></div>`;
 // Landscape: the dock fills the right half below the step title, its row centred both ways (Next stays bottom-right).
 const wideLand = matchMedia('(orientation:landscape) and (min-width:640px)');
