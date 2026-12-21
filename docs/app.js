@@ -1009,13 +1009,13 @@ function lesson(id, stepArg, subArg) {
       ${S.settings.meaning ? `<span class="en">${esc(ln.en)}</span>` : ''}</div>`;
   }
 
-  // Listen: the picture to look at; the buttons and a reel of lines to the right (below in portrait).
-  // It starts playing by itself; the line being read sits in the middle, read lines float up and fade.
+  // Listen: the picture to look at; a reel of lines to the right (below in portrait).
+  // The whole story plays by itself; the line being read sits in the middle, read lines float up and fade.
+  // Tap a line to hear just that line. No switches here: pinyin and English are in the parents' Settings.
   function listen() {
     view.innerHTML = head('Listen first') +
       `<div class="duo listen-duo"><div class="duo-a">${L.scene ? `<div class="scene small">${sceneSvg(L)}</div>` : ''}</div>
-       <div class="duo-b lt-ops"><div class="tools"><button class="pill playall listen" id="all">${ICON.speaker}<span>Play all</span></button>
-         <span class="toggles"><button class="tog" id="pyT" aria-pressed="${S.settings.pinyin}" aria-label="Pinyin">pīn</button><button class="tog" id="enT" aria-pressed="${S.settings.meaning}" aria-label="English meaning">EN</button></span></div>
+       <div class="duo-b lt-ops">
          <div class="reel" id="reel"><div class="reel-in">${L.lines.map(lineHtml).join('')}</div></div></div></div>
        ${bar('Next')}`;
     const lines = [...view.querySelectorAll('.line')], reel = $('#reel'), inner = reel.querySelector('.reel-in');
@@ -1030,30 +1030,27 @@ function lesson(id, stepArg, subArg) {
       inner.style.transform = `translateY(${Math.round(y - (l.offsetTop + l.offsetHeight / 2))}px)`;
     };
     const mark = l => lines.forEach(x => x.classList.toggle('playing', x === l));
-    const allBtn = $('#all');
-    const setAll = on => { allBtn.innerHTML = on ? `${ICON.stop}<span>Stop</span>` : `${ICON.speaker}<span>Play all</span>`; allBtn.classList.toggle('on', on); };
     const say = async (l, my) => { setCur(lines.indexOf(l)); mark(l); await speakLineHL(L.lines[l.dataset.i], l); if (run === my) mark(null); };
     const playAll = async () => {
-      const my = ++run; setAll(true);
+      const my = ++run;
       for (const l of lines) { if (run !== my) return; await say(l, my); await new Promise(r => setTimeout(r, 350)); }
-      if (run === my) { setAll(false); mark(null); nudge($('#nx')); }
+      if (run === my) { mark(null); nudge($('#nx')); }
     };
     lines.forEach((l, k) => l.onclick = async () => {
-      const my = ++run; setAll(false); await say(l, my);
+      const my = ++run; await say(l, my);
       if (run === my && k < lines.length - 1) setTimeout(() => { if (run === my) setCur(k + 1); }, 300);
     });
-    allBtn.onclick = () => { if (allBtn.classList.contains('on')) { run++; setAll(false); stopSound(); mark(null); } else playAll(); };
     let wheelLock = 0;
     reel.addEventListener('wheel', e => { e.preventDefault(); if (Date.now() < wheelLock) return; wheelLock = Date.now() + 350; setCur(at + Math.sign(e.deltaY)); }, { passive: false });
     let ty = null;
     reel.addEventListener('touchstart', e => { ty = e.touches[0].clientY; }, { passive: true });
     reel.addEventListener('touchend', e => { if (ty == null) return; const d = ty - e.changedTouches[0].clientY; if (Math.abs(d) > 30) setCur(at + Math.sign(d)); ty = null; });
     addEventListener('resize', () => setCur(at));
-    $('#pyT').onclick = () => { S.settings.pinyin = !S.settings.pinyin; save(); setPy(); $('#pyT').setAttribute('aria-pressed', S.settings.pinyin); requestAnimationFrame(() => setCur(at)); };
-    $('#enT').onclick = () => { run++; S.settings.meaning = !S.settings.meaning; save(); listen(); };
     $('#nx').onclick = () => { run++; next(); };
     inner.style.transition = 'none'; setCur(0); requestAnimationFrame(() => { inner.style.transition = ''; });
-    setTimeout(() => { if (lines[0]?.isConnected && !run) playAll(); }, 500);      // the story plays by itself
+    const auto = () => setTimeout(() => { if (lines[0]?.isConnected && !run) playAll(); }, 500);      // the story plays by itself
+    // Page opened or refreshed right here: browsers block sound until the first tap, so start then (a tap on a line plays that line).
+    if (navigator.userActivation?.hasBeenActive === false) document.addEventListener('click', auto, { once: true }); else auto();
   }
 
   // Shadow: the line, its colours and stars on the left; Listen / Record / My voice on the right.
