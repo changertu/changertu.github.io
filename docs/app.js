@@ -453,9 +453,12 @@ const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { cons
 
 /* ---------- compact step header: [progress ········ lesson tag] / [Title  hint] ---------- */
 // Today's tasks stay on top everywhere in a lesson or review; the steps inside are small dots (like Shadow's line dots).
-const todayBar = () => `<div class="today" aria-label="Today"><span>Today</span><div class="steps">${todaySegs().map(c => `<i class="${c}"></i>`).join('')}</div></div>`;
-const stepHead = (states, tag, title, sub) => todayBar() + `<div class="stephead"><h1 class="step-title">${title}${sub ? ` <span class="sub">${sub}</span>` : ''}</h1>
-  <span class="ldots sdots" aria-label="Step ${states.indexOf('now') + 1} of ${states.length}">${states.map(c => `<i class="${c}"></i>`).join('')}</span><span class="lessontag">${tag}</span></div>`;
+// Today bar: one segment per task today (the review, each lesson). Inside a lesson or the review, that task's segment
+// is split into flat blocks, one per step (2026-12-21; this replaced the step dots next to the title).
+const todayBar = (active, sub) => `<div class="today" aria-label="Today"><span>Today</span><div class="steps">${todaySegs(active).map(c =>
+  c === 'now' && sub ? `<i class="now split" aria-label="Step ${sub.indexOf('now') + 1} of ${sub.length}">${sub.map(x => `<b class="${x}"></b>`).join('')}</i>` : `<i class="${c}"></i>`).join('')}</div></div>`;
+const stepHead = (states, tag, title, sub, active) => todayBar(active, states) + `<div class="stephead"><h1 class="step-title">${title}${sub ? ` <span class="sub">${sub}</span>` : ''}</h1>
+  <span class="lessontag">${tag}</span></div>`;
 
 /* ---------- microphone check (3 steps): 1 microphone + speech checker details, 2 listen to a short line, 3 say it back.
    Opens by itself the first time on a device, from the home bar until it has passed, from Settings,
@@ -729,12 +732,16 @@ function charQuestion(host, c, dir, pool, { star = true } = {}) {
 }
 
 /* ---------- home ---------- */
-function todaySegs() {
+// active: 'review' / 'lesson' while doing one — its segment is the "now" one (an extra lesson beyond the goal gets
+// a segment of its own); elsewhere the first unfinished task is "now".
+function todaySegs(active) {
   const d = dayRec(), goal = S.settings.goal, segs = [];
-  if (S.settings.review > 0 && (needReview() || S.reviewDay === today())) segs.push(needReview() ? '' : 'done');
-  for (let i = 0; i < Math.max(goal, d.lessons); i++) segs.push(i < d.lessons ? 'done' : '');
-  const at = segs.indexOf(''); if (at >= 0) segs[at] = 'now';
-  return segs;
+  if (S.settings.review > 0 && (needReview() || S.reviewDay === today())) segs.push({ k: 'review', c: needReview() ? '' : 'done' });
+  for (let i = 0; i < Math.max(goal, d.lessons); i++) segs.push({ k: 'lesson', c: i < d.lessons ? 'done' : '' });
+  let at = segs.findIndex(x => x.c === '' && (!active || x.k === active));
+  if (active && at < 0) { segs.push({ k: active, c: '' }); at = segs.length - 1; }
+  if (at >= 0) segs[at].c = 'now';
+  return segs.map(x => x.c);
 }
 function home() {
   const d = dayRec(), goal = S.settings.goal;
@@ -866,7 +873,7 @@ function lesson(id, stepArg, subArg) {
   preloadClips([...L.newChars.map(n => n[2]), ...L.lines.map(l => `${l.s}|${l.zh}`)].filter(k => AUDIO[k]).map(clipUrl));
   const STEPS = ['meet', 'listen', 'shadow', 'check', 'question', 'done'];
   const [un, ln] = L.id.split('-');
-  const head = (title, sub) => stepHead(STEPS.slice(0, 5).map((_, i) => i < cur.step ? 'done' : i === cur.step ? 'now' : ''), `<small>Unit ${un} · Lesson ${ln}</small>${esc(L.title)}`, title, sub);
+  const head = (title, sub) => stepHead(STEPS.slice(0, 5).map((_, i) => i < cur.step ? 'done' : i === cur.step ? 'now' : ''), `<small>Unit ${un} · Lesson ${ln}</small>${esc(L.title)}`, title, sub, 'lesson');
   const bar = (label, why) => `<div class="actionbar"><button class="btn wide big ${why ? 'locked' : ''}" id="nx" ${why ? `aria-disabled="true" data-why="${esc(why)}"` : ''}>${label}</button></div>`;
   const qHead = () => head('').replace(/<h1 class="step-title">.*?<\/h1>/s, '');
   const got = new Set(st.got); const gotAdd = k => { got.add(k); st.got = [...got]; save(); };
@@ -921,7 +928,9 @@ function lesson(id, stepArg, subArg) {
     // foot: undefined = the big Next bar; '' = none; else e.g. the recording dock.
     // noList: Find it is a quiz, so the list of the lesson's characters is not shown.
     const frame = (look, ops, doneAll, cur = -1, foot, noList = false) => {
-      view.innerHTML = head('Characters', `${m.pos + 1}/${P.length}`) +   // which page of the step, like Character check
+      // which character: a character's page (or its Write page) k/n; Find it after a group: characters met so far; summary n/n; warm-up: none
+      const pg = P[m.pos] || {}, k = pg.all ? n : pg.find ? groups.slice(0, pg.gi + 1).reduce((a, g) => a + g.length, 0) : pg.warm != null ? 0 : idxOf(pg) + 1;
+      view.innerHTML = head('Characters', k ? `${k}/${n}` : '') +
         `<div class="duo meet-duo"><section class="card meet-card" id="mc">${look}</section>
          <div class="mc-ops" id="ops">${ops || ''}</div>${doneAll || noList ? '' : list(cur)}</div>${foot ?? bar('Next')}`;
       view.querySelectorAll('#mlist button').forEach(b => b.onclick = () => { const [c, w, h] = NC[+b.dataset.k]; sayCharWord(c, w, h); });
@@ -1343,7 +1352,7 @@ function review(then, subArg) {
   const ahead = () => { stopSound(); const n2 = k + 1; R.max = Math.max(R.max, n2); save(); go(`${base}/${n2}`); };
   const firsts = R.items.filter(x => !x.again), total = firsts.length;
   const pos = Math.min(total, R.items.slice(0, k + 1).filter(x => !x.again).length);
-  const headR = () => stepHead(firsts.map((_, i) => i < pos - 1 ? 'done' : i === pos - 1 ? 'now' : ''), 'Daily review', 'Warm-up', `${pos}/${total}`);
+  const headR = () => stepHead(firsts.map((_, i) => i < pos - 1 ? 'done' : i === pos - 1 ? 'now' : ''), 'Daily review', 'Warm-up', `${pos}/${total}`, 'review');
   const toLesson = then.startsWith('lesson-');
   const it = R.items[k];
   if (!it) {                                                            // finish page
