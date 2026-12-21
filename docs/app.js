@@ -1525,9 +1525,11 @@ addEventListener('appinstalled', () => { installEvt = null; S.homeInstalled = tr
 const SHARE_SVG = '<svg viewBox="0 0 24 24" class="shareic" aria-label="Share"><path d="M12 3v12M8 7l4-4 4 4M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>';
 // Steps differ per browser. Browsers that say who they are get their own steps; the rest (e.g. Via, which looks like a
 // plain Android WebView) get the general menu wording plus the Via long-press.
+// what adding it gets you; said after the steps
+const homeResult = () => `Then open Shadow Chinese from its icon: it starts full screen, like an app.${IS_IOS ? ' (Stars and progress from the browser don’t move over, so add it before your child starts.)' : ''}`;
 function homeSteps() {
   const ua = navigator.userAgent;
-  if (IS_IOS) return `Tap ${SHARE_SVG} <b>Share</b> → <b>Add to Home Screen</b>. Then open the app from the icon: progress in the browser doesn’t move over.`;
+  if (IS_IOS) return `Tap ${SHARE_SVG} <b>Share</b> → <b>Add to Home Screen</b>.`;
   if (/MicroMessenger|WeChat/i.test(ua)) return 'WeChat can’t add it. Tap <b>⋯</b> → <b>Open in browser</b>, then add it from the browser.';
   if (/SamsungBrowser/.test(ua)) return 'Menu <b>☰</b> → <b>Add page to</b> → <b>Home screen</b>.';
   if (/Firefox\//.test(ua)) return 'Menu <b>⋮</b> → <b>Add to Home screen</b> (or <b>Install</b>).';
@@ -1536,7 +1538,7 @@ function homeSteps() {
   if (/HuaweiBrowser|HONORBrowser/i.test(ua)) return 'Menu <b>⋮</b> → <b>添加至</b> → <b>桌面</b> (Add to home screen).';
   if (/UCBrowser|Quark|MQQBrowser/i.test(ua)) return 'Open the browser menu and look for <b>添加到桌面</b> (Add to home screen).';
   const chrome = /Chrome\//.test(ua) && !/; wv\)|Version\/4\.0|OPR\/|YaBrowser|Brave/.test(ua);
-  if (chrome) return installEvt ? 'Then open the app from the icon.' : 'Menu <b>⋮</b> → <b>Add to Home screen</b> (or <b>Install app</b>).';
+  if (chrome) return installEvt ? 'Tap <b>Add</b>.' : 'Menu <b>⋮</b> → <b>Add to Home screen</b> (or <b>Install app</b>).';
   return 'Open the browser menu and look for <b>Add to Home screen</b> or <b>添加到桌面</b>. In <b>Via</b>: open the menu and long-press <b>添加书签</b> (Add bookmark). If your browser has neither, open this page in Chrome.';
 }
 // Once per device: the first time the parents' page opens on a phone (not from the icon), show the same steps
@@ -1546,13 +1548,14 @@ function homeTip() {
   S.homeTipShown = true; save();
   const w = document.createElement('div'); w.className = 'sheet-wrap';
   w.innerHTML = `<div class="sheet home-tip" role="dialog" aria-modal="true" aria-labelledby="htT"><h2 id="htT">Add to Home Screen</h2>
-    <p>Open Shadow Chinese from an icon on your phone, like an app.</p><p class="sub" id="htHow"></p>
+    <p id="htHow"></p><p class="sub" id="htWhy"></p>
     <p class="sub">You can find this again in <b>Settings</b>.</p>
     <div class="row"><button class="btn ghost" id="htClose">Close</button></div></div>`;
   document.body.appendChild(w);
   const draw = () => {
     if (!w.isConnected) return;
     w.querySelector('#htHow').innerHTML = S.homeInstalled ? '<span class="mstat ok">Added. Open it from the home screen from now on.</span>' : homeSteps();
+    w.querySelector('#htWhy').hidden = !!S.homeInstalled; w.querySelector('#htWhy').textContent = homeResult();
     const row = w.querySelector('.row');
     row.querySelector('#htAdd')?.remove();
     if (!S.homeInstalled && installEvt && !IS_IOS) {
@@ -1568,7 +1571,7 @@ function homeTip() {
 function homeRow(row) {
   const draw = () => {
     if (!row.isConnected) return;
-    row.innerHTML = `<span><b>Add to Home Screen</b><br><span class="sub">${S.homeInstalled ? '<span class="mstat ok">Added. Open it from the home screen from now on.</span>' : homeSteps()}</span></span>`
+    row.innerHTML = `<span><b>Add to Home Screen</b><br><span class="sub">${S.homeInstalled ? '<span class="mstat ok">Added. Open it from the home screen from now on.</span>' : homeSteps() + ' ' + homeResult()}</span></span>`
       + (!S.homeInstalled && installEvt && !IS_IOS ? '<button class="pill" id="homeAdd">Add</button>' : '');
     const add = row.querySelector('#homeAdd');
     if (add) add.onclick = async () => { const ev = installEvt; installEvt = null; ev.prompt(); const { outcome } = await ev.userChoice.catch(() => ({})); if (outcome === 'accepted') { S.homeInstalled = true; save(); } draw(); };
