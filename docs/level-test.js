@@ -62,8 +62,8 @@ function read(view, it, top, sound) {
 function ask(view) {
   const { S, esc } = app;
   view.innerHTML = `<h2 class="lt-q">What can your child read alone?</h2>
-    <p class="sub">Without pinyin or help. Pick the hardest one that is easy for your child.</p>
-    <div class="lt-ask">${P.PARENT.map(o => `<button data-k="${o.k}"><b>${esc(o.label)}</b>${o.chars ? `<small>about ${o.chars} characters</small>` : '<small>the test will find out</small>'}${o.zh ? `<span class="zh">${esc(o.zh)}</span>` : ''}</button>`).join('')}</div>`;
+    <p class="sub">Listed from easy to hard. Tap the last one your child can read without pinyin.</p>
+    <div class="lt-ask">${P.PARENT.map(o => `<button data-k="${o.k}" class="${o.zh ? '' : 'plain'}"><b>${esc(o.label)}</b>${o.chars ? `<small>${o.chars}<i> chars</i></small>` : ''}${o.zh ? `<span class="zh">${esc(o.zh)}</span>` : ''}${app.ICON.chev}</button>`).join('')}</div>`;
   view.querySelectorAll('.lt-ask button').forEach(b => b.onclick = () => {
     parent = P.PARENT.find(x => x.k === b.dataset.k);
     if (!parent.skip) return app.go('#family/test/start');

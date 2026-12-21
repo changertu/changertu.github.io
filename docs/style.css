@@ -1271,11 +1271,21 @@ h1.step-title{flex-wrap:nowrap;white-space:nowrap}
 .lt-run #idk{display:flex;margin:14px auto 0}
 .lt p{margin:0}.lt .weak{font-size:22px}
 @media (orientation:landscape) and (max-height:600px){.lt-run .qduo{min-height:0}.lt-run .quiz.tiles{--tile:min(72px,calc((100dvh - 210px)/2));row-gap:10px}.lt-run .q-hint{display:none}.lt-run #idk{margin-top:8px;min-height:42px}.lt-grid .tzg{font-size:min(36px,10dvh)}.lt-foot .btn{min-height:44px}}
-.lt-ask{display:grid;gap:10px;margin-top:10px}
-.lt-ask button{display:grid;grid-template-columns:1fr auto;gap:2px 10px;text-align:left;padding:10px 14px;border-radius:16px;background:var(--paper);box-shadow:0 3px 0 var(--line);color:var(--ink);font-size:17px}
-.lt-ask small{color:var(--sub);align-self:center;font-size:13px}.lt-ask .zh{grid-column:1/-1;font-size:20px;color:var(--sub)}
+/* the parents' question: one tappable row per answer — label + count, example, arrow */
+.lt-ask{display:grid;gap:10px;margin-top:14px;width:min(100%,560px)}
+.lt-ask button{display:grid;grid-template-columns:minmax(0,1fr) auto 26px;align-items:center;gap:3px 8px;text-align:left;padding:10px 10px 11px 14px;border-radius:16px;
+  background:var(--paper);border:2px solid var(--line);box-shadow:0 4px 0 var(--line);color:var(--ink);font-size:16px;line-height:1.3;cursor:pointer;transition:border-color .15s}
+.lt-ask button:hover,.lt-ask button:focus-visible{border-color:var(--red)}
+.lt-ask button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line);border-color:var(--red)}
+.lt-ask b,.lt-ask small{white-space:nowrap}
+.lt-ask small{color:var(--sub);font-size:12px;font-weight:600}.lt-ask i{font-style:normal}
+.lt-ask .zh{grid-column:1/3;grid-row:2;font-size:clamp(12px,3.95vw,17px);line-height:1.4;color:var(--red);white-space:nowrap}
+.lt-ask svg{grid-column:3;grid-row:1/3;width:26px;height:26px;padding:4px;border-radius:50%;background:var(--red);color:#fff;transform:rotate(-90deg)}
+.lt-ask .plain{min-height:48px;background:transparent;box-shadow:none;border-style:dashed}
+.lt-ask .plain svg{grid-row:1;background:transparent;color:var(--sub)}
 .lt-warn{background:color-mix(in srgb,var(--star) 22%,var(--paper));border-radius:12px;padding:10px 12px;font-size:15px}
-@media (orientation:landscape){.lt-ask{grid-template-columns:1fr 1fr}}
-@media (orientation:landscape) and (max-height:600px){.lt-ask{gap:6px}.lt-ask button{padding:5px 12px;font-size:15px}.lt-ask .zh{font-size:15px}}
+@media (orientation:landscape) and (max-height:600px){.lt-ask{width:100%;grid-template-rows:repeat(3,auto);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px 12px;margin-top:8px}.lt-ask button{padding:6px 10px 7px 12px}.lt-ask .zh{font-size:15px}}
 .lt-q{margin:6px 0 2px}#ltAgain{margin-top:12px}
 .lt-start{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+@media (max-width:375px){.lt-q{font-size:20px}.lt-ask button{font-size:14.5px}}
+@media (max-width:350px){.lt-q{font-size:18px}.lt-ask button{font-size:13.5px}.lt-ask i{display:none}}
