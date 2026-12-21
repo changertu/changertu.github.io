@@ -705,14 +705,14 @@ function charQuestion(host, c, dir, pool, { star = true } = {}) {
       setTimeout(() => resolve(ok), ok ? (star ? 1400 : 800) : 2400);
     };
     if (dir === 'hear') {
-      host.innerHTML = `<div class="duo qduo"><div class="duo-a q-look">${starEl}
+      host.innerHTML = `<div class="duo qduo"><div class="duo-a q-look"><p class="q-hint">Tap what you hear</p>${starEl}
           <button class="round huge listen" id="again" aria-label="Hear it again">${ICON.speaker}</button></div>
         <div class="duo-b"><div class="quiz tiles n${opts.length}">${opts.map(o => `<button data-o="${esc(o)}" aria-label="${esc(o)}">${tzg(o)}</button>`).join('')}</div></div></div>`;
       host.querySelector('#again').onclick = () => speak(cue);
       host.querySelectorAll('.quiz button').forEach(b => b.onclick = () => { if (!locked) finish(b.dataset.o === c, b); });
       speak(cue);
     } else {
-      host.innerHTML = `<div class="duo qduo"><div class="duo-a q-look">${starEl}<div class="seechar">${tzg(c, 'xl')}</div>
+      host.innerHTML = `<div class="duo qduo"><div class="duo-a q-look"><p class="q-hint">Pick the right sound</p>${starEl}<div class="seechar">${tzg(c, 'xl')}</div>
           <button class="round listen" id="again" aria-label="Play the sounds again">${ICON.replay}</button></div>
         <div class="duo-b"><div class="sounds">${opts.map((o, i) => `<button class="snd" data-o="${esc(o)}" aria-label="Sound ${i + 1}"><b>${i + 1}</b><span class="wave"><i></i><i></i><i></i><i></i></span></button>`).join('')}</div></div></div>`;
       const cards = [...host.querySelectorAll('.snd')];
@@ -964,9 +964,9 @@ function lesson(id, stepArg, subArg) {
     const frame = (look, ops, doneAll, cur = -1, foot, noList = false) => {
       // which character: a character's page (or its Write page) k/n; Find it after a group: characters met so far; summary n/n; warm-up: none
       const pg = P[m.pos] || {}, k = pg.all ? n : pg.find ? groups.slice(0, pg.gi + 1).reduce((a, g) => a + g.length, 0) : pg.warm != null ? 0 : idxOf(pg) + 1;
-      // Find it: which question of this round (one per character of the group); it stays inside the Characters block
+      // Find it (titled "Quick check"): which question of this round (one per character of the group); it stays inside the Characters block
       view.innerHTML = (pg.warm != null ? head('Warm-up', `${pg.warm + 1}/${W.length}`, true)
-        : pg.find ? head('Find it', `${pg.fi + 1}/${groups[pg.gi].length}`) : head('Characters', `${k}/${n}`)) +
+        : pg.find ? head('Quick check', `${pg.fi + 1}/${groups[pg.gi].length}`) : head('Characters', `${k}/${n}`)) +
         `<div class="duo meet-duo"><section class="card meet-card" id="mc">${look}</section>
          <div class="mc-ops" id="ops">${ops || ''}</div>${doneAll || noList ? '' : list(cur)}</div>${foot ?? bar('Next')}`;
       view.querySelectorAll('#mlist button').forEach(b => b.onclick = () => { const [c, w, h] = NC[+b.dataset.k]; sayCharWord(c, w, h); });
@@ -1001,7 +1001,7 @@ function lesson(id, stepArg, subArg) {
       const [c] = grp[order[p.fi]], h = cueFor(c);                      // a quiz: the long hint (下，下来的下)
       const opts = shuffle([c, ...shuffle(grp.map(x => x[0]).filter(x => x !== c)).slice(0, 3)]);   // at most 4 choices
       const canWin = !(key in m.finds) && !got.has('f' + c);
-      frame(`<div class="q-look"><div class="qstar ${canWin ? '' : 'again'}" id="qstar">${canWin ? starRow(1, 1) : `${ICON.replay}${starRow(0, 1)}`}</div>
+      frame(`<div class="q-look"><p class="q-hint">Tap what you hear</p><div class="qstar ${canWin ? '' : 'again'}" id="qstar">${canWin ? starRow(1, 1) : `${ICON.replay}${starRow(0, 1)}`}</div>
           <button class="round huge listen" id="again" aria-label="Hear it again">${ICON.speaker}</button></div>`,
         `<div class="quiz tiles n${opts.length}">${opts.map(o => `<button data-o="${esc(o)}" aria-label="${esc(o)}">${tzg(o)}</button>`).join('')}</div>`, false, -1, '', true);
       $('#mc').classList.add('find');

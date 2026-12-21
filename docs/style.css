@@ -1209,3 +1209,12 @@ h1.step-title{flex-wrap:nowrap;white-space:nowrap}
 .today .steps i.seg b{flex:1;min-width:0;background:var(--line)}
 .today .steps i.seg b.done{background:var(--red)}
 .today .steps i.seg b.now{background:var(--star)}
+
+/* one short line telling what to do, above the star (Find it / Character check / review questions, 2026-12-21) */
+.q-hint{margin:0 0 4px;text-align:center;font-size:14px;font-weight:700;color:var(--sub)}
+.meet-card.find .q-look{display:flex;flex-direction:column;align-items:center}
+@media (orientation:portrait){
+  /* with the hint line: keep both rows + the 30px gap + the pinyin under the bottom row on screen */
+  :root{--tile:min(27vw,118px,calc((100dvh - 410px) / 2))}
+  .q-look{gap:6px}
+}
