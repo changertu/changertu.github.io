@@ -1286,6 +1286,18 @@ h1.step-title{flex-wrap:nowrap;white-space:nowrap}
 .lt-warn{background:color-mix(in srgb,var(--star) 22%,var(--paper));border-radius:12px;padding:10px 12px;font-size:15px}
 @media (orientation:landscape) and (max-height:600px){.lt-ask{width:100%;grid-template-rows:repeat(3,auto);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px 12px;margin-top:8px}.lt-ask button{padding:6px 10px 7px 12px}.lt-ask .zh{font-size:15px}}
 .lt-q{margin:6px 0 2px}#ltAgain{margin-top:12px}
-.lt-start{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 @media (max-width:375px){.lt-q{font-size:20px}.lt-ask button{font-size:14.5px}}
 @media (max-width:350px){.lt-q{font-size:18px}.lt-ask button{font-size:13.5px}.lt-ask i{display:none}.lt-ask .zh{white-space:normal}}
+/* level test, page 2: what the test is (left / top) and the two buttons (right / bottom) */
+.lt-intro{display:grid;gap:16px;max-width:560px}
+.lt-intro .card{margin:0;padding:18px}
+.lt-intro h2{margin:0;font-size:22px;line-height:1.25}
+.lt-time{margin:2px 0 0;color:var(--sub);font-size:14px;font-weight:600}
+.lt-intro ul{list-style:none;margin:16px 0;padding:0;display:grid;gap:14px}
+.lt-intro li{display:grid;grid-template-columns:42px minmax(0,1fr);gap:12px;align-items:center}
+.lt-intro li>span{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:color-mix(in srgb,var(--red) 12%,var(--paper));color:var(--red)}
+.lt-intro li b{display:block;font-size:16px;line-height:1.3}.lt-intro li small{display:block;color:var(--sub);font-size:14px;line-height:1.35}
+.lt-tip{margin:0;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--star) 22%,var(--paper));font-size:14px;line-height:1.45}
+.lt-ops2{display:grid;gap:12px}
+@media (orientation:landscape) and (min-width:640px){.lt-intro{max-width:none;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}.lt-ops2{width:min(100%,320px);justify-self:center}}
+@media (orientation:landscape) and (max-height:600px){.lt-intro .card{padding:12px 14px}.lt-intro h2{font-size:18px}.lt-intro ul{margin:8px 0;gap:6px}.lt-intro li{grid-template-columns:30px minmax(0,1fr)}.lt-intro li>span{width:30px;height:30px;border-radius:9px}.lt-intro li>span svg{width:18px;height:18px}.lt-intro li b{font-size:14px}.lt-intro li small,.lt-tip{font-size:12.5px}.lt-tip{padding:6px 10px}}

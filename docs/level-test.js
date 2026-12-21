@@ -73,11 +73,14 @@ function ask(view) {
 }
 // Page 2: what the test is. Start is the main action; Skip goes home and saves nothing.
 function intro(view) {
-  const { S, $ } = app;
-  view.innerHTML = `<section class="card lt">
-    <p class="sub">Finds the best level to start at. Your child first hears a character and taps it; higher levels read words out loud. It gets harder or easier with the answers, and takes about 3–6 minutes (at most ${P.RULES.MAX} questions). Let your child answer alone; “I don’t know” is a good answer.</p>
-    ${S.mic?.ok ? '' : `<p class="sub">Levels L3 and up need the microphone, which is not set up on this device (Mic check).</p>`}
-    <div class="lt-start"><button class="btn big" id="ltGo">Start the test</button><button class="btn ghost" id="ltSkip">Skip for now</button></div></section>`;
+  const { S, $, ICON } = app, row = (ic, t, d) => `<li><span>${ic}</span><div><b>${t}</b><small>${d}</small></div></li>`;
+  view.innerHTML = `<div class="lt-intro"><section class="card">
+      <h2>Find the right level</h2><p class="lt-time">3–6 minutes · up to ${P.RULES.MAX} questions</p>
+      <ul>${row(ICON.speaker, 'Listen and tap', 'Hear a character, then tap it.')}
+        ${row(ICON.mic, 'Read out loud', S.mic?.ok ? 'Words, at higher levels only.' : 'Words, at higher levels only. The microphone is not set up yet (see Mic check).')}
+        ${row(ICON.chart, 'Harder or easier', 'Adapts to your child’s answers.')}</ul>
+      <p class="lt-tip"><b>Let your child answer alone.</b> “I don’t know” is a good answer too.</p></section>
+    <div class="lt-ops2"><button class="btn big wide" id="ltGo">Start the test</button><button class="btn ghost wide" id="ltSkip">Skip for now</button></div></div>`;
   $('#ltGo').onclick = () => run(app.view, parent); $('#ltSkip').onclick = () => app.go('#home');
   app.nudge($('#ltGo'));
 }
