@@ -943,8 +943,11 @@ function lesson(id, stepArg, subArg) {
     const ahead = () => { const k = m.pos + 1; m.maxP = Math.max(m.maxP, k); save(); goSub(k); };
     // The new characters of this lesson, met ones lit: one row that scrolls sideways (no scrollbar), the current one
     // slid to the middle, both ends fading out while there is more that way.
-    const list = cur => `<div class="mc-list"><div class="meet mini" id="mlist">${NC.map(([c, , h], k) => {
-      const lit = k < m.seen || k === cur;
+    // warm-up characters as [c, word, cue], like NC (the word: the lesson's word, else the word in the cue "这，这个的这")
+    const WI = W.map(c => { const h = HUMAN[c]?.cue || C.chars.find(x => x.c === c)?.cue || c;
+      return [c, C.lessons.flatMap(L => L.newChars).find(x => x[0] === c)?.[1] || (h.split('，')[1] || h).replace(new RegExp('的' + c + '$'), ''), h]; });
+    const list = (cur, warm) => `<div class="mc-list"><div class="meet mini" id="mlist">${(warm ? WI : NC).map(([c, , h], k) => {
+      const lit = warm ? k <= Math.min(m.maxP, W.length - 1) || k === cur : k < m.seen || k === cur;
       return `<button data-k="${k}" class="${k === cur ? 'cur' : lit ? '' : 'off'}" ${lit ? '' : 'disabled'} aria-label="${esc(c)}">${tzg(c)}<small>${esc(charPy[c] || '')}</small></button>`; }).join('')}</div></div>`;
     const fitList = () => {
       const box = $('#mlist'); if (!box) return;
@@ -970,8 +973,9 @@ function lesson(id, stepArg, subArg) {
       view.innerHTML = (pg.warm != null ? head('Warm-up', `${pg.warm + 1}/${W.length}`, true)
         : pg.find ? head('Quick check', `${pg.fi + 1}/${groups[pg.gi].length}`) : head('Characters', `${k}/${n}`)) +
         `<div class="duo meet-duo"><section class="card meet-card" id="mc">${look}</section>
-         <div class="mc-ops" id="ops">${ops || ''}</div>${doneAll || noList ? '' : list(cur)}</div>${foot ?? bar('Next')}`;
-      view.querySelectorAll('#mlist button').forEach(b => b.onclick = () => { const [c, w, h] = NC[+b.dataset.k]; sayCharWord(c, w, h); });
+         <div class="mc-ops" id="ops">${ops || ''}</div>${doneAll || noList ? '' : pg.warm != null ? list(pg.warm, true) : list(cur)}</div>${foot ?? bar('Next')}`;
+      // on warm-up pages the list shows the characters being reviewed (the current one lit), not the new ones
+      view.querySelectorAll('#mlist button').forEach(b => b.onclick = () => { const [c, w, h] = (pg.warm != null ? WI : NC)[+b.dataset.k]; sayCharWord(c, w, h); });
       requestAnimationFrame(fitList);
       if ($('#nx')) $('#nx').onclick = () => { if (recording) recording.stop(); if (doneAll) next(); else ahead(); };
       if (doneAll) nudge($('#nx'));
