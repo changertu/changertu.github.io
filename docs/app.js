@@ -327,36 +327,77 @@ function zhHtml(tokens, marks) {
 const badgeById = id => BADGES.badges.find(b => b.id === id);
 const wornBadge = () => { const b = badgeById(S.badges.worn); return b ? `<a class="worn" href="#progress" title="${esc(b.name)}"><img src="${esc(b.img)}" alt="${esc(b.name)} badge"></a>` : ''; };
 
-/* ---------- stars: each earned star flies from the star the child just won to the counter, one at a time ---------- */
+/* ---------- stars (2026-12-21): all earned stars fly to the counter together, with a "bling~"; where they land,
+   glitter falls from the counter. A star lost by a wrong answer turns grey at once (loseStar). ---------- */
 const FLY_SVG = '<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" fill="#ffc83d" stroke="#e0a100" stroke-width="1.2"/></svg>';
+const FLY_MS = 650;                         // pages that move on after an award wait about this + the glitter
 function award(srcs) {                     // srcs: the star elements earned; one star each
   srcs = [...srcs].filter(Boolean); const n = srcs.length; if (!n) return;
   S.gems.balance += n; S.gems.total += n; save();
   const target = $('#gemStat'), num = $('#gemNum');
-  const base = S.gems.balance - n;
-  if (!target || matchMedia('(prefers-reduced-motion: reduce)').matches) { if (num) num.textContent = S.gems.balance; return; }
+  if (!target || matchMedia('(prefers-reduced-motion: reduce)').matches) { if (num) num.textContent = S.gems.balance; bling(); return; }
   const t = target.getBoundingClientRect(), tx = t.left + 12, ty = t.top + t.height / 2;
-  let landed = 0;
-  srcs.forEach((el, i) => setTimeout(() => {
-    const land = () => { landed++; if (num) num.textContent = base + landed; target.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.3)' }, { transform: 'scale(1)' }], { duration: 260 }); ting(); };
+  bling();
+  let left = n;
+  const land = () => { if (--left) return;
+    if (num) num.textContent = S.gems.balance;
+    target.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.35)' }, { transform: 'scale(1)' }], { duration: 300 });
+    glitter(tx, ty, n);
+  };
+  srcs.forEach((el, i) => {
     if (!el.isConnected) return land();
     const a = el.getBoundingClientRect(), sx = a.left + a.width / 2, sy = a.top + a.height / 2;
     const g = document.createElement('div'); g.className = 'gem-fly'; g.innerHTML = FLY_SVG;
     g.style.left = sx + 'px'; g.style.top = sy + 'px'; g.style.width = g.style.height = Math.max(20, a.width) + 'px'; document.body.appendChild(g);
+    el.classList.add('flown');                                            // the star leaves its place
     g.animate([
       { transform: 'translate(-50%,-50%) scale(1) rotate(0deg)' },
       { transform: 'translate(-50%,-50%) scale(1.5) rotate(-15deg)', offset: .18 },
-      { transform: `translate(calc(-50% + ${tx - sx}px), calc(-50% + ${ty - sy}px)) scale(.6) rotate(200deg)` },
-    ], { duration: 650, easing: 'cubic-bezier(.45,0,.55,1)', fill: 'forwards' }).onfinish = () => { g.remove(); land(); };
-  }, i * 720));
+      { transform: `translate(calc(-50% + ${tx - sx}px), calc(-50% + ${ty - sy}px)) scale(.6) rotate(${200 + i * 40}deg)` },
+    ], { duration: FLY_MS, easing: 'cubic-bezier(.45,0,.55,1)', fill: 'forwards' }).onfinish = () => { g.remove(); land(); };
+  });
 }
-function ting() {
+// glitter falling from the star counter
+function glitter(x, y, n = 1) {
+  const cols = ['#ffd54a', '#ffc83d', '#fff3b0', '#ffffff', '#ffb3c7', '#ffe27a'];
+  const k = 14 + 8 * Math.min(n, 3);
+  for (let i = 0; i < k; i++) {
+    const d = document.createElement('i'); d.className = 'glit';
+    const sz = 4 + Math.random() * 5;
+    d.style.cssText = `left:${x}px;top:${y}px;width:${sz}px;height:${sz}px;background:${cols[i % cols.length]};border-radius:${i % 3 ? '1px' : '50%'}`;
+    document.body.appendChild(d);
+    const dx = (Math.random() - .5) * 110, up = 10 + Math.random() * 26, fall = 70 + Math.random() * 120, spin = (Math.random() - .5) * 720;
+    d.animate([
+      { transform: 'translate(-50%,-50%) scale(.4) rotate(0deg)', opacity: 1 },
+      { transform: `translate(calc(-50% + ${dx * .45}px), calc(-50% - ${up}px)) scale(1) rotate(${spin * .3}deg)`, opacity: 1, offset: .22 },
+      { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${fall}px)) scale(.7) rotate(${spin}deg)`, opacity: 0 },
+    ], { duration: 900 + Math.random() * 600, easing: 'cubic-bezier(.3,.1,.6,1)', delay: Math.random() * 120, fill: 'forwards' }).onfinish = () => d.remove();
+  }
+}
+// "bling~~~": two bright rising notes (B5 → E6) that ring on with a little shimmer, plus tiny sparkle pings
+function bling() {
   try {
-    const ctx = audioCtx(), t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
-    o.type = 'sine'; o.frequency.setValueAtTime(1320, t); o.frequency.exponentialRampToValueAtTime(1760, t + .08);
-    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.12, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + .25);
-    o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + .3);
+    const ctx = audioCtx(), t = ctx.currentTime, out = ctx.createGain(); out.gain.value = .16; out.connect(ctx.destination);
+    const tone = (f, at, dur, peak, type = 'sine') => {
+      const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.value = f;
+      g.gain.setValueAtTime(.0001, t + at); g.gain.exponentialRampToValueAtTime(peak, t + at + .008); g.gain.exponentialRampToValueAtTime(.0001, t + at + dur);
+      o.connect(g).connect(out); o.start(t + at); o.stop(t + at + dur + .05); return g;
+    };
+    tone(987.77, 0, .12, .7, 'triangle');                                      // "bl-"
+    const ring = ctx.createGain(); ring.connect(out);                          // "-ing~~~" with a shimmer
+    const lfo = ctx.createOscillator(), depth = ctx.createGain(); lfo.frequency.value = 11; depth.gain.value = .35;
+    lfo.connect(depth).connect(ring.gain); lfo.start(t + .07); lfo.stop(t + 1.7);
+    [[1318.5, 1], [2637, .35], [3955.5, .12]].forEach(([f, v]) => {
+      const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(.0001, t + .07); g.gain.exponentialRampToValueAtTime(v, t + .08); g.gain.exponentialRampToValueAtTime(.0001, t + 1.6);
+      o.connect(g).connect(ring); o.start(t + .07); o.stop(t + 1.65);
+    });
+    [3136, 3520, 4186, 3729].forEach((f, i) => tone(f, .16 + i * .07, .18, .12));   // sparkle
   } catch (e) { /* no audio */ }
+}
+// a wrong answer: the star(s) at stake turn grey straight away
+function loseStar(box) {
+  box?.querySelectorAll('.stars .on').forEach(s => { s.classList.remove('on'); s.classList.add('lost'); });
 }
 
 const totalStars = () => Object.values(S.done).reduce((a, d) => a + (d.stars || 0), 0);
@@ -654,6 +695,7 @@ function charQuestion(host, c, dir, pool, { star = true } = {}) {
       el.classList.add(ok ? 'right' : 'wrong');
       const good = host.querySelector(`[data-o="${CSS.escape(c)}"]`); good.classList.add('right'); reveal(good);
       if (ok && star) award(host.querySelectorAll('#qstar .stars .on'));
+      if (!ok && star) loseStar(host.querySelector('#qstar'));
       if (!ok) setTimeout(() => speak(cue), 350);  // show the right one and say it
       setTimeout(() => resolve(ok), ok ? (star ? 1400 : 800) : 2400);
     };
@@ -925,6 +967,7 @@ function lesson(id, stepArg, subArg) {
         const ok = b.dataset.o === c; chime(ok);
         if (!(key in m.finds)) { m.finds[key] = ok; save(); }
         if (ok && canWin) { gotAdd('f' + c); award($('#qstar').querySelectorAll('.stars .on')); }
+        if (!ok && canWin) loseStar($('#qstar'));
         b.classList.add(ok ? 'right' : 'wrong');
         const good = view.querySelector(`#ops [data-o="${CSS.escape(c)}"]`); good.classList.add('right');
         good.insertAdjacentHTML('beforeend', `<small class="py">${esc(charPy[c] || '')}</small>`);
@@ -976,7 +1019,7 @@ function lesson(id, stepArg, subArg) {
           onComplete: ({ totalMistakes }) => {
             if (my !== run || !box.isConnected) return;
             const good = totalMistakes <= 2;
-            if (!(c in m.wrote)) { m.wrote[c] = good; save(); if (good && canWin) { gotAdd('w' + c); award($('#qstar').querySelectorAll('.stars .on')); } }
+            if (!(c in m.wrote)) { m.wrote[c] = good; save(); if (good && canWin) { gotAdd('w' + c); award($('#qstar').querySelectorAll('.stars .on')); } if (!good && canWin) loseStar($('#qstar')); }
             chime(good); $('#mc').classList.toggle('good', good);
             say(good ? 'Well done!' : 'All done. Watch again and try once more?');
             if (good) setTimeout(() => { if (box.isConnected && run === my) nudge($('#nx')); }, 600); else nudge($('#watch'));
@@ -1162,13 +1205,15 @@ function lesson(id, stepArg, subArg) {
     view.innerHTML = qHead() + `<div class="duo think-duo"><section class="card qprompt"><div class="qstar" id="tries"></div><h1 class="qtext">${esc(q.q)}</h1></section>
       <div class="opts ${q.options.every(o => speakerByName[o]) ? 'people' : ''}">${q.options.map((o, i) => `<button class="opt" data-i="${i}">${
         speakerByName[o] ? who(speakerByName[o], 'big') : HAN.test(o) ? `<span class="zh">${esc(o)}</span>` : esc(o)}</button>`).join('')}</div></div>`;
-    const showLeft = () => { $('#tries').innerHTML = starRow(left); };
+    const showLeft = () => { const on = $('#tries .stars') ? [...$('#tries').querySelectorAll('.stars .on')] : null;
+      if (!on) { $('#tries').innerHTML = starRow(left); return; }
+      on.slice(left).forEach(x => { x.classList.remove('on'); x.classList.add('lost'); }); };
     showLeft();
     view.querySelectorAll('.opt').forEach(b => b.onclick = () => {
       if (b.classList.contains('wrong') || qdone) return;
       const ok = +b.dataset.i === q.answer;
       b.classList.add(ok ? 'right' : 'wrong'); chime(ok);
-      if (ok) { qdone = true; if (!st.qTries) st.qRight = true; save(); if (!got.has('q')) { gotAdd('q'); award($('#tries').querySelectorAll('.stars .on')); } setTimeout(next, 1100 + left * 720); }
+      if (ok) { qdone = true; if (!st.qTries) st.qRight = true; save(); if (!got.has('q')) { gotAdd('q'); award($('#tries').querySelectorAll('.stars .on')); } setTimeout(next, 1100 + (left ? FLY_MS + 400 : 0)); }
       else { st.qTries++; left = Math.max(0, left - 1); showLeft(); }
     });
   }
@@ -1186,7 +1231,9 @@ function lesson(id, stepArg, subArg) {
         <div class="mt-col">${order.map(k => item(P[k][1], 'r', k)).join('')}</div>
         ${S.seenMatchHint ? '' : '<span class="hand" aria-hidden="true">👆</span>'}</div>`;
     const box = $('#mt'), svg = box.querySelector('svg');
-    const showLeft = () => { $('#tries').innerHTML = starRow(left); };
+    const showLeft = () => { const on = $('#tries .stars') ? [...$('#tries').querySelectorAll('.stars .on')] : null;
+      if (!on) { $('#tries').innerHTML = starRow(left); return; }
+      on.slice(left).forEach(x => { x.classList.remove('on'); x.classList.add('lost'); }); };
     const el = (side, k) => box.querySelector(`[data-side="${side}"][data-k="${k}"]`);
     const draw = () => {
       if (!box.isConnected) return removeEventListener('resize', draw);
@@ -1219,7 +1266,7 @@ function lesson(id, stepArg, subArg) {
         if (matched === P.length) {
           if (!st.qTries) st.qRight = true; save();
           if (!got.has('q')) { gotAdd('q'); award($('#tries').querySelectorAll('.stars .on')); }
-          setTimeout(() => { removeEventListener('resize', draw); next(); }, 1300 + left * 720);
+          setTimeout(() => { removeEventListener('resize', draw); next(); }, 1300 + (left ? FLY_MS + 400 : 0));
         }
       } else {
         sel = null; chime(false); st.qTries++; left = Math.max(0, left - 1); showLeft();

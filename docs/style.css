@@ -1184,3 +1184,10 @@ main:has(.wb){max-width:1560px}
 .mc-big.hl .tzg,.mc-big.hl>*:first-child{outline:3px solid var(--star);border-radius:14px}
 .mc-cue.hl .zh{background:var(--star);color:#2b1b3d;border-radius:8px;padding:0 6px}
 .wb-redochoice{display:grid;gap:8px;margin:10px 0}.wb-rc{text-align:left;display:grid;grid-template-columns:auto auto 1fr;gap:10px;align-items:baseline}.wb-rc small{color:var(--sub);text-align:right}
+
+/* stars (2026-12-21): glitter from the counter; a star lost by a wrong answer shrinks and turns grey; a won star leaves its place */
+.glit{position:fixed;z-index:51;pointer-events:none;will-change:transform,opacity;box-shadow:0 0 4px rgba(255,214,74,.8)}
+.stars .lost{color:var(--line);animation:starLost .45s ease}
+.stars .lost svg{filter:grayscale(1)}
+@keyframes starLost{0%{color:var(--star);transform:scale(1)}40%{transform:scale(.7)}100%{transform:scale(1)}}
+.stars .flown{opacity:.25;transition:opacity .3s}
