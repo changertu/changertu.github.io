@@ -1253,3 +1253,21 @@ h1.step-title{flex-wrap:nowrap;white-space:nowrap}
 }
 /* parents' page, first visit on a phone: Add to Home Screen pop-up */
 .home-tip h2{margin:0 0 8px}.home-tip p{margin:0 0 10px}
+/* Level test (level-test.js) */
+.lt-prog{display:grid;gap:6px;margin-bottom:10px}.lt-prog .progress{margin:0}
+.quiz.tiles.n6{display:grid;grid-template-columns:repeat(3,var(--tile));justify-content:center}
+.quiz.tiles button.picked .tzg{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 14%,var(--paper))}
+.lt-run #idk{margin-top:14px;min-height:48px}
+.lt-known{list-style:none;margin:0;padding:0;width:min(100%,460px);display:grid;gap:8px}
+.lt-known li{display:grid;grid-template-columns:28px minmax(0,1fr) 120px;gap:10px;align-items:center;font-size:15px}.lt-known .progress{margin:0}
+.lt svg{width:20px;height:20px;vertical-align:-4px;color:var(--good)}
+.lt-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:min(100%,400px);margin:10px auto}
+.lt-grid button{padding:0}.lt-grid .tzg{width:100%;font-size:clamp(34px,11vw,52px)}
+.lt-grid button.off .tzg{border-color:var(--miss);background:color-mix(in srgb,var(--miss) 22%,var(--paper))}
+.lt-foot{width:min(100%,400px);margin:14px auto 0}
+@media (orientation:landscape){.lt-grid{grid-template-columns:repeat(6,minmax(0,1fr));width:min(100%,calc((100dvh - 260px) * 3))}.lt-grid .tzg{font-size:min(52px,13dvh)}}
+.lt-known li{grid-template-columns:28px minmax(0,1fr) 56px}
+.lt-prog .step-title{white-space:normal}.lt-prog .step-title .sub{display:inline-block}
+.lt-run #idk{display:flex;margin:14px auto 0}
+.lt p{margin:0}.lt .weak{font-size:22px}
+@media (orientation:landscape) and (max-height:600px){.lt-run .qduo{min-height:0}.lt-run .quiz.tiles{--tile:min(72px,calc((100dvh - 210px)/2));row-gap:10px}.lt-run .q-hint{display:none}.lt-run #idk{margin-top:8px;min-height:42px}.lt-grid .tzg{font-size:min(36px,10dvh)}.lt-foot .btn{min-height:44px}}

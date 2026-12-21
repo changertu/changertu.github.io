@@ -50,6 +50,7 @@ try { HUMAN = await (await fetch('data/human-audio.json', { cache: 'no-cache' })
 const ADM = await import('./admin-mode.js' + new URL(import.meta.url).search);
 const sceneSvg = L => L.scene ? renderScene(L.scene, C.artStyle || 'flat') : '';
 const lessonById = Object.fromEntries(C.lessons.map(L => [L.id, L]));
+const todoLessons = () => C.lessons.filter(L => !S.done[L.id] && L.level >= (S.startAt || 0));   // S.startAt: the level chosen after the Level test
 const charPy = Object.fromEntries(C.chars.map(c => [c.c, c.py]));
 for (const L of C.lessons) for (const ln of L.lines) {
   const py = ln.py.split(' '); let k = 0, pv = new Set(L.preview || []);
@@ -452,6 +453,22 @@ function srsMark(c, ok) {
   r.due = addDays(IVL[r.box]); save();
 }
 const dueChars = () => { srsInit(); return Object.entries(S.srs).filter(([, r]) => r.due <= today()).sort((a, b) => a[1].box - b[1].box || a[1].due.localeCompare(b[1].due)).map(([c]) => c); };
+// Level test, levels skipped (course/DESIGN.md 水平测试): characters the child can't read are learned in the daily review, GAP_DAY new
+// ones a day (S.gapNew: not met yet, so the review shows them before asking); the others count as known and come back once, far apart, to make sure.
+// Characters of levels not in the app yet have no sound: they wait in S.gaps and join when their level is published.
+const GAP_DAY = 5;
+function gapsIn() {
+  const ready = (S.gaps || []).filter(c => charPy[c]); if (!ready.length) return;
+  S.gapNew ||= {}; let n = Object.keys(S.gapNew).length;
+  for (const c of ready) { if (!S.learned.includes(c)) { S.gapNew[c] = 1; S.srs[c] = { box: 1, due: addDays(Math.floor(n++ / GAP_DAY)) }; } else srsMark(c, false); }
+  S.gaps = S.gaps.filter(c => !charPy[c]); save();
+}
+function addGaps(cs) { S.gaps = [...new Set([...(S.gaps || []), ...cs.filter(c => !S.gapNew?.[c])])]; gapsIn(); }
+function addKnown(cs) {
+  for (const c of cs) if (charPy[c] && !S.learned.includes(c) && !S.gapNew?.[c]) { S.learned.push(c); S.srs[c] = { box: 4, due: addDays(14 + Math.floor(Math.random() * 60)) }; }
+  save();
+}
+gapsIn();
 const needReview = () => S.settings.review > 0 && S.reviewDay !== today() && dueChars().length > 0;
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
@@ -790,14 +807,15 @@ function reviewCount() {
   if (S.rv?.day === today()) return S.rv.items.filter(x => !x.again).length;
   const learned = new Set(S.learned);
   const lines = C.lessons.filter(L => S.done[L.id]).flatMap(L => L.lines).filter(l => l.tokens.every(t => !t.py || learned.has(t.c))).length;
-  return dueChars().slice(0, S.settings.review || 8).length + (lines ? (lines > 3 ? 2 : 1) : 0);
+  const due = dueChars().slice(0, S.settings.review || 8);
+  return due.length + due.filter(c => S.gapNew?.[c]).length + (lines ? (lines > 3 ? 2 : 1) : 0);
 }
 // active: 'review' / 'lesson' while doing one — its segment is the "now" one, with sub = its blocks (an extra lesson
 // beyond the goal gets a segment of its own); elsewhere the first unfinished task is "now".
 function todaySegs(active, sub) {
   const d = dayRec(), goal = S.settings.goal, segs = [], ids = d.ids || [];
   const live = S.cur && !S.cur.finished && lessonById[S.cur.id] ? S.cur : null;
-  const up = [...new Set([live && lessonById[live.id], ...C.lessons.filter(L => !S.done[L.id])].filter(Boolean))];   // the lessons still to do, in order
+  const up = [...new Set([live && lessonById[live.id], ...todoLessons()].filter(Boolean))];   // the lessons still to do, in order
   if (S.settings.review > 0 && (needReview() || S.reviewDay === today())) segs.push({ k: 'review', c: needReview() ? '' : 'done', n: Math.max(1, reviewCount()) });
   for (let i = 0; i < Math.max(goal, d.lessons); i++) {
     const L = i < d.lessons ? lessonById[ids[i]] : up[i - d.lessons];
@@ -821,7 +839,7 @@ function todaySegs(active, sub) {
 function home() {
   const d = dayRec(), goal = S.settings.goal;
   const cur = S.cur && !S.cur.finished && lessonById[S.cur.id] ? S.cur : null;
-  const next = cur ? lessonById[cur.id] : C.lessons.find(L => !S.done[L.id]) || C.lessons[0];
+  const next = cur ? lessonById[cur.id] : todoLessons()[0] || C.lessons[0];
   const prev = S.done[next.id];
   // One big button, and it always says the next thing to do: today's review first, then the lesson.
   const [label, to] = needReview() ? ['Start review', `#review/lesson-${next.id}`]
@@ -848,57 +866,13 @@ function home() {
 // All lessons and All characters are pages of their own (#lessons, #chars), opened from the Admin menu (2026-12-21).
 const FTABS = [['report', ICON.chart, 'Parent report', () => parent()], ['test', ICON.target, 'Level test', () => levelTest()],
   ['mic', ICON.mic, 'Mic check', () => { view.innerHTML = `<h1>Mic check</h1><p class="sub">Check the microphone and the speech checker on this device: listen to one word, then say it back.</p>`; micCheck({ into: view }); }], ['settings', ICON.gear, 'Settings', () => settings()]];
-/* ---------- level test (placement): read 5 words of each level aloud; 4 right → the next level; the first level
-   that isn't passed is where to start. Words come from the course plan (docs/data/plan.json). ---------- */
-async function levelTest() {
-  const R = S.placement;
-  view.innerHTML = `<h1>Level test</h1><section class="card lt">
-    <p class="sub">Your child reads 5 words from each level out loud, starting with the easiest. Passing a level (4 of 5) moves on to the next; the test stops at the first level not passed. About 3–8 minutes.</p>
-    ${R ? `<p class="lt-res">Last result (${new Date(R.ts).toLocaleDateString()}): <b>start at level L${R.level}</b> · ${R.rows.map(r => `L${r.level} ${r.right}/${r.of}`).join(' · ')}</p>` : ''}
-    <button class="btn big" id="ltGo">${R ? 'Test again' : 'Start the test'}</button></section>`;
-  $('#ltGo').onclick = () => runLevelTest();
-}
-async function runLevelTest() {
-  const plan = await fetch('data/plan.json', { cache: 'no-cache' }).then(r => r.json());
-  const { pinyin } = await import('./vendor/pinyin-pro/index.mjs');
-  const sound = t => pinyin(t.replace(/[^\u4e00-\u9fff]/g, ''), { toneType: 'none', type: 'array' }).join(' ').replace(/ü/g, 'v');
-  const levels = [...new Set(plan.lessons.map(L => L.level))];
-  const rows = [];
-  for (const lv of levels) {
-    const ws = shuffle(plan.lessons.filter(L => L.level === lv).flatMap(L => L.words).filter(w => [...w.w].length === 2 && (w.hsk || w.tb))).slice(0, 5);
-    let right = 0;
-    for (let k = 0; k < ws.length; k++) {
-      const ok = await new Promise(done => {
-        view.innerHTML = `<div class="duo"><section class="card lt-card"><div class="lt-top"><b>L${lv}</b><span class="ldots">${ws.map((_, j) => `<i class="${j < k ? 'done' : j === k ? 'now' : ''}"></i>`).join('')}</span></div>
-            <div class="lt-word zh">${esc(ws[k].w)}</div></section>
-          </div>${recDock({ hear: false, next: true, nextLabel: 'Skip', nextAria: "I can't read it" })}`;
-        let tries = 0;
-        $('#nx').onclick = () => { if (recording) recording.stop(); done(false); };
-        $('#mic').onclick = async () => {
-          const r = await listenOnce({ mic: $('#mic'), hint: { set textContent(t) { if (/blocked|No microphone|could not|failed/.test(t)) toast(t); } }, pg: $('#pg'), maxSecs: 3, prompt: '' });
-          if (!r) { nudge($('#mic')); return; }
-          keepTake(r.take);
-          const good = sound(r.text).includes(sound(ws[k].w));
-          tries++;
-          if (good || tries >= 2) { chime(good); $('.lt-card').classList.add(good ? 'good' : 'bad'); setTimeout(() => done(good), 700); }
-          else { $('.lt-card').classList.add('shake'); setTimeout(() => $('.lt-card')?.classList.remove('shake'), 400); nudge($('#mic')); }
-        };
-        nudge($('#mic'));
-      });
-      if (ok) right++;
-      if (!$('.lt-card') && !view.querySelector('.lt-card')) { /* page re-rendered by the loop */ }
-    }
-    rows.push({ level: lv, right, of: ws.length });
-    if (right < 4) break;
-  }
-  const failed = rows.find(r => r.right < 4);
-  const level = failed ? failed.level : levels.at(-1);
-  S.placement = { level, rows, ts: Date.now() }; save(); chime(true);
-  const first = plan.lessons.find(L => L.level === level);
-  view.innerHTML = `<h1>Level test</h1><section class="card lt"><p class="lt-res">Start at <b>level L${level}</b>${first ? ` (lesson ${esc(first.id)})` : ''}.</p>
-    <ul>${rows.map(r => `<li>L${r.level}: ${r.right} of ${r.of} words read</li>`).join('')}</ul>
-    <p class="sub">The app's lessons follow the new course plan once it is published; until then this result is kept for the parent report.</p>
-    <button class="btn" data-go="#family/test">Done</button></section>`;
+/* ---------- level test: its own file (level-test.js; rules in placement.js) ---------- */
+function levelTest() {
+  const TEST_APP = { $, view, S, C, esc, tzg, ICON, shuffle, toneless, charPy, cueFor, AUDIO, speak, playFile, stopSound, chime, nudge, toast, recDock, listenOnce, keepTake,
+    save, stopRecording: () => { if (recording) recording.stop(); }, addGaps, addKnown, reload: () => { family('test'); window.scrollTo(0, 0); } };
+  const box = document.createElement('div'); view.innerHTML = ''; view.append(box); box.className = 'lt-host';
+  const q = new URL(import.meta.url).search;
+  import('./level-test.js' + q).then(m => m.levelTestPage(box, TEST_APP, q));
 }
 function family(tab = 'report') {
   if (tab === 'lessons' || tab === 'chars') { history.replaceState(history.state, '', '#' + tab); return tab === 'lessons' ? lessonsPage() : chars(); }   // old links
@@ -919,7 +893,7 @@ function family(tab = 'report') {
 /* ---------- course map (all lessons) ---------- */
 function lessonsPage() {
   const lit = new Set(S.learned);
-  const next = C.lessons.find(L => !S.done[L.id]) || C.lessons[0];
+  const next = todoLessons()[0] || C.lessons[0];
   view.innerHTML = `<h1>All lessons</h1>${C.people ? `<button class="micbar ppl-link" data-go="#people">${AVATAR.leo}${AVATAR.mia}<span>Meet the family: Leo, Mia and Mom</span>${ICON.chev}</button>` : ''}` + C.units.map(u => {
     const ls = C.lessons.filter(L => L.unit === u.n);
     return `<section class="card unit ${ls.length ? '' : 'locked'}">
@@ -1422,7 +1396,7 @@ function review(then, subArg) {
     const lines = C.lessons.filter(L => S.done[L.id]).flatMap(L => L.lines.map((l, li) => ({ l, lid: L.id, li }))).filter(x => x.l.tokens.every(t => !t.py || learned.has(t.c)));
     const reads = shuffle(lines).sort((a, b) => b.l.tokens.filter(t => dueSet.has(t.c)).length - a.l.tokens.filter(t => dueSet.has(t.c)).length).slice(0, lines.length > 3 ? 2 : 1);
     R = S.rv = { day: today(), chars, right: 0, max: 0, at: 0,
-      items: [...chars.map((c, k) => ({ t: 'c', c, dir: k % 2 && AUDIO[c] ? 'see' : 'hear', again: false })), ...reads.map(x => ({ t: 'r', lid: x.lid, li: x.li }))] };
+      items: [...chars.flatMap((c, k) => [...(S.gapNew?.[c] ? [{ t: 'm', c }] : []), { t: 'c', c, dir: k % 2 && AUDIO[c] && !S.gapNew?.[c] ? 'see' : 'hear', again: false }]), ...reads.map(x => ({ t: 'r', lid: x.lid, li: x.li }))] };
     save();
   }
   const pool = S.learned.length >= 6 ? S.learned : C.units[0].chars;
@@ -1444,6 +1418,15 @@ function review(then, subArg) {
       <div class="done-ops"><button class="btn wide big" id="rvGo" data-go="#${then}">${toLesson ? `${esc(lessonById[then.slice(7)]?.title || 'Lesson')} ${ICON.chev}` : 'Home'}</button></div></div>`;
     view.querySelectorAll('.collected button').forEach(b => b.onclick = () => speak(cueFor(b.dataset.c)));
     return nudge($('#rvGo'));
+  }
+  if (it.t === 'm') {                                                   // a character from a level that was skipped: meet it first
+    const w = CHAR[it.c]?.cue || it.c, word = (w.split('，')[1] || '').replace(new RegExp(`的${it.c}$`), '');
+    view.innerHTML = headR() + `<div class="duo"><section class="card meet-card"><div class="mc-big">${tzg(it.c, 'xl')}<small>${esc(charPy[it.c] || '')}</small></div>
+        <p class="mc-cue"><span class="zh">${esc(word)}</span></p></section>
+      <div class="done-ops"><button class="round huge listen" id="again" aria-label="Hear it again">${ICON.speaker}</button><button class="btn wide" id="nx">Next</button></div></div>`;
+    const say = () => speak(cueFor(it.c));
+    $('#again').onclick = say; $('#nx').onclick = () => { if (S.gapNew?.[it.c]) { delete S.gapNew[it.c]; if (!S.learned.includes(it.c)) S.learned.push(it.c); save(); } ahead(); };
+    say().then(() => nudge($('#nx'))); return;
   }
   if (it.t === 'c') {
     view.innerHTML = headR() + '<div id="cq"></div>';
@@ -1505,7 +1488,7 @@ function parent() {
   view.innerHTML = `<h1>Parent report</h1><p class="sub">Last 7 days on this device.</p>
     <div class="kpis"><div><b>${recs.reduce((a, r) => a + r.lessons, 0)}</b><small>lessons</small></div><div><b>${mins}</b><small>minutes</small></div><div><b>${avg}${avg === '–' ? '' : '%'}</b><small>avg shadowing</small></div><div><b>${S.streak.n}</b><small>day streak (best ${S.streak.best || S.streak.n})</small></div></div>
     <section class="card"><div class="bars">${recs.map((r, i) => `<div class="bar"><span>${new Date(days[i] + 'T12:00').toLocaleDateString('en', { weekday: 'short' })}</span><div><i style="width:${(r.lessons / maxL * 100).toFixed(0)}%"></i></div><span>${r.lessons} · ${Math.round(r.secs / 60)} min</span></div>`).join('')}</div></section>
-    ${S.placement ? `<h2>Level test</h2><p class="sub">Start at level L${S.placement.level} · ${new Date(S.placement.ts).toLocaleDateString()}</p>` : ''}
+    ${S.placement?.v === 2 ? `<h2>Level test</h2><p class="sub">${S.placement.level > S.placement.top ? `L${S.placement.top} or above` : `Start at level L${S.placement.level}`} · ${new Date(S.placement.ts).toLocaleDateString()}${S.gapRun?.unknown.length ? ` · ${S.gapRun.unknown.length} characters of earlier levels to learn` : ''}</p>` : ''}
     <h2>Characters</h2><p class="sub">${S.learned.length} of ${C.chars.length} collected · ${dueChars().length} due for review${S.reviewDay === today() ? ' (today’s review done)' : ''}</p>
     <h2>Needs practice</h2><p class="${weak.length ? 'weak' : 'sub'}">${weak.length ? esc(weak.join('')) : 'Nothing yet.'}</p>
     ${doneL.length ? `<h2>Lessons</h2><section class="card"><table class="rep"><thead><tr><th>Lesson</th><th>Stars</th><th>Shadowing</th><th>Character check</th><th>Last</th></tr></thead><tbody>

@@ -1,0 +1,145 @@
+// Level test page (For parents → Level test). course/DESIGN.md 水平测试. The rules live in placement.js; the items in data/placement.json.
+// Three parts: the adaptive test → the result (start level) → checking the characters of the levels skipped.
+let P, app;
+// view = the block under the parents' tabs; a test or a check takes the whole page (app.view)
+export async function levelTestPage(view, a, q) {
+  app = a; P ||= await import('./placement.js' + q);
+  const { S, esc, ICON } = app, R = S.placement?.v === 2 ? S.placement : null;      // results of the first version (never above L1) are ignored
+  view.innerHTML = `${R ? resultHtml(R) : ''}<section class="card lt">
+    <p class="sub">Finds the best level to start at. Your child first hears a character and taps it; higher levels read words out loud. It gets harder or easier with the answers, and takes about 3–6 minutes (at most ${P.RULES.MAX} questions). Let your child answer alone; “I don’t know” is a good answer.</p>
+    ${S.mic?.ok ? '' : `<p class="sub">Levels L3 and up need the microphone, which is not set up on this device (Mic check).</p>`}
+    <button class="btn ${R ? 'ghost' : 'big'}" id="ltGo">${R ? 'Test again' : 'Start the test'}</button></section>`;
+  app.$('#ltGo').onclick = () => run(app.view);
+  if (R) bindResult(app.view);
+}
+const data = () => fetch('data/placement.json', { cache: 'no-cache' }).then(r => r.json());
+const appTop = () => Math.max(...app.C.lessons.map(L => L.level));                    // the highest level with lessons in the app today
+const here = view => () => view.isConnected && /^#family\/test/.test(location.hash) && !!view.querySelector('.lt-run');
+const clipOf = it => it.a ? () => app.playFile('audio/' + it.a, app.S.settings.rate) : () => app.speak(app.cueFor(it.c));
+const cueOf = it => it.cue || (app.charPy[it.c] ? app.cueFor(it.c) : '');
+const canHear = it => !!it.a || !!(app.charPy[it.c] && app.AUDIO[app.cueFor(it.c)]);
+
+// hear a character → tap it: 6 choices and "I don't know". Neutral: no stars, no right answer shown.
+function pick(view, it, pool, top) {
+  const { esc, tzg, ICON, shuffle, toneless } = app;
+  const play = clipOf(it), cue = cueOf(it);
+  const opts = shuffle([it, ...shuffle(pool.filter(x => x.c !== it.c && !cue.includes(x.c) && toneless(x.py) !== toneless(it.py))).slice(0, 5)]);
+  return new Promise(res => {
+    view.innerHTML = `<div class="lt-run">${top}<div class="duo qduo"><div class="duo-a q-look"><button class="round huge listen" id="again" aria-label="Hear it again">${ICON.speaker}</button></div>
+      <div class="duo-b"><div class="quiz tiles n6">${opts.map(o => `<button data-o="${esc(o.c)}" aria-label="${esc(o.c)}">${tzg(o.c)}</button>`).join('')}</div>
+      <p class="q-hint">Tap what you hear</p><button class="btn ghost" id="idk">I don’t know</button></div></div></div>`;
+    let end = false;
+    const done = (ok, el) => { if (end) return; end = true; app.stopSound(); el?.classList.add('picked'); setTimeout(() => res(ok), 350); };
+    app.$('#again').onclick = play; app.$('#idk').onclick = () => done(false);
+    view.querySelectorAll('.quiz button').forEach(b => b.onclick = () => done(b.dataset.o === it.c, b));
+    play();
+  });
+}
+// read a word aloud (L3+): two tries, tones not judged
+function read(view, it, top, sound) {
+  const { esc, $ } = app;
+  return new Promise(res => {
+    view.innerHTML = `<div class="lt-run">${top}</div><div class="duo"><section class="card lt-card"><div class="lt-word zh">${esc(it.w)}</div><p class="q-hint">Read it out loud</p></section></div>${app.recDock({ hear: false, next: true, nextLabel: 'I don’t know', nextAria: 'I don’t know' })}`;
+    let tries = 0, end = false;
+    const done = ok => { if (!end) { end = true; res(ok); } };
+    $('#nx').onclick = () => { app.stopRecording(); done(false); };
+    $('#mic').onclick = async () => {
+      const r = await app.listenOnce({ mic: $('#mic'), hint: { set textContent(t) { if (/blocked|No microphone|could not|failed/.test(t)) app.toast(t); } }, pg: $('#pg'), maxSecs: 3, prompt: '' });
+      if (end || !$('.lt-card')) return;
+      if (!r) return app.nudge($('#mic'));
+      app.keepTake(r.take); tries++;
+      if (sound(r.text).includes(sound(it.w))) { $('.lt-card').classList.add('good'); setTimeout(() => done(true), 500); }
+      else if (tries >= 2) done(false);
+      else { $('.lt-card').classList.add('shake'); setTimeout(() => $('.lt-card')?.classList.remove('shake'), 400); app.nudge($('#mic')); }
+    };
+    app.nudge($('#mic'));
+  });
+}
+
+async function run(view) {
+  view.innerHTML = '<div class="lt-run"></div>';                                       // leave the start page at once, before the data arrives
+  const { S } = app, D = await data();
+  const { pinyin } = await import('./vendor/pinyin-pro/index.mjs');
+  const sound = t => ' ' + pinyin(t.replace(/[^\u4e00-\u9fff]/g, ''), { toneType: 'none', type: 'array' }).join(' ').replace(/ü/g, 'v') + ' ';
+  const top = S.mic?.ok ? D.levels.length - 1 : D.pick;                                // no microphone: only the listening levels
+  const levels = D.levels.map(l => l.chars.map(x => x.d)), A = [], used = new Set(), alive = here(view);
+  const items = l => (l <= D.pick ? D.levels[l].chars.filter(canHear) : D.levels[l].words);
+  while (!P.finished(A, levels, top)) {
+    const l = P.nextLevel(A, top), mode = l <= D.pick ? 'pick' : 'read';
+    const it = app.shuffle(items(l).filter(x => !used.has(x.c || x.w)))[0]; used.add(it.c || it.w);
+    const bar = `<div class="lt-prog"><h1 class="step-title">Level test</h1><div class="progress"><i style="width:${Math.round(A.length / P.RULES.MAX * 100)}%"></i></div></div>`;
+    const ok = mode === 'pick' ? await pick(view, it, items(l), bar) : await read(view, it, bar, sound);
+    if (!alive()) return;                                                              // left the test
+    A.push({ level: l, d: it.d, mode, ok, x: it.c || it.w });
+  }
+  app.stopSound();
+  const E = P.estimate(A, levels, top), asked = Math.max(...A.map(a => a.level));
+  S.placement = { v: 2, level: E.level, top, sure: +E.sure.toFixed(2), n: A.length, right: A.filter(a => a.ok).length, known: E.known.slice(0, asked + 1).map(x => Math.round(x * 100)), ts: Date.now() };
+  // characters answered wrong below the start level are known gaps already: checking the levels skipped starts with them
+  S.gapRun = E.level > 0 ? { wrong: A.filter(a => !a.ok && a.mode === 'pick' && a.level < E.level).map(a => a.x), lv: Math.min(E.level - 1, D.pick), page: 0, counts: [], from: Math.min(E.level - 1, D.pick), unknown: [], checked: 0 } : null;
+  app.save(); app.chime(true);
+  history.replaceState(history.state, '', '#family/test'); app.reload();
+}
+
+function resultHtml(R) {
+  const { S, C, esc } = app, top = R.top ?? 6, over = R.level > top, first = C.lessons.find(L => L.level === R.level), G = S.gapRun;
+  const at = (S.startAt || 0) === R.level;
+  const title = over ? `Level L${top} or above` : `Start at level L${R.level}`;
+  const note = over && top < 6 ? 'Set up the microphone (Mic check) and test again to find the exact level.'
+    : !first ? `The app has lessons up to L${appTop()} today, so this level’s lessons are not ready yet.` : '';
+  return `<section class="card lt" id="ltRes"><p class="lt-res"><b>${title}</b> <span class="sub">${new Date(R.ts).toLocaleDateString()} · ${R.right} of ${R.n} right</span></p>
+    <p class="sub">Characters known, estimated:</p><ul class="lt-known">${R.known.map((k, l) => `<li><span>L${l}</span><div class="progress"><i style="width:${k}%"></i></div><span>≈ ${k}%</span></li>`).join('')}</ul>
+    ${note ? `<p class="sub">${note}</p>` : ''}
+    ${first && R.level > 0 ? (at ? `<p>${app.ICON.check} Lessons start at L${R.level} (lesson ${esc(first.id)}). <button class="link" id="ltUndo">Start at L0 instead</button></p>`
+      : `<button class="btn ${G && !G.done ? 'ghost' : ''}" id="ltUse">Start lessons at L${R.level} (lesson ${esc(first.id)})</button>`) : ''}
+    ${G ? gapHtml(G) : ''}</section>`;
+}
+function gapHtml(G) {
+  const n = G.unknown.length;
+  if (G.done) return `<p>${app.ICON.check} Earlier levels checked: ${n ? `<b>${n}</b> characters to learn, added to the daily review a few at a time` : 'nothing missing'}.</p>${n ? `<p class="weak">${app.esc(G.unknown.join(''))}</p>` : ''}`;
+  return `<p class="sub">A test only samples each level, so some characters of the earlier levels can still be missing. Check them together: tap the ones your child can’t read, and they go into the daily review. About ${Math.max(1, Math.round((G.from + 1) * 4))} minutes; you can stop and go on later.</p>
+    <button class="btn" id="ltGap">${G.checked ? 'Go on checking' : 'Check the earlier characters'}</button>`;
+}
+function bindResult(view) {
+  const { S, $ } = app;
+  const use = l => { S.startAt = l; app.save(); app.reload(); };
+  if ($('#ltUse')) $('#ltUse').onclick = () => use(S.placement.level);
+  if ($('#ltUndo')) $('#ltUndo').onclick = () => use(0);
+  if ($('#ltGap')) $('#ltGap').onclick = () => gaps(view);
+}
+
+// The levels skipped, from the highest down. Each page: tap the ones not known, then GAP.CHECK of the others are checked by listening;
+// a mistake there is unknown too, and the same page is checked further until a pair is right.
+async function gaps(view) {
+  view.innerHTML = '<div class="lt-run"></div>';
+  const { S, $, esc, tzg, shuffle } = app, G = S.gapRun, D = await data(), alive = here(view);
+  while (G.lv >= 0) {
+    const chars = D.levels[G.lv].chars, pages = P.gapPages(chars);
+    if (P.gapDone(G.counts, pages.length, G.lv)) {                                            // this level is done; pages not shown count as known
+      known(pages.slice(G.page).flat().map(x => x.c).filter(c => !G.wrong.includes(c)));
+      miss(pages.slice(G.page).flat().map(x => x.c).filter(c => G.wrong.includes(c)));
+      G.lv--; G.page = 0; G.counts = []; app.save(); continue;
+    }
+    const pg = pages[G.page], off = new Set(pg.map(x => x.c).filter(c => G.wrong.includes(c)));
+    await new Promise(res => {
+      view.innerHTML = `<div class="lt-run"><div class="lt-prog"><h1 class="step-title">Tap the ones you can’t read <span class="sub">L${G.lv} · page ${G.page + 1} of ${pages.length}</span></h1></div>
+        <div class="lt-grid">${pg.map(x => `<button data-c="${esc(x.c)}" aria-pressed="${off.has(x.c)}" class="${off.has(x.c) ? 'off' : ''}">${tzg(x.c)}</button>`).join('')}</div>
+        <div class="lt-foot"><button class="btn wide" id="gNext">Next</button></div></div>`;
+      view.querySelectorAll('.lt-grid button').forEach(b => b.onclick = () => { const c = b.dataset.c; off.has(c) ? off.delete(c) : off.add(c); b.classList.toggle('off', off.has(c)); b.setAttribute('aria-pressed', off.has(c)); });
+      $('#gNext').onclick = res;
+    });
+    if (!alive()) return;
+    const rest = shuffle(pg.filter(x => !off.has(x.c) && canHear(x)));
+    for (let clean = 0; rest.length && clean < P.GAP.CHECK;) {
+      const it = rest.pop();
+      const ok = await pick(view, it, chars, '<div class="lt-prog"><h1 class="step-title">Quick check</h1></div>');
+      if (!alive()) return;
+      if (ok) clean++; else { off.add(it.c); clean = 0; }
+    }
+    miss([...off]); known(pg.map(x => x.c).filter(c => !off.has(c)));
+    G.counts.push(off.size); G.page++; G.checked += pg.length; app.save();
+  }
+  G.done = true; app.save(); app.chime(true); app.reload();
+}
+function miss(cs) { const G = app.S.gapRun; for (const c of cs) if (!G.unknown.includes(c)) G.unknown.push(c); app.addGaps(cs); }
+function known(cs) { app.addKnown(cs); }

@@ -51,6 +51,8 @@ jobs:
           python scripts/make_tts.py tts-model --missing --report new-clips.json > tts.log 2>&1; T=$?
           python -c "import json,os;ok=$T==0;json.dump({'nonce':os.environ['NONCE'],'ok':ok,'error':'' if ok else open('tts.log').read()[-2000:],'newClips':json.load(open('new-clips.json')) if ok else []},open('docs/data/rebuild-status.json','w'),ensure_ascii=False)"
           cat build.log tts.log
+      - name: Level test items (follow the course plan)
+        run: python scripts/build_placement.py --tts tts-model || echo "Level test items not rebuilt; the last ones stay"
       - name: Save to the repository
         run: |
           git config user.name "github-actions[bot]"
