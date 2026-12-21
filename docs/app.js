@@ -713,7 +713,7 @@ function charQuestion(host, c, dir, pool, { star = true } = {}) {
       speak(cue);
     } else {
       host.innerHTML = `<div class="duo qduo"><div class="duo-a q-look">${starEl}<div class="seechar">${tzg(c, 'xl')}</div>
-          <button class="round listen" id="again" aria-label="Play the sounds again">${ICON.replay}</button></div>
+          <button class="round listen" id="again" aria-label="Play the sounds again">${ICON.speaker}</button></div>
         <div class="duo-b"><div class="sounds">${opts.map((o, i) => `<button class="snd" data-o="${esc(o)}" aria-label="Sound ${i + 1}"><b>${i + 1}</b><span class="wave"><i></i><i></i><i></i><i></i></span></button>`).join('')}</div><p class="q-hint">Pick the right sound</p></div></div>`;
       const cards = [...host.querySelectorAll('.snd')];
       const cycle = async () => {                                         // play 1 → 2 → 3, lighting up each card while it speaks
