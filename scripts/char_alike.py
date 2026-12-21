@@ -1,5 +1,6 @@
 """Wrong answers that make a child look twice, for every course character → course/char_alike.json {char: {"s": look-alikes, "h": homophones}}.
-Used by the Level test (scripts/build_placement.py). Both lists best first.
+Used by the Level test and the quizzes (scripts/build_placement.py). Lists best first; l and H are the long versions of s and h
+(the quizzes pick only among characters the child has learned, so they need more to choose from).
   s  look-alikes: PAIRS (well-known confusions, by hand) first, then how much the drawn characters overlap (stroke data,
      docs/data/strokes), helped by a shared sound part or radical.
   h  homophones: same syllable, same tone first (which of them fit a question is decided there: it depends on the example word).
@@ -55,7 +56,8 @@ for c, _ in chars:
         sc[i] = -9
         s += [names[j] for j in np.argsort(-sc)[:14] if names[j] not in s and sc[j] > 0.45]
     h = sorted((x for x in allc if x != c and bare(py[x]) == bare(py[c])), key=lambda x: (py[x] != py[c], allc.index(x)))
-    out[c] = {'s': ''.join(s[:12]), 'h': ''.join(h[:10])}
+    more = [names[j] for j in np.argsort(-sc)[:120] if names[j] not in s and sc[j] > 0.2] if c in at else []
+    out[c] = {'s': ''.join(s[:12]), 'h': ''.join(h[:10]), 'l': ''.join((s + more)[:90]), 'H': ''.join(h)}
 json.dump(out, open(ROOT / 'course/char_alike.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 if __name__ == '__main__':
     for c in sys.argv[1] if len(sys.argv) > 1 else '人大日木书雨饭洗山黑口云草鸟牛火电买外笑晴跑课您给家看妈读城情绿': print(c, out.get(c))

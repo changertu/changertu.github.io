@@ -47,6 +47,8 @@ let OVR = {}; const LOCAL = {};                  // per-clip fixes made in admin
 try { OVR = await (await fetch('data/audio-overrides.json', { cache: 'no-cache' })).json(); } catch (e) { /* none yet */ }
 let HUMAN = {};                         // single characters recorded by a person: { 大: { v } }
 try { HUMAN = await (await fetch('data/human-audio.json', { cache: 'no-cache' })).json(); } catch (e) { /* none yet */ }
+let ALIKE = {};                         // quiz choices that make a child look twice: { 字: [look-alikes, homophones] } (scripts/build_placement.py)
+try { ALIKE = await (await fetch('data/alike.json', { cache: 'no-cache' })).json(); } catch (e) { /* random choices */ }
 const ADM = await import('./admin-mode.js' + new URL(import.meta.url).search);
 const sceneSvg = L => L.scene ? renderScene(L.scene, C.artStyle || 'flat') : '';
 const lessonById = Object.fromEntries(C.lessons.map(L => [L.id, L]));
@@ -742,6 +744,13 @@ function speakLineHL(ln, box, rate) {
   return p;
 }
 
+// Characters a quiz may use as choices: the ones learned, plus this lesson's; a child with very few gets those of the lessons before.
+function quizPool(L) {
+  const p = new Set([...S.learned.filter(c => charPy[c]), ...(L ? L.newChars.map(n => n[0]) : [])]);
+  for (let i = (L ? C.lessons.indexOf(L) : 1) ; p.size < 6 && i >= 0; i--) C.lessons[i].newChars.forEach(n => p.add(n[0]));
+  return [...p];
+}
+
 /* ---------- one character question, two directions: hear → pick the character, or see → pick the sound ---------- */
 // host: element to fill; returns a promise of true (right) / false (wrong). One answer only; a wrong one shows the right answer.
 // One character question. hear: big listen button (left/top) + up to 4 character tiles (right/bottom).
@@ -750,7 +759,14 @@ function speakLineHL(ln, box, rate) {
 function charQuestion(host, c, dir, pool, { star = true } = {}) {
   return new Promise(resolve => {
     const py = charPy[c] || '', cue = cueFor(c);
-    const others = shuffle(pool.filter(x => x !== c && toneless(charPy[x] || '') !== toneless(py) && (dir === 'hear' || AUDIO[x]))).slice(0, dir === 'hear' ? 3 : 2);
+    // Wrong answers, only from the pool (characters the child has learned): look-alikes first; when a character is picked by ear
+    // also one homophone, which the example word tells apart (小狗的狗: 够). Then any others.
+    const need = dir === 'hear' ? 3 : 2, inPool = new Set(pool.filter(x => x !== c && !cue.includes(x) && (dir === 'hear' || AUDIO[x])));
+    const [looks, sounds] = (ALIKE[c] || ['', '']).map(s => [...s].filter(x => inPool.has(x)));
+    const homo = dir === 'hear' ? shuffle(sounds.slice(0, 4)).slice(0, 1) : [];
+    const alike = shuffle(looks.slice(0, need + 1)).slice(0, need - homo.length);          // the closest few, not always the same ones
+    const rest = shuffle([...inPool].filter(x => !homo.includes(x) && !alike.includes(x) && toneless(charPy[x] || '') !== toneless(py)));
+    const others = [...homo, ...alike, ...rest].slice(0, need);
     const opts = shuffle([c, ...others]);                                 // never more than 4 choices
     const starEl = `<div class="qstar ${star ? '' : 'again'}" id="qstar">${star ? starRow(1, 1) : `<span class="again-tag">Try again</span>${starRow(0, 1)}`}</div>`;   // a second try wins no star
     let locked = false, cycling = 0;
@@ -1242,7 +1258,7 @@ function lesson(id, stepArg, subArg) {
   // Check: every new character once, both directions mixed; a wrong one comes back at the end.
   // Each question is a page (Back shows the one before); a question already answered can be tried again but scores nothing.
   function check() {
-    const pool = C.units.filter(u => u.n <= L.unit).flatMap(u => u.chars);
+    const pool = quizPool(L);
     const q = st.chk ||= { items: shuffle(L.newChars.map(n => n[0])).map((c, k) => ({ c, dir: k % 2 && AUDIO[c] ? 'see' : 'hear', again: false })), max: 0, at: 0 };
     const total = q.items.filter(x => !x.again).length;
     const k = q.at = subPage(q.at, q.max); save();
@@ -1401,7 +1417,7 @@ function review(then, subArg) {
       items: [...chars.flatMap((c, k) => [...(S.gapNew?.[c] ? [{ t: 'm', c }] : []), { t: 'c', c, dir: k % 2 && AUDIO[c] && !S.gapNew?.[c] ? 'see' : 'hear', again: false }]), ...reads.map(x => ({ t: 'r', lid: x.lid, li: x.li }))] };
     save();
   }
-  const pool = S.learned.length >= 6 ? S.learned : C.units[0].chars;
+  const pool = quizPool();
   if (!R.items.length) { S.reviewDay = today(); save(); history.replaceState(history.state, '', '#' + then); return route(); }
   // Pages: each question, each sentence, then the finish page. Back = the page before.
   let k = subArg == null ? R.at : Math.max(0, Math.min(subArg, R.max));

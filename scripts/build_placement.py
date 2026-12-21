@@ -94,10 +94,12 @@ from pypinyin.phrases_dict import phrases_dict
 ALIKE = load('course/char_alike.json')
 MIXED = ['他她它', '的地得', '作做', '象像', '坐座', '那哪', '在再', '吗嘛么', '啊阿呀', '带戴', '分份', '园圆', '已以', '和合', '须需']
 plan_words = {w['w'] for L in P['lessons'] for w in L['words']}
-def wrong(c, cue, lv):
+def fits(c, cue):                                       # may x stand next to c when this hint is heard?
     word = cue.split('，')[-1][:len(cue.split('，')[-1]) - 2] if cue.endswith('的' + c) else cue.split('，')[-1]
     bad = set(cue) | {x for g in MIXED if c in g for x in g}
-    def ok(x): return x not in bad and (w2 := word.replace(c, x)) not in phrases_dict and w2 not in plan_words
+    return bad, lambda x: x not in bad and (w2 := word.replace(c, x)) not in phrases_dict and w2 not in plan_words
+def wrong(c, cue, lv):
+    bad, ok = fits(c, cue)
     near = lambda xs: [x for x in xs if LV[x] <= lv + 2] + [x for x in xs if LV[x] > lv + 2]   # characters of about this level first
     h = [x for x in near(ALIKE[c]['h']) if ok(x)][:4]
     return ''.join([x for x in near(ALIKE[c]['s']) if x not in bad and (x not in ALIKE[c]['h'] or ok(x))][:6]), ''.join(h)
@@ -119,3 +121,13 @@ for l in range(top + 1):
     print(f'L{l}: {len(cs)} characters, {ask} items to ask')
     if ask < 20: raise SystemExit(f'L{l} has only {ask} items to ask: the Level test needs at least 20')
 json.dump({'v': C.get('audioVersion', '1'), 'pick': PICK, 'levels': levels}, open(ROOT / 'docs/data/placement.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+# The quizzes in lessons and in the daily review (docs/app.js charQuestion): for every character in the app, the look-alikes and
+# homophones among the app's characters, best first. The app picks from these only what the child has learned.
+quiz = {}
+for c in app:
+    if c not in ALIKE: continue
+    bad, ok = fits(c, human[c]['cue'] if c in human else app[c]['cue'])
+    same = set(ALIKE[c]['H'])
+    quiz[c] = [''.join(x for x in ALIKE[c]['l'] if x in app and x not in bad and x not in same)[:30], ''.join(x for x in ALIKE[c]['H'] if x in app and ok(x))]
+json.dump(quiz, open(ROOT / 'docs/data/alike.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+print('quiz options for', len(quiz), 'characters')
