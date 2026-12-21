@@ -21,7 +21,7 @@
 
 ## 管理后台：更换示范声音
 
-1. 打开 `https://dogdad317.github.io/shadowchinese/admin/`，试听 187 个开源声音，选定编号。
+1. 打开 `https://changertu.github.io/admin/`，试听 187 个开源声音，选定编号。
 2. 打开 GitHub → Actions → **Generate voice clips** → Run workflow → 输入编号。
 3. 约 10 分钟后 357 段音频全部重新生成并自动发布（`.github/workflows/voice.yml` → `scripts/make_tts.py`）。
 
