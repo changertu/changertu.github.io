@@ -230,6 +230,152 @@
        "question": true
       },
       "issues": []
+     },
+     "published": {
+      "at": "2026-12-21T10:35:53.650Z",
+      "by": "owner",
+      "issues": [],
+      "snap": {
+       "after": 0,
+       "title": "包饺子",
+       "titlePinyin": "bāo jiǎo zi",
+       "en": "Making dumplings",
+       "words": [
+        {
+         "w": "春节",
+         "py": "chūn jié",
+         "en": "Chinese New Year",
+         "pic": "spring"
+        },
+        {
+         "w": "饺子",
+         "py": "jiǎo zi",
+         "en": "dumplings",
+         "pic": "dumpling"
+        },
+        {
+         "w": "肉",
+         "py": "ròu",
+         "en": "meat",
+         "pic": "meat"
+        }
+       ],
+       "lines": [
+        {
+         "s": "mom",
+         "zh": "明天是春节，我们一起包饺子吧！",
+         "py": "míng tiān shì chūn jié, wǒ men yì qǐ bāo jiǎo zi ba",
+         "en": "Tomorrow is Chinese New Year. Let's make dumplings together!"
+        },
+        {
+         "s": "leo",
+         "zh": "你们看，我的饺子好大！",
+         "py": "nǐ men kàn, wǒ de jiǎo zi hǎo dà",
+         "en": "Look, my dumpling is so big!"
+        },
+        {
+         "s": "mia",
+         "zh": "哥哥，你的饺子开口了！",
+         "py": "gē ge, nǐ de jiǎo zi kāi kǒu le",
+         "en": "Leo, your dumpling has come open!"
+        },
+        {
+         "s": "dad",
+         "zh": "肉太多，饺子就会开口。",
+         "py": "ròu tài duō, jiǎo zi jiù huì kāi kǒu",
+         "en": "If there's too much meat, a dumpling comes open."
+        },
+        {
+         "s": "leo",
+         "zh": "我知道了！我再包一个小的。",
+         "py": "wǒ zhī dào le! wǒ zài bāo yí gè xiǎo de",
+         "en": "I see! I'll make another one, a small one."
+        },
+        {
+         "s": "mia",
+         "zh": "这个没开口，真好看！",
+         "py": "zhè ge méi kāi kǒu, zhēn hǎo kàn",
+         "en": "This one hasn't come open. It looks really nice!"
+        },
+        {
+         "s": "mom",
+         "zh": "大家包的饺子，明天一起吃！",
+         "py": "dà jiā bāo de jiǎo zi, míng tiān yì qǐ chī",
+         "en": "We all made these dumplings, and tomorrow we'll eat them together!"
+        }
+       ],
+       "question": {
+        "q": "What does Leo do after his dumpling comes open?",
+        "options": [
+         "再包一个大的",
+         "再包一个小的",
+         "不包了"
+        ],
+        "answer": 2
+       },
+       "scene": {
+        "bg": "kitchen",
+        "alt": "The family making dumplings together; one of Leo’s has come open",
+        "props": [],
+        "people": [
+         {
+          "who": "mom",
+          "x": 130,
+          "facing": 1,
+          "pose": "hold",
+          "mood": "happy"
+         },
+         {
+          "who": "mia",
+          "x": 285,
+          "facing": 1,
+          "pose": "point",
+          "mood": "surprise"
+         },
+         {
+          "who": "leo",
+          "x": 500,
+          "facing": -1,
+          "pose": "hold",
+          "mood": "surprise"
+         },
+         {
+          "who": "dad",
+          "x": 675,
+          "facing": -1,
+          "pose": "hold",
+          "mood": "happy"
+         }
+        ],
+        "front": [
+         {
+          "type": "table",
+          "x": 400,
+          "y": 490,
+          "size": 2.1
+         },
+         {
+          "type": "dumplings",
+          "x": 262,
+          "y": 335,
+          "size": 0.85
+         },
+         {
+          "type": "dumpling",
+          "x": 440,
+          "y": 342,
+          "size": 1.25,
+          "open": true
+         },
+         {
+          "type": "dumpling",
+          "x": 535,
+          "y": 342,
+          "size": 0.7
+         }
+        ]
+       }
+      }
      }
     },
     {
