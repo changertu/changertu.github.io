@@ -17,6 +17,18 @@
 - 英文不用 Long Ear Bunny（英语里是商品描述，搜不到、难注册）。
 - 待办：域名（longears.app / longearskids.com 等）、商标查询（新西兰、澳洲、美国，第 9、41 类），之后改 App 名称、图标、网址和 Firebase 授权域名。
 
+## 长耳兔当指导者（2026-12-22）
+- 只在转折点出现，每次一句英文，不配音；听课文、录音、答题时不出现，不和红色麦克风抢注意力。
+| 位置 | 姿势 | 台词 |
+|---|---|---|
+| 首页：今天的课 | 捧书 | Let’s read today’s lesson!（有复习：First, a quick review!；学到一半：Let’s keep reading!） |
+| 首页：今天全部完成 | 挥手 | See you tomorrow! |
+| 系列课、主题课完成页 | 开心 | Good job! / Great job! / Amazing!（按成绩） |
+| 第一次进入某种练习 | 指路 | 还没做（BACKLOG 31） |
+- 兔子是米白色，身后一律垫天蓝底（#bfe6ff，深色模式 #2b5674）；台词放在白色气泡里。欢迎页的兔子也一样。
+- 今天的主按钮必须留在第一屏：竖屏矮于 680px 时兔子缩小，矮于 590px 时首页不显示；手机横放时首页也不显示。
+- 图：捧书 docs/mascot.svg；其他 docs/guide/point.svg、happy.svg、wave.svg。代码：docs/app.js 的 guide()，样式 .guide。
+
 ## 首次引导（2026-12-22）
 - 新设备第一次打开先问“Who is using the app now?”：I’m a parent / I’m a child。孩子：显示“Please ask a parent to set up the app for you.”和“A parent is here”，下次打开仍会问。
 - 家长：按步骤走，每步一个按钮：① 加到主屏幕（只在手机浏览器里、未从图标打开时出现；iPhone 上强调先做）② 在线保存进度（账号功能未上线，先说明进度只存在本机）③ 麦克风检查（没通过时按钮是“Skip for now”，通过后变“Next”）④ 设置（每日课数、复习、拼音、英文、写字）⑤ 从哪里开始：从第一课开始 / 做水平测试。

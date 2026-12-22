@@ -191,15 +191,23 @@ async function clipSrc(src) {
 function playFile(src, rate) {
   return new Promise(async res => {
     stopSound();
-    const tok = ++playTok; src = await clipSrc(src); if (tok !== playTok) return res();
+    const tok = ++playTok, url = src; src = await clipSrc(src); if (tok !== playTok) return res();
     player.src = src; player.playbackRate = FILE_RATE(rate); player.preservesPitch = true;
     let tm;
     const done = () => { clearTimeout(tm); player.onended = player.onerror = player.onplaying = null; res(); };
     const arm = ms => { clearTimeout(tm); tm = setTimeout(done, ms); };
     arm(8000);                                     // nothing started at all
     player.onplaying = () => { if (isFinite(player.duration)) arm((player.duration - player.currentTime) / player.playbackRate * 1000 + 1500); };   // some phones skip 'ended'
-    player.onended = done; player.onerror = done;
-    player.play().catch(done);
+    player.onended = done;
+    // A lost download gets one more try from the network, so one bad request does not leave a character or word silent.
+    let tried = false;
+    player.onerror = () => {
+      if (tried || tok !== playTok) return done();
+      tried = true; CLIP_CACHE.delete(url); arm(8000);
+      player.src = url + (url.startsWith('blob:') ? '' : (url.includes('?') ? '&' : '?') + 'again=1'); player.playbackRate = FILE_RATE(rate);
+      player.play().catch(e => { if (e.name !== 'NotSupportedError') done(); });
+    };
+    player.play().catch(e => { if (e.name !== 'NotSupportedError') done(); });      // NotSupportedError = could not load: onerror handles it
   });
 }
 let playTok = 0;
@@ -917,6 +925,11 @@ function todaySegs(active, sub) {
   });
 }
 const HOME_SVG = '<svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>';
+// 长耳兔, the guide (course/DESIGN.md 长耳兔当指导者, 2026-12-22): one short line at turning points only (home, all tasks done,
+// lesson done), never while the child listens, records or answers. Always on sky blue: the cream rabbit fades on white or pink.
+const GUIDE_PIC = { read: ['mascot.svg', 196, 545], point: ['guide/point.svg', 252, 555], happy: ['guide/happy.svg', 280, 581], wave: ['guide/wave.svg', 252, 555] };
+const guide = (pose, line, tag = 'p', cls = '') => { const [src, w, h] = GUIDE_PIC[pose];
+  return `<div class="guide g-${pose} ${cls}"><img src="${src}" alt="" width="${w}" height="${h}"><${tag} class="say${pose === 'happy' ? ' pop' : ''}">${line}</${tag}></div>`; };
 // Home once today's tasks are done: today's characters, "See you tomorrow!" and a quiet button for one more lesson.
 function homeDone() {
   const d = dayRec(), next = todoLessons()[0];
@@ -929,8 +942,8 @@ function homeDone() {
       <div class="dd-look"><h1 class="cheer pop">Today's tasks are done!</h1>
         ${chars.length ? `<div class="collected">${chars.map(c => `<button data-c="${esc(c)}" aria-label="${esc(c)}">${tzg(c)}</button>`).join('')}</div>
         <p class="dd-n">${chars.length} new ${chars.length === 1 ? 'character' : 'characters'} today</p>` : ''}</div>
-      <div class="hc-body"><p class="dd-bye">See you tomorrow!</p>
-        ${next ? `<button class="btn ghost more" data-go="#lesson-${next.id}">One more lesson ${ICON.chev}</button>` : ''}</div>
+      <div class="dd-side">${guide('wave', 'See you tomorrow!')}
+        ${next ? `<div class="hc-body"><button class="btn ghost more" data-go="#lesson-${next.id}">One more lesson ${ICON.chev}</button></div>` : ''}</div>
     </article>
     ${topicsHtml()}`;
   view.querySelectorAll('.collected button').forEach(b => b.onclick = () => speak(cueFor(b.dataset.c)));
@@ -949,7 +962,8 @@ function home() {
   view.innerHTML = `
     ${todayBar()}
     ${S.mic?.ok ? '' : `<button class="micbar" id="micBar">${ICON.mic}<span>Set up the microphone</span>${ICON.chev}</button>`}
-    <article class="hero-card">
+    <article class="hero-card has-guide">
+      ${guide('read', needReview() ? 'First, a <span>quick review!</span>' : cur ? 'Let’s <span>keep reading!</span>' : 'Let’s read <span>today’s lesson!</span>')}
       <div class="scene" data-go="${to}">${sceneSvg(next)}</div>
       <div class="hc-body">
         <h1 class="hz-title"><small>${esc(next.titlePinyin || '')}</small>${esc(next.title)}</h1>
@@ -1040,7 +1054,8 @@ function lesson(id, stepArg, subArg, topic = false) {
   if (stepArg == null || stepArg > cur.max) { stepArg = stepArg == null ? cur.step : cur.max; history.replaceState(history.state, '', `${base}/${stepArg}`); }
   cur.step = stepArg; save();
   const st = cur.st;
-  preloadClips([...L.newChars.map(n => n[2]), ...(topic ? L.words.map(w => w.w) : []), ...L.lines.map(l => `${l.s}|${l.zh}`)].filter(k => AUDIO[k]).map(clipUrl));
+  // each new character: the character alone, its example word and the long hint (Meet plays the first two)
+  preloadClips([...new Set([...L.newChars.flatMap(n => [n[0], n[1], n[2]]), ...(topic ? L.words.map(w => w.w) : []), ...L.lines.map(l => `${l.s}|${l.zh}`)])].filter(k => AUDIO[k]).map(clipUrl));
   const [un, ln] = L.id.split('-');
   const head = (title, sub, onWarm) => topic ? stepHead(null, esc(L.title), title, sub, topicBar(L, cur.step)) : stepHead(lessonBlocks(L, cur.step, onWarm), `<small>Unit ${un} · Lesson ${ln}</small>${esc(L.title)}`, title, sub, 'lesson');
   const bar = (label, why) => `<div class="actionbar"><button class="btn wide big ${why ? 'locked' : ''}" id="nx" ${why ? `aria-disabled="true" data-why="${esc(why)}"` : ''}>${label}</button></div>`;
@@ -1086,7 +1101,7 @@ function lesson(id, stepArg, subArg, topic = false) {
       cur.result = { stars, earned: Math.max(0, S.gems.total - cur.g0) }; cur.finished = true; save(); renderStats(); chime(true);
     }
     const { stars, earned } = cur.result, ls = openTopics(), more = ls.find(x => x.id !== id && !S.tdone[x.id]);
-    view.innerHTML = topicBar(L, 4) + `<div class="duo done-duo"><section class="card done"><h1 class="cheer pop">${['', 'Good job!', 'Great job!', 'Amazing!'][stars]}</h1>
+    view.innerHTML = topicBar(L, 4) + `<div class="duo done-duo"><section class="card done has-guide">${guide('happy', ['', 'Good job!', 'Great job!', 'Amazing!'][stars], 'h1', 'cheers')}
         <div class="tw-row">${L.words.map((w, k) => `<button data-k="${k}" aria-label="${esc(w.w)}">${renderWordPic(w.pic, C.artStyle || 'flat')}<span class="zh">${esc(w.w)}</span></button>`).join('')}</div></section>
       <div class="done-ops"><p class="done-mark">${ICON.check}<b>${esc(L.title)}</b></p>
         <ul class="achv"><li>${ICON.star}<b>+${earned}</b><small>stars</small></li></ul>
@@ -1525,8 +1540,8 @@ function lesson(id, stepArg, subArg, topic = false) {
     // Today's goal met: allowed to go on, not pushed — Home is the main button (2026-12-22).
     const goalMet = dayRec().lessons >= S.settings.goal;
     const row = (ic, big, small) => `<li>${ic}<b>${big}</b><small>${small}</small></li>`;
-    view.innerHTML = todayBar() + `<div class="duo done-duo"><section class="card done">
-        <h1 class="cheer pop">${['', 'Good job!', 'Great job!', 'Amazing!'][stars]}</h1>
+    view.innerHTML = todayBar() + `<div class="duo done-duo"><section class="card done has-guide">
+        ${guide('happy', ['', 'Good job!', 'Great job!', 'Amazing!'][stars], 'h1', 'cheers')}
         ${newOnes.length ? `<div class="collected">${newOnes.map(c => `<button data-c="${esc(c)}" aria-label="${esc(c)}">${tzg(c)}</button>`).join('')}</div>` : ''}
       </section>
       <div class="done-ops"><p class="done-mark">${ICON.check}<b>Lesson done!</b></p>
@@ -2118,7 +2133,7 @@ function accSheet(title, text, label, input, act) {
    Devices that already have progress never see it. */
 if (!S.onb && (Object.keys(S.done).length || S.cur || S.placement || S.learned.length)) { S.onb = true; save(); }
 const SETUP = () => [IS_PHONE && !FROM_ICON() && !S.homeInstalled ? 'home' : null, 'account', 'mic', 'settings', 'level'].filter(Boolean);
-const MASCOT = '<img class="ob-mascot" src="mascot.svg" alt="" width="196" height="545">';
+const MASCOT = '<div class="ob-stage"><img class="ob-mascot" src="mascot.svg" alt="" width="196" height="545"></div>';
 function welcome(sub) {
   view.innerHTML = sub === 'child'
     ? `<div class="ob">${MASCOT}<h1>Hi there!</h1><p class="sub">Please ask a parent to set up the app for you.</p>
