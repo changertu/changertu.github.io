@@ -913,7 +913,7 @@ function home() {
         <button class="btn wide big ${needReview() ? 'review' : ''}" id="heroGo" data-go="${to}">${label}</button>
       </div>
     </article>
-    ${openTopics().length ? `<button class="topic-link" data-go="#topics">${ICON.book}<span>Topics</span><small>${esc([...new Set(openTopics().map(L => L.topicEn))].join(' · '))}</small>${ICON.chev}</button>` : ''}`;
+    ${topicsHtml()}`;
   $('#micBar')?.addEventListener('click', () => micCheck());
   nudge($('#heroGo'));
 }
@@ -963,10 +963,10 @@ function lessonsPage() {
 }
 
 /* ---------- topics: the topic lessons a child can read now ---------- */
-function topicsPage() {
-  const ready = openTopics(); if (!ready.length) return go('#home');
-  view.innerHTML = (C.topics || []).map(t => { const ls = t.lessons.filter(topicOpen); if (!ls.length) return '';
-    return `<h1 class="tp-title"><span class="zh">${esc(t.zh)}</span> <small>${esc(t.en)}</small></h1>
+// Topic lessons are listed on the home page under today's lesson (2026-12-22); #topics (old links) goes home.
+function topicsHtml() {
+  return (C.topics || []).map(t => { const ls = t.lessons.filter(topicOpen); if (!ls.length) return '';
+    return `<h2 class="tp-title"><span class="zh">${esc(t.zh)}</span> <small>${esc(t.en)}</small></h2>
       <div class="tp-grid">${ls.map(L => `<button class="tp-card" data-go="#topic-${esc(L.id)}"><span class="scene">${sceneSvg(L)}</span>
         <span class="tp-t"><b>${esc(L.title)}</b><small>${esc(L.en)}</small><span class="tp-lv${topicReady(L) ? ' ok' : ''}">${topicReady(L) ? `${ICON.check}Ready · ` : ''}Best after L${L.after}</span></span>${S.tdone?.[L.id] ? starRow(S.tdone[L.id].stars) : ''}</button>`).join('')}</div>`; }).join('');
 }
@@ -2118,7 +2118,7 @@ function route() {
   else if (h.startsWith('lesson-')) { const [id, step, sub] = h.slice(7).split('/'); lesson(id, step == null ? null : +step, sub == null ? null : +sub); }
   else if (h.startsWith('welcome')) welcome(h.split('/')[1]);
   else if (h.startsWith('setup/')) setup(h.split('/')[1]);
-  else if (h === 'topics') topicsPage();
+  else if (h === 'topics') { history.replaceState(history.state, '', '#home'); return route(); }
   else if (h.startsWith('topic-')) { const [id, step, sub] = h.slice(6).split('/'); lesson(id, step == null ? null : +step, sub == null ? null : +sub, true); }
   else if (h.startsWith('review')) { const [, t, sub] = h.split('/'); review(t, sub == null || sub === '' ? null : +sub); }
   else if (h.startsWith('family')) family(h.split('/')[1]);
@@ -2148,7 +2148,7 @@ function prevPage(h) {
   let m = h.match(/^#lesson-([\d-]+)\/(\d+)(?:\/(\d+))?$/);
   if (m) { const [, id, st, sub] = m; if (sub > 0) return `#lesson-${id}/${st}/${sub - 1}`; return +st > 0 ? `#lesson-${id}/${st - 1}` : '#home'; }
   m = h.match(/^#topic-([\w-]+)(?:\/(\d+)(?:\/(\d+))?)?$/);
-  if (m) { const [, id, st, sub] = m; if (sub > 0) return `#topic-${id}/${st}/${sub - 1}`; return +st > 0 ? `#topic-${id}/${st - 1}` : '#topics'; }
+  if (m) { const [, id, st, sub] = m; if (sub > 0) return `#topic-${id}/${st}/${sub - 1}`; return +st > 0 ? `#topic-${id}/${st - 1}` : '#home'; }
   m = h.match(/^#review\/([^/]*)\/(\d+)$/);
   if (m && +m[2] > 0) return `#review/${m[1]}/${m[2] - 1}`;
   return '#home';

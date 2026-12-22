@@ -1306,10 +1306,7 @@ h1.step-title{flex-wrap:nowrap;white-space:nowrap}
 @media (orientation:landscape) and (max-height:600px){.lt-intro .card{padding:12px 14px}.lt-intro h2{font-size:18px}.lt-intro ul{margin:8px 0;gap:6px}.lt-intro li{grid-template-columns:30px minmax(0,1fr)}.lt-intro li>span{width:30px;height:30px;border-radius:9px}.lt-intro li>span svg{width:18px;height:18px}.lt-intro li b{font-size:14px}.lt-intro li small,.lt-tip{font-size:12.5px}.lt-tip{padding:6px 10px}}
 
 /* ---------- topic lessons (2026-12-21) ---------- */
-.topic-link{display:flex;align-items:center;gap:10px;width:100%;margin-top:14px;min-height:52px;padding:8px 14px;border-radius:14px;text-align:left;color:var(--sub);font-weight:800;border:2px solid var(--line)}
-.topic-link svg{width:22px;height:22px;flex:none}.topic-link>svg:last-child{transform:rotate(-90deg);width:18px;height:18px}
-.topic-link small{flex:1;font-size:14px;font-weight:700}
-.tp-title{margin:4px 0 10px;font-size:26px}.tp-title .zh{font-family:var(--hz)}.tp-title small{font-size:16px;color:var(--sub);font-weight:700}
+.tp-title{margin:22px 0 10px;font-size:24px}.tp-title .zh{font-family:var(--hz)}.tp-title small{font-size:16px;color:var(--sub);font-weight:700}
 .tp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
 .tp-card{display:flex;flex-direction:column;border-radius:18px;overflow:hidden;background:var(--paper);box-shadow:0 2px 0 var(--line);text-align:left;padding:0 0 12px}
 .tp-card .scene{width:100%}.tp-t{display:block;padding:10px 14px 0}.tp-t b{display:block;font:600 24px/1.2 var(--hz)}.tp-t small{color:var(--sub);font-size:15px}
@@ -1325,7 +1322,7 @@ h1.step-title{flex-wrap:nowrap;white-space:nowrap}
 .tw-en{margin:4px 0 0;color:var(--sub);font-weight:700}
 .tw-row{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}.tw-row button{display:grid;gap:4px;justify-items:center}
 .tw-row svg{width:min(92px,20vw,20dvh);height:auto}.tw-row .zh{font:600 22px var(--hz)}
-@media (orientation:landscape) and (max-height:600px){ .tw-pic svg{width:min(150px,30dvh)} .tw-chars{margin-top:4px} .tw-chars small{font-size:14px;line-height:1.1} .topic-link{margin-top:8px;min-height:48px;padding:4px 12px} }
+@media (orientation:landscape) and (max-height:600px){ .tw-pic svg{width:min(150px,30dvh)} .tw-chars{margin-top:4px} .tw-chars small{font-size:14px;line-height:1.1} }
 .wb-levels a.wb-topics{padding:6px 10px;border-radius:10px;font-weight:800;color:var(--red);text-decoration:none;white-space:nowrap}
 .tp-words{display:flex;flex-wrap:wrap;gap:10px}.tp-wc{display:grid;justify-items:center;gap:2px;padding:10px;border-radius:14px;background:var(--bg);min-width:120px}
 .tp-wc>svg{width:84px;height:84px;stroke:none}.tp-wc>.zh{font:600 24px var(--hz)}.tp-wc small{color:var(--sub)}
@@ -1438,3 +1435,4 @@ main:has(.rd-hint){padding-bottom:206px}
 }
 .tp-lv{display:flex;align-items:center;gap:4px;margin-top:6px;font-size:13px;font-weight:800;color:var(--sub)}
 .tp-lv.ok{color:var(--good,#17946a)}.tp-lv svg{width:15px;height:15px}
+@media (max-width:560px){ .tp-grid{grid-template-columns:1fr 1fr;gap:10px} .tp-t{padding:8px 10px 0} .tp-t b{font-size:20px} .tp-t small{font-size:13px} .tp-lv{font-size:12px} .tp-card{padding-bottom:10px} .tp-card .stars{padding:4px 10px 0} }
