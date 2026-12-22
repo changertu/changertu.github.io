@@ -957,6 +957,145 @@
        "question": true
       },
       "issues": []
+     },
+     "published": {
+      "at": "2026-12-22T00:57:25.801Z",
+      "by": "owner",
+      "issues": [],
+      "snap": {
+       "after": 1,
+       "title": "年兽怕什么？",
+       "titlePinyin": "nián shòu pà shén me",
+       "en": "What is the Nian monster afraid of?",
+       "words": [
+        {
+         "w": "年兽",
+         "py": "nián shòu",
+         "en": "Nian, the New Year monster",
+         "pic": "nian"
+        },
+        {
+         "w": "红色",
+         "py": "hóng sè",
+         "en": "red",
+         "pic": "red"
+        },
+        {
+         "w": "鞭炮",
+         "py": "biān pào",
+         "en": "firecrackers",
+         "pic": "firecracker"
+        }
+       ],
+       "lines": [
+        {
+         "s": "mia",
+         "zh": "爸爸，过年的时候，为什么有这么多红色的东西？",
+         "py": "bà ba, guò nián de shí hou, wèi shén me yǒu zhè me duō hóng sè de dōng xi",
+         "en": "Dad, why are there so many red things at New Year?"
+        },
+        {
+         "s": "dad",
+         "zh": "老人说，很早以前有一只怪物，叫年兽。",
+         "py": "lǎo rén shuō, hěn zǎo yǐ qián yǒu yì zhī guài wu, jiào nián shòu",
+         "en": "Old people say that long, long ago there was a monster called Nian."
+        },
+        {
+         "s": "leo",
+         "zh": "它会吃人吗？",
+         "py": "tā huì chī rén ma",
+         "en": "Did it eat people?"
+        },
+        {
+         "s": "dad",
+         "zh": "会！每年最后一天，它都会出来，大家都怕它。",
+         "py": "huì! měi nián zuì hòu yì tiān, tā dōu huì chū lái, dà jiā dōu pà tā",
+         "en": "Yes! It came out on the last day of every year, and everyone was afraid of it."
+        },
+        {
+         "s": "mia",
+         "zh": "那怎么办？",
+         "py": "nà zěn me bàn",
+         "en": "So what did they do?"
+        },
+        {
+         "s": "dad",
+         "zh": "后来有人发现，年兽怕红色，也怕鞭炮。",
+         "py": "hòu lái yǒu rén fā xiàn, nián shòu pà hóng sè, yě pà biān pào",
+         "en": "Later someone found out that Nian was afraid of red, and of firecrackers too."
+        },
+        {
+         "s": "leo",
+         "zh": "所以过年的时候，人们会放鞭炮！",
+         "py": "suǒ yǐ guò nián de shí hou, rén men huì fàng biān pào",
+         "en": "So that's why people set off firecrackers at New Year!"
+        },
+        {
+         "s": "mia",
+         "zh": "我的衣服是红色的，年兽不敢来！",
+         "py": "wǒ de yī fu shì hóng sè de, nián shòu bù gǎn lái",
+         "en": "My clothes are red. Nian won't dare to come!"
+        }
+       ],
+       "question": {
+        "q": "What does Mia think will keep Nian away?",
+        "options": [
+         "爸爸的车",
+         "好吃的东西",
+         "她的衣服"
+        ],
+        "answer": 3
+       },
+       "scene": {
+        "bg": "home",
+        "alt": "Dad tells the story of the Nian monster, who is afraid of red and of firecrackers",
+        "props": [
+         {
+          "type": "bubble",
+          "x": 215,
+          "y": 150,
+          "size": 1
+         },
+         {
+          "type": "nian",
+          "x": 165,
+          "y": 225,
+          "size": 0.9,
+          "facing": -1
+         },
+         {
+          "type": "firecracker",
+          "x": 318,
+          "y": 70,
+          "size": 0.88
+         }
+        ],
+        "people": [
+         {
+          "who": "mia",
+          "x": 440,
+          "facing": 1,
+          "pose": "hips",
+          "mood": "grin"
+         },
+         {
+          "who": "leo",
+          "x": 565,
+          "facing": 1,
+          "pose": "idle",
+          "mood": "surprise"
+         },
+         {
+          "who": "dad",
+          "x": 695,
+          "facing": -1,
+          "pose": "idle",
+          "mood": "happy"
+         }
+        ],
+        "front": []
+       }
+      }
      }
     }
    ]
