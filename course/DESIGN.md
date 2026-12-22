@@ -251,6 +251,7 @@
    - Admin → Settings 的“Skip recording”（默认关，对所有用户生效；2026-12-21 从家长设置移过来）：打开后，所有录音页的 Next 一直显示，不录音也能往下走；跳过的跟读句不得星。
    - 用在：Characters（认识生字，原名 Meet the characters，2026-12-20 改名）的生字页和 Warm-up 页、Shadow 跟读页、每日复习的读句子页、定级测试读词页。定级测试不放示范音，左边空着；右下角是“Skip”（表示“我不会读”，是一种回答），一直显示。
    - Meet 生字页读对了仍然自动进入下一页。
+   - 按钮排正下方一行小字提示读什么（和 “Tap what you hear” 同样式，2026-12-22）：新字页和 Warm-up “Say the big character”（只读大字，读单字或例词都能通过，但提示读单字），主题词页 “Say the word”，跟读 “Say the whole sentence”，复习读句子 “Read it on your own”。
 
 参考：主流设计规范都要求每屏只有一个主操作（Android 设计指南、Material Design、Visa、Elastic 等设计系统）。
 

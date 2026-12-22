@@ -669,10 +669,12 @@ const micHtml = () => `<button class="mic" id="mic" aria-label="Record"><span cl
 // my last recording) on its right; a small Next in the bottom-right corner, hidden until the child has recorded —
 // always shown when the Skip recording switch (Admin → Settings) is on.
 const skipRec = () => !!S.settings.skipRecording;
-const recDock = ({ hear = true, me = true, hearWhy = '', next = false, nextLabel = 'Next', nextAria = 'Next' } = {}) => `<div class="rec-dock"><div class="rd-in">
+// hint: one short line under the row saying what to say (like "Tap what you hear" under the options).
+const recDock = ({ hear = true, me = true, hearWhy = '', next = false, nextLabel = 'Next', nextAria = 'Next', hint = '' } = {}) => `<div class="rec-dock"><div class="rd-in">
   <div class="progress" id="pg" hidden><i></i></div>
   <div class="rd-row">${hear ? `<button class="round listen ${hearWhy ? 'locked' : ''}" id="say" ${hearWhy ? `aria-disabled="true" data-why="${esc(hearWhy)}"` : ''} aria-label="Hear the tutor again">${ICON.speaker}<small>Tutor</small></button>`
     : '<span class="round" aria-hidden="true"></span>'}${micHtml()}${me ? `<button class="round mine" id="me" disabled aria-label="Hear my voice">${ICON.replay}<small>Me</small></button>` : '<span class="round" aria-hidden="true"></span>'}</div>
+  ${hint ? `<p class="q-hint rd-hint">${esc(hint)}</p>` : ''}
   <button class="rd-next" id="nx" aria-label="${esc(nextAria)}" ${next ? '' : 'hidden'}>${esc(nextLabel)}${ICON.chev}</button></div></div>`;
 // Landscape: the dock fills the right half below the step title, its row centred both ways (Next stays bottom-right).
 const wideLand = matchMedia('(orientation:landscape) and (min-width:640px)');
@@ -1013,7 +1015,7 @@ function lesson(id, stepArg, subArg, topic = false) {
     const k = m.pos = subPage(m.pos, m.maxP), w = W[k]; save();
     const big = x => `<span class="tw-chars">${x.tokens.map(t => `<span class="${t.pv ? 'pv' : ''}">${tzg(t.c)}<small>${esc(t.py)}</small></span>`).join('')}</span>`;
     view.innerHTML = head('Topic words', `${k + 1}/${W.length}`) + `<div class="duo meet-duo topic-duo"><section class="card meet-card" id="mc"><div class="tw-pic">${renderWordPic(w.pic, C.artStyle || 'flat')}</div>
-        ${big(w)}${S.settings.meaning ? `<p class="tw-en">${esc(w.en)}</p>` : ''}</section><div class="mc-ops" id="ops"></div></div>${recDock({ next: skipRec() || k < m.maxP })}`;
+        ${big(w)}${S.settings.meaning ? `<p class="tw-en">${esc(w.en)}</p>` : ''}</section><div class="mc-ops" id="ops"></div></div>${recDock({ next: skipRec() || k < m.maxP, hint: 'Say the word' })}`;
     const card = $('#mc'), say = async () => { const el = card.querySelector('.tw-chars'); el.classList.add('hl'); await speak(w.w); el.classList.remove('hl'); };
     const ahead = () => { if (k + 1 < W.length) { m.pos = k + 1; m.maxP = Math.max(m.maxP, k + 1); save(); goSub(k + 1); } else next(); };
     $('#say').onclick = say; $('#nx').onclick = () => { if (recording) recording.stop(); ahead(); };
@@ -1109,7 +1111,7 @@ function lesson(id, stepArg, subArg, topic = false) {
       const [c, w, h] = groups[p.gi][p.ci], idx = idxOf(p);
       frame(`<div class="mc-big">${tzg(c, 'xl')}<small>${esc(charPy[c] || '')}</small></div>
         <p class="mc-cue"><span class="zh">${esc(w || h)}</span></p>`,
-        '', false, idx, recDock({ next: skipRec() || m.pos < m.maxP }));
+        '', false, idx, recDock({ next: skipRec() || m.pos < m.maxP, hint: 'Say the big character' }));
       const card = $('#mc'), say = () => sayCharWord(c, w, h, card.querySelector('.mc-big'), card.querySelector('.mc-cue'));
       $('#say').onclick = say;
       $('#mic').onclick = async () => {
@@ -1214,7 +1216,7 @@ function lesson(id, stepArg, subArg, topic = false) {
       const w = C.lessons.flatMap(L => L.newChars).find(n => n[0] === c)?.[1] || (h.split('，')[1] || h).replace(new RegExp('的' + c + '$'), '');
       frame(`<div class="mc-big">${tzg(c, 'xl')}<small>${esc(charPy[c] || '')}</small></div>
         <p class="mc-cue"><span class="zh">${esc(w || h)}</span></p>`,
-        '', false, -1, recDock({ next: skipRec() || m.pos < m.maxP }));
+        '', false, -1, recDock({ next: skipRec() || m.pos < m.maxP, hint: 'Say the big character' }));
       const card = $('#mc'), say = () => sayCharWord(c, w, h, card.querySelector('.mc-big'), card.querySelector('.mc-cue'));
       $('#say').onclick = say;
       $('#mic').onclick = async () => {
@@ -1297,7 +1299,7 @@ function lesson(id, stepArg, subArg, topic = false) {
         <div class="score" id="sc">${b && !b.skipped ? starRow(b.stars) : ''}</div>
         <div class="legend" id="lg" hidden><span class="good">✓</span><span class="ok">~</span><span class="miss">✗</span></div></div>
       </section>
-      ${recDock({ next: !!b || skipRec(), nextAria: nextLbl })}`;
+      ${recDock({ next: !!b || skipRec(), nextAria: nextLbl, hint: 'Say the whole sentence' })}`;
     const mic = $('#mic');
     const note = t => toast(t);                                         // only problems are spelled out
     const say = () => speakLineHL(ln, $('#txt'));
@@ -1554,7 +1556,7 @@ function review(then, subArg) {
       <div class="sc-l"><div class="lineno">${who(ln.s, 'inline')}<button class="tog" id="pyH" aria-pressed="false" aria-label="Show pinyin">pīn</button></div>
       <div id="txt" class="hidepy">${zhHtml(ln.tokens)}</div>
       <div class="score" id="sc"></div></div></section>
-    ${recDock({ hearWhy: it.read ? '' : 'Read it yourself first', next: !!it.read || skipRec() })}`;
+    ${recDock({ hearWhy: it.read ? '' : 'Read it yourself first', next: !!it.read || skipRec(), hint: 'Read it on your own' })}`;
   let helped = false;
   $('#pyH').onclick = e => { helped = true; $('#txt').classList.remove('hidepy'); e.currentTarget.setAttribute('aria-pressed', 'true'); };
   $('#say').onclick = () => { if (!$('#say').classList.contains('locked')) speakLineHL(ln, $('#txt')); };

@@ -1413,3 +1413,26 @@ h1.step-title{flex-wrap:nowrap;white-space:nowrap}
 .ob-brand{margin:4px 0 0;font-weight:800;font-size:17px;color:var(--red2)}
 .ob-slogan{display:flex;flex-direction:column;gap:2px;margin:0 0 6px;color:var(--sub)}
 .ob-slogan span[lang=zh]{font:600 22px/1.3 var(--hz);color:var(--ink);letter-spacing:.08em}
+
+/* the line under the recording row saying what to say (2026-12-22), same look as "Tap what you hear" */
+.rd-in{grid-template-areas:"next" "pg" "row" "hint"}
+.rd-hint{grid-area:hint;margin:0}
+main:has(.rd-hint){padding-bottom:206px}
+@media (orientation:portrait) and (min-width:440px){
+  .rd-in{grid-template-areas:"pg" "row" "hint"}
+  main:has(.rd-hint){padding-bottom:158px}
+}
+@media (orientation:portrait) and (max-height:700px){ main:has(.rd-hint){padding-bottom:172px} }
+@media (orientation:portrait) and (max-height:700px) and (min-width:440px){ main:has(.rd-hint){padding-bottom:132px} }
+@media (orientation:landscape) and (min-width:640px){
+  .rd-in{grid-template-areas:". pg" ". row" ". hint"}
+  main:has(.rd-hint){padding-bottom:16px}
+}
+@media (orientation:landscape) and (max-height:600px){ main:has(.rd-hint){padding-bottom:8px} }
+/* short portrait screens with the recording dock: a slightly smaller big character, so the list below stays clear of the dock */
+@media (orientation:portrait) and (max-height:700px){
+  main:has(.rd-hint) .meet-card .tzg.xl{width:96px;font-size:68px}
+  main:has(.rd-hint) .meet-card .mc-big{margin:2px 0}
+  main:has(.rd-hint) .meet-card .mc-big small{font-size:18px}
+  main:has(.rd-hint) .meet-card .mc-cue{font-size:22px;margin:0}
+}
