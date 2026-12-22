@@ -252,7 +252,14 @@ export async function openFix({ key, text, role, onSaved }) {
   const $ = s => wrap.querySelector(s);
   const status = t => { $('#fxStatus').textContent = t; };
   let closed = false, take = null, mp3 = null;
-  const close = () => { closed = true; sheetAudio.pause(); if (app.isRecording()) app.stopRecording(); wrap.remove(); };
+  // Any version can be played, and swapped for another, as long as the panel is open (2026-12-22). inUse: the bytes children hear now.
+  let inUse = null, before = null, saving = null, cands = [];
+  const mark = () => $('#cands').querySelectorAll('[data-u]').forEach(b => { const on = cands[+b.dataset.u] === inUse; b.disabled = !!saving || on; b.textContent = on ? '✓ In use' : 'Use this'; });
+  // the candidate files on GitHub are only a hand-over: removed when the panel closes after a choice
+  const tidyUp = async () => { try { await saving; const d = await getFile(`docs/candidates/${stem}.json`); if (!d) return;
+    for (const c of JSON.parse(new TextDecoder().decode(d.bytes)).candidates) await deleteFile(`docs/candidates/${c.file}`, 'Remove used candidates');
+    await deleteFile(`docs/candidates/${stem}.json`, 'Remove used candidates'); } catch (e) { /* the next new versions overwrite them */ } };
+  const close = () => { if (closed) return; if (cands.includes(inUse) || saving) tidyUp(); closed = true; sheetAudio.pause(); if (app.isRecording()) app.stopRecording(); wrap.remove(); };
   wrap.addEventListener('click', e => { if (e.target === wrap || e.target.closest('[data-x]')) close(); });
   $('[data-cur]').onclick = () => app.playKey(key, text);
 
@@ -260,7 +267,7 @@ export async function openFix({ key, text, role, onSaved }) {
     status('Saving…');
     await putFile(`docs/audio/${item.file}`, bytes, `Audio redone (${label}): ${key}`);
     const v = await markOverride(key);
-    app.setOverride(key, v, bytes);
+    app.setOverride(key, v, bytes); inUse = bytes; $('[data-cur]').textContent = '▶ Current sound'; mark();
     status(draft ? 'Saved. It is used when this lesson is published.' : 'Saved. Everyone hears the new sound after the site updates (about 1 minute).');
     onSaved && onSaved();
   };
@@ -285,18 +292,19 @@ export async function openFix({ key, text, role, onSaved }) {
     async function showCands(info) {
       btn.disabled = false;
       status(`Ready${info.sayAs !== info.text ? ` (read as “${info.sayAs}”)` : ''}. Listen and pick one.`);
-      const files = await Promise.all(info.candidates.map(c => getFile(`docs/candidates/${c.file}`)));
-      $('#cands').innerHTML = info.candidates.map((c, i) => `<div class="cand"><button class="pill" data-p="${i}">▶ Version ${i + 1}</button>
-        <small>${c.soundError === 0 ? 'checker heard it exactly' : 'checker: ' + Math.round((1 - c.soundError) * 100) + '% match'}</small>
-        <button class="btn" data-u="${i}">Use this</button></div>`).join('');
-      $('#cands').querySelectorAll('[data-p]').forEach(b => b.onclick = () => playBytes(files[+b.dataset.p].bytes));
+      const [old, ...files] = await Promise.all([before ? null : getFile(`docs/audio/${item.file}`).catch(() => null), ...info.candidates.map(c => getFile(`docs/candidates/${c.file}`))]);
+      if (!before && old) { before = old.bytes; inUse ??= before; }                  // the sound from before: also a choice, to go back
+      cands = [...files.map(f => f.bytes), ...(before ? [before] : [])];
+      const row = (i, name, note) => `<div class="cand"><button class="pill" data-p="${i}">▶ ${name}</button><small>${note}</small><button class="btn" data-u="${i}">Use this</button></div>`;
+      $('#cands').innerHTML = info.candidates.map((c, i) => row(i, `Version ${i + 1}`, c.soundError === 0 ? 'checker heard it exactly' : 'checker: ' + Math.round((1 - c.soundError) * 100) + '% match')).join('')
+        + (before ? row(files.length, 'Sound before', 'as it was when you opened this') : '');
+      mark();
+      $('#cands').querySelectorAll('[data-p]').forEach(b => b.onclick = () => playBytes(cands[+b.dataset.p]));
       $('#cands').querySelectorAll('[data-u]').forEach(b => b.onclick = async () => {
-        $('#cands').querySelectorAll('button').forEach(x => x.disabled = true);
-        try {
-          await useBytes(files[+b.dataset.u].bytes, 'new take');
-          for (const c of info.candidates) await deleteFile(`docs/candidates/${c.file}`, 'Remove used candidates');
-          await deleteFile(`docs/candidates/${stem}.json`, 'Remove used candidates');
-        } catch (err) { status('Saving failed: ' + err.message); $('#cands').querySelectorAll('button').forEach(x => x.disabled = false); }
+        if (saving) return;
+        saving = useBytes(cands[+b.dataset.u], 'new take'); mark(); btn.disabled = true;
+        try { await saving; } catch (err) { status('Saving failed: ' + err.message); }
+        saving = null; btn.disabled = false; mark();
       });
     }
   };
