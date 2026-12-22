@@ -527,6 +527,230 @@
      "textApproved": {
       "at": "2026-12-21",
       "hash": "0c47824d"
+     },
+     "reviewed": {
+      "hash": "0c47824d",
+      "scene": {
+       "bg": "home",
+       "alt": "The family ready to go on a New Year visit; Leo practises his greeting",
+       "props": [
+        {
+         "type": "fu",
+         "x": 125,
+         "y": 210,
+         "size": 1
+        },
+        {
+         "type": "lantern",
+         "x": 270,
+         "y": 0,
+         "size": 0.9
+        },
+        {
+         "type": "lantern",
+         "x": 520,
+         "y": 0,
+         "size": 0.9
+        }
+       ],
+       "people": [
+        {
+         "who": "mom",
+         "x": 215,
+         "facing": 1,
+         "pose": "idle",
+         "mood": "happy"
+        },
+        {
+         "who": "mia",
+         "x": 350,
+         "facing": 1,
+         "pose": "idle",
+         "mood": "grin"
+        },
+        {
+         "who": "leo",
+         "x": 505,
+         "facing": -1,
+         "pose": "bai",
+         "mood": "grin"
+        },
+        {
+         "who": "dad",
+         "x": 650,
+         "facing": -1,
+         "pose": "hips",
+         "mood": "happy"
+        }
+       ],
+       "front": []
+      },
+      "at": "2026-12-22T00:41:32.025Z",
+      "by": "owner",
+      "checks": {
+       "natural": true,
+       "standalone": true,
+       "collocation": true,
+       "logic": true,
+       "repeat": true,
+       "positive": true,
+       "english": true,
+       "pinyin": true,
+       "picture": true,
+       "question": true
+      },
+      "issues": []
+     },
+     "published": {
+      "at": "2026-12-22T00:41:34.034Z",
+      "by": "owner",
+      "issues": [],
+      "snap": {
+       "after": 1,
+       "title": "去拜年",
+       "titlePinyin": "qù bài nián",
+       "en": "New Year visit",
+       "words": [
+        {
+         "w": "春节",
+         "py": "chūn jié",
+         "en": "Chinese New Year",
+         "pic": "spring"
+        },
+        {
+         "w": "拜年",
+         "py": "bài nián",
+         "en": "to visit and wish someone a happy New Year",
+         "pic": "greet"
+        },
+        {
+         "w": "红包",
+         "py": "hóng bāo",
+         "en": "red envelope with money inside",
+         "pic": "redpacket"
+        }
+       ],
+       "lines": [
+        {
+         "s": "mom",
+         "zh": "今天是春节，我们去给爷爷奶奶拜年！",
+         "py": "jīn tiān shì chūn jié, wǒ men qù gěi yé ye nǎi nai bài nián",
+         "en": "It's Chinese New Year today. Let's go and wish Grandpa and Grandma a happy New Year!"
+        },
+        {
+         "s": "mia",
+         "zh": "妈妈，拜年的时候要说什么？",
+         "py": "mā ma, bài nián de shí hou yào shuō shén me",
+         "en": "Mom, what do we say on a New Year visit?"
+        },
+        {
+         "s": "mom",
+         "zh": "先说新年快乐，再说好听的话。",
+         "py": "xiān shuō xīn nián kuài lè, zài shuō hǎo tīng de huà",
+         "en": "First say Happy New Year, then say something nice."
+        },
+        {
+         "s": "leo",
+         "zh": "我要跟奶奶说，您最好看！",
+         "py": "wǒ yào gēn nǎi nai shuō, nín zuì hǎo kàn",
+         "en": "I'm going to tell Grandma, you're the prettiest!"
+        },
+        {
+         "s": "dad",
+         "zh": "说得好！拜年的时候，爷爷奶奶可能会给你们红包。",
+         "py": "shuō de hǎo! bài nián de shí hou, yé ye nǎi nai kě néng huì gěi nǐ men hóng bāo",
+         "en": "Well said! On a New Year visit, Grandpa and Grandma may give you red envelopes."
+        },
+        {
+         "s": "mia",
+         "zh": "我可以马上打开红包吗？",
+         "py": "wǒ kě yǐ mǎ shàng dǎ kāi hóng bāo ma",
+         "en": "Can I open my red envelope right away?"
+        },
+        {
+         "s": "mom",
+         "zh": "先说谢谢，回家再打开。",
+         "py": "xiān shuō xiè xie, huí jiā zài dǎ kāi",
+         "en": "Say thank you first, and open it when we get home."
+        },
+        {
+         "s": "leo",
+         "zh": "我要用红包里的钱给奶奶买花！",
+         "py": "wǒ yào yòng hóng bāo li de qián gěi nǎi nai mǎi huā",
+         "en": "I'm going to use my red envelope money to buy flowers for Grandma!"
+        },
+        {
+         "s": "dad",
+         "zh": "奶奶一定很喜欢！",
+         "py": "nǎi nai yí dìng hěn xǐ huan",
+         "en": "I'm sure Grandma will love them!"
+        }
+       ],
+       "question": {
+        "q": "When does Mom say Mia can open her red envelope?",
+        "options": [
+         "回家以后",
+         "马上",
+         "明天"
+        ],
+        "answer": 1
+       },
+       "scene": {
+        "bg": "home",
+        "alt": "The family ready to go on a New Year visit; Leo practises his greeting",
+        "props": [
+         {
+          "type": "fu",
+          "x": 125,
+          "y": 210,
+          "size": 1
+         },
+         {
+          "type": "lantern",
+          "x": 270,
+          "y": 0,
+          "size": 0.9
+         },
+         {
+          "type": "lantern",
+          "x": 520,
+          "y": 0,
+          "size": 0.9
+         }
+        ],
+        "people": [
+         {
+          "who": "mom",
+          "x": 215,
+          "facing": 1,
+          "pose": "idle",
+          "mood": "happy"
+         },
+         {
+          "who": "mia",
+          "x": 350,
+          "facing": 1,
+          "pose": "idle",
+          "mood": "grin"
+         },
+         {
+          "who": "leo",
+          "x": 505,
+          "facing": -1,
+          "pose": "bai",
+          "mood": "grin"
+         },
+         {
+          "who": "dad",
+          "x": 650,
+          "facing": -1,
+          "pose": "hips",
+          "mood": "happy"
+         }
+        ],
+        "front": []
+       }
+      }
      }
     },
     {
