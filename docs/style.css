@@ -1438,3 +1438,4 @@ main:has(.rd-hint){padding-bottom:206px}
 @media (max-width:560px){ .tp-grid{grid-template-columns:1fr 1fr;gap:10px} .tp-t{padding:8px 10px 0} .tp-t b{font-size:20px} .tp-t small{font-size:13px} .tp-lv{font-size:12px} .tp-card{padding-bottom:10px} .tp-card .stars{padding:4px 10px 0} }
 .tp-sec{margin:26px 0 0;font-size:15px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--red)}
 .tp-sec+.tp-title{margin-top:4px}
+.tp-title{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px}.tp-title .zh{display:inline}
