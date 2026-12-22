@@ -208,10 +208,6 @@ h2{font-size:21px;margin:22px 0 8px}
 .scene{display:block;line-height:0;cursor:pointer}
 .scene svg{width:100%;height:auto;display:block}
 .hc-body{padding:16px 18px 18px}
-/* home: 长耳兔 with its book beside today's title, cut at the waist by the card; outlined so the cream shows on white */
-.hc-head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start}
-.hc-body .btn{position:relative;z-index:1}
-.hc-rabbit{width:58px;height:116px;object-fit:cover;object-position:top;margin:-4px -2px 0 0;filter:drop-shadow(0 0 .6px #8a7466) drop-shadow(0 0 .6px #8a7466)}
 .hz-title{font:600 clamp(34px,9vw,46px)/1.1 var(--hz);margin:4px 0 2px;display:grid}
 .hz-title small{font:600 15px/1.2 var(--en);color:var(--sub);letter-spacing:.5px}
 .en-title{margin:0 0 10px;font-size:18px;color:var(--sub);font-weight:700}

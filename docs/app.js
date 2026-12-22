@@ -962,8 +962,8 @@ function todaySegs(active, sub) {
 const HOME_SVG = '<svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>';
 // 长耳兔, the guide (course/DESIGN.md 长耳兔当指导者, 2026-12-22): one short line at turning points only (home, all tasks done,
 // lesson done), never while the child listens, records or answers. Always on sky blue: the cream rabbit fades on white or pink.
-// Home (2026-12-23): no band and no line, only the rabbit with its book beside today's title (a sky-blue band made the page
-// longer and clashed with the lesson picture); a thin outline keeps it visible on white.
+// Home (2026-12-23): no rabbit on today's card (a sky-blue band made the page longer and clashed with the lesson picture);
+// it only points at Start lesson the first time (tip()).
 const GUIDE_PIC = { read: ['mascot.svg', 196, 545], point: ['guide/point.svg', 252, 555], happy: ['guide/happy.svg', 280, 581], wave: ['guide/wave.svg', 252, 555] };
 const guide = (pose, line, tag = 'p', cls = '') => { const [src, w, h] = GUIDE_PIC[pose];
   return `<div class="guide g-${pose} ${cls}"><img src="${src}" alt="" width="${w}" height="${h}"><${tag} class="say${pose === 'happy' ? ' pop' : ''}">${line}</${tag}></div>`; };
@@ -1002,8 +1002,8 @@ function home() {
     <article class="hero-card">
       <div class="scene" data-go="${to}">${sceneSvg(next).replace('<svg ', '<svg preserveAspectRatio="xMidYMid slice" ')}</div>
       <div class="hc-body">
-        <div class="hc-head"><div><h1 class="hz-title"><small>${esc(next.titlePinyin || '')}</small>${esc(next.title)}</h1>
-        <p class="en-title">${esc(next.en)}</p></div><img class="hc-rabbit" src="mascot.svg" alt="" width="196" height="545"></div>
+        <h1 class="hz-title"><small>${esc(next.titlePinyin || '')}</small>${esc(next.title)}</h1>
+        <p class="en-title">${esc(next.en)}</p>
         ${prev ? `<p class="prev">${starRow(prev.stars)}</p>` : ''}
         <button class="btn wide big ${needReview() ? 'review' : ''}" id="heroGo" data-go="${to}">${label}</button>
       </div>
