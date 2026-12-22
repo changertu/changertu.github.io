@@ -1,0 +1,20 @@
+rules_version = '2';
+// Shadow Chinese / LongEars: each parent account can read and write only its own child's record (docs/cloud.js).
+// users/{uid}/kids/main = { name: string ≤ 30, state: JSON text < 900 000, rev: int, updated: server time }
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid}/kids/{kid} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && kid == 'main'
+        && request.resource.data.keys().hasOnly(['name', 'state', 'rev', 'updated'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 30
+        && request.resource.data.state is string && request.resource.data.state.size() < 900000
+        && request.resource.data.rev is int
+        && request.resource.data.updated == request.time;
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

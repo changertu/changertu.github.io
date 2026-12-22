@@ -21,6 +21,7 @@ const ICON = {
   gear: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>',
   chart: '<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
   book: '<svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21a2 2 0 0 1 2-2h13"/></svg>',
+  user: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>',
   parent: '<svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="9" r="2.3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M14.5 20c0-2.6 1.1-4.6 3.5-4.6S21.5 17.4 21.5 20"/></svg>',
 };
 const starRow = (n, max = 3) => `<span class="stars" aria-label="${n} of ${max} stars">${Array.from({ length: max }, (_, i) => `<span class="${i < n ? 'on' : ''}">${ICON.star}</span>`).join('')}</span>`;
@@ -38,7 +39,9 @@ S = Object.assign(blank(), S0);
 // Skip recording moved to the admin Settings page and starts off. Applied once to devices that were used before.
 if (S0.settings && !S0.sv) S.settings = { ...blank().settings, goal: S0.settings.goal ?? 2, rate: S0.settings.rate ?? 0.8, review: S0.settings.review !== 0 };
 S.srs ||= {};
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private mode */ } };
+// A device with a parent account sends each change to it a little later (cloud.js; course/DESIGN.md 账号与同步).
+let cloudDirty = null;
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private mode */ } cloudDirty?.(); };
 const dayRec = (d = today()) => (S.days[d] ||= { lessons: 0, secs: 0, scores: [] });
 
 /* ---------- course ---------- */
@@ -479,7 +482,7 @@ function srsAdd(c) { S.srs[c] ||= { box: 1, due: addDays(1) }; }
 function srsMark(c, ok) {
   const r = S.srs[c] ||= { box: 1, due: today() };
   if (ok) r.box = Math.min(IVL.length - 1, r.box + 1); else { r.box = 1; S.misses[c] = (S.misses[c] || 0) + 1; }
-  r.due = addDays(IVL[r.box]); save();
+  r.due = addDays(IVL[r.box]); r.t = Date.now(); save();   // t: which device marked it last (sync-merge.js)
 }
 const dueChars = () => { srsInit(); return Object.entries(S.srs).filter(([, r]) => r.due <= today()).sort((a, b) => a[1].box - b[1].box || a[1].due.localeCompare(b[1].due)).map(([c]) => c); };
 // Level test, levels skipped (course/DESIGN.md 水平测试): characters the child can't read are learned in the daily review, GAP_DAY new
@@ -916,7 +919,7 @@ function home() {
 // For parents: tabs on one page; Learning report is open first. Switching tabs does not add Back steps.
 // All lessons and All characters are pages of their own (#lessons, #chars), opened from the Admin menu (2026-12-21).
 const FTABS = [['report', ICON.chart, 'Learning report', () => parent()], ['test', ICON.target, 'Level test', () => levelTest()],
-  ['mic', ICON.mic, 'Mic check', () => { view.innerHTML = `<h1>Mic check</h1><p class="sub">Check the microphone and the speech checker on this device: listen to one word, then say it back.</p>`; micCheck({ into: view }); }], ['settings', ICON.gear, 'Settings', () => settings()]];
+  ['mic', ICON.mic, 'Mic check', () => { view.innerHTML = `<h1>Mic check</h1><p class="sub">Check the microphone and the speech checker on this device: listen to one word, then say it back.</p>`; micCheck({ into: view }); }], ['settings', ICON.gear, 'Settings', () => settings()], ['account', ICON.user, 'Account', () => accountPage(view)]];
 /* ---------- level test: its own file (level-test.js; rules in placement.js) ---------- */
 function levelTest() {
   const TEST_APP = { $, view, go, S, C, esc, tzg, ICON, shuffle, toneless, charPy, cueFor, AUDIO, speak, playFile, stopSound, chime, nudge, toast, recDock, listenOnce, keepTake,
@@ -1593,7 +1596,7 @@ function parent() {
   const weekC = S.learned.filter(c => S.learnedOn[c] >= days[0]);
   const since = (all, week) => `<p class="since"><b>Since the beginning</b><span>${all}</span></p><p class="since"><b>Last 7 days</b><span>${week}</span></p>`;
   const topicRows = Object.values(topicById).filter(L => S.tdone?.[L.id]).map(L => { const r = S.tdone[L.id]; return `<tr><td>${esc(L.title)}</td><td>${starRow(r.stars)}</td><td>${r.shadow}%</td><td>${new Date(r.ts).toLocaleDateString()}</td></tr>`; }).join('');
-  view.innerHTML = `<h1>Learning report</h1><p class="sub">Last 7 days on this device.</p>
+  view.innerHTML = `<h1>Learning report</h1>${CLOUD_LINKED() ? '' : `<button class="micbar acc-nudge" data-go="#family/account">${ICON.user}<span>Progress is saved on this device only. <b>Create a free parent account</b> to keep it safe.</span>${ICON.chev}</button>`}<p class="sub">Last 7 days${CLOUD_LINKED() ? '' : ' on this device'}.</p>
     <div class="kpis"><div><b>${recs.reduce((a, r) => a + r.lessons, 0)}</b><small>lessons</small></div><div><b>${mins}</b><small>minutes</small></div><div><b>${avg}${avg === '–' ? '' : '%'}</b><small>avg shadowing</small></div><div><b>${S.streak.n}</b><small>day streak (best ${S.streak.best || S.streak.n})</small></div></div>
     <h2>Learning time</h2><section class="card"><div class="bars">${recs.map((r, i) => `<div class="bar"><span>${new Date(days[i] + 'T12:00').toLocaleDateString('en', { weekday: 'short' })}${i === 6 ? ' (Today)' : ''}</span><div><i style="width:${(r.secs / maxS * 100).toFixed(0)}%"></i></div><span>${r.lessons} · ${Math.round(r.secs / 60)} min</span></div>`).join('')}</div></section>
     ${S.placement?.v === 2 ? `<h2>Level test</h2><p class="sub">${S.placement.level > S.placement.top ? `L${S.placement.top} or above` : `Start at level L${S.placement.level}`} · ${new Date(S.placement.ts).toLocaleDateString()}${S.gapRun?.unknown.length ? ` · ${S.gapRun.unknown.length} characters of earlier levels to learn` : ''}</p>` : ''}
@@ -1685,7 +1688,7 @@ function settings() {
 function resetAsk() {
   const w = document.createElement('div'); w.className = 'sheet-wrap';
   w.innerHTML = `<form class="sheet reset-ask" role="dialog" aria-modal="true" aria-labelledby="rsT"><h2 id="rsT">Reset progress</h2>
-    <p>This deletes ALL learning record. It can’t be undone. To go on, answer:</p>
+    <p>This deletes ALL learning record${CLOUD_LINKED() ? ', also in the parent account' : ''}. It can’t be undone. To go on, answer:</p>
     <label for="rsA" class="rs-q" id="rsQ"></label><input id="rsA" inputmode="numeric" autocomplete="off" maxlength="5">
     <p class="status" id="rsS" role="alert"></p>
     <div class="row"><button type="button" class="btn ghost" id="rsNo">Cancel</button><button class="btn">Reset</button></div></form>`;
@@ -1698,7 +1701,7 @@ function resetAsk() {
     e.preventDefault(); if (!inp.value.trim()) return inp.focus();
     if (Number(inp.value) !== n * n) { w.querySelector('#rsS').textContent = 'Not right. Try this one.'; return ask(); }
     const { homeTipShown, homeInstalled, onb } = S;                       // about this device, not the learning record
-    S = Object.assign(blank(), { homeTipShown, homeInstalled, onb }); useShared(); save(); w.remove(); renderStats(); setPy(); toast('Progress cleared'); family('settings');
+    S = Object.assign(blank(), { homeTipShown, homeInstalled, onb }); useShared(); save();   // with an account, the reset goes there too w.remove(); renderStats(); setPy(); toast('Progress cleared'); family('settings');
   };
 }
 // Admin → Settings (#admin-settings): for everyone. Save writes docs/data/app-settings.json; devices read it when the app opens.
@@ -1890,6 +1893,150 @@ function adminPage() {
   };
 }
 
+/* ---------- parent account (course/DESIGN.md 账号与同步, 2026-12-22) ----------
+   Optional. Without it the record lives only in this browser. With it, cloud.js keeps a copy in Firebase and merges the copies
+   of several devices. Firebase is loaded only on a device that has an account, or when this page is opened. */
+const CLOUD_KEY = 'shadowchinese.cloud';
+const CLOUD_LINKED = () => { try { return !!JSON.parse(localStorage.getItem(CLOUD_KEY) || 'null')?.uid; } catch (e) { return false; } };
+const KEEP_DEVICE = ['mic', 'homeTipShown', 'homeInstalled', 'onb'];
+const CLOUD_APP = {
+  getS: () => S,
+  apply(m) {                                        // the merged record: replace the learning part of S in place (lessons hold parts of it)
+    const dev = Object.fromEntries(KEEP_DEVICE.filter(k => k in S).map(k => [k, S[k]]));
+    for (const k of Object.keys(S)) if (!KEEP_DEVICE.includes(k)) delete S[k];
+    Object.assign(S, blank(), m, dev); S.srs ||= {}; S.learnedOn ||= {};
+    const d = cloudDirty; cloudDirty = null; useShared(); save(); cloudDirty = d;
+    setPy(); renderStats();
+    if (!/^#(lesson-|topic-|review|setup\/|family\/(test|account))/.test(location.hash)) route();
+  },
+  blankLearning() {                                 // signed out: the record stays in the account; this device starts empty
+    const dev = Object.fromEntries(KEEP_DEVICE.filter(k => k in S).map(k => [k, S[k]]));
+    for (const k of Object.keys(S)) delete S[k];
+    Object.assign(S, blank(), dev); useShared(); save(); setPy(); renderStats();
+  }
+};
+let cloudP = null;
+const cloud = () => cloudP ||= import('./cloud.js' + new URL(import.meta.url).search)
+  .then(async m => { await m.start(CLOUD_APP); cloudDirty = m.dirty; return m; })
+  .catch(e => { cloudP = null; throw e; });
+if (CLOUD_LINKED()) cloud().catch(() => { /* offline, or Firebase can't be reached here: the record stays on this device */ });
+
+const agoText = t => { if (!t) return 'not yet'; const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : new Date(t).toLocaleDateString(); };
+const ONLY_HERE = '<p>Without an account, progress is saved <b>only in this browser on this device</b>. It is lost if the browser data is cleared or the device changes, and Safari may clear it after 7 days without use.</p>';
+
+// The account page: For parents → Account, and step 2 of the set-up (opts.setup; opts.done when signed in).
+function accountPage(box, opts = {}) {
+  const inSetup = !!opts.setup;
+  if (box === view) view.innerHTML = '<h1>Account</h1><div id="accBox"></div>';
+  const host = box === view ? $('#accBox') : box;
+  host.innerHTML = '<p class="sub">Loading…</p>';
+  let off = null;
+  cloud().then(m => {
+    if (!document.body.contains(host)) return;
+    const draw = () => { if (!document.body.contains(host)) { off?.(); return; } const i = m.info(); (i.signedIn && i.linked ? signedIn : signedOut)(m, i); };
+    off = m.onChange(() => { if (!host.querySelector('input:focus')) draw(); });
+    draw();
+  }).catch(() => {
+    host.innerHTML = `<section class="card ob-note"><p>The account service can’t be reached from here right now. Check the internet connection and try again later.</p>${ONLY_HERE}</section>`;
+  });
+
+  function signedOut(m, i) {
+    const mode = host.dataset.mode || (i.linked ? 'in' : 'new');
+    host.innerHTML = `${i.state === 'signedOut' ? `<section class="card acc-warn"><p>${esc(i.msg)}</p></section>` : `<section class="card ob-note">${ONLY_HERE}</section>`}
+      <div class="tabs acc-tabs" role="tablist"><button type="button" role="tab" class="pill ${mode === 'new' ? 'on' : ''}" aria-selected="${mode === 'new'}" data-m="new">Create account</button><button type="button" role="tab" class="pill ${mode === 'in' ? 'on' : ''}" aria-selected="${mode === 'in'}" data-m="in">Sign in</button></div>
+      <form class="card gate acc-form" id="accForm" novalidate>
+        <label for="accEmail">Parent’s email</label><input id="accEmail" type="email" autocomplete="email" inputmode="email" spellcheck="false" required value="${esc(i.email)}">
+        <label for="accPw">Password</label><input id="accPw" type="password" autocomplete="${mode === 'new' ? 'new-password' : 'current-password'}" minlength="8" required>
+        ${mode === 'new' ? `<p class="sub acc-hint">At least 8 characters.</p>
+        <label for="accName">Child’s nickname</label><input id="accName" maxlength="30" autocomplete="off" required>
+        <p class="sub acc-hint">A nickname is enough. Please don’t use the full name.</p>
+        <label class="acc-ok"><input type="checkbox" id="accAgree"><span>I am the child’s parent or guardian, and I agree to the <a href="privacy.html" target="_blank" rel="noopener">privacy notice</a>.</span></label>` : ''}
+        <p class="status" id="accS" role="alert"></p>
+        <button class="btn wide">${mode === 'new' ? 'Create account' : 'Sign in'}</button>
+        ${mode === 'in' ? '<button type="button" class="linkbtn" id="accForgot">Forgot the password?</button>' : ''}
+      </form>
+      ${mode === 'in' && !i.linked && hasLearning() ? '<p class="sub acc-hint">The progress on this device will be added to the account.</p>' : ''}`;
+    host.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { host.dataset.mode = b.dataset.m; signedOut(m, m.info()); });
+    const st = $('#accS'), form = $('#accForm');
+    form.onsubmit = async e => {
+      e.preventDefault();
+      const email = $('#accEmail').value.trim(), pw = $('#accPw').value;
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { st.textContent = 'Please enter the parent’s email address.'; return $('#accEmail').focus(); }
+      if (pw.length < (mode === 'new' ? 8 : 1)) { st.textContent = mode === 'new' ? 'The password needs at least 8 characters.' : 'Please enter the password.'; return $('#accPw').focus(); }
+      if (mode === 'new' && !$('#accName').value.trim()) { st.textContent = 'Please enter a nickname for your child.'; return $('#accName').focus(); }
+      if (mode === 'new' && !$('#accAgree').checked) { st.textContent = 'Please tick the box to agree to the privacy notice.'; return; }
+      const b = form.querySelector('.btn'); b.disabled = true; st.textContent = mode === 'new' ? 'Creating the account…' : 'Signing in…';
+      try {
+        if (mode === 'new') await m.signUp(email, pw, $('#accName').value); else await m.signIn(email, pw);
+        delete host.dataset.mode;
+        const after = m.info();
+        toast(mode === 'new' ? 'Account created' : after.state === 'ok' ? 'Signed in. Progress is up to date.' : 'Signed in');
+        opts.done?.(); signedIn(m, after);
+      } catch (err) { st.textContent = m.message(err); b.disabled = false; }
+    };
+    $('#accForgot') && ($('#accForgot').onclick = async () => {
+      const email = $('#accEmail').value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { st.textContent = 'Enter the email first, then tap “Forgot the password?” again.'; return $('#accEmail').focus(); }
+      try { await m.resetPassword(email); st.textContent = `If ${email} has an account, an email to set a new password is on its way. Check the spam folder too.`; }
+      catch (err) { st.textContent = m.message(err); }
+    });
+  }
+
+  function signedIn(m, i) {
+    const state = { syncing: 'Saving…', ok: `Saved online ${agoText(i.synced)}`, offline: 'No connection. Progress is kept on this device and sent later.', error: i.msg, idle: `Saved online ${agoText(i.synced)}` }[i.state] || '';
+    host.innerHTML = `<section class="card">
+        <div class="acc-who"><b>Email</b><span class="acc-email">${esc(i.email)}</span>${i.verified ? '<span class="acc-good">Confirmed</span>' : ''}</div>
+        ${i.verified ? '' : `<p class="sub acc-hint">Not confirmed yet. Open the link in the email we sent (check the spam folder too).</p>
+        <div class="acc-row"><button class="pill" id="accResend">Send the email again</button><button class="pill" id="accCheck">I’ve opened the link</button></div>`}
+        ${field('Child’s nickname', '', `<form class="acc-inline" id="accNameF"><input id="accName" maxlength="30" value="${esc(i.name)}" aria-label="Child’s nickname"><button class="pill">Save</button></form>`)}
+        ${field('Progress', `<span id="accSt" class="${i.state === 'error' ? 'acc-bad' : ''}">${esc(state)}</span>`, '<button class="pill" id="accSync">Save now</button>')}
+      </section>
+      ${inSetup ? '' : `<section class="card">
+        ${field('Password', 'We’ll email you a link to set a new one.', '<button class="pill" id="accPwd">Change</button>')}
+        ${field('Sign out', 'Progress stays in the account. This device starts empty until you sign in again.', '<button class="pill" id="accOut">Sign out</button>')}
+        ${field('Delete account', 'Deletes the account and its online copy of the progress.', '<button class="pill acc-danger" id="accDel">Delete</button>')}
+      </section>
+      <p class="sub acc-foot"><a href="privacy.html" target="_blank" rel="noopener">Privacy notice</a></p>`}`;
+    const say = t => { const e = $('#accSt'); if (e) e.textContent = t; };
+    $('#accResend') && ($('#accResend').onclick = async e => { e.currentTarget.disabled = true; try { await m.resendVerify(); toast('Email sent'); } catch (err) { toast(m.message(err)); } });
+    $('#accCheck') && ($('#accCheck').onclick = async () => { await m.refresh(); if (!m.info().verified) toast('Not confirmed yet. Open the link in the email first.'); });
+    $('#accNameF').onsubmit = async e => { e.preventDefault(); const v = $('#accName').value.trim(); if (!v) return; $('#accName').blur(); await m.setName(v); toast('Saved'); };
+    $('#accSync').onclick = () => m.sync();
+    if (inSetup) return;
+    $('#accPwd').onclick = async () => { try { await m.resetPassword(i.email); toast('Email sent. Open the link in it to set a new password.'); } catch (err) { toast(m.message(err)); } };
+    $('#accOut').onclick = () => accSheet('Sign out on this device?', 'Your child’s progress stays in the account. On this device the app starts empty; sign in again to get it back.', 'Sign out', null, async (st, again) => {
+      try { await m.signOut(again); toast('Signed out'); return true; }
+      catch (err) { st.textContent = m.message(err); return err.code === 'unsynced' ? 'Sign out anyway' : false; }
+    });
+    $('#accDel').onclick = () => accSheet('Delete the account?', 'This deletes the account and the online copy of your child’s progress. It can’t be undone. The progress on this device stays here. Enter the password to go on.', 'Delete', 'password', async (st, again, pw) => {
+      try { await m.deleteAccount(pw); toast('Account deleted'); return true; }
+      catch (err) { st.textContent = m.message(err); return false; }
+    });
+  }
+}
+const hasLearning = () => !!(Object.keys(S.done).length || S.learned.length || S.placement || S.cur);
+// A question sheet: Cancel / the action. act(statusEl, again, input) returns true (done), false (stay), or a label for a second try.
+function accSheet(title, text, label, input, act) {
+  const w = document.createElement('div'); w.className = 'sheet-wrap';
+  w.innerHTML = `<form class="sheet reset-ask" role="dialog" aria-modal="true" aria-labelledby="asT"><h2 id="asT">${title}</h2><p>${text}</p>
+    ${input ? '<input id="asIn" type="password" autocomplete="current-password" aria-label="Password">' : ''}
+    <p class="status" id="asS" role="alert"></p>
+    <div class="row"><button type="button" class="btn ghost" id="asNo">Cancel</button><button class="btn" id="asGo">${label}</button></div></form>`;
+  document.body.appendChild(w);
+  let again = false;
+  w.querySelector('#asNo').onclick = () => w.remove();
+  w.querySelector('#asIn')?.focus();
+  w.querySelector('form').onsubmit = async e => {
+    e.preventDefault();
+    const pw = w.querySelector('#asIn')?.value || '';
+    if (input && !pw) return w.querySelector('#asIn').focus();
+    const b = w.querySelector('#asGo'); b.disabled = true;
+    const r = await act(w.querySelector('#asS'), again, pw);
+    if (r === true) { w.remove(); if (location.hash.startsWith('#family')) family('account'); return; }
+    b.disabled = false; if (typeof r === 'string') { again = true; b.textContent = r; }
+  };
+}
+
 /* ---------- first run (course/DESIGN.md 首次引导, 2026-12-22): who is using the app? ----------
    The app opens on this question until a parent has pressed the button on any setup step. A child is asked to fetch a parent.
    Devices that already have progress never see it. */
@@ -1917,8 +2064,8 @@ function setup(k) {
       + '<section class="card"><div class="field" id="homeRow"></div></section>' + bar('Next');
     homeRow($('#homeRow'));
   } else if (k === 'account') {
-    view.innerHTML = head('Save progress online', 'Coming soon: a parent account that keeps progress safe and works on more than one device.')
-      + '<section class="card ob-note"><p>For now, progress is saved <b>on this device only</b>. Clearing the browser data or changing devices loses it.</p><p class="sub">You’ll be able to create the account later in <b>For parents</b>.</p></section>' + bar('Continue');
+    view.innerHTML = head('Parent account', 'Keeps your child’s progress safe, and lets you use the app on more than one device. Free.') + '<div id="obAcc"></div>' + bar(CLOUD_LINKED() ? 'Next' : 'Skip: save on this device only');
+    accountPage($('#obAcc'), { setup: true, done: () => { const b = $('#obGo'); if (b) { b.textContent = 'Next'; nudge(b); } } });
   } else if (k === 'mic') {
     view.innerHTML = head('Check the microphone', 'Your child reads out loud and the app listens. Check it once on this device: listen to one word, then say it back.')
       + '<div id="obMic"></div>' + bar(S.mic?.ok ? 'Next' : 'Skip for now');

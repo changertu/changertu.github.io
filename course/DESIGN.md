@@ -344,3 +344,14 @@
 - 只有今天进度条 + 一张课卡 + 一个大按钮。按钮永远是下一件事：Start review → Continue（有未完成的课）→ Start lesson / Practise again。
 - 课的每一步是一个网址（#lesson-1-1/2）：返回键回到上一步，Logo 回首页；进度存在本机，离开再回来接着做。
 - 主题课（原名专题短课）：第一篇能读时，才在大按钮下方出现一个较弱的小入口（见“主题课”）；水平测试在家长区。
+
+## 账号与同步（2026-12-22）
+- 可选。不注册：进度只在这台设备的浏览器里（首次引导第 2 步、家长页 Account、学习报告顶部都会提示），以后可在 For parents → Account 注册。
+- 服务：Firebase 项目 changertu（免费 Spark）。登录：邮箱+密码；验证邮件不强制（只提醒）；忘记密码发重置邮件。数据库 Firestore，位置 australia-southeast1（悉尼）。
+- 数据：一个家长账号一个孩子：users/{uid}/kids/main = { name 孩子昵称, state 学习记录 JSON 文本, rev 版本号, updated }。只存家长邮箱、孩子昵称、学习记录；录音不上传。设备自己的东西不上传（mic、homeInstalled、homeTipShown、onb）。
+- 同步：每次改动 20 秒后、App 切到后台时、重新打开时，做一次“读—合并—写”的事务（docs/cloud.js）。合并规则在 docs/sync-merge.js：只一边改的取那一边；两边都改：课取更好成绩、字和徽章取并集、星星等计数器两边的增量相加、复习卡取最后标记的、设置取本机（第一次登录取账号的）、本机正在学的课保持打开，另一台的放进“中途的课”。新设备（没学过）登录直接取账号的。
+- 退出：先同步，再把本机清空（进度留在账号里）；没网时不让退出，除非家长确认丢掉最新进度。登录另一个账号前，本机属于原账号的记录会清空。
+- 删除账号：输入密码确认，删掉账号和在线记录；本机记录保留。
+- Firebase SDK 打包在 docs/vendor/firebase（只含用到的函数），只有登录过的设备或打开账号页时才加载。中国大陆连不上 Firebase：账号页提示连不上，进度照常保存在本机。
+- 安全规则 firebase/firestore.rules：每个账号只能读写自己的 users/{uid}/kids/main，字段和大小有限制。改了要在 Firebase 控制台重新发布。
+- 隐私说明 docs/privacy.html；联系邮箱 dogdad317@gmail.com。
