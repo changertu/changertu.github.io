@@ -21,6 +21,7 @@ const ICON = {
   gear: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>',
   chart: '<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
   book: '<svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21a2 2 0 0 1 2-2h13"/></svg>',
+  info: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>',
   user: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>',
   parent: '<svg viewBox="0 0 24 24"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="9" r="2.3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M14.5 20c0-2.6 1.1-4.6 3.5-4.6S21.5 17.4 21.5 20"/></svg>',
 };
@@ -966,7 +967,7 @@ function home() {
 // For parents: tabs on one page; Learning report is open first. Switching tabs does not add Back steps.
 // All lessons and All characters are pages of their own (#lessons, #chars), opened from the Admin menu (2026-12-21).
 const FTABS = [['report', ICON.chart, 'Learning report', () => parent()], ['test', ICON.target, 'Level test', () => levelTest()],
-  ['mic', ICON.mic, 'Mic check', () => { view.innerHTML = `<h1>Mic check</h1><p class="sub">Check the microphone and the speech checker on this device: listen to one word, then say it back.</p>`; micCheck({ into: view }); }], ['settings', ICON.gear, 'Settings', () => settings()], ['account', ICON.user, 'Account', () => accountPage(view)]];
+  ['mic', ICON.mic, 'Mic check', () => { view.innerHTML = `<h1>Mic check</h1><p class="sub">Check the microphone and the speech checker on this device: listen to one word, then say it back.</p>`; micCheck({ into: view }); }], ['settings', ICON.gear, 'Settings', () => settings()], ['account', ICON.user, 'Account', () => accountPage(view)], ['about', ICON.info, 'About', () => about()]];
 /* ---------- level test: its own file (level-test.js; rules in placement.js) ---------- */
 function levelTest() {
   const TEST_APP = { $, view, go, S, C, esc, tzg, ICON, shuffle, toneless, charPy, cueFor, AUDIO, speak, playFile, stopSound, chime, nudge, toast, recDock, listenOnce, keepTake,
@@ -2075,6 +2076,20 @@ function accountPage(box, opts = {}) {
     });
   }
 }
+// For parents → About: the product, its slogan, privacy and contact (moved off the welcome page, 2026-12-22).
+function about() {
+  const v = new URL(import.meta.url).searchParams.get('v') || '';
+  view.innerHTML = `<h1>About</h1><section class="card about">
+    <img src="icon.svg" alt="" width="88" height="88">
+    <h2><span lang="zh">长耳兔跟读</span><span>LongEars Shadow Reading</span></h2>
+    <p class="about-slogan"><span lang="zh">会说，就会读</span><span>They can speak. Now they can read.</span></p>
+    <p>For children who already speak Chinese at home: they listen, read along, then read on their own.</p>
+  </section>
+  <section class="card about-links">
+    <a class="acc-item" href="privacy.html" target="_blank" rel="noopener"><span>Privacy notice</span>${ICON.chev}</a>
+    <a class="acc-item" href="mailto:dogdad317@gmail.com"><span>Contact us</span><small>dogdad317@gmail.com</small>${ICON.chev}</a>
+  </section>${v ? `<p class="acc-foot">Version ${esc(v)}</p>` : ''}`;
+}
 const hasLearning = () => !!(Object.keys(S.done).length || S.learned.length || S.placement || S.cur);
 // A question sheet: Cancel / the action. act(statusEl, again, input) returns true (done), false (stay), or a label for a second try.
 function accSheet(title, text, label, input, act) {
@@ -2108,7 +2123,7 @@ function welcome(sub) {
   view.innerHTML = sub === 'child'
     ? `<div class="ob">${MASCOT}<h1>Hi there!</h1><p class="sub">Please ask a parent to set up the app for you.</p>
         <div class="ob-btns"><button class="btn wide big" data-go="#setup/${SETUP()[0]}">${ICON.parent}<span>A parent is here</span></button></div></div>`
-    : `<div class="ob">${MASCOT}<p class="ob-brand">长耳兔跟读 · LongEars Shadow Reading</p><p class="ob-slogan"><span lang="zh">会说，就会读</span><span>They can speak. Now they can read.</span></p><h1>Welcome!</h1><p class="sub">Who is using the app now?</p>
+    : `<div class="ob">${MASCOT}<h1>Welcome!</h1><p class="sub">Who is using the app now?</p>
         <div class="ob-btns"><button class="btn wide big" data-go="#setup/${SETUP()[0]}">${ICON.parent}<span>I’m a parent</span></button>
         <button class="btn wide big ghost" data-go="#welcome/child">${ICON.book}<span>I’m a child</span></button></div></div>`;
 }
