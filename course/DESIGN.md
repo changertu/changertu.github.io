@@ -6,11 +6,14 @@
 | | 中文 | 英文 |
 |---|---|---|
 | 品牌（也是吉祥物兔子的名字） | 长耳兔 | LongEars |
-| 产品 | 长耳兔·读中文 | LongEars Chinese |
+| 产品（2026-12-22 改） | 长耳兔跟读 | LongEars Shadow Reading |
 | 口号 | 会说，就会读 | They can speak. Now they can read. |
 - 品牌与语言、功能无关，以后的产品沿用：LongEars + 语言名。
 - 吉祥物：朗读兔（米白色，绿外套，捧着写“字”的红书）；标准图 metarial/HanziTu.svg。兔子在 App 里带路、鼓励、提示，在课文插图里陪伴，不说课文台词。
-- “影子跟读”保留为功能名（英文 Shadow Reading），不再作产品名：App Store 已有同名 App “Shadow Chinese”。
+- 产品名用“跟读”（负责人 2026-12-22 定，原“读中文”）；不用 “Shadow Chinese”：App Store 已有同名 App。
+- 顶部横栏：logo + “长耳兔”。桌面图标名：长耳兔跟读。网页标题：长耳兔跟读 · LongEars Shadow Reading。
+- Logo：吉祥物的头，脸大、耳朵出框，红底圆角（docs/icon.svg；icon-180.png 不带圆角，iPhone 自己切圆角）。横栏里的 logo 加白边。
+- 口号放在首次打开的欢迎页、网页描述和分享预览（og:），不放横栏。
 - 英文不用 Long Ear Bunny（英语里是商品描述，搜不到、难注册）。
 - 待办：域名（longears.app / longearskids.com 等）、商标查询（新西兰、澳洲、美国，第 9、41 类），之后改 App 名称、图标、网址和 Firebase 授权域名。
 

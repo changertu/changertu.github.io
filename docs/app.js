@@ -1,4 +1,4 @@
-// Shadow Chinese — L1 web demo. Plain ES module, no build step.
+// 长耳兔跟读 · LongEars Shadow Reading (repo formerly Shadow Chinese). L1 web demo. Plain ES module, no build step.
 const $ = (s, el = document) => el.querySelector(s);
 const view = $('#view');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1618,7 +1618,7 @@ let installEvt = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; document.dispatchEvent(new Event('sc-installable')); });
 addEventListener('appinstalled', () => { installEvt = null; S.homeInstalled = true; save(); document.dispatchEvent(new Event('sc-installed')); });
 // what adding it gets you; said before the steps
-const homeResult = () => `Add Shadow Chinese to the home screen and open it from its icon: it starts full screen, like an app.${IS_IOS ? ' (Stars and progress from the browser don’t move over, so add it before your child starts.)' : ''}`;
+const homeResult = () => `Add 长耳兔跟读 (LongEars) to the home screen and open it from its icon: it starts full screen, like an app.${IS_IOS ? ' (Stars and progress from the browser don’t move over, so add it before your child starts.)' : ''}`;
 const homeSteps = () => (installEvt && !IS_IOS ? '<p>Tap <b>Add</b>, or use the browser menu:</p>' : '')
   + stepsHtml({ ua: navigator.userAgent, ios: IS_IOS, ipad: /iPad|Macintosh/.test(navigator.userAgent) });
 // Once per device: the first time the parents' page opens on a phone (not from the icon), show the same steps
@@ -2055,7 +2055,7 @@ function welcome(sub) {
   view.innerHTML = sub === 'child'
     ? `<div class="ob">${MASCOT}<h1>Hi there!</h1><p class="sub">Please ask a parent to set up the app for you.</p>
         <div class="ob-btns"><button class="btn wide big" data-go="#setup/${SETUP()[0]}">${ICON.parent}<span>A parent is here</span></button></div></div>`
-    : `<div class="ob">${MASCOT}<h1>Welcome!</h1><p class="sub">Who is using the app now?</p>
+    : `<div class="ob">${MASCOT}<p class="ob-brand">长耳兔跟读 · LongEars Shadow Reading</p><p class="ob-slogan"><span lang="zh">会说，就会读</span><span>They can speak. Now they can read.</span></p><h1>Welcome!</h1><p class="sub">Who is using the app now?</p>
         <div class="ob-btns"><button class="btn wide big" data-go="#setup/${SETUP()[0]}">${ICON.parent}<span>I’m a parent</span></button>
         <button class="btn wide big ghost" data-go="#welcome/child">${ICON.book}<span>I’m a child</span></button></div></div>`;
 }

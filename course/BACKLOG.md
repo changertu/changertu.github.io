@@ -21,7 +21,7 @@
 | 28 | 买了域名后：把域名加进 Firebase 授权域名（Authentication → Settings → Authorized domains） | 域名买好 | 人工 |
 | 29 | 一个家长账号多个孩子（数据已按 users/{uid}/kids/{孩子} 存，现只用 main） | 有家长提出需要 | 人工 |
 | 30 | 免费额度：同步每次 1 读 1 写；活跃用户超过约 200 人/天时，把同步间隔（cloud.js WAIT）调长或升级 | 用户多起来时 | 人工 |
-| 24 | 品牌改名 LongEars / 长耳兔·读中文：买域名、查商标后，改 App 名称、图标；网址指向域名（GitHub Pages 自定义域名 + DNS）；再接 Firebase 登录 | 域名买好 | 人工 |
+| 24 | 品牌（名称、图标已改为长耳兔跟读，2026-12-22）：买域名、查商标；网址指向域名（GitHub Pages 自定义域名 + DNS）；再接 Firebase 登录 | 域名买好 | 人工 |
 | 9 | 抽查笔顺数据与统编规范是否一致；Hanzi Writer 数据许可证的商用条款 | 正式上线前 | 人工 |
 | 10 | CC-CEDICT 等资料在 App 里注明出处 | 正式上线前 | 人工 |
 

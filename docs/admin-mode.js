@@ -101,7 +101,7 @@ export function signInHtml() {
   <section class="card" style="margin-top:14px">
     <ol class="steps-list">
       <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → new fine-grained token</a>.</li>
-      <li>Name it “Shadow Chinese admin”, choose an expiry (e.g. 90 days).</li>
+      <li>Name it “LongEars admin”, choose an expiry (e.g. 90 days).</li>
       <li>Repository access: <b>Only select repositories → ${esc(REPO)}</b>.</li>
       <li>Repository permissions: <b>Contents: Read and write</b> and <b>Actions: Read and write</b>.</li>
       <li>Generate the token, copy it and paste it below.</li>

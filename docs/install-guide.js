@@ -1,4 +1,4 @@
-// "Use as an APP": how to put Shadow Chinese on the home screen, browser by browser: [{ t: text, p: picture }].
+// "Use as an APP": how to put 长耳兔跟读 (LongEars) on the home screen, browser by browser: [{ t: text, p: picture }].
 // Pictures are simple drawings of the browser (made here), except Chrome's install box, which is a real screenshot.
 // Always light, like a screenshot. The words say everything too, so the pictures are hidden from screen readers.
 const G = {
@@ -13,7 +13,7 @@ const ic = (n, x, y, s = 20, c = '#3c3c43') => `<svg x="${x}" y="${y}" width="${
 const tx = (s, x, y, o = '') => `<text x="${x}" y="${y}" font-size="14" fill="#1c1c1e" ${o}>${s}</text>`;
 const ring = (x, y, w, h, r = 10) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="none" stroke="#e8503a" stroke-width="3"/>`;
 const pic = (h, body) => `<svg class="ig-pic" viewBox="0 0 260 ${h}" aria-hidden="true"><rect x="1" y="1" width="258" height="${h - 2}" rx="14" fill="#f4f1ee" stroke="#d8d0ca"/>${body}</svg>`;
-const page = (y, h) => `<rect x="12" y="${y}" width="236" height="${h}" rx="8" fill="#fff"/><rect x="24" y="${y + 12}" width="28" height="28" rx="7" fill="#e8503a"/><text x="38" y="${y + 32}" font-size="17" fill="#fff" text-anchor="middle">影</text><rect x="62" y="${y + 21}" width="110" height="10" rx="5" fill="#ecdfd9"/>`;
+const page = (y, h) => `<rect x="12" y="${y}" width="236" height="${h}" rx="8" fill="#fff"/><image href="icon.svg" x="24" y="${y + 12}" width="28" height="28"/><rect x="62" y="${y + 21}" width="110" height="10" rx="5" fill="#ecdfd9"/>`;
 // the browser with its bar on top or at the bottom and the button to tap (the last one) ringed; share: an extra Share button inside the address box
 const bar = (g, at = 'top', o = {}) => {
   const y = at === 'top' ? 12 : 72, row = o.row;
@@ -25,7 +25,7 @@ const bar = (g, at = 'top', o = {}) => {
 const menu = (rows, pick) => pic(rows.length * 34 + 20, `<rect x="24" y="10" width="212" height="${rows.length * 34}" rx="10" fill="#fff"/>` + rows.map(([g, s], i) =>
   ic(g, 36, 17 + i * 34) + (s ? tx(s, 66, 32 + i * 34) : `<rect x="66" y="${22 + i * 34}" width="${90 + i % 2 * 30}" height="9" rx="4.5" fill="#e6e2df"/>`) + (i === pick ? ring(26, 11.5 + i * 34, 208, 31) : '')).join(''));
 const iosAdd = web => pic(web ? 148 : 108, `<rect x="12" y="10" width="236" height="${web ? 128 : 88}" rx="12" fill="#fff"/>${tx('Add to Home Screen', 122, 34, 'text-anchor="middle" font-weight="700" style="font-size:13px"')}${tx('Add', 220, 34, 'text-anchor="middle" font-weight="700" style="fill:#2f7cf6"')}${ring(200, 16, 40, 27)}
-  <rect x="26" y="52" width="34" height="34" rx="8" fill="#e8503a"/><text x="43" y="76" font-size="20" fill="#fff" text-anchor="middle">影</text>${tx('Shadow Chinese', 72, 74)}
+  <image href="icon.svg" x="26" y="52" width="34" height="34"/>${tx('长耳兔跟读', 72, 74)}
   ${web ? `<path d="M26 98h208" stroke="#e6e2df"/>${tx('Open as Web App', 26, 123)}<rect x="196" y="107" width="38" height="22" rx="11" fill="#34c759"/><circle cx="223" cy="118" r="9" fill="#fff"/>` : ''}`);
 const SHARE = '<svg viewBox="0 0 24 24" class="shareic" aria-label="Share">' + G.share + '</svg>';
 const shot = '<span class="ig-shot"><img src="install-chrome.png" width="266" height="157" alt="" class="ig-pic"></span>';

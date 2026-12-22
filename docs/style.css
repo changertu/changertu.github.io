@@ -25,6 +25,8 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke
   padding:calc(env(safe-area-inset-top) + 10px) max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left))}
 .brand{display:flex;align-items:center;gap:8px;color:#fff;text-decoration:none;font-weight:800;font-size:19px;flex:1;white-space:nowrap}
 .seal{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:#fff;color:var(--red);font:600 22px var(--hz)}
+.brand .logo{width:36px;height:36px;border-radius:10px;box-shadow:0 0 0 2px rgba(255,255,255,.9)}
+.brand span{font-family:var(--hz);font-weight:600;font-size:21px;letter-spacing:.06em}
 .stats{display:flex;gap:12px;font-weight:700}
 .stat{display:flex;align-items:center;gap:4px;white-space:nowrap}
 .stat svg{width:20px;height:20px}
@@ -195,7 +197,7 @@ h2{font-size:21px;margin:22px 0 8px}
 .progress{height:10px;border-radius:9px;background:var(--line);overflow:hidden;margin:10px 0}
 .progress i{display:block;height:100%;width:0;background:var(--star);transition:width .2s}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-@media (max-width:420px){.brand span:last-child{display:none}.lesson .t b{font-size:20px}}
+@media (max-width:420px){.lesson .t b{font-size:20px}}
 
 /* ===== layout v2: one clear primary action per screen, secondary items quieter ===== */
 .today{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;font-size:14px;color:var(--sub);font-weight:700;margin:2px 0 12px}
@@ -1408,3 +1410,6 @@ h1.step-title{flex-wrap:nowrap;white-space:nowrap}
   main:has(.fam-title){max-width:800px}
   main:has(.fam-title) .lt-ask{width:100%}
 }
+.ob-brand{margin:4px 0 0;font-weight:800;font-size:17px;color:var(--red2)}
+.ob-slogan{display:flex;flex-direction:column;gap:2px;margin:0 0 6px;color:var(--sub)}
+.ob-slogan span[lang=zh]{font:600 22px/1.3 var(--hz);color:var(--ink);letter-spacing:.08em}
