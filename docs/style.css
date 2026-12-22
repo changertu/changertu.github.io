@@ -1346,7 +1346,7 @@ h1.step-title{flex-wrap:nowrap;white-space:nowrap}
 .ig li p{margin:0;font-size:16px}
 .ig-pic{grid-column:2;display:block;width:100%;max-width:266px;height:auto;stroke:none;font-family:system-ui,"PingFang SC","Noto Sans SC",sans-serif}
 .ig-shot{grid-column:2;position:relative;display:block;max-width:266px;border-radius:14px;overflow:hidden;border:1px solid #d8d0ca}
-.ig-shot::after{content:"";position:absolute;left:1%;right:1%;top:26%;height:30%;border:3px solid var(--red);border-radius:12px}
+.ig-shot::after{content:"";position:absolute;left:72%;right:2%;top:78%;height:18%;border:3px solid var(--red);border-radius:12px}
 .home-tip .row{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));background:var(--paper);padding:10px 0 calc(18px + env(safe-area-inset-bottom));margin-bottom:calc(-18px - env(safe-area-inset-bottom))}
 /* Reset: the question */
 .reset-ask h2{margin:0 0 8px}.reset-ask p{margin:0 0 10px}

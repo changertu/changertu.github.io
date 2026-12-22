@@ -7,6 +7,7 @@ const G = {
   lines: '<path d="M4 6h16M4 12h16M4 18h16"/>', back: '<path d="M15 5l-7 7 7 7"/>', tabs: '<rect x="4" y="4" width="16" height="16" rx="4"/>',
   plus: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/>', star: '<path d="M12 4l2.4 5 5.6.7-4 3.9 1 5.4-5-2.7-5 2.7 1-5.4-4-3.9 5.6-.7z"/>',
   copy: '<rect x="4" y="8" width="12" height="12" rx="2"/><path d="M8 8V5a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-3"/>', phone: '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>',
+  install: '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M12 7v7M9 11l3 3 3-3"/>',
   globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
 };
 const ic = (n, x, y, s = 20, c = '#3c3c43') => `<svg x="${x}" y="${y}" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${G[n]}</svg>`;
@@ -23,12 +24,12 @@ const bar = (g, at = 'top', o = {}) => {
 };
 // a menu or share list with the row to tap ringed (pick)
 const menu = (rows, pick) => pic(rows.length * 34 + 20, `<rect x="24" y="10" width="212" height="${rows.length * 34}" rx="10" fill="#fff"/>` + rows.map(([g, s], i) =>
-  ic(g, 36, 17 + i * 34) + (s ? tx(s, 66, 32 + i * 34) : `<rect x="66" y="${22 + i * 34}" width="${90 + i % 2 * 30}" height="9" rx="4.5" fill="#e6e2df"/>`) + (i === pick ? ring(26, 11.5 + i * 34, 208, 31) : '')).join(''));
+  ic(g, 36, 17 + i * 34) + (s ? tx(s, 66, 32 + i * 34, s.length > 22 ? 'style="font-size:12.5px"' : '') : `<rect x="66" y="${22 + i * 34}" width="${90 + i % 2 * 30}" height="9" rx="4.5" fill="#e6e2df"/>`) + (i === pick ? ring(26, 11.5 + i * 34, 208, 31) : '')).join(''));
 const iosAdd = web => pic(web ? 148 : 108, `<rect x="12" y="10" width="236" height="${web ? 128 : 88}" rx="12" fill="#fff"/>${tx('Add to Home Screen', 122, 34, 'text-anchor="middle" font-weight="700" style="font-size:13px"')}${tx('Add', 220, 34, 'text-anchor="middle" font-weight="700" style="fill:#2f7cf6"')}${ring(200, 16, 40, 27)}
   <image href="icon.svg" x="26" y="52" width="34" height="34"/>${tx('长耳兔跟读', 72, 74)}
   ${web ? `<path d="M26 98h208" stroke="#e6e2df"/>${tx('Open as Web App', 26, 123)}<rect x="196" y="107" width="38" height="22" rx="11" fill="#34c759"/><circle cx="223" cy="118" r="9" fill="#fff"/>` : ''}`);
 const SHARE = '<svg viewBox="0 0 24 24" class="shareic" aria-label="Share">' + G.share + '</svg>';
-const shot = '<span class="ig-shot"><img src="install-chrome.png" width="266" height="157" alt="" class="ig-pic"></span>';
+const shot = '<span class="ig-shot"><img src="install-chrome2.png" width="266" height="199" alt="" class="ig-pic"></span>';
 const sheet = { t: 'Scroll down and tap <b>Add to Home Screen</b>.', p: menu([['copy'], ['star'], ['plus', 'Add to Home Screen']], 2) };
 
 export function installSteps({ ua, ios, ipad }) {
@@ -67,8 +68,8 @@ export function installSteps({ ua, ios, ipad }) {
     { t: 'Tap <b>添加到桌面</b> (Add to home screen).', p: menu([['star'], ['phone', '添加到桌面'], ['copy']], 1) }];
   if (/Chrome\//.test(ua) && !/; wv\)|Version\/4\.0|OPR\/|YaBrowser|Brave/.test(ua)) return [
     { t: 'Tap the menu <b>⋮</b> at the top right.', p: bar('dotsV') },
-    { t: 'Tap <b>Add to home screen</b>.', p: menu([['star'], ['copy'], ['phone', 'Add to home screen']], 2) },
-    { t: 'Tap <b>Install</b> (not Create shortcut).', p: shot }];
+    { t: 'Tap <b>Install and create shortcut</b>. (Older Chrome: <b>Add to home screen</b>.)', p: menu([['star'], ['copy'], ['install', 'Install and create shortcut']], 2) },
+    { t: 'Tap <b>Install</b>. If Chrome asks first, choose <b>Install</b>, not Create shortcut.', p: shot }];
   return [
     { t: 'Open the browser menu.', p: bar('dotsV') },
     { t: 'Look for <b>Add to Home screen</b> or <b>添加到桌面</b>. In <b>Via</b>: long-press <b>添加书签</b> (Add bookmark). If your browser has neither, open this page in Chrome.', p: menu([['star'], ['phone', 'Add to Home screen'], ['copy']], 1) }];
