@@ -24,10 +24,25 @@
 | 首页：今天的课 | 捧书 | 不说话（2026-12-23 改）：兔子站在课文标题右边，不加天蓝底，加细描边，不增加页面长度 |
 | 首页：今天全部完成 | 挥手 | See you tomorrow! |
 | 系列课、主题课完成页 | 开心 | Good job! / Great job! / Amazing!（按成绩） |
-| 第一次进入某种练习 | 指路 | 还没做（BACKLOG 31） |
+| 每个孩子第一次遇到一种操作 | 指路 | 见下面“长耳兔第一次指路” |
 - 首页以外：兔子是米白色，身后垫天蓝底（#bfe6ff，深色模式 #2b5674）；台词放在白色气泡里。欢迎页的兔子也一样。
 - 今天的主按钮必须留在第一屏：竖屏矮于 680px 时兔子缩小，矮于 590px 时首页不显示；手机横放时首页也不显示。
 - 图：捧书 docs/mascot.svg；其他 docs/guide/point.svg、happy.svg、wave.svg。代码：docs/app.js 的 guide()，样式 .guide。
+
+## 长耳兔第一次指路（2026-12-23）
+- 每个孩子账号第一次遇到下面 7 种操作时，要按的地方外面一圈闪动的红框，旁边一个白气泡：指路的兔子 + 一句英文，只显示文字、不念。
+- 任何一次点按、换页或 9 秒后消失；提示过就不再出现（记在 S.tips，跟着账号走；重置进度后会重新提示）。已经学过课的孩子（更新前就有学习记录）不提示。
+- 有窗口（如麦克风检查）盖在上面时，等窗口关了再出现；需要先听声音的地方（生字、跟读），声音放完才出现。这是“听、录、答时兔子不出现”规则的唯一例外。
+| 操作 | 位置 | 台词 |
+|---|---|---|
+| start | 首页 Start lesson | Tap here to start! |
+| say | 生字页、热身页、主题词页的红色麦克风 | Tap the red button and say it! |
+| hear | 听音选字（生字后的 Find it、Character check） | Tap the character you hear! |
+| see | 看字选音 | Listen, then tap the right sound! |
+| write | 写字（开始描时） | Trace it with your finger! |
+| shadow | 跟读整句的红色麦克风 | Tap the red button and read it all! |
+| question | 课文问题的选项 | Tap the right answer! |
+- 代码：docs/app.js 的 tip()；样式 .coach。
 
 ## 首次引导（2026-12-22）
 - 新设备第一次打开先问“Who is using the app now?”：I’m a parent / I’m a child。孩子：显示“Please ask a parent to set up the app for you.”和“A parent is here”，下次打开仍会问。

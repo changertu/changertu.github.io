@@ -1540,3 +1540,16 @@ main:has(.rd-hint){padding-bottom:206px}
 .rc-part [data-part]{flex:1;display:grid;justify-items:start;gap:2px;padding:4px 6px;text-align:left}
 .rc-part small{color:var(--sub);font-size:13px}.rc-part .zh{font-size:24px;line-height:1.2}
 .rc-part .rc-src{position:static}
+
+/* 长耳兔 points the way the first time (tip() in app.js): a red ring round the place to tap, a bubble with the rabbit beside it */
+.coach{position:fixed;inset:0;z-index:60;pointer-events:none}
+.coach-ring{position:fixed;border:4px solid var(--red);border-radius:18px;animation:coachRing 1.2s ease-in-out infinite}
+@keyframes coachRing{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--red) 25%,transparent)}}
+.coach-bub{position:fixed;display:flex;align-items:center;gap:10px;max-width:min(300px,calc(100vw - 16px));padding:8px 16px 8px 8px;border-radius:20px;background:#fff;
+  box-shadow:0 0 0 2px var(--red),0 8px 24px -10px rgba(43,27,61,.45);animation:coachIn .25s ease-out}
+.coach-bub img{width:46px;height:64px;object-fit:cover;object-position:top;flex:none;border-radius:12px;background:#bfe6ff}
+.coach-bub p{margin:0;color:#2b1b3d;font:800 18px/1.2 var(--en)}
+.coach-tail{position:absolute;bottom:-9px;width:16px;height:16px;margin-left:-8px;background:#fff;transform:rotate(45deg);box-shadow:2px 2px 0 0 var(--red)}
+.coach-bub.up .coach-tail{bottom:auto;top:-9px;box-shadow:-2px -2px 0 0 var(--red)}
+@keyframes coachIn{from{opacity:0;transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){.coach-ring,.coach-bub{animation:none}}

@@ -487,6 +487,39 @@ document.addEventListener('click', e => {           // admin menu in the header
 });
 /* ---------- show, don't tell: nudge the next thing to tap; a locked button shakes and says why only when tried ---------- */
 function nudge(el) { if (!el) return; el.classList.remove('nudge'); void el.offsetWidth; el.classList.add('nudge'); }
+// 长耳兔 points the way (course/DESIGN.md 长耳兔第一次指路, 2026-12-23): the first time this child meets an operation, a red ring
+// round the place to tap and a bubble beside it with the pointing rabbit and one short line. Shown once per child (S.tips goes
+// with the account); any tap, a page change or 9 seconds take it away. Text only, no voice.
+function tip(key, el, line, waited = -1) {
+  if (!el || !el.isConnected || (S.tips ||= {})[key]) return;
+  if (waited < 0) return setTimeout(() => tip(key, el, line, 0), 1000);         // a sheet (the mic check) may open just after the page
+  if (document.querySelector('.sheet-wrap')) { if (waited < 120) setTimeout(() => tip(key, el, line, waited + 1), 500); return; }   // wait until a sheet on top closes
+  S.tips[key] = Date.now(); save();
+  document.querySelector('.coach')?.remove();
+  const w = document.createElement('div'); w.className = 'coach'; w.setAttribute('role', 'status');
+  w.innerHTML = `<div class="coach-ring"></div><div class="coach-bub"><img src="guide/point.svg" alt="" width="252" height="555"><p>${line}</p><i class="coach-tail"></i></div>`;
+  document.body.append(w);
+  const ring = w.firstChild, bub = w.lastChild, tail = bub.lastChild;
+  const place = () => {
+    if (!el.isConnected) return gone();
+    const r = el.getBoundingClientRect(), vw = innerWidth, vh = innerHeight, pad = 6;
+    const br = getComputedStyle(el).borderTopLeftRadius;                         // the ring follows the target's shape (round buttons get a round ring)
+    Object.assign(ring.style, { left: r.left - pad + 'px', top: r.top - pad + 'px', width: r.width + 2 * pad + 'px', height: r.height + 2 * pad + 'px',
+      borderRadius: br.endsWith('%') ? br : Math.max(12, parseFloat(br) + pad) + 'px' });
+    const bw = bub.offsetWidth, bh = bub.offsetHeight, gap = 18;
+    const below = vh - r.bottom > bh + gap + 8 || r.top < bh + gap + 8;         // below when there is room (or no room above either)
+    const cx = r.left + r.width / 2, x = Math.max(8, Math.min(vw - bw - 8, cx - bw / 2));
+    const y = below ? Math.min(vh - bh - 8, r.bottom + pad + gap) : Math.max(8, r.top - pad - gap - bh);
+    Object.assign(bub.style, { left: x + 'px', top: y + 'px' });
+    bub.classList.toggle('up', below);                                           // tail on top, pointing up at the target
+    tail.style.left = Math.max(18, Math.min(bw - 18, cx - x)) + 'px';
+  };
+  const gone = () => { w.remove(); removeEventListener('resize', place); removeEventListener('scroll', place, true); removeEventListener('hashchange', gone); document.removeEventListener('pointerdown', gone, true); clearTimeout(t); };
+  addEventListener('resize', place); addEventListener('scroll', place, true); addEventListener('hashchange', gone);
+  setTimeout(() => document.addEventListener('pointerdown', gone, true), 300);
+  const t = setTimeout(gone, 9000);
+  requestAnimationFrame(place);
+}
 document.addEventListener('pointerdown', e => e.target.closest?.('.nudge')?.classList.remove('nudge'), true);
 function lock(btn, why) { if (!btn) return; btn.classList.add('locked'); btn.setAttribute('aria-disabled', 'true'); btn.dataset.why = why || ''; }
 function unlock(btn) { if (!btn || !btn.classList.contains('locked')) return; btn.classList.remove('locked'); btn.removeAttribute('aria-disabled'); nudge(btn); }
@@ -857,12 +890,13 @@ function charQuestion(host, c, dir, pool, { star = true } = {}) {
         <div class="duo-b"><div class="quiz tiles n${opts.length}">${opts.map(o => `<button data-o="${esc(o)}" aria-label="${esc(o)}">${tzg(o)}</button>`).join('')}</div><p class="q-hint">Tap what you hear</p></div></div>`;
       host.querySelector('#again').onclick = () => speak(cue);
       host.querySelectorAll('.quiz button').forEach(b => b.onclick = () => { if (!locked) finish(b.dataset.o === c, b); });
-      speak(cue);
+      speak(cue); tip('hear', host.querySelector('.quiz'), 'Tap the character you hear!');
     } else {
       host.innerHTML = `<div class="duo qduo"><div class="duo-a q-look">${starEl}<div class="seechar">${tzg(c, 'xl')}</div>
           <button class="round listen" id="again" aria-label="Play the sounds again">${ICON.speaker}</button></div>
         <div class="duo-b"><div class="sounds">${opts.map((o, i) => `<button class="snd" data-o="${esc(o)}" aria-label="Sound ${i + 1}"><b>${i + 1}</b><span class="wave"><i></i><i></i><i></i><i></i></span></button>`).join('')}</div><p class="q-hint">Pick the right sound</p></div></div>`;
       const cards = [...host.querySelectorAll('.snd')];
+      tip('see', host.querySelector('.sounds'), 'Listen, then tap the right sound!');
       const cycle = async () => {                                         // play 1 → 2 → 3, lighting up each card while it speaks
         const my = ++cycling;
         for (const d of cards) {
@@ -977,6 +1011,7 @@ function home() {
     ${topicsHtml()}`;
   $('#micBar')?.addEventListener('click', () => micCheck());
   nudge($('#heroGo'));
+  tip('start', $('#heroGo'), 'Tap here to start!');
 }
 
 /* ---------- for parents: one door, a few rooms (no gate) ---------- */
@@ -1090,7 +1125,7 @@ function lesson(id, stepArg, subArg, topic = false) {
       const ok = score(w.tokens, r.text).stars >= 2; chime(ok); card.classList.toggle('good', ok);
       if (ok) setTimeout(() => { if (card.isConnected) $('#nx').click(); }, 900); else { await say(); nudge($('#mic')); }
     };
-    say().then(() => nudge($('#mic')));
+    say().then(() => { nudge($('#mic')); tip('say', $('#mic'), 'Tap the red button and say it!'); });
   }
 
   // The end of a topic lesson: stars, then home or another topic lesson. Not a lesson of the day; the minutes count in the Learning report.
@@ -1188,7 +1223,7 @@ function lesson(id, stepArg, subArg, topic = false) {
         if (ok) setTimeout(() => { if (card.isConnected) $('#nx').click(); }, 900);
         else { await say(); nudge($('#mic')); }                           // not quite: hear it again, then try
       };
-      say().then(() => nudge($('#mic')));
+      say().then(() => { nudge($('#mic')); tip('say', $('#mic'), 'Tap the red button and say it!'); });
     };
     const findIt = p => {
       const grp = groups[p.gi], key = `${p.gi}-${p.fi}`;
@@ -1201,6 +1236,7 @@ function lesson(id, stepArg, subArg, topic = false) {
         `<div class="quiz tiles n${opts.length}">${opts.map(o => `<button data-o="${esc(o)}" aria-label="${esc(o)}">${tzg(o)}</button>`).join('')}</div><p class="q-hint">Tap what you hear</p>`, false, -1, '', true);
       $('#mc').classList.add('find');
       $('#again').onclick = () => speak(h);
+      tip('hear', view.querySelector('#ops .quiz'), 'Tap the character you hear!');
       let locked = false;
       view.querySelectorAll('#ops .quiz button').forEach(b => b.onclick = () => {
         if (locked) return; locked = true;
@@ -1254,7 +1290,7 @@ function lesson(id, stepArg, subArg, topic = false) {
       let run = 0;
       const trace = () => {
         const my = ++run;
-        say('Your turn: write it stroke by stroke');
+        say('Your turn: write it stroke by stroke'); tip('write', box, 'Trace it with your finger!');
         W.hideCharacter(); W.quiz({
           onComplete: ({ totalMistakes }) => {
             if (my !== run || !box.isConnected) return;
@@ -1292,7 +1328,7 @@ function lesson(id, stepArg, subArg, topic = false) {
         chime(ok); card.classList.toggle('good', ok);
         if (ok) setTimeout(() => { if (card.isConnected) $('#nx').click(); }, 900); else { await say(); nudge($('#mic')); }
       };
-      say().then(() => nudge($('#mic')));
+      say().then(() => { nudge($('#mic')); tip('say', $('#mic'), 'Tap the red button and say it!'); });
     };
     const p = P[m.pos];
     if (p.all) finished(); else if (p.warm != null) warmUp(p); else if (p.find) findIt(p); else if (p.write) writeIt(p); else show(p);
@@ -1407,7 +1443,7 @@ function lesson(id, stepArg, subArg, topic = false) {
       showNext();
       if (res.stars < 3) nudge($('#say'));
     };
-    if (!b) say().then(() => nudge(mic));
+    if (!b) say().then(() => { nudge(mic); tip('shadow', mic, 'Tap the red button and read it all!'); });
   }
 
   // Check: every new character once, both directions mixed; one answer each; a wrong one comes back at the end.
@@ -1448,6 +1484,7 @@ function lesson(id, stepArg, subArg, topic = false) {
       if (!on) { $('#tries').innerHTML = starRow(left, 1); return; }
       on.slice(left).forEach(x => { x.classList.remove('on'); x.classList.add('lost'); }); };
     showLeft();
+    tip('question', view.querySelector('.opts'), 'Tap the right answer!');
     view.querySelectorAll('.opt').forEach(b => b.onclick = () => {
       if (b.classList.contains('wrong') || qdone) return;
       const ok = +b.dataset.i === q.answer;
@@ -2137,6 +2174,7 @@ function accSheet(title, text, label, input, act) {
    The app opens on this question until a parent has pressed the button on any setup step. A child is asked to fetch a parent.
    Devices that already have progress never see it. */
 if (!S.onb && (Object.keys(S.done).length || S.cur || S.placement || S.learned.length)) { S.onb = true; save(); }
+if (!S.tips && (Object.keys(S.done).length || S.learned.length)) { S.tips = { old: 1, start: 1, say: 1, shadow: 1, hear: 1, see: 1, write: 1, question: 1 }; save(); }   // learners from before the tips know the way
 const SETUP = () => [IS_PHONE && !FROM_ICON() && !S.homeInstalled ? 'home' : null, 'account', 'mic', 'settings', 'level'].filter(Boolean);
 const MASCOT = '<div class="ob-stage"><img class="ob-mascot" src="mascot.svg" alt="" width="196" height="545"></div>';
 function welcome(sub) {
