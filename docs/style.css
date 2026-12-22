@@ -1436,3 +1436,5 @@ main:has(.rd-hint){padding-bottom:206px}
 .tp-lv{display:flex;align-items:center;gap:4px;margin-top:6px;font-size:13px;font-weight:800;color:var(--sub)}
 .tp-lv.ok{color:var(--good,#17946a)}.tp-lv svg{width:15px;height:15px}
 @media (max-width:560px){ .tp-grid{grid-template-columns:1fr 1fr;gap:10px} .tp-t{padding:8px 10px 0} .tp-t b{font-size:20px} .tp-t small{font-size:13px} .tp-lv{font-size:12px} .tp-card{padding-bottom:10px} .tp-card .stars{padding:4px 10px 0} }
+.tp-sec{margin:26px 0 0;font-size:15px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--red)}
+.tp-sec+.tp-title{margin-top:4px}

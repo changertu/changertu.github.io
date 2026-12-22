@@ -515,7 +515,7 @@ const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { cons
 // is split into flat blocks, one per step (2026-12-21; this replaced the step dots next to the title).
 // Every segment is split into its steps (2026-12-21): a lesson 5, or 6 with warm-up characters; the review one per item.
 // Its width follows its number of steps, so all the blocks are the same size.
-const todayBar = (active, sub) => `<div class="today" aria-label="Today"><span>Today</span><div class="steps">${todaySegs(active, sub).map(x =>
+const todayBar = (active, sub) => `<div class="today" aria-label="Today's tasks"><span>Today's tasks</span><div class="steps">${todaySegs(active, sub).map(x =>
   `<i class="seg ${x.c}" style="flex-grow:${x.b.length}"${x.c === 'now' && x.b.includes('now') ? ` aria-label="Step ${x.b.indexOf('now') + 1} of ${x.b.length}"` : ''}>${x.b.map(y => `<b class="${y}"></b>`).join('')}</i>`).join('')}</div></div>`;
 // a topic lesson is not one of today's tasks: its bar shows only its own steps
 const topicBar = (L, s) => `<div class="today" aria-label="${esc(L.topicEn)}"><span>${esc(L.topicEn)}</span><div class="steps"><i class="seg now" style="flex-grow:4">${[0, 1, 2, 3].map(i => `<b class="${i < s ? 'done' : i === s ? 'now' : ''}"></b>`).join('')}</i></div></div>`;
@@ -965,7 +965,8 @@ function lessonsPage() {
 /* ---------- topics: the topic lessons a child can read now ---------- */
 // Topic lessons are listed on the home page under today's lesson (2026-12-22); #topics (old links) goes home.
 function topicsHtml() {
-  return (C.topics || []).map(t => { const ls = t.lessons.filter(topicOpen); if (!ls.length) return '';
+  const all = C.topics || []; if (!all.some(t => t.lessons.some(topicOpen))) return '';
+  return '<h2 class="tp-sec">Read for fun</h2>' + all.map(t => { const ls = t.lessons.filter(topicOpen); if (!ls.length) return '';
     return `<h2 class="tp-title"><span class="zh">${esc(t.zh)}</span> <small>${esc(t.en)}</small></h2>
       <div class="tp-grid">${ls.map(L => `<button class="tp-card" data-go="#topic-${esc(L.id)}"><span class="scene">${sceneSvg(L)}</span>
         <span class="tp-t"><b>${esc(L.title)}</b><small>${esc(L.en)}</small><span class="tp-lv${topicReady(L) ? ' ok' : ''}">${topicReady(L) ? `${ICON.check}Ready · ` : ''}Best after L${L.after}</span></span>${S.tdone?.[L.id] ? starRow(S.tdone[L.id].stars) : ''}</button>`).join('')}</div>`; }).join('');
