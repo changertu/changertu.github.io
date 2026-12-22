@@ -70,6 +70,42 @@ export const eq = (a, b) => { if (a === b) return true; if (!a || !b || typeof a
 // what children see of a lesson: same fields as snap_of() in scripts/publish_snap.py
 const snapOf = L => clone({ chars: L.chars, words: L.words, exercises: L.exercises || [], text: Object.fromEntries(Object.entries(L.text).filter(([k]) => !STATUS_KEYS.includes(k))) });
 const ST = { draft: 'Draft', reviewed: 'Reviewed', published: 'Published', changed: 'Changed since publishing' };
+// "What changed": the draft beside the version children see, only the parts that differ. was / now have the same shape:
+// { title, titlePinyin, en, lines, chars, words, preview, qs: [{ q, options, answer }], scene }; at = when it was published
+export function changesCard(was, now, at, sceneSvg) {
+  const out = [], sec = (h, x) => x && out.push(`<h4>${h}</h4>${x}`);
+  const row = (k, a, b = '') => `<li class="${k}"><b aria-label="${{ del: 'before', add: 'now', same: 'not changed' }[k]}">${{ del: '−', add: '+', same: '' }[k]}</b><div>${a}${b ? `<small>${b}</small>` : ''}</div></li>`;
+  const list = x => x ? `<ul class="wb-diff">${x}</ul>` : '', z = t => `<span class="zh">${esc(t)}</span>`;
+  const head = ['title', 'titlePinyin', 'en'].filter(k => was[k] !== now[k]);
+  sec('Title', list(head.map(k => row('del', k === 'title' ? z(was[k]) : esc(was[k])) + row('add', k === 'title' ? z(now[k]) : esc(now[k]))).join('')));
+  // the text: longest common run of same sentences, so an added sentence does not mark everything after it
+  const A = was.lines, B = now.lines, same = (a, b) => a.s === b.s && a.zh === b.zh;
+  const t = Array.from({ length: A.length + 1 }, () => Array(B.length + 1).fill(0));
+  for (let i = A.length - 1; i >= 0; i--) for (let j = B.length - 1; j >= 0; j--) t[i][j] = same(A[i], B[j]) ? t[i + 1][j + 1] + 1 : Math.max(t[i + 1][j], t[i][j + 1]);
+  let i = 0, j = 0, h = '', kept = 0; const say = l => `<i>${esc(l.s)}</i> ${z(l.zh)}`;
+  while (i < A.length || j < B.length) {
+    if (i < A.length && j < B.length && same(A[i], B[j])) {
+      const f = ['py', 'en'].filter(k => A[i][k] !== B[j][k]);
+      h += row('same', say(B[j]), f.map(k => `<del>${esc(A[i][k])}</del> → <ins>${esc(B[j][k])}</ins>`).join('<br>')); if (!f.length) kept++; i++; j++;
+    } else if (i < A.length && (j >= B.length || t[i + 1][j] >= t[i][j + 1])) h += row('del', say(A[i++]));
+    else { h += row('add', say(B[j]), esc(B[j].en)); j++; }
+  }
+  if (kept < A.length || A.length !== B.length) sec(`Text <small>${kept} of ${B.length} sentences not changed</small>`, list(h));
+  const group = (name, a = [], b = [], key) => {
+    const gone = a.filter(x => !b.some(y => y[key] === x[key])), come = b.filter(y => !a.some(x => x[key] === y[key]));
+    const edit = b.filter(y => { const x = a.find(q => q[key] === y[key]); return x && !eq(x, y); });
+    sec(name, list(gone.map(x => row('del', z(x[key]))).join('') + come.map(x => row('add', z(x[key]))).join('') + edit.map(x => row('same', z(x[key]), 'pinyin, meaning or tags edited')).join(''))
+      || (!eq(a, b) ? '<p class="sub">Only the order changed.</p>' : ''));
+  };
+  group('New characters', was.chars, now.chars, 'c'); group('Words', was.words, now.words, 'w');
+  group('Preview characters', (was.preview || []).map(c => ({ c })), (now.preview || []).map(c => ({ c })), 'c');
+  const q = x => `${esc(x.q || '')}<br>${(x.options || []).map((o, k) => z(o) + (k + 1 === x.answer ? ' ✓' : '')).join(' · ')}`;
+  if (!eq(was.qs, now.qs)) sec('Questions', list(was.qs.filter(x => !now.qs.some(y => eq(x, y))).map(x => row('del', q(x))).join('') + now.qs.filter(x => !was.qs.some(y => eq(x, y))).map(x => row('add', q(x))).join('')) || '<p class="sub">Only the order changed.</p>');
+  if (!eq(was.scene, now.scene)) sec('Picture', `<div class="wb-pics"><figure>${sceneSvg({ scene: was.scene })}<figcaption>− Before</figcaption></figure><figure>${sceneSvg({ scene: now.scene })}<figcaption>+ Now</figcaption></figure></div>`);
+  return `<details class="card wb-card wb-changes" open><summary>What changed <small>since publishing${at ? ` on ${esc(at.slice(0, 10))}` : ''}</small></summary>
+    ${out.join('') || '<p class="sub">Only small settings of the exercises or text changed.</p>'}</details>`;
+}
+const sideOf = S => ({ ...S.text, chars: S.chars, words: S.words, qs: (S.exercises || []).flatMap(e => e.qs || []) });
 const isLive = L => !!L.text?.published;                       // children see a published version (maybe an older one)
 // the owner's review (Review button) of exactly this text and these exercises; older 'reviewed' records came from the
 // independent reviewer before the Review button existed and do not count
@@ -396,7 +432,7 @@ export async function planPage(view, app, sub, adm) {
           <span class="wb-lbtn">${(m => `${m.mark}<button class="pr-say" data-clip="${esc(key)}" data-text="${esc(ln.zh)}" aria-label="Hear" title="${esc(m.title)}">▶</button>`)(clipMark(app, key))}${redoBtn(key, ln.zh, ln.s)}</span></li>`; }).join('')}</ol>`)
       : old ? `<p class="sub">Written before this plan (to be rewritten):</p><ol class="pr-lines">${old.lines.map(ln => `<li>${app.who(ln.s)}<div><span class="zh">${esc(ln.zh)}</span><small>${esc(ln.en)}</small></div></li>`).join('')}</ol>`
       : '<p class="sub">Not written yet.</p>';
-    return `<div class="pr-dh"><h2 class="wb-title"><b class="wb-id">${esc(L.id)}</b>${T ? `<span class="zh">${esc(T.title)}</span>` : ''}<small>L${L.level} · Unit ${L.unit}</small></h2>
+    return `<div class="pr-dh"><h2 class="wb-title"><small>L${L.level} · Unit ${L.unit} ·</small><b class="wb-id">${esc(L.id)}</b>${T ? `<span class="zh">${esc(T.title)}</span>` : ''}</h2>
         <span class="pr-nav">${prev ? `<a href="#plan/${prev.id}" aria-label="Previous lesson">‹</a>` : ''}${next ? `<a href="#plan/${next.id}" aria-label="Next lesson">›</a>` : ''}</span></div>
       ${secHead('Text', T ? 'text' : null)}${textHtml}
       ${secHead(`New characters <small>${L.chars.length}</small> · words <small>${L.words.length}</small>`, 'targets')}
@@ -473,7 +509,7 @@ export async function planPage(view, app, sub, adm) {
     return `<div class="card wb-card"><h4>Character recordings</h4><div class="wb-recs">${L.chars.map(g => has(g.c)
       ? `<span class="zh ok" title="Recorded">${esc(g.c)} ✓</span>` : `<a class="zh" href="#record/${encodeURIComponent(g.c)}" title="Record this character">${esc(g.c)} ●</a>`).join('')}</div>
       <p class="sub wb-small">● = not recorded yet: tap to record. ✓ = a person's recording.</p></div>`; };
-  const ops = L ? `${L.text ? (panel === 'review' ? reviewPanel(L) : statusCard(L)) : ''}${checksCard(i0)}${recCard(L)}` : '';
+  const ops = L ? `${L.text ? (panel === 'review' ? reviewPanel(L) : statusCard(L)) : ''}${L.text?.published?.snap && textState(L) !== 'published' ? changesCard(sideOf(L.text.published.snap), sideOf(L), L.text.published.at, app.sceneSvg) : ''}${checksCard(i0)}${recCard(L)}` : '';
 
   view.innerHTML = `<div class="wb ${railOpen ? '' : 'rail-closed'}"><div class="wb-head"><button class="wb-railbtn" id="wbRail" aria-expanded="${railOpen}" aria-label="${railOpen ? 'Hide' : 'Show'} the lesson list" title="${railOpen ? 'Hide' : 'Show'} the lesson list">${SIDEBAR}</button><h1>Course plan</h1><span id="prSave" class="wb-save"></span><span id="prJob" class="wb-jobhead">${job ? `Publishing ${esc(job.ids.join(' '))}… ${esc(job.msg)}` : ''}</span><input id="prQ" class="wb-search" type="search" placeholder="Find a character, word or grammar point" value="${esc(query)}"></div>
     <div class="wb-grid">${rail}<section class="wb-main card">${main()}</section><aside class="wb-ops">${ops}</aside></div></div>`;

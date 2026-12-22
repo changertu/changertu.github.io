@@ -1,7 +1,7 @@
 // Admin "Course plan → Topics": the topic lessons (course/topics.json, course/DESIGN.md 主题课).
 // Same flow as course lessons — draft saved by itself → Review (checks + the owner's checklist) → Publish — but a topic
 // lesson stands alone: no order, no new characters, and its words may use characters the course has not taught yet.
-const { CHECKLIST, clone, eq, fnv, clipMark, redoBtn } = await import('./plan-review.js' + new URL(import.meta.url).search);
+const { CHECKLIST, changesCard, clone, eq, fnv, clipMark, redoBtn } = await import('./plan-review.js' + new URL(import.meta.url).search);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const HAN = /[\u4e00-\u9fff]/g, han = s => s.match(HAN) || [];
 const SNAP = ['after', 'title', 'titlePinyin', 'en', 'words', 'lines', 'question', 'scene'];
@@ -97,7 +97,7 @@ export async function topicPage(view, app, id, adm) {
   view.innerHTML = `<div class="wb"><div class="wb-head"><h1>Topic lessons</h1><span id="tpSave" class="wb-save"></span><span class="wb-jobhead" id="tpJob">${job ? `Publishing ${esc(job.id)}… ${esc(job.msg)}` : ''}</span></div>
     <div class="wb-grid">${rail}<section class="wb-main card"><div class="pr-dh"><h2 class="wb-title"><span class="zh">${esc(X.title)}</span></h2><button class="pill sm ${editing ? 'on' : ''}" id="tpEdit">${editing ? 'Done' : 'Edit'}</button></div>${main}
       <div class="wb-sec"><h3>Picture</h3><button class="pill sm" id="tpPic">Edit picture</button></div><div class="pr-scene">${app.sceneSvg({ scene: X.scene })}</div><p class="sub">${esc(X.scene.alt || '')}</p></section>
-      <aside class="wb-ops">${panel ? review : `${status}<div class="card wb-card">${checks.length ? `<h4>Checks</h4>${ul(checks, 'bad')}` : '<p class="pr-ok">✓ Checks: no problems</p>'}</div>`}</aside></div></div>`;
+      <aside class="wb-ops">${panel ? review : status}${P?.snap && st !== 'published' ? changesCard({ ...P.snap, qs: [P.snap.question] }, { ...X, qs: [X.question] }, P.at, app.sceneSvg) : ''}${panel ? '' : `<div class="card wb-card">${checks.length ? `<h4>Checks</h4>${ul(checks, 'bad')}` : '<p class="pr-ok">✓ Checks: no problems</p>'}</div>`}</aside></div></div>`;
   paintSave();
   const $ = s => view.querySelector(s), on = (s, fn) => $(s)?.addEventListener('click', fn);
   view.querySelectorAll('.wb-row').forEach(b => b.onclick = () => { location.hash = '#plan/topic-' + b.dataset.id; });
