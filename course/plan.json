@@ -301,8 +301,12 @@
      "by": "owner (asked in chat to publish all lessons)"
     },
     "published": {
-     "hash": "f0a08172",
-     "at": "2026-12-11T02:03:24+00:00",
+     "hash": "c8096fc5",
+     "qhash": "3a48346e",
+     "at": "2026-12-22T04:14:04.015Z",
+     "by": "owner",
+     "issues": [],
+     "forced": false,
      "snap": {
       "chars": [
        {
@@ -315,28 +319,28 @@
        {
         "c": "你",
         "py": "nǐ",
-        "en": "you (informal, as opposed to courteous 您[nin2])",
+        "en": "you",
         "hsk": "1",
         "tb": "一上"
        },
        {
         "c": "的",
         "py": "dí",
-        "en": "(bound form) a taxi; a cab (abbr. for 的士[di1 shi4])",
+        "en": "‘s",
         "hsk": "1",
         "tb": "一上"
        },
        {
         "c": "是",
         "py": "shì",
-        "en": "to be (followed by substantives only); correct; right; true; (respectful acknowl",
+        "en": "to be; correct; right;",
         "hsk": "1",
         "tb": "一上"
        },
        {
         "c": "大",
         "py": "dà",
-        "en": "big; large; great; older (than another person); eldest (as in 大姐[da4 jie3])",
+        "en": "big; large; great; older",
         "hsk": "1",
         "tb": "一上"
        },
@@ -468,9 +472,9 @@
         },
         {
          "s": "mia",
-         "zh": "我小，小的是我的。大的是你的！",
-         "py": "wǒ xiǎo, xiǎo de shì wǒ de. dà de shì nǐ de",
-         "en": "I'm little, so the small one is mine. The big one is yours!"
+         "zh": "我小，小的是我的。",
+         "py": "wǒ xiǎo, xiǎo de shì wǒ de",
+         "en": "I'm little, so the little piece is mine."
         }
        ],
        "preview": [
@@ -56885,5 +56889,5 @@
   }
  ],
  "grammarLeft": 0,
- "savedAt": "2026-12-22T04:14:02.663Z"
+ "savedAt": "2026-12-22T04:14:10.429Z"
 }
