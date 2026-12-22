@@ -8955,6 +8955,105 @@
 ]
 },
 {
+"role": "mia",
+"key": "mia|爸爸，过年的时候，为什么有这么多红色的东西？",
+"text": "爸爸，过年的时候，为什么有这么多红色的东西？",
+"file": "9206b80545f3.mp3",
+"lessons": [
+"spring-3"
+]
+},
+{
+"role": "dad",
+"key": "dad|老人说，很早以前有一只怪物，叫年兽。",
+"text": "老人说，很早以前有一只怪物，叫年兽。",
+"file": "5958c7eded15.mp3",
+"lessons": [
+"spring-3"
+]
+},
+{
+"role": "leo",
+"key": "leo|它会吃人吗？",
+"text": "它会吃人吗？",
+"file": "ffcb989d09d8.mp3",
+"lessons": [
+"spring-3"
+]
+},
+{
+"role": "dad",
+"key": "dad|会！每年最后一天，它都会出来，大家都怕它。",
+"text": "会！每年最后一天，它都会出来，大家都怕它。",
+"file": "266ba06c173d.mp3",
+"lessons": [
+"spring-3"
+]
+},
+{
+"role": "mia",
+"key": "mia|那怎么办？",
+"text": "那怎么办？",
+"file": "d88dceb95635.mp3",
+"lessons": [
+"spring-3"
+]
+},
+{
+"role": "dad",
+"key": "dad|后来有人发现，年兽怕红色，也怕鞭炮。",
+"text": "后来有人发现，年兽怕红色，也怕鞭炮。",
+"file": "5dce7fe63a40.mp3",
+"lessons": [
+"spring-3"
+]
+},
+{
+"role": "leo",
+"key": "leo|所以过年的时候，人们会放鞭炮！",
+"text": "所以过年的时候，人们会放鞭炮！",
+"file": "9923a68e4ef6.mp3",
+"lessons": [
+"spring-3"
+]
+},
+{
+"role": "mia",
+"key": "mia|我的衣服是红色的，年兽不敢来！",
+"text": "我的衣服是红色的，年兽不敢来！",
+"file": "b2debb21f843.mp3",
+"lessons": [
+"spring-3"
+]
+},
+{
+"role": "narrator",
+"key": "年兽",
+"text": "年兽",
+"file": "24acee5f3335.mp3",
+"lessons": [
+"spring-3"
+]
+},
+{
+"role": "narrator",
+"key": "红色",
+"text": "红色",
+"file": "4e68d49452c0.mp3",
+"lessons": [
+"spring-3"
+]
+},
+{
+"role": "narrator",
+"key": "鞭炮",
+"text": "鞭炮",
+"file": "c68297bed366.mp3",
+"lessons": [
+"spring-3"
+]
+},
+{
 "role": "narrator",
 "key": "吃，好吃的吃",
 "text": "吃，好吃的吃",
