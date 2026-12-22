@@ -67,7 +67,7 @@ const lessonById = Object.fromEntries(C.lessons.map(L => [L.id, L]));
 // Topic lessons (course/DESIGN.md 主题课): free-choice reading beside the course. One appears once its level is finished (or was
 // skipped after the Level test). They have their own records (S.tcur, S.tdone) and never count as the day's lessons.
 const topicById = Object.fromEntries((C.topics || []).flatMap(t => t.lessons.map(L => [L.id, Object.assign(L, { isTopic: true, topicEn: t.en, topicZh: t.zh, newChars: [], preview: [] })])));
-const topicOpen = L => C.lessons.every(x => x.level > L.after || S.done[x.id] || x.level < (S.startAt || 0));
+const topicOpen = () => true;   // free choice from day one, not opened by level (2026-12-22); L.after is only the level the text is written for
 const openTopics = () => Object.values(topicById).filter(topicOpen);
 const todoLessons = () => C.lessons.filter(L => !S.done[L.id] && L.level >= (S.startAt || 0));   // S.startAt: the level chosen after the Level test
 const charPy = Object.fromEntries(C.chars.map(c => [c.c, c.py]));
