@@ -8784,18 +8784,18 @@
 },
 {
 "role": "mia",
-"key": "mia|哥哥，你的饺子开口了！",
-"text": "哥哥，你的饺子开口了！",
-"file": "3365739809f9.mp3",
+"key": "mia|哥哥，你的饺子破了！",
+"text": "哥哥，你的饺子破了！",
+"file": "6c2e3d50564e.mp3",
 "lessons": [
 "spring-1"
 ]
 },
 {
 "role": "dad",
-"key": "dad|肉太多，饺子就会开口。",
-"text": "肉太多，饺子就会开口。",
-"file": "6f7c22dcec3c.mp3",
+"key": "dad|肉太多，饺子就会破。",
+"text": "肉太多，饺子就会破。",
+"file": "5e1ce1e03c04.mp3",
 "lessons": [
 "spring-1"
 ]
@@ -8811,9 +8811,9 @@
 },
 {
 "role": "mia",
-"key": "mia|这个没开口，真好看！",
-"text": "这个没开口，真好看！",
-"file": "421005f7ca32.mp3",
+"key": "mia|这个没破，真好看！",
+"text": "这个没破，真好看！",
+"file": "19ca0be96f9f.mp3",
 "lessons": [
 "spring-1"
 ]
@@ -8851,6 +8851,15 @@
 "key": "肉",
 "text": "肉",
 "file": "6759709d6002.mp3",
+"lessons": [
+"spring-1"
+]
+},
+{
+"role": "narrator",
+"key": "破",
+"text": "破",
+"file": "e22232edc38c.mp3",
 "lessons": [
 "spring-1"
 ]
