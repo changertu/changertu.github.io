@@ -2106,7 +2106,7 @@ function about() {
   </section>
   <section class="card about-links">
     <a class="acc-item" href="privacy.html" target="_blank" rel="noopener"><span>Privacy notice</span>${ICON.chev}</a>
-    <a class="acc-item" href="mailto:dogdad317@gmail.com"><span>Contact us</span><small>dogdad317@gmail.com</small>${ICON.chev}</a>
+    <div class="acc-item"><span>Contact us</span><small>Email coming soon</small></div><!-- the real address goes back before launch: course/BACKLOG.md 33 -->
   </section>${v ? `<p class="acc-foot">Version ${esc(v)}</p>` : ''}`;
 }
 const hasLearning = () => !!(Object.keys(S.done).length || S.learned.length || S.placement || S.cur);

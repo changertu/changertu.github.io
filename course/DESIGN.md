@@ -376,4 +376,4 @@
 - 删除账号：输入密码确认，删掉账号和在线记录；本机记录保留。
 - Firebase SDK 打包在 docs/vendor/firebase（只含用到的函数），只有登录过的设备或打开账号页时才加载。中国大陆连不上 Firebase：账号页提示连不上，进度照常保存在本机。
 - 安全规则 firebase/firestore.rules：每个账号只能读写自己的 users/{uid}/kids/main，字段和大小有限制。改了要在 Firebase 控制台重新发布。
-- 隐私说明 docs/privacy.html；联系邮箱 dogdad317@gmail.com。
+- 隐私说明 docs/privacy.html；联系邮箱暂用占位文字（正式发布前改回，见 BACKLOG 33）。
