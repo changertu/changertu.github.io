@@ -973,9 +973,11 @@
       ]
      },
      "published": {
-      "at": "2026-12-22T00:57:25.801Z",
+      "at": "2026-12-22T05:08:20.892Z",
       "by": "owner",
-      "issues": [],
+      "issues": [
+       "The question's options use characters not taught: 红"
+      ],
       "snap": {
        "after": 1,
        "title": "年兽怕什么？",
@@ -1022,9 +1024,9 @@
         },
         {
          "s": "dad",
-         "zh": "会！每年最后一天，它都会出来，大家都怕它。",
-         "py": "huì! měi nián zuì hòu yì tiān, tā dōu huì chū lái, dà jiā dōu pà tā",
-         "en": "Yes! It came out on the last day of every year, and everyone was afraid of it."
+         "zh": "会！到了一年的最后一天，它就会出来，大家都怕它。",
+         "py": "huì! dào le yì nián de zuì hòu yì tiān, tā jiù huì chū lái, dà jiā dōu pà tā",
+         "en": "Yes! On the last day of the year it would come out, and everyone was afraid of it."
         },
         {
          "s": "mia",
@@ -1056,7 +1058,7 @@
         "options": [
          "爸爸的车",
          "好吃的东西",
-         "她的衣服"
+         "红色的衣服"
         ],
         "answer": 3
        },
