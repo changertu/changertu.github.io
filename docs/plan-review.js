@@ -293,6 +293,15 @@ const MARK = { human: '<i class="wb-mod human">rec</i>', fixed: '<i class="wb-mo
 const TITLE = { human: 'a person’s recording', fixed: 'redone with Redo sound (the newest version plays)', made: 'voice made by the build',
   new: 'made ahead with Redo sound: children hear it after this lesson is published', none: 'no clip yet: the browser voice plays; a voice is made when the lesson is published' };
 export const redoBtn = (key, text, role, tag = 'button') => `<${tag} class="wb-redo" ${tag === 'span' ? 'role="button" tabindex="0"' : ''} data-redo="${esc(key)}" data-text="${esc(text)}" data-role="${esc(role)}" title="Redo sound">Redo</${tag}>`;
+// one after another; any other tap stops the rest
+let tapN = 0; document.addEventListener('click', () => { tapN++; }, true);
+async function playThree(app, ...keys) {
+  const my = tapN;
+  for (const k of new Set(keys.filter(Boolean))) {
+    await app.playKey(k, k); if (my !== tapN) return;
+    await new Promise(r => setTimeout(r, 400)); if (my !== tapN) return;
+  }
+}
 function exampleOf(L, c) {
   const live = APP?.course().lessons.find(x => x.id === L.id)?.newChars.find(n => n[0] === c);
   const w = live?.[1] || L.words.map(x => x.w).find(x => x.includes(c) && x.length > 1) || c;
@@ -395,7 +404,7 @@ export async function planPage(view, app, sub, adm) {
       <div class="pr-chargrid">${L.chars.map((g, k) => { const { w, h } = exampleOf(L, g.c), st = k => app.clipState ? app.clipState(k) : null;
         // three sounds: the character alone and its example word (played when meeting it), and the long hint for quizzes
         const all = [st(g.c), w !== g.c ? st(w) : 'made', st(h)], cs = ['human', 'fixed', 'new', 'made'].find(x => all.includes(x)) || null;
-        return `<button class="pr-c ${on('chars', k)}" data-char="${esc(g.c)}" data-w="${esc(w)}" data-h="${esc(h)}" data-pick="chars" data-k="${k}" title="Plays ${esc(g.c)}${w !== g.c ? ` … ${esc(w)}` : ''} (as when meeting it); quizzes use ${esc(h)}. ${esc(TITLE[cs] ?? TITLE.none)}">${MARK[cs] ?? MARK.none}<span class="zh">${esc(g.c)}</span><small>${esc(g.py)}</small>${g.en ? `<span class="pr-en">${esc(g.en)}</span>` : ''}${g.family ? `<em>${esc(g.family)}</em>` : ''}<span class="pr-tags">${tag(g)}</span><span class="wb-redo" role="button" tabindex="0" data-redochar="${esc(g.c)}" data-w="${esc(w)}" data-h="${esc(h)}" title="Redo sound">Redo</span></button>`; }).join('')}</div>
+        return `<button class="pr-c ${on('chars', k)}" data-char="${esc(g.c)}" data-w="${esc(w)}" data-h="${esc(h)}" data-pick="chars" data-k="${k}" title="Plays ${[...new Set([g.c, w, h])].map(esc).join(' … ')}. ${esc(TITLE[cs] ?? TITLE.none)}">${MARK[cs] ?? MARK.none}<span class="zh">${esc(g.c)}</span><small>${esc(g.py)}</small>${g.en ? `<span class="pr-en">${esc(g.en)}</span>` : ''}${g.family ? `<em>${esc(g.family)}</em>` : ''}<span class="pr-tags">${tag(g)}</span><span class="wb-redo" role="button" tabindex="0" data-redochar="${esc(g.c)}" data-w="${esc(w)}" data-h="${esc(h)}" title="Redo sound">Redo</span></button>`; }).join('')}</div>
       ${add('chars', 'Characters to add or move here, e.g. 青清')}
       <div class="pr-words">${L.words.map((w, k) => { const m = clipMark(app, w.w); return `<button class="wb-wordc ${on('words', k)}" data-clip="${esc(w.w)}" data-text="${esc(w.w)}" data-pick="words" data-k="${k}" title="${esc(m.title)}">${m.mark}<span class="zh">${esc(w.w)}</span><small>${esc(w.py)}</small>${w.en ? `<span class="pr-en">${esc(w.en)}</span>` : ''}<span class="pr-tags">${tag(w)}</span>${redoBtn(w.w, w.w, 'narrator', 'span')}</button>`; }).join('') || '<span class="sub">No new words.</span>'}</div>
       ${add('words', 'Words to add or move here, separated by spaces')}
@@ -484,8 +493,8 @@ export async function planPage(view, app, sub, adm) {
   view.querySelectorAll('[data-sec]').forEach(b => b.onclick = () => { const k = b.dataset.sec; editSec = editSec === k ? null : k; sel = null; qform = null; if (editSec) panel = null; redraw(); });
   // play what children hear: the clip in the app (newest fixed version), or the browser voice when there is none yet
   view.querySelectorAll('[data-clip]').forEach(b => b.addEventListener('click', () => { if (ed('targets') && b.dataset.pick) return; app.playKey(b.dataset.clip, b.dataset.text); }));
-  // a new character plays what children hear for it in the app now: its cue clip (大，大小的大), the newest fixed version if it was fixed
-  view.querySelectorAll('[data-char]').forEach(b => b.addEventListener('click', () => { if (!ed('targets')) app.sayCharWord(b.dataset.char, b.dataset.w, b.dataset.h); }));
+  // a new character plays its three sounds, as children hear them now: the character, its example word, the long hint (大，大小的大)
+  view.querySelectorAll('[data-char]').forEach(b => b.addEventListener('click', () => { if (!ed('targets')) playThree(app, b.dataset.char, b.dataset.w, b.dataset.h); }));
   const redo = (key, text, role) => adm.openFix({ key, text, role, onSaved: () => redraw() });
   const onAct = (el, fn) => { el.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); fn(); });
     el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.stopPropagation(); e.preventDefault(); fn(); } }); };
