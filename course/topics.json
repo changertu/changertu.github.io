@@ -30,6 +30,12 @@
        "py": "ròu",
        "en": "meat",
        "pic": "meat"
+      },
+      {
+       "w": "破",
+       "py": "pò",
+       "en": "split open, broken",
+       "pic": "split"
       }
      ],
      "lines": [
@@ -47,15 +53,15 @@
       },
       {
        "s": "mia",
-       "zh": "哥哥，你的饺子开口了！",
-       "py": "gē ge, nǐ de jiǎo zi kāi kǒu le",
-       "en": "Leo, your dumpling has come open!"
+       "zh": "哥哥，你的饺子破了！",
+       "py": "gē ge, nǐ de jiǎo zi pò le",
+       "en": "Leo, your dumpling has split open!"
       },
       {
        "s": "dad",
-       "zh": "肉太多，饺子就会开口。",
-       "py": "ròu tài duō, jiǎo zi jiù huì kāi kǒu",
-       "en": "If there's too much meat, a dumpling comes open."
+       "zh": "肉太多，饺子就会破。",
+       "py": "ròu tài duō, jiǎo zi jiù huì pò",
+       "en": "If there's too much meat, a dumpling splits open."
       },
       {
        "s": "leo",
@@ -65,9 +71,9 @@
       },
       {
        "s": "mia",
-       "zh": "这个没开口，真好看！",
-       "py": "zhè ge méi kāi kǒu, zhēn hǎo kàn",
-       "en": "This one hasn't come open. It looks really nice!"
+       "zh": "这个没破，真好看！",
+       "py": "zhè ge méi pò, zhēn hǎo kàn",
+       "en": "This one hasn't split. It looks really nice!"
       },
       {
        "s": "mom",
@@ -77,7 +83,7 @@
       }
      ],
      "question": {
-      "q": "What does Leo do after his dumpling comes open?",
+      "q": "What does Leo do after his dumpling splits open?",
       "options": [
        "再包一个大的",
        "再包一个小的",
@@ -800,9 +806,9 @@
       },
       {
        "s": "dad",
-       "zh": "会！每年最后一天，它都会出来，大家都怕它。",
-       "py": "huì! měi nián zuì hòu yì tiān, tā dōu huì chū lái, dà jiā dōu pà tā",
-       "en": "Yes! It came out on the last day of every year, and everyone was afraid of it."
+       "zh": "会！到了一年的最后一天，它就会出来，大家都怕它。",
+       "py": "huì! dào le yì nián de zuì hòu yì tiān, tā jiù huì chū lái, dà jiā dōu pà tā",
+       "en": "Yes! On the last day of the year it would come out, and everyone was afraid of it."
       },
       {
        "s": "mia",
@@ -834,7 +840,7 @@
       "options": [
        "爸爸的车",
        "好吃的东西",
-       "她的衣服"
+       "妹妹的衣服"
       ],
       "answer": 3
      },
