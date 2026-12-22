@@ -1363,7 +1363,6 @@ h1.step-title{flex-wrap:nowrap;white-space:nowrap}
 .ob-choice b{font-size:19px}
 .ob-choice:hover,.ob-choice:focus-visible{border-color:var(--red)}
 /* parent account (2026-12-22; tidied the same day) */
-#accBox,#obAcc{max-width:520px}
 .acc-note{margin:0 0 12px;color:var(--sub);font-size:15px}
 .acc-note.warn{color:var(--ink);background:color-mix(in srgb,var(--ok) 18%,var(--paper));padding:10px 14px;border-radius:12px}
 .acc-form{display:flex;flex-direction:column;gap:4px}
@@ -1377,7 +1376,7 @@ h1.step-title{flex-wrap:nowrap;white-space:nowrap}
 .acc-seg button.on{background:var(--paper);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .acc-hint{margin:2px 0 0;font-size:13.5px}
 .acc-ok{display:flex;gap:10px;align-items:flex-start;font-weight:600 !important;font-size:15px !important;margin-top:14px !important}
-.acc-ok input{width:22px;height:22px;flex:none;accent-color:var(--good);margin:1px 0 0}
+.acc-ok input{width:22px;height:22px;min-height:0;padding:0;flex:none;accent-color:var(--good);margin:1px 0 0}
 .acc-ok a,.acc-foot a{color:var(--red2)}
 .linkbtn{background:none;border:0;color:var(--red2);font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:6px 0;cursor:pointer}
 .acc-form .linkbtn{align-self:center;margin-top:4px}
@@ -1404,3 +1403,8 @@ h1.step-title{flex-wrap:nowrap;white-space:nowrap}
 .acc-foot{display:flex;justify-content:center;align-items:center;gap:10px;margin:16px 0 0;font-size:14px;color:var(--sub)}
 .acc-del{color:var(--miss);font-weight:600}
 .acc-nudge{margin-bottom:10px}
+/* For parents on a wide screen: one centred column, as wide as the tab row (2026-12-22) */
+@media (orientation:landscape) and (min-width:640px){
+  main:has(.fam-title){max-width:800px}
+  main:has(.fam-title) .lt-ask{width:100%}
+}
