@@ -64,10 +64,11 @@ const { stepsHtml } = await import('./install-guide.js' + new URL(import.meta.ur
 const ADM = await import('./admin-mode.js' + new URL(import.meta.url).search);
 const sceneSvg = L => L.scene ? renderScene(L.scene, C.artStyle || 'flat') : '';
 const lessonById = Object.fromEntries(C.lessons.map(L => [L.id, L]));
-// Topic lessons (course/DESIGN.md 主题课): free-choice reading beside the course. One appears once its level is finished (or was
-// skipped after the Level test). They have their own records (S.tcur, S.tdone) and never count as the day's lessons.
+// Topic lessons (course/DESIGN.md 主题课): free-choice reading beside the course, open to everyone from the start; each card shows the
+// recommended level ("Best after L1") and "Ready" once the child has finished it (or skipped it after the Level test). They have their own records (S.tcur, S.tdone) and never count as the day's lessons.
 const topicById = Object.fromEntries((C.topics || []).flatMap(t => t.lessons.map(L => [L.id, Object.assign(L, { isTopic: true, topicEn: t.en, topicZh: t.zh, newChars: [], preview: [] })])));
-const topicOpen = () => true;   // free choice from day one, not opened by level (2026-12-22); L.after is only the level the text is written for
+const topicOpen = () => true;   // free choice from day one, not opened by level (2026-12-22)
+const topicReady = L => C.lessons.every(x => x.level > L.after || S.done[x.id] || x.level < (S.startAt || 0));   // the recommended level is reached
 const openTopics = () => Object.values(topicById).filter(topicOpen);
 const todoLessons = () => C.lessons.filter(L => !S.done[L.id] && L.level >= (S.startAt || 0));   // S.startAt: the level chosen after the Level test
 const charPy = Object.fromEntries(C.chars.map(c => [c.c, c.py]));
@@ -967,7 +968,7 @@ function topicsPage() {
   view.innerHTML = (C.topics || []).map(t => { const ls = t.lessons.filter(topicOpen); if (!ls.length) return '';
     return `<h1 class="tp-title"><span class="zh">${esc(t.zh)}</span> <small>${esc(t.en)}</small></h1>
       <div class="tp-grid">${ls.map(L => `<button class="tp-card" data-go="#topic-${esc(L.id)}"><span class="scene">${sceneSvg(L)}</span>
-        <span class="tp-t"><b>${esc(L.title)}</b><small>${esc(L.en)}</small></span>${S.tdone?.[L.id] ? starRow(S.tdone[L.id].stars) : ''}</button>`).join('')}</div>`; }).join('');
+        <span class="tp-t"><b>${esc(L.title)}</b><small>${esc(L.en)}</small><span class="tp-lv${topicReady(L) ? ' ok' : ''}">${topicReady(L) ? `${ICON.check}Ready · ` : ''}Best after L${L.after}</span></span>${S.tdone?.[L.id] ? starRow(S.tdone[L.id].stars) : ''}</button>`).join('')}</div>`; }).join('');
 }
 
 /* ---------- lesson player ----------

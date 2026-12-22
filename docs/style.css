@@ -1436,3 +1436,5 @@ main:has(.rd-hint){padding-bottom:206px}
   main:has(.rd-hint) .meet-card .mc-big small{font-size:18px}
   main:has(.rd-hint) .meet-card .mc-cue{font-size:22px;margin:0}
 }
+.tp-lv{display:flex;align-items:center;gap:4px;margin-top:6px;font-size:13px;font-weight:800;color:var(--sub)}
+.tp-lv.ok{color:var(--good,#17946a)}.tp-lv svg{width:15px;height:15px}
