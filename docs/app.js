@@ -2117,7 +2117,7 @@ function setup(k) {
   const steps = SETUP(); let i = steps.indexOf(k); if (i < 0) { i = 0; k = steps[0]; }
   const nextTo = i + 1 < steps.length ? `#setup/${steps[i + 1]}` : '#home';
   const head = (title, sub) => `<p class="kicker">Set-up · step ${i + 1} of ${steps.length}</p><h1>${title}</h1>${sub ? `<p class="sub ob-sub">${sub}</p>` : ''}`;
-  const bar = label => `<div class="ob-bar"><button class="btn" id="obGo">${label}</button></div>`;
+  const bar = (label, skip) => `<div class="ob-bar${skip ? ' ob-skip' : ''}"><button class="${skip ? 'linkbtn' : 'btn'}" id="obGo">${label}</button></div>`;
   const leave = to => { S.onb = true; save(); go(to); };
   if (k === 'home') {
     S.homeTipShown = true; save();                       // the parents' page won't pop the same steps up again
@@ -2125,8 +2125,8 @@ function setup(k) {
       + '<section class="card"><div class="field" id="homeRow"></div></section>' + bar('Next');
     homeRow($('#homeRow'));
   } else if (k === 'account') {
-    view.innerHTML = head('Parent account', 'Keeps your child’s progress safe, and lets you use the app on more than one device. Free.') + '<div id="obAcc"></div>' + bar(CLOUD_LINKED() ? 'Next' : 'Skip: save on this device only');
-    accountPage($('#obAcc'), { setup: true, done: () => { const b = $('#obGo'); if (b) { b.textContent = 'Next'; nudge(b); } } });
+    view.innerHTML = head('Parent account', 'Keeps your child’s progress safe, and lets you use the app on more than one device. Free.') + '<div id="obAcc"></div>' + (CLOUD_LINKED() ? bar('Next') : bar('Skip: save on this device only', true));
+    accountPage($('#obAcc'), { setup: true, done: () => { const b = $('#obGo'); if (b) { b.className = 'btn'; b.parentNode.classList.remove('ob-skip'); b.textContent = 'Next'; nudge(b); } } });
   } else if (k === 'mic') {
     view.innerHTML = head('Check the microphone', 'Your child reads out loud and the app listens. Check it once on this device: listen to one word, then say it back.')
       + '<div id="obMic"></div>' + bar(S.mic?.ok ? 'Next' : 'Skip for now');

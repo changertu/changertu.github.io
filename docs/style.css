@@ -1463,3 +1463,4 @@ main:has(.rd-hint){padding-bottom:206px}
 .day-done .dd-bye{margin:6px 0 0;font-size:24px;font-weight:800;color:var(--ink)}
 .day-done .btn.ghost.more{min-height:48px;color:var(--sub)}
 @media (orientation:landscape) and (min-width:640px){ .day-done .dd-look{padding:28px 20px;min-height:min(60dvh,420px)} }
+.ob-bar.ob-skip{justify-content:center;margin-top:6px}
