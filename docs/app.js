@@ -1396,13 +1396,13 @@ function lesson(id, stepArg, subArg, topic = false) {
   function question() {
     if (L.question.type === 'match') return matchQ();
     const q = L.question;
-    let left = 3, qdone = false;
+    let left = 1, qdone = false;                 // one star: a wrong answer greys it, no star
     // The question is what the child must look at: big, on the left (top in portrait); the answers on the right.
     view.innerHTML = qHead() + `<div class="duo think-duo"><section class="card qprompt"><div class="qstar" id="tries"></div><h1 class="qtext">${esc(q.q)}</h1></section>
       <div class="opts ${q.options.every(o => speakerByName[o]) ? 'people' : ''}">${q.options.map((o, i) => `<button class="opt" data-i="${i}">${
         speakerByName[o] ? who(speakerByName[o], 'big') : HAN.test(o) ? `<span class="zh">${esc(o)}</span>` : esc(o)}</button>`).join('')}</div></div>`;
     const showLeft = () => { const on = $('#tries .stars') ? [...$('#tries').querySelectorAll('.stars .on')] : null;
-      if (!on) { $('#tries').innerHTML = starRow(left); return; }
+      if (!on) { $('#tries').innerHTML = starRow(left, 1); return; }
       on.slice(left).forEach(x => { x.classList.remove('on'); x.classList.add('lost'); }); };
     showLeft();
     view.querySelectorAll('.opt').forEach(b => b.onclick = () => {
@@ -1417,7 +1417,7 @@ function lesson(id, stepArg, subArg, topic = false) {
   // Match: tap a picture/word on the left, then its partner on the right (either order). Right pairs get a line.
   function matchQ() {
     const q = L.question, P = q.pairs;
-    let left = 3, sel = null, matched = 0;
+    let left = 1, sel = null, matched = 0;       // one star: a wrong pair greys it, no star
     const item = (x, side, k) => `<button class="mt-i ${speakerByName[x] ? 'pic' : ''}" data-side="${side}" data-k="${k}">${
       speakerByName[x] ? who(speakerByName[x], 'big') : HAN.test(x) ? `<span class="zh">${esc(x)}</span>` : esc(x)}</button>`;
     let order = P.map((_, k) => k); do order.sort(() => Math.random() - 0.5); while (P.length > 1 && order.every((k, i) => k === i));
@@ -1428,7 +1428,7 @@ function lesson(id, stepArg, subArg, topic = false) {
         ${S.seenMatchHint ? '' : '<span class="hand" aria-hidden="true">👆</span>'}</div>`;
     const box = $('#mt'), svg = box.querySelector('svg');
     const showLeft = () => { const on = $('#tries .stars') ? [...$('#tries').querySelectorAll('.stars .on')] : null;
-      if (!on) { $('#tries').innerHTML = starRow(left); return; }
+      if (!on) { $('#tries').innerHTML = starRow(left, 1); return; }
       on.slice(left).forEach(x => { x.classList.remove('on'); x.classList.add('lost'); }); };
     const el = (side, k) => box.querySelector(`[data-side="${side}"][data-k="${k}"]`);
     const draw = () => {
