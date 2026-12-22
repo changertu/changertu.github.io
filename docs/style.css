@@ -1444,3 +1444,22 @@ main:has(.rd-hint){padding-bottom:206px}
 .brand span{min-width:0;overflow:hidden}   /* fitBrand() in app.js: numbers give way first, see there */
 .stats.tight{gap:6px;font-size:14px}.stats.tight .stat{padding:2px 2px;gap:2px}.stats.tight .stat svg{width:18px;height:18px}
 .stats .stat[hidden]{display:none}
+
+/* ---------- today's tasks all done (2026-12-22): gold bar + tick; done page banner; home "done" card ---------- */
+.today.alldone{grid-template-columns:auto 1fr auto}
+.today.alldone .steps i.seg b.done{background:var(--star)}
+.today .tick{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--star)}
+.today .tick svg{width:15px;height:15px;color:#2b1b3d;stroke-width:3}
+.goal-done{display:flex;align-items:center;gap:8px;margin:0;padding:8px 16px;border-radius:99px;background:color-mix(in srgb,var(--star) 35%,var(--paper));font-size:17px;color:var(--ink)}
+.goal-done svg{width:24px;height:24px;color:var(--star);flex:none}
+.done-btns .btn.ghost.more{flex:1;color:var(--sub);font-weight:700}
+.btn.ghost.more{white-space:nowrap;font-size:16px;gap:4px;padding:0 12px}
+.btn.ghost.more svg{width:18px;height:18px;transform:rotate(-90deg)}
+.done-btns .btn.ghost.more,.done-btns #homeGo{flex:1 1 0;min-width:0}
+.day-done .dd-look{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:22px 16px 8px;background:color-mix(in srgb,var(--star) 22%,var(--paper))}
+.day-done .dd-look .collected{margin:12px 0 6px}
+.day-done .dd-n{margin:0;color:var(--sub);font-weight:700}
+.day-done .hc-body{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+.day-done .dd-bye{margin:6px 0 0;font-size:24px;font-weight:800;color:var(--ink)}
+.day-done .btn.ghost.more{min-height:48px;color:var(--sub)}
+@media (orientation:landscape) and (min-width:640px){ .day-done .dd-look{padding:28px 20px;min-height:min(60dvh,420px)} }

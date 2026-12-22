@@ -534,8 +534,12 @@ const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { cons
 // is split into flat blocks, one per step (2026-12-21; this replaced the step dots next to the title).
 // Every segment is split into its steps (2026-12-21): a lesson 5, or 6 with warm-up characters; the review one per item.
 // Its width follows its number of steps, so all the blocks are the same size.
-const todayBar = (active, sub) => `<div class="today" aria-label="Today's tasks"><span>Today's tasks</span><div class="steps">${todaySegs(active, sub).map(x =>
-  `<i class="seg ${x.c}" style="flex-grow:${x.b.length}"${x.c === 'now' && x.b.includes('now') ? ` aria-label="Step ${x.b.indexOf('now') + 1} of ${x.b.length}"` : ''}>${x.b.map(y => `<b class="${y}"></b>`).join('')}</i>`).join('')}</div></div>`;
+// When every task today is done the bar turns gold and ends with a tick (2026-12-22).
+const todayBar = (active, sub) => { const segs = todaySegs(active, sub), all = segs.length && segs.every(x => x.c === 'done');
+  return `<div class="today ${all ? 'alldone' : ''}" aria-label="${all ? "Today's tasks: all done" : "Today's tasks"}"><span>Today's tasks</span><div class="steps">${segs.map(x =>
+  `<i class="seg ${x.c}" style="flex-grow:${x.b.length}"${x.c === 'now' && x.b.includes('now') ? ` aria-label="Step ${x.b.indexOf('now') + 1} of ${x.b.length}"` : ''}>${x.b.map(y => `<b class="${y}"></b>`).join('')}</i>`).join('')}</div>${all ? `<span class="tick">${ICON.check}</span>` : ''}</div>`; };
+// today's goal lessons are done and nothing is waiting (no review due, no lesson half-way)
+const dayDone = () => dayRec().lessons >= S.settings.goal && !needReview() && !(S.cur && !S.cur.finished && lessonById[S.cur.id]);
 // a topic lesson is not one of today's tasks: its bar shows only its own steps
 const topicBar = (L, s) => `<div class="today" aria-label="${esc(L.topicEn)}"><span>${esc(L.topicEn)}</span><div class="steps"><i class="seg now" style="flex-grow:4">${[0, 1, 2, 3].map(i => `<b class="${i < s ? 'done' : i === s ? 'now' : ''}"></b>`).join('')}</i></div></div>`;
 // states null: active is the bar itself (topic lessons)
@@ -911,7 +915,28 @@ function todaySegs(active, sub) {
     return { c: x.c, b };
   });
 }
+const HOME_SVG = '<svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>';
+// Home once today's tasks are done: today's characters, "See you tomorrow!" and a quiet button for one more lesson.
+function homeDone() {
+  const d = dayRec(), next = todoLessons()[0];
+  const ids = new Set(d.ids || []), t = today();
+  const chars = S.learned.filter(c => S.learnedOn?.[c] === t || C.lessons.some(L => ids.has(L.id) && L.newChars.some(n => n[0] === c) && !S.learnedOn?.[c]));
+  view.innerHTML = `
+    ${todayBar()}
+    ${S.mic?.ok ? '' : `<button class="micbar" id="micBar">${ICON.mic}<span>Set up the microphone</span>${ICON.chev}</button>`}
+    <article class="hero-card day-done">
+      <div class="dd-look"><h1 class="cheer pop">Today's tasks are done!</h1>
+        ${chars.length ? `<div class="collected">${chars.map(c => `<button data-c="${esc(c)}" aria-label="${esc(c)}">${tzg(c)}</button>`).join('')}</div>
+        <p class="dd-n">${chars.length} new ${chars.length === 1 ? 'character' : 'characters'} today</p>` : ''}</div>
+      <div class="hc-body"><p class="dd-bye">See you tomorrow!</p>
+        ${next ? `<button class="btn ghost more" data-go="#lesson-${next.id}">One more lesson ${ICON.chev}</button>` : ''}</div>
+    </article>
+    ${topicsHtml()}`;
+  view.querySelectorAll('.collected button').forEach(b => b.onclick = () => speak(cueFor(b.dataset.c)));
+  $('#micBar')?.addEventListener('click', () => micCheck());
+}
 function home() {
+  if (dayDone()) return homeDone();
   const d = dayRec(), goal = S.settings.goal;
   const cur = S.cur && !S.cur.finished && lessonById[S.cur.id] ? S.cur : null;
   const next = cur ? lessonById[cur.id] : todoLessons()[0] || C.lessons[0];
@@ -1496,21 +1521,26 @@ function lesson(id, stepArg, subArg, topic = false) {
     const { stars, newOnes } = cur.result;
     const earned = cur.result.earned ??= Math.max(0, S.gems.total - (cur.g0 ?? S.gems.total)); save();
     const nextL = C.lessons[C.lessons.indexOf(L) + 1];
+    // Today's goal met: allowed to go on, not pushed — Home is the main button (2026-12-22).
+    const goalMet = dayRec().lessons >= S.settings.goal;
     const row = (ic, big, small) => `<li>${ic}<b>${big}</b><small>${small}</small></li>`;
     view.innerHTML = todayBar() + `<div class="duo done-duo"><section class="card done">
         <h1 class="cheer pop">${['', 'Good job!', 'Great job!', 'Amazing!'][stars]}</h1>
         ${newOnes.length ? `<div class="collected">${newOnes.map(c => `<button data-c="${esc(c)}" aria-label="${esc(c)}">${tzg(c)}</button>`).join('')}</div>` : ''}
       </section>
       <div class="done-ops"><p class="done-mark">${ICON.check}<b>Lesson done!</b></p>
+        ${cur.result.goalJustMet ? `<p class="goal-done pop">${ICON.star}<b>All of today's tasks are done!</b></p>` : ''}
         <ul class="achv">
           ${row(ICON.book, `+${newOnes.length}`, `new characters · ${S.learned.length} in all`)}
           ${row(ICON.star, `+${earned}`, 'stars')}
           ${row(ICON.flame, S.streak.n, S.streak.n === 1 ? 'day in a row' : 'days in a row')}
         </ul>
-        <div class="done-btns"><button class="btn ghost" data-go="#home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>Home</button>
-          ${nextL ? `<button class="btn" id="nextL" data-go="#lesson-${nextL.id}">${esc(nextL.title)} ${ICON.chev}</button>` : ''}</div></div></div>`;
+        ${goalMet ? `<div class="done-btns">${nextL ? `<button class="btn ghost more" data-go="#lesson-${nextL.id}">One more lesson ${ICON.chev}</button>` : ''}
+          <button class="btn" id="homeGo" data-go="#home">${HOME_SVG}Home</button></div>`
+        : `<div class="done-btns"><button class="btn ghost" data-go="#home">${HOME_SVG}Home</button>
+          ${nextL ? `<button class="btn" id="nextL" data-go="#lesson-${nextL.id}">${esc(nextL.title)} ${ICON.chev}</button>` : ''}</div>`}</div></div>`;
     view.querySelectorAll('.collected button').forEach(b => b.onclick = () => speak(cueFor(b.dataset.c)));
-    nudge($('#nextL'));
+    nudge($('#nextL') || $('#homeGo'));
   }
 }
 
