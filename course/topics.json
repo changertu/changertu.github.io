@@ -904,7 +904,7 @@
       "hash": "ad4ad528"
      },
      "reviewed": {
-      "hash": "ad4ad528",
+      "hash": "65dfe246",
       "scene": {
        "bg": "home",
        "alt": "Dad tells the story of the Nian monster, who is afraid of red and of firecrackers",
@@ -954,7 +954,7 @@
        ],
        "front": []
       },
-      "at": "2026-12-22T00:41:53.513Z",
+      "at": "2026-12-22T05:06:57.109Z",
       "by": "owner",
       "checks": {
        "natural": true,
@@ -968,7 +968,9 @@
        "picture": true,
        "question": true
       },
-      "issues": []
+      "issues": [
+       "The question's options use characters not taught: 红"
+      ]
      },
      "published": {
       "at": "2026-12-22T00:57:25.801Z",
