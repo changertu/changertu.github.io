@@ -1439,3 +1439,8 @@ main:has(.rd-hint){padding-bottom:206px}
 .tp-sec{margin:26px 0 0;font-size:15px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--red)}
 .tp-sec+.tp-title{margin-top:4px}
 .tp-title{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px}.tp-title .zh{display:inline}
+/* top banner: 长耳兔跟读 shrinks on narrow phones (2026-12-22); the logo keeps its size */
+.brand .logo{flex:none}.brand{min-width:0}
+.brand span{min-width:0;overflow:hidden}   /* fitBrand() in app.js: numbers give way first, see there */
+.stats.tight{gap:6px;font-size:14px}.stats.tight .stat{padding:2px 2px;gap:2px}.stats.tight .stat svg{width:18px;height:18px}
+.stats .stat[hidden]{display:none}

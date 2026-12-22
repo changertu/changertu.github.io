@@ -370,12 +370,12 @@ function award(srcs) {                     // srcs: the star elements earned; on
   srcs = [...srcs].filter(Boolean); const n = srcs.length; if (!n) return;
   S.gems.balance += n; S.gems.total += n; save();
   const target = $('#gemStat'), num = $('#gemNum');
-  if (!target || matchMedia('(prefers-reduced-motion: reduce)').matches) { if (num) num.textContent = S.gems.balance; bling(); return; }
+  if (!target || matchMedia('(prefers-reduced-motion: reduce)').matches) { if (num) num.textContent = S.gems.balance; fitSoon(); bling(); return; }
   const t = target.getBoundingClientRect(), tx = t.left + 12, ty = t.top + t.height / 2;
   bling();
   let left = n;
   const land = () => { if (--left) return;
-    if (num) num.textContent = S.gems.balance;
+    if (num) num.textContent = S.gems.balance; fitSoon();
     target.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.35)' }, { transform: 'scale(1)' }], { duration: 300 });
     glitter(tx, ty, n);
   };
@@ -446,7 +446,26 @@ function renderStats() {
       <a role="menuitem" href="#badges-admin">Manage badges</a>
       <a role="menuitem" href="#admin-settings">Settings</a>
       <button role="menuitem" id="admOut">Sign out on this device</button></span></span>` : '') + wornBadge() + `<a class="stat" href="#progress" title="Day streak">${ICON.flame}${S.streak.n}</a><a class="stat" id="gemStat" href="#progress" title="Stars">${ICON.gem}<b id="gemNum">${S.gems.balance}</b></a>`;
+  fitSoon();
 }
+// Top banner on narrow phones (2026-12-22): the name 长耳兔跟读 keeps its size; the numbers on the right give way first —
+// ① short numbers (12.3k) in a smaller font, ② then the day streak is hidden (stars only), ③ only then the name gets smaller.
+const shortNum = n => n >= 10000 ? (n / 1000).toFixed(n >= 100000 ? 0 : 1).replace(/\.0$/, '') + 'k' : String(n);
+function fitBrand() {
+  const sp = document.querySelector('.brand span'), st = $('#stats'); if (!sp || !st) return;
+  const streak = st.querySelector('a.stat[title="Day streak"]'), num = $('#gemNum');
+  const over = () => sp.scrollWidth > sp.clientWidth + 1;
+  sp.style.fontSize = ''; st.classList.remove('tight'); if (streak) streak.hidden = false; if (num) num.textContent = S.gems.balance;
+  if (!over()) return;
+  st.classList.add('tight'); if (num) num.textContent = shortNum(S.gems.balance);
+  if (!over()) return;
+  if (streak) streak.hidden = true;
+  let px = parseFloat(getComputedStyle(sp).fontSize);
+  while (over() && px > 14) sp.style.fontSize = (--px) + 'px';
+}
+let fitQ = 0; const fitSoon = () => { cancelAnimationFrame(fitQ); fitQ = requestAnimationFrame(fitBrand); };
+addEventListener('resize', fitSoon); document.fonts?.ready.then(fitSoon);
+if (window.ResizeObserver) { const ro = new ResizeObserver(fitSoon); for (const id of ['stats', 'backBtn', 'famBtn']) { const el = document.getElementById(id); if (el) ro.observe(el); } }
 document.addEventListener('click', e => {           // admin menu in the header
   const btn = $('#admMenu'), drop = $('#admDrop');
   if (!btn) return;
@@ -2107,7 +2126,7 @@ function route() {
   stopSound();
   const h = location.hash.slice(1) || 'home';
   if (!S.onb && !/^(welcome|setup\/|admin|record|plan|family|badges)/.test(h)) { history.replaceState(history.state, '', '#welcome'); return route(); }
-  $('#backBtn').hidden = h === 'home' || h.startsWith('welcome');
+  $('#backBtn').hidden = h === 'home' || h.startsWith('welcome'); fitSoon();
   $('#famBtn').hidden = h !== 'home';
   if (h.startsWith('lesson-') && needReview()) { history.replaceState(history.state, '', '#review/' + h.split('/')[0]); review(h.split('/')[0]); }   // today's review comes first
   else if (h.startsWith('lesson-') && !S.met && !Object.keys(S.done).length && !S.cur && C.people) { history.replaceState(history.state, '', '#people/' + h); people(h); }
