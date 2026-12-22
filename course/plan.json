@@ -7306,13 +7306,6 @@
    "t": 0.1,
    "chars": [
     {
-     "c": "火",
-     "py": "huǒ",
-     "en": "fire; urgent; ammunition",
-     "hsk": "1",
-     "tb": "一上"
-    },
-    {
      "c": "虫",
      "py": "chóng",
      "en": "lower form of animal life, including insects, insect larvae, worms and similar c",
@@ -7387,7 +7380,6 @@
     {
      "type": "meet",
      "targets": [
-      "火",
       "虫",
       "把",
       "出",
@@ -7401,7 +7393,6 @@
     {
      "type": "check",
      "targets": [
-      "火",
       "虫",
       "把",
       "出",
@@ -7428,11 +7419,11 @@
      "built": true,
      "qs": [
       {
-       "q": "Why did the bugs come out?",
+       "q": "Why does Leo want some wood?",
        "options": [
-        "下雨了",
-        "看到火",
-        "没有木头"
+        "小虫想吃草",
+        "小虫出不来了",
+        "石头太大了"
        ],
        "answer": 2
       }
@@ -7440,115 +7431,113 @@
     }
    ],
    "text": {
-    "title": "火出来了",
-    "titlePinyin": "huǒ chū lái le",
-    "en": "The fire is going!",
+    "title": "小虫出不来了",
+    "titlePinyin": "xiǎo chóng chū bu lái le",
+    "en": "The little bug can't get out",
     "scene": {
-     "bg": "night",
-     "alt": "Camping at night: Dad builds a campfire with wood and stones; Leo holds a stone; Mia points at little bugs near the fire",
+     "bg": "garden",
+     "alt": "By a small pond in the park: a little bug is in the water; Mia points at it; Leo holds out a small piece of wood; a big piece of wood and a stone lie on the grass",
      "props": [
       {
-       "type": "fire",
+       "type": "water",
        "x": 400,
-       "y": 452,
-       "size": 1.1
+       "y": 446,
+       "size": 0.9,
+       "w": 300
       }
      ],
      "people": [
       {
-       "who": "dad",
-       "x": 200,
+       "who": "mia",
+       "x": 205,
        "facing": 1,
-       "pose": "hold",
-       "mood": "happy"
+       "pose": "point",
+       "mood": "surprise"
       },
       {
        "who": "leo",
-       "x": 590,
+       "x": 600,
        "facing": -1,
        "pose": "hold",
-       "mood": "grin"
-      },
-      {
-       "who": "mia",
-       "x": 710,
-       "facing": -1,
-       "pose": "point",
-       "mood": "surprise"
+       "mood": "think"
       }
      ],
      "front": [
       {
        "type": "bug",
-       "x": 470,
-       "y": 470,
-       "size": 1
+       "x": 395,
+       "y": 452,
+       "size": 2.2
       },
       {
-       "type": "bug",
-       "x": 500,
-       "y": 482,
-       "size": 1
+       "type": "wood",
+       "x": 552,
+       "y": 322,
+       "size": 0.75,
+       "len": 80
       },
       {
-       "type": "bug",
-       "x": 330,
-       "y": 476,
+       "type": "wood",
+       "x": 110,
+       "y": 478,
+       "size": 1.3,
+       "len": 100
+      },
+      {
+       "type": "stone",
+       "x": 715,
+       "y": 478,
        "size": 1
       }
      ]
     },
     "lines": [
      {
-      "s": "dad",
-      "zh": "大家把木头给我！",
-      "py": "dà jiā bǎ mù tou gěi wǒ",
-      "en": "Everyone, give me the wood!"
+      "s": "mia",
+      "zh": "快看，水里有小虫！",
+      "py": "kuài kàn, shuǐ li yǒu xiǎo chóng",
+      "en": "Look, there's a little bug in the water!"
      },
      {
       "s": "leo",
-      "zh": "这里有石头，要吗？",
-      "py": "zhè li yǒu shí tou, yào ma",
-      "en": "There are stones here. Do you want them?"
-     },
-     {
-      "s": "dad",
-      "zh": "太好了！把石头给我。",
-      "py": "tài hǎo le! bǎ shí tou gěi wǒ",
-      "en": "Great! Give me the stones."
+      "zh": "小虫出不来了！这儿有木头吗？",
+      "py": "xiǎo chóng chū bu lái le! zhèr yǒu mù tou ma",
+      "en": "It can't get out! Is there any wood here?"
      },
      {
       "s": "mia",
-      "zh": "火出来了！",
-      "py": "huǒ chū lái le",
-      "en": "The fire is going!"
+      "zh": "有，给你！",
+      "py": "yǒu, gěi nǐ",
+      "en": "Yes, here you are!"
      },
      {
       "s": "leo",
-      "zh": "火好大呀！木头都黑了！",
-      "py": "huǒ hǎo dà ya! mù tou dōu hēi le",
-      "en": "What a big fire! The wood has all gone black!"
+      "zh": "太大了，有小的吗？",
+      "py": "tài dà le, yǒu xiǎo de ma",
+      "en": "It's too big. Is there a small one?"
      },
      {
       "s": "mia",
-      "zh": "啊！这里有小虫！",
-      "py": "ā! zhè li yǒu xiǎo chóng",
-      "en": "Oh! There are little bugs here!"
+      "zh": "有！快把木头放到水里！",
+      "py": "yǒu! kuài bǎ mù tou fàng dào shuǐ li",
+      "en": "Yes! Quick, put the wood in the water!"
      },
      {
-      "s": "dad",
-      "zh": "小虫看到火，就出来了。",
-      "py": "xiǎo chóng kàn dào huǒ, jiù chū lái le",
-      "en": "When little bugs see a fire, they come out."
+      "s": "leo",
+      "zh": "太好了！小虫出来了！",
+      "py": "tài hǎo le! xiǎo chóng chū lái le",
+      "en": "Great! The little bug is out!"
      },
      {
       "s": "mia",
-      "zh": "小虫也想看火呀！",
-      "py": "xiǎo chóng yě xiǎng kàn huǒ ya",
-      "en": "The little bugs want to watch the fire too!"
+      "zh": "把小虫放在石头上吧！",
+      "py": "bǎ xiǎo chóng fàng zài shí tou shang ba",
+      "en": "Let's put the little bug on a stone!"
      }
     ],
-    "preview": [],
+    "preview": [
+     "放"
+    ],
     "by": "claude",
     "reviewed": {
      "hash": "b3285bdf",
@@ -7801,6 +7790,11 @@
        "by": "claude"
       }
      }
+    },
+    "aiReviewed": {
+     "hash": "5fcd8100",
+     "at": "2026-12-22T04:25:07+00:00",
+     "by": "text-reviewer"
     }
    }
   },
@@ -7810,6 +7804,13 @@
    "unit": 5,
    "t": 0.106,
    "chars": [
+    {
+     "c": "火",
+     "py": "huǒ",
+     "en": "fire; urgent; ammunition",
+     "hsk": "1",
+     "tb": "一上"
+    },
     {
      "c": "门",
      "py": "mén",
@@ -7894,6 +7895,7 @@
     {
      "type": "meet",
      "targets": [
+      "火",
       "门",
       "衣",
       "起",
@@ -7908,6 +7910,7 @@
     {
      "type": "check",
      "targets": [
+      "火",
       "门",
       "衣",
       "起",

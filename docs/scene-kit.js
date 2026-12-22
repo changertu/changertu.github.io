@@ -469,6 +469,20 @@ function pond(P, { x, y, size = 1, w = 400 }) {   // a frozen pond (x, y = centr
   return P.shape('ellipse', `cx="${x}" cy="${y}" rx="${w / 2}" ry="${50 * k}"`, '#cfeeff') +
     P.detail(`<path d="M${x - 120} ${y - 10}l40 14 30 -10M${x + 40} ${y + 6}l50 -12 40 16" stroke="#ffffff" stroke-width="4" fill="none"/>`);
 }
+function water(P, { x, y, size = 1, w = 360 }) {   // a small pond with water in it (x, y = centre)
+  const k = size;
+  return P.shape('ellipse', `cx="${x}" cy="${y}" rx="${w / 2 + 10}" ry="${52 * k}"`, '#c9b48a') + P.shape('ellipse', `cx="${x}" cy="${y + 2}" rx="${w / 2}" ry="${44 * k}"`, '#6cc3ee') +
+    P.detail(`<path d="M${x - w * .32} ${y - 14 * k}q14 -7 28 0t28 0M${x + w * .1} ${y + 24 * k}q14 -7 28 0t28 0" stroke="#ffffff" stroke-width="4" fill="none" opacity=".8"/>`);
+}
+function wood(P, { x, y, size = 1, len = 90 }) {   // a piece of wood lying down (y = ground)
+  const k = size, r = 11 * k, h = len * k / 2;
+  return P.limb(`M${x - h} ${y - r}H${x + h}`, '#a5693a', r * 2) + P.detail(`<circle cx="${x + h}" cy="${y - r}" r="${r * .82}" fill="#e6c08f"/><circle cx="${x + h}" cy="${y - r}" r="${r * .4}" fill="none" stroke="#a5693a" stroke-width="${2 * k}"/><path d="M${x - h * .6} ${y - r * 1.3}h${h * .7}M${x - h * .2} ${y - r * .6}h${h * .6}" stroke="#7a4b2a" stroke-width="${2 * k}"/>`);
+}
+function stone(P, { x, y, size = 1 }) {      // a stone (y = ground)
+  const k = size;
+  return P.shape('path', `d="M${x - 48 * k} ${y}Q${x - 54 * k} ${y - 30 * k} ${x - 22 * k} ${y - 42 * k}Q${x + 14 * k} ${y - 52 * k} ${x + 38 * k} ${y - 28 * k}Q${x + 54 * k} ${y - 12 * k} ${x + 46 * k} ${y}z"`, '#9aa5b1') +
+    P.detail(`<path d="M${x - 26 * k} ${y - 28 * k}q14 -9 28 -8" stroke="#c3ccd5" stroke-width="${4 * k}" fill="none"/>`);
+}
 function dog(P, { x, y, size = 1, facing = 1 }) {   // a puppy (y = ground)
   const k = size, f = facing >= 0 ? 1 : -1, C = '#f0b66a';
   return [-20, -8, 10, 22].map(d => P.shape('rect', `x="${x + d * k * f - 4 * k}" y="${y - 26 * k}" width="${9 * k}" height="${26 * k}" rx="4"`, C)).join('') +
@@ -525,7 +539,7 @@ function rabbit(P, { x, y, size = 1, facing = 1 }) {   // a white rabbit (y = gr
     P.detail(`<ellipse cx="${x + 16 * k * f}" cy="${y - 62 * k}" rx="${2 * k}" ry="${10 * k}" fill="#ffc0cb"/><circle cx="${x + 25 * k * f}" cy="${y - 36 * k}" r="${2 * k}" fill="${INK}"/><circle cx="${x - 22 * k * f}" cy="${y - 20 * k}" r="${6 * k}" fill="#f2f2f2"/>`);
 }
 
-const PROPS = { bug, bread, bamboo, rabbit, fire, coat, doll, photo, toycar, plane, blanket, bag, crown, egg, dragon, caterpillar, dumpling, dumplings, meat, redpacket, firecracker, nian, bubble, fu, sheep, stall, coin, teddy, easel, pig, tank, watch, pond, dog, watermelon, apple, phone, heart, ball, book, cake, flower, table, cat, cup, snack, candy, bush, rain, bowl, fish, lantern, grass, can, fence, horse, cow, bird, darkcloud, wind };
+const PROPS = { water, wood, stone, bug, bread, bamboo, rabbit, fire, coat, doll, photo, toycar, plane, blanket, bag, crown, egg, dragon, caterpillar, dumpling, dumplings, meat, redpacket, firecracker, nian, bubble, fu, sheep, stall, coin, teddy, easel, pig, tank, watch, pond, dog, watermelon, apple, phone, heart, ball, book, cake, flower, table, cat, cup, snack, candy, bush, rain, bowl, fish, lantern, grass, can, fence, horse, cow, bird, darkcloud, wind };
 
 /* ---------- Chinese New Year (topic lessons, 2026-12-21) ---------- */
 function dumpling(P, { x, y, size = 1, open = false }) {   // a dumpling (y = bottom); open: the edge has come apart and the filling shows
