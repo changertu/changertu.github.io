@@ -890,6 +890,73 @@
      "textApproved": {
       "at": "2026-12-21",
       "hash": "ad4ad528"
+     },
+     "reviewed": {
+      "hash": "ad4ad528",
+      "scene": {
+       "bg": "home",
+       "alt": "Dad tells the story of the Nian monster, who is afraid of red and of firecrackers",
+       "props": [
+        {
+         "type": "bubble",
+         "x": 215,
+         "y": 150,
+         "size": 1
+        },
+        {
+         "type": "nian",
+         "x": 165,
+         "y": 225,
+         "size": 0.9,
+         "facing": -1
+        },
+        {
+         "type": "firecracker",
+         "x": 318,
+         "y": 70,
+         "size": 0.88
+        }
+       ],
+       "people": [
+        {
+         "who": "mia",
+         "x": 440,
+         "facing": 1,
+         "pose": "hips",
+         "mood": "grin"
+        },
+        {
+         "who": "leo",
+         "x": 565,
+         "facing": 1,
+         "pose": "idle",
+         "mood": "surprise"
+        },
+        {
+         "who": "dad",
+         "x": 695,
+         "facing": -1,
+         "pose": "idle",
+         "mood": "happy"
+        }
+       ],
+       "front": []
+      },
+      "at": "2026-12-22T00:41:53.513Z",
+      "by": "owner",
+      "checks": {
+       "natural": true,
+       "standalone": true,
+       "collocation": true,
+       "logic": true,
+       "repeat": true,
+       "positive": true,
+       "english": true,
+       "pinyin": true,
+       "picture": true,
+       "question": true
+      },
+      "issues": []
      }
     }
    ]
