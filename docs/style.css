@@ -1131,7 +1131,8 @@ main:has(.rec-dock){padding-bottom:184px}
 .pr-cl li .sub{font-size:13px}
 .pr-clb{display:flex;gap:6px}.pr-clb .pill.on[data-v="ok"]{background:var(--good);color:#fff}.pr-clb .pill.on[data-v="bad"]{background:var(--miss);color:#fff}
 .pr-clnote{grid-column:1/-1;padding:6px 10px;border:1px solid var(--line);border-radius:10px;font:inherit}
-.pr-force{display:flex;gap:8px;align-items:flex-start;margin-top:8px;font-weight:700}
+.pr-force{display:flex;gap:10px;align-items:flex-start;margin-top:8px;font-weight:700;cursor:pointer}
+.pr-force input{width:24px;height:24px;min-height:0;padding:0;flex:none;margin:0;accent-color:var(--red);cursor:pointer}
 .pr-picq{display:grid;gap:6px;margin:8px 0;font-size:14px}.pr-picq label{display:flex;gap:8px;align-items:center}
 .pr-review pre{white-space:pre-wrap;font-size:12px;max-height:30vh;overflow:auto;background:#f6f6f6;padding:8px;border-radius:8px}
 .pr-review h2 .zh{font-size:inherit;margin-left:6px}
