@@ -1,0 +1,497 @@
+{
+ "note": "8 lessons rewritten 2026-12-22, two independent reviews passed; waiting for the owner. Then: into plan.json as drafts, pinyin, pictures.",
+ "move": {
+  "样": "7-4",
+  "蛋": "12-3",
+  "您": "12-1",
+  "信": "12-1"
+ },
+ "moveToL2": [
+  "男",
+  "从",
+  "美",
+  "集",
+  "种",
+  "丽",
+  "非",
+  "她",
+  "国",
+  "每",
+  "王",
+  "神",
+  "光",
+  "图"
+ ],
+ "lessons": {
+  "4-4": {
+   "title": "牛头上的小鸟",
+   "en": "The little bird on the cow",
+   "preview": [
+    "虫"
+   ],
+   "question": [
+    "What will they do next?",
+    [
+     "去看马",
+     "去吃饭",
+     "去看鱼"
+    ],
+    1
+   ],
+   "lines": [
+    [
+     "dad",
+     "大家看，这里有牛，也有马！",
+     "Look, everyone! There are cows here, and horses too!"
+    ],
+    [
+     "mia",
+     "牛好大呀！",
+     "The cow is so big!"
+    ],
+    [
+     "leo",
+     "快看，牛的头上有小鸟！",
+     "Look! There's a little bird on the cow's head!"
+    ],
+    [
+     "mia",
+     "那是小鸟的家吗？",
+     "Is that the little bird's home?"
+    ],
+    [
+     "dad",
+     "不是，小鸟在那儿吃虫。",
+     "No, the little bird is eating bugs there."
+    ],
+    [
+     "leo",
+     "我还想看马！马很快！",
+     "I want to see the horses too! Horses are fast!"
+    ],
+    [
+     "dad",
+     "好，我们马上去！",
+     "OK, let's go right now!"
+    ]
+   ]
+  },
+  "5-3": {
+   "title": "过家家",
+   "en": "Playing house",
+   "preview": [],
+   "question": [
+    "Why will they \"cook\" a lot?",
+    [
+     "儿子吃得多",
+     "家里有很多人",
+     "女儿会走了"
+    ],
+    1
+   ],
+   "lines": [
+    [
+     "mia",
+     "我们过家家吧！你做爸爸，我做妈妈。",
+     "Let's play house! You be Dad, and I'll be Mom."
+    ],
+    [
+     "leo",
+     "好！这是我们的儿子吗？",
+     "OK! Is this our son?"
+    ],
+    [
+     "mia",
+     "不是，是女儿。那个是儿子。",
+     "No, it's our daughter. That one is our son."
+    ],
+    [
+     "leo",
+     "女儿会走了！走得多好！",
+     "Our daughter can walk! She walks so well!"
+    ],
+    [
+     "mia",
+     "现在去做饭吧！",
+     "Now let's go and cook!"
+    ],
+    [
+     "leo",
+     "好！多做点儿！儿子吃得多！",
+     "OK! Let's make plenty! Our son eats a lot!"
+    ]
+   ]
+  },
+  "9-2": {
+   "title": "带上小被子",
+   "en": "Bring the little blanket",
+   "preview": [
+    "边",
+    "卷"
+   ],
+   "question": [
+    "How does the blanket fit in the bag?",
+    [
+     "包变大了",
+     "被子变小了",
+     "不带球了"
+    ],
+    2
+   ],
+   "lines": [
+    [
+     "mia",
+     "妈妈，我们什么时候去海边？",
+     "Mom, when are we going to the beach?"
+    ],
+    [
+     "mom",
+     "明天，全家一起去！你们想带什么？",
+     "Tomorrow, the whole family! What do you want to bring?"
+    ],
+    [
+     "leo",
+     "我带球！海边地方大，能跑来跑去！",
+     "I'll bring my ball! There's lots of room at the beach, so we can run around!"
+    ],
+    [
+     "mia",
+     "我要带小被子，在车上用。",
+     "I want to bring my little blanket, to use in the car."
+    ],
+    [
+     "leo",
+     "被子太大了，包里放不下！",
+     "The blanket is too big. It won't fit in the bag!"
+    ],
+    [
+     "dad",
+     "没事！你们看，把被子卷起来，它就变小了！",
+     "No problem! Look, roll up the blanket and it gets smaller!"
+    ],
+    [
+     "mia",
+     "放好了！爸爸真棒！",
+     "It's in! Dad, you're great!"
+    ]
+   ]
+  },
+  "10-2": {
+   "title": "路上的小羊",
+   "en": "The lamb on the road",
+   "preview": [],
+   "question": [
+    "How did the lamb get onto the road?",
+    [
+     "门开着，它跑出来了",
+     "它想吃路边的草",
+     "它找不到妈妈"
+    ],
+    1
+   ],
+   "lines": [
+    [
+     "mia",
+     "哥哥，你看，路上有一只小羊！",
+     "Leo, look, there's a lamb on the road!"
+    ],
+    [
+     "leo",
+     "路上不安全，它怎么在这儿？",
+     "The road isn't safe. What is it doing here?"
+    ],
+    [
+     "mia",
+     "它身上都是土，毛都黑了！",
+     "It's covered in dirt, and its wool has gone black!"
+    ],
+    [
+     "dad",
+     "看，小羊的家在那边，门开着呢。",
+     "Look, the lamb's home is over there, and the gate is open."
+    ],
+    [
+     "leo",
+     "原来它是自己跑出来的！",
+     "So it ran out by itself!"
+    ],
+    [
+     "mia",
+     "小羊，别怕，我们带你回家！",
+     "Don't be scared, little lamb. We're taking you home!"
+    ],
+    [
+     "leo",
+     "到了！你们看，它跳着去找妈妈了！",
+     "We're here! Look, it's hopping off to its mom!"
+    ],
+    [
+     "mia",
+     "小羊，以后别再跑到路上了！",
+     "Little lamb, don't run onto the road again!"
+    ]
+   ]
+  },
+  "10-3": {
+   "title": "新年的龙",
+   "en": "The New Year dragon",
+   "preview": [
+    "红"
+   ],
+   "question": [
+    "Why does Dad say not to be scared?",
+    [
+     "不是真的龙",
+     "龙很小",
+     "龙走了"
+    ],
+    1
+   ],
+   "lines": [
+    [
+     "dad",
+     "新年到了！快看，龙来了！",
+     "It's New Year! Look, here comes the dragon!"
+    ],
+    [
+     "leo",
+     "好大的龙！它是红色的！",
+     "What a big dragon! It's red!"
+    ],
+    [
+     "mia",
+     "我有点儿害怕，它会吃人吗？",
+     "I'm a bit scared. Does it eat people?"
+    ],
+    [
+     "dad",
+     "别怕，它不是真的龙。你看下面！",
+     "Don't be scared, it isn't a real dragon. Look underneath!"
+    ],
+    [
+     "mia",
+     "原来下面有人！",
+     "Oh, there are people underneath!"
+    ],
+    [
+     "leo",
+     "有好多人！跑得真快！",
+     "There are so many people! They run so fast!"
+    ],
+    [
+     "mia",
+     "我有一个问题，为什么新年要有龙？",
+     "I have a question. Why is there a dragon at New Year?"
+    ],
+    [
+     "leo",
+     "这个我知道！老师说，龙会带来好事！",
+     "I know that one! Our teacher says dragons bring good things!"
+    ],
+    [
+     "mia",
+     "那我不怕了！龙，新年好！",
+     "Then I'm not scared any more! Happy New Year, dragon!"
+    ]
+   ]
+  },
+  "10-4": {
+   "title": "田里的小鱼",
+   "en": "Little fish in the field",
+   "preview": [],
+   "question": [
+    "Why doesn't Leo catch the fish?",
+    [
+     "水边不安全",
+     "鱼太大了",
+     "他没看到鱼"
+    ],
+    1
+   ],
+   "lines": [
+    [
+     "leo",
+     "你们看，田里有水，水里有小鱼！",
+     "Look, there's water in the field, and little fish in the water!"
+    ],
+    [
+     "mia",
+     "真的！小鱼好多呀！",
+     "Really! There are so many little fish!"
+    ],
+    [
+     "leo",
+     "我想抓小鱼。妹妹，你拉住我！",
+     "I want to catch one. Mia, hold on to me!"
+    ],
+    [
+     "mia",
+     "不行，我拉不住你！",
+     "No, I can't hold you!"
+    ],
+    [
+     "mom",
+     "别去！水边不安全。",
+     "Don't! It isn't safe by the water."
+    ],
+    [
+     "leo",
+     "好吧。我本来想抓给你们看。",
+     "OK. I was going to catch one to show you."
+    ],
+    [
+     "mom",
+     "鱼在水里才好看。我们就在这儿看吧。",
+     "Fish look best in the water. Let's just watch from here."
+    ],
+    [
+     "mia",
+     "你看，小鱼过来了！它们不怕我们！",
+     "Look, the little fish are coming over! They're not afraid of us!"
+    ],
+    [
+     "leo",
+     "真好看！还好我没抓！",
+     "They're lovely! Good thing I didn't catch them!"
+    ]
+   ]
+  },
+  "11-1": {
+   "title": "做生意",
+   "en": "Playing shop",
+   "preview": [],
+   "question": [
+    "Why can't Dad have the little bear?",
+    [
+     "妹妹最喜欢小熊",
+     "钱掉了",
+     "没有小熊了"
+    ],
+    1
+   ],
+   "lines": [
+    [
+     "leo",
+     "早上好！我们开始做生意了！",
+     "Good morning! We're open for business!"
+    ],
+    [
+     "mia",
+     "快来看！水果两毛钱一个！",
+     "Come and see! Fruit, twenty cents each!"
+    ],
+    [
+     "dad",
+     "我要两个。",
+     "I'd like two."
+    ],
+    [
+     "leo",
+     "我来算一算。两个，四毛钱！",
+     "Let me work it out. Two, that's forty cents!"
+    ],
+    [
+     "dad",
+     "给你。",
+     "Here you are."
+    ],
+    [
+     "mia",
+     "啊，钱掉了！",
+     "Oh, the money fell!"
+    ],
+    [
+     "leo",
+     "赶快找！找到了，在这儿！",
+     "Quick, look for it! Found it! Here it is!"
+    ],
+    [
+     "dad",
+     "你们要记住，钱要放好。",
+     "Remember to put your money away safely."
+    ],
+    [
+     "mia",
+     "记住了！爸爸，你的水果！",
+     "Got it! Dad, your fruit!"
+    ],
+    [
+     "dad",
+     "谢谢！我还想要那个小熊，可以吗？",
+     "Thanks! I'd like that little bear too, may I?"
+    ],
+    [
+     "mia",
+     "对不起，小熊不行！它是我最喜欢的！",
+     "Sorry, not the bear! It's my favorite!"
+    ]
+   ]
+  },
+  "11-2": {
+   "title": "我的画",
+   "en": "My picture",
+   "preview": [],
+   "question": [
+    "What does Mia want to do when she grows up?",
+    [
+     "开大船",
+     "做画家",
+     "抓小鱼"
+    ],
+    1
+   ],
+   "lines": [
+    [
+     "leo",
+     "妹妹，你在画什么？",
+     "Mia, what are you drawing?"
+    ],
+    [
+     "mia",
+     "我在画大海，海上有小船！",
+     "I'm drawing the sea, with a little boat on it!"
+    ],
+    [
+     "leo",
+     "水里怎么没有鱼呢？",
+     "Why aren't there any fish in the water?"
+    ],
+    [
+     "mia",
+     "我还没画完呢！等一下。你看，小鱼游过来了！",
+     "I haven't finished yet! Wait a moment. Look, here come the little fish!"
+    ],
+    [
+     "leo",
+     "船上的人是谁？",
+     "Who are the people on the boat?"
+    ],
+    [
+     "mia",
+     "是我们两个！要去海那边玩，那里有很多树！",
+     "It's the two of us! We're going to the other side of the sea to play. There are lots of trees there!"
+    ],
+    [
+     "leo",
+     "太好了！画完了可以送给我吗？",
+     "Great! Can I have it when it's finished?"
+    ],
+    [
+     "mia",
+     "可以！",
+     "Sure!"
+    ],
+    [
+     "mom",
+     "画得真好！你将来想做画家吗？",
+     "What a good picture! Do you want to be an artist when you grow up?"
+    ],
+    [
+     "mia",
+     "不，我将来想开大船！",
+     "No, when I grow up I want to drive a big ship!"
+    ]
+   ]
+  }
+ }
+}
