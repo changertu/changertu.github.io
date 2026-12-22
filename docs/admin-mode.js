@@ -69,17 +69,16 @@ async function commitFiles(files, message) {            // files: [{ path, bytes
     catch (e) { if (e.status !== 422 || attempt === 2) throw e; }   // main moved on: rebuild on top of it
   }
 }
-// Save one person-recorded reading: the whole cue MP3 (+ the character cut from it) and its entry in human-audio.json, in one commit.
-export async function saveHuman(key, entry, charMp3, wordMp3) {
+// Save one person-recorded sound (the character alone, its example word, or the long hint) and its entry in human-audio.json,
+// in one commit. A character's older entry may hold a recorded hint (cue, word): it stays.
+export async function saveHuman(key, entry, mp3, label) {
   const path = 'docs/data/human-audio.json';
   const cur = await getFile(path);
   const map = cur ? JSON.parse(new TextDecoder().decode(cur.bytes) || '{}') : {};
-  const h = { ...entry, v: String(Date.now()) };
+  const h = { ...map[key], ...entry, v: String(Date.now()) };
   map[key] = h;
   const sorted = Object.fromEntries(Object.entries(map).sort());
-  const files = [{ path: 'docs/audio/' + app.humanFile(key, 'w'), bytes: wordMp3 }, { path, bytes: new TextEncoder().encode(JSON.stringify(sorted, null, 1)) }];
-  if (charMp3) files.unshift({ path: 'docs/audio/' + app.humanFile(key, 'c'), bytes: charMp3 });
-  await commitFiles(files, `Recorded: ${entry.cue}`);
+  await commitFiles([{ path: 'docs/audio/' + app.humanFile(key, 'c'), bytes: mp3 }, { path, bytes: new TextEncoder().encode(JSON.stringify(sorted, null, 1)) }], `Recorded: ${label}`);
   return h;
 }
 export { loadLame };
@@ -228,7 +227,7 @@ export async function openFix({ key, text, role, onSaved }) {
   let item = app.clipInfo(key);
   const draft = !item;
   if (draft) item = { file: await app.clipFile(key), human: false };
-  if (item.human) { app.toast('This is a person’s recording. Re-record it on the recording page.'); location.hash = '#record/' + encodeURIComponent(item.recordKey || key); return; }
+  if (item.human) { app.toast('This is a person’s recording. Re-record it on the recording page.'); location.hash = '#record/' + encodeURIComponent(item.recordKey || key) + '/' + (item.recordPart || 'c'); return; }
   const stem = item.file.replace(/\.mp3$/, '');
   const roleVoice = app.voiceOf(role);
   const wrap = document.createElement('div');

@@ -496,12 +496,14 @@ export async function planPage(view, app, sub, adm) {
     const w = document.createElement('div'); w.className = 'sheet-wrap mc-wrap';
     w.innerHTML = `<div class="sheet pr-review" role="dialog" aria-modal="true"><h2>Redo sound · <span class="zh">${esc(c)}</span></h2>
       <p class="sub">A new character has three sounds.</p>
-      <div class="wb-redochoice">${opt(c, 'Character alone', 'meeting it, then…')}${wd !== c ? opt(wd, 'Example word', '…meeting it') : ''}
+      <div class="wb-redochoice">${opt(c, 'Character alone', 'recorded by a person · meeting it, then…')}${wd !== c ? opt(wd, 'Example word', '…meeting it') : ''}
         ${hintKnown ? opt(h, 'Long hint', 'quizzes: Find it, Character check') : '<p class="sub">The long hint for quizzes is made when the lesson is published.</p>'}</div>
       <div class="row"><button class="btn ghost" id="rcX">Cancel</button></div></div>`;
     document.body.appendChild(w);
     w.querySelector('#rcX').onclick = () => w.remove();
-    w.querySelectorAll('[data-k]').forEach(x => x.onclick = () => { w.remove(); redo(x.dataset.k, x.dataset.k, 'narrator'); });
+    w.querySelectorAll('[data-k]').forEach(x => x.onclick = () => { w.remove();
+      if (x.dataset.k === c && app.recordItems().some(r => r.key === c)) { location.hash = '#record/' + encodeURIComponent(c); return; }   // the character alone: always a person's recording
+      redo(x.dataset.k, x.dataset.k, 'narrator'); });
   }));
   view.querySelector('#picEdit')?.addEventListener('click', () => {
     const T = L.text;

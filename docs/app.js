@@ -158,12 +158,13 @@ if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged 
 // Files play in every browser (WeChat included); the browser's own speech is only a fallback.
 const AUDIO = C.audio || {};
 const CHAR = Object.fromEntries((C.chars || []).map(x => [x.c, x]));
-// a person's recording always wins over synthesis: the whole cue ("大，大小的大") and the character cut from it
+// a person's recording always wins over synthesis. HUMAN: a character { v } (older ones also hold the whole hint they were cut from:
+// cue, file -w), or a word / long hint recorded on its own { of: character, v }, under its text
 const humanFile = (key, kind) => 'human/h' + [...key].map(ch => ch.codePointAt(0).toString(16)).join('_') + (kind === 'w' ? '-w' : '') + '.mp3';
 const HUMAN_TEXTS = new Set();
 function applyHuman(key, h) {
   HUMAN_TEXTS.add(key); if (h.cue) HUMAN_TEXTS.add(h.cue);
-  if (h.cue) { AUDIO[h.cue] = humanFile(key, 'w'); OVR[h.cue] = h.v; }
+  if (h.cue && !HUMAN[h.cue]) { AUDIO[h.cue] = humanFile(key, 'w'); OVR[h.cue] = h.v; }
   AUDIO[key] = humanFile(key, 'c'); OVR[key] = h.v;
 }
 for (const [key, h] of Object.entries(HUMAN)) applyHuman(key, h);
@@ -1770,7 +1771,8 @@ function resetAsk() {
     e.preventDefault(); if (!inp.value.trim()) return inp.focus();
     if (Number(inp.value) !== n * n) { w.querySelector('#rsS').textContent = 'Not right. Try this one.'; return ask(); }
     const { homeTipShown, homeInstalled, onb } = S;                       // about this device, not the learning record
-    S = Object.assign(blank(), { homeTipShown, homeInstalled, onb }); useShared(); save();   // with an account, the reset goes there too w.remove(); renderStats(); setPy(); toast('Progress cleared'); family('settings');
+    S = Object.assign(blank(), { homeTipShown, homeInstalled, onb }); useShared(); save();   // with an account, the reset goes there too
+    w.remove(); renderStats(); setPy(); toast('Progress cleared'); family('settings');
   };
 }
 // Admin → Settings (#admin-settings): for everyone. Save writes docs/data/app-settings.json; devices read it when the app opens.
@@ -1916,20 +1918,22 @@ function badgesAdmin() {
 /* ---------- admin ---------- */
 const ADMIN_APP = {
   toast, speakKey,
-  clipInfo: k => AUDIO[k] ? { file: AUDIO[k], human: HUMAN_TEXTS.has(k), recordKey: Object.keys(HUMAN).find(q => q === k || HUMAN[q].cue === k) } : null,
-  human: () => HUMAN, humanFile, recordItems: () => C.record || [],
+  clipInfo: k => { if (!AUDIO[k]) return null; const q = HUMAN[k] ? k : Object.keys(HUMAN).find(q => HUMAN[q].cue === k), own = q && (HUMAN[q].of || q);
+    return { file: AUDIO[k], human: HUMAN_TEXTS.has(k), recordKey: own, recordPart: !own || k === own ? 'c' : k.includes('，') ? 'h' : 'w' }; },
+  human: () => HUMAN, humanFile, isHuman: k => HUMAN_TEXTS.has(k),
+  // what to record: every course character with the word and hint children hear, and single characters met as topic words
+  recordItems: () => {
+    const R = (C.record || []).map(r => { const n = C.lessons.flatMap(L => L.newChars).find(x => x[0] === r.c); return n && r.key === r.c ? { ...r, word: n[1], cue: cueFor(r.c) } : r; });
+    for (const L of Object.values(topicById)) for (const w of L.words) if (w.w.length === 1 && !R.some(r => r.key === w.w)) R.push({ key: w.w, c: w.w, py: w.py, lesson: L.id, word: w.w, cue: w.w });
+    return R;
+  },
   // play a clip: the one in the app (newest version), one made ahead for a draft (Redo sound), or the browser voice when there is none
   playKey: async (k, text) => AUDIO[k] ? playFile(clipUrl(k), 1) : OVR[k] ? playFile(LOCAL[k] || `audio/${await clipFile(k)}?v=${OVR[k]}`, 1) : speak(text || k), cueFor,
   // 'human' (a person's recording), 'fixed' (redone with Redo sound), 'made' (voice made by the build),
   // 'new' (made ahead with Redo sound for a draft; children hear it after publishing) or null (no clip yet)
   clipState: k => AUDIO[k] ? (HUMAN_TEXTS.has(k) ? 'human' : OVR[k] ? 'fixed' : 'made') : OVR[k] ? 'new' : null,
   clipFile: k => clipFile(k), inApp: c => !!CHAR[c], sayCharWord: (c, w, h) => sayCharWord(c, w, h),
-  setHuman: (key, h, charBytes, wordBytes) => {
-    HUMAN[key] = h; applyHuman(key, h);
-    const url = b => URL.createObjectURL(new Blob([b], { type: 'audio/mpeg' }));
-    if (h.cue) LOCAL[h.cue] = url(wordBytes);
-    LOCAL[key] = url(charBytes);
-  },
+  setHuman: (key, h, bytes) => { HUMAN[key] = h; applyHuman(key, h); LOCAL[key] = URL.createObjectURL(new Blob([bytes], { type: 'audio/mpeg' })); },
   // ASR check of a recorded cue: share of its characters heard (homophones count) and whether the character itself was heard
   checkPhrase: async (samples, sampleRate, phrase, c) => {
     await asrInit(); const r = await recognize(samples, sampleRate);
@@ -2213,7 +2217,7 @@ function route() {
     .catch(e => { view.innerHTML = `<p class="sub">The topic lessons page hit an error. Send this to Claude:</p><pre class="wb-err">${esc(String(e && (e.stack || e.message) || e))}</pre>`; });
   else if (h.startsWith('plan') && ADM.isAdmin()) import('./plan-review.js' + new URL(import.meta.url).search).then(m => m.planPage(view, ADMIN_APP, decodeURIComponent(h.split('/')[1] || ''), ADM))
     .catch(e => { view.innerHTML = `<p class="sub">The Course plan page hit an error. Send this to Claude:</p><pre class="wb-err">${esc(String(e && (e.stack || e.message) || e))}</pre><button class="btn" onclick="location.reload()">Reload</button>`; });
-  else if (h.startsWith('record') && ADM.isAdmin()) import('./recorder.js' + new URL(import.meta.url).search).then(m => m.recordPage(view, ADMIN_APP, ADM, decodeURIComponent(h.split('/')[1] || '')));
+  else if (h.startsWith('record') && ADM.isAdmin()) import('./recorder.js' + new URL(import.meta.url).search).then(m => m.recordPage(view, ADMIN_APP, ADM, decodeURIComponent(h.split('/')[1] || ''), h.split('/')[2]));
   else home();
   window.scrollTo(0, 0);
 }

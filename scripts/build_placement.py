@@ -53,8 +53,12 @@ if a.tts:
 CLEAR = 0.34
 human = load('docs/data/human-audio.json')
 CHECK = load('course/cue_check.json') if (ROOT / 'course/cue_check.json').exists() else {}
+def human_cue(c):                       # the long hint if a person recorded it: with the character (older ones) or on its own
+    old = human.get(c, {}).get('cue')
+    k = old or (cues[c]['cue'] if c in cues else app[c]['cue'] if c in app else None)
+    return k if old or k in human else None
 def clip_of(c):
-    if c in human: return None
+    if human_cue(c): return None
     k = cues[c]['cue'] if c in cues else app[c]['cue'] if c in app else None
     return (k, clip(k)) if k and (ROOT / 'docs/audio' / clip(k)).exists() else (k, None)
 if a.tts:
@@ -85,7 +89,7 @@ if a.tts:
     json.dump(CHECK, open(ROOT / 'course/cue_check.json', 'w', encoding='utf-8'), separators=(',', ':'), sort_keys=True)
     print('made again:', len(redone), ' '.join(redone))
 def clear(c):
-    if c in human: return True
+    if human_cue(c): return True
     k, name = clip_of(c) or ('', None)
     return bool(name) and '，' in k and CHECK.get(name, [0, 0])[1] <= CLEAR
 # Wrong answers that make a child look twice (course/char_alike.json): look-alikes `s` and homophones `h`. A homophone must not
@@ -112,7 +116,7 @@ for l in range(top + 1):
         if c in cues and (ROOT / 'docs/audio' / clip(cues[c]['cue'])).exists(): it.update(cue=cues[c]['cue'], a=clip(cues[c]['cue']))
         if l <= PICK and (c in app or 'a' in it) and not clear(c): it['no'] = 1         # the clip is not clear: never asked by listening
         if l <= PICK and not it.get('no') and (c in app or 'a' in it):
-            it['s'], it['h'] = wrong(c, human[c]['cue'] if c in human else it.get('cue') or app[c]['cue'], l)
+            it['s'], it['h'] = wrong(c, human_cue(c) or it.get('cue') or app[c]['cue'], l)
         cs.append(it)
     ws = sorted({(w['w'], w['py']) for L in P['lessons'] if L['level'] == l for w in L['words'] if len(w['w']) == 2 and w['w'] not in SKIP and any(LV.get(c) == l for c in w['w'])}) if l > PICK else []
     levels.append({'level': l, 'chars': cs, 'words': [{'w': w, 'd': max(D.get(c, l + .5) for c in w)} for w, _ in ws]})
@@ -126,7 +130,7 @@ json.dump({'v': C.get('audioVersion', '1'), 'pick': PICK, 'levels': levels}, ope
 quiz = {}
 for c in app:
     if c not in ALIKE: continue
-    bad, ok = fits(c, human[c]['cue'] if c in human else app[c]['cue'])
+    bad, ok = fits(c, human_cue(c) or app[c]['cue'])
     same = set(ALIKE[c]['H'])
     quiz[c] = [''.join(x for x in ALIKE[c]['l'] if x in app and x not in bad and x not in same)[:30], ''.join(x for x in ALIKE[c]['H'] if x in app and ok(x))]
 json.dump(quiz, open(ROOT / 'docs/data/alike.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))

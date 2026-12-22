@@ -1,4 +1,5 @@
-// Admin "Record characters": a person reads each character; the recording is cleaned
+// Admin "Record characters": up to three recordings per character, each made on its own (2026-12-22): the character alone
+// (always by a person), its example word and the long hint (both optional: synthetic until recorded). A recording is cleaned
 // (RNNoise noise removal, silence trimmed, loudness evened out), checked with the speech
 // recognizer, encoded to MP3 and saved. These recordings are never replaced by synthesis.
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -99,49 +100,49 @@ function playBuf(y, sr) {
 }
 
 /* ---------- the page ---------- */
-const cueText = (c, w) => c === '的' || w.endsWith('的') ? `${c}，${w}` : `${c}，${w}的${c}`;
-const sayHtml = (c, w) => `Read: <b class="zh">${esc(c)}</b> — short pause — <b class="zh">${esc(cueText(c, w).slice(2))}</b>`;
-export function recordPage(view, app, ADM, startKey) {
+const PARTS = { c: ['Character', 'needed'], w: ['Example word', 'optional'], h: ['Long hint', 'optional'] };
+const USE = { c: 'Heard when a child meets the character.', w: 'Heard right after the character.', h: 'Heard in quizzes, to tell characters with the same sound apart.' };
+const textOf = (it, p) => p === 'c' ? it.c : p === 'w' ? it.word : it.cue;
+const partsOf = it => ['c', ...(it.word && it.word !== it.c ? ['w'] : []), ...(it.cue && it.cue !== it.c ? ['h'] : [])];
+export function recordPage(view, app, ADM, startKey, startPart) {
   const items = app.recordItems(), H = () => app.human();
-  const groups = [...new Set(items.map(i => i.unit))].map(u => ({ unit: u, items: items.filter(i => i.unit === u && !i.lesson) }));
+  const has = (it, p) => app.isHuman(p === 'c' ? it.key : textOf(it, p));
+  const groups = [...new Set(items.filter(i => !i.lesson).map(i => i.unit))].map(u => ({ unit: u, items: items.filter(i => i.unit === u && !i.lesson) }));
   const extra = items.filter(i => i.lesson); if (extra.length) groups.push({ unit: 'more', items: extra });
   let gi = Math.max(0, groups.findIndex(g => g.items.some(i => i.key === startKey)));
-  let cur = groups[gi].items.find(i => i.key === startKey) || null, take = null, busy = false, word = '';
+  let cur = groups[gi].items.find(i => i.key === startKey) || null, part = 'c', take = null, busy = false;
   const auto = { next: true };
   const firstTodo = g => g.items.find(i => !H()[i.key]) || g.items[0];
-  const pick = it => { cur = it; take = null; word = H()[it.key]?.word || it.word; };
-  pick(cur || firstTodo(groups[gi]));
+  const pick = (it, p = 'c') => { cur = it; part = partsOf(it).includes(p) ? p : 'c'; take = null; };
+  pick(cur || firstTodo(groups[gi]), startPart);
 
   const render = () => {
-    const g = groups[gi], h = H(), all = items.filter(i => h[i.key]).length, it = cur, cue = cueText(it.c, word);
+    const g = groups[gi], h = H(), all = items.filter(i => h[i.key]).length, it = cur, text = textOf(it, part);
     const readings = items.filter(i => i.c === it.c).length > 1;
-    const say = sayHtml(it.c, word);
-    view.innerHTML = `<p class="kicker">Admin · person-recorded character sounds</p><h1>Record characters</h1>
-      <p class="sub">${all} of ${items.length} recorded. A recording is used everywhere the character or its example is played, and is never replaced by voice changes or rebuilds — only by recording it again here.</p>
-      <div class="rc-top"><label>Group <select id="rcU">${groups.map((x, i) => `<option value="${i}" ${i === gi ? 'selected' : ''}>${x.unit === 'more' ? 'Other readings' : 'Unit ' + x.unit} (${x.items.filter(q => h[q.key]).length}/${x.items.length})</option>`).join('')}</select></label>
-        <label><input type="checkbox" id="rcAuto" ${auto.next ? 'checked' : ''}> Go to the next one after saving</label></div>
+    view.innerHTML = `<p class="kicker">Admin · person-recorded sounds</p><h1>Record characters</h1>
+      <p class="sub">${all} of ${items.length} characters recorded. Only the character has to be recorded by a person. The word and the hint use the synthetic voice; record them only if they are unclear. A recording is never replaced by voice changes or rebuilds — only by recording it again here.</p>
+      <div class="rc-top"><label>Group <select id="rcU">${groups.map((x, i) => `<option value="${i}" ${i === gi ? 'selected' : ''}>${x.unit === 'more' ? 'Other readings and topics' : 'Unit ' + x.unit} (${x.items.filter(q => h[q.key]).length}/${x.items.length})</option>`).join('')}</select></label>
+        <label><input type="checkbox" id="rcAuto" ${auto.next ? 'checked' : ''}> Go to the next character after saving</label></div>
       <section class="card rc-card">
-        <div class="rc-char"><span class="zh">${esc(it.c)}</span><small>${esc(it.py)}${it.neutral ? ' · light tone' : ''}${readings ? ' · <b>this reading</b>' : ''}</small>
-          <span class="rc-src ${h[it.key] ? 'h' : ''}">${h[it.key] ? 'Person' : 'Synthetic'}</span></div>
-        <label class="rc-word">Example word <input id="rcW" value="${esc(word)}" autocomplete="off"></label>
-        <p class="rc-say">${say}</p>
+        <div class="rc-char"><span class="zh">${esc(it.c)}</span><small>${esc(it.py)}${it.neutral ? ' · light tone' : ''}${readings ? ' · <b>this reading</b>' : ''}</small></div>
+        <div class="rc-parts">${partsOf(it).map(p => `<div class="rc-part ${p === part ? 'on' : ''}"><button data-part="${p}" aria-pressed="${p === part}"><small>${PARTS[p][0]} · ${PARTS[p][1]}</small><b class="zh">${esc(textOf(it, p))}</b><span class="rc-src ${has(it, p) ? 'h' : ''}">${has(it, p) ? 'Person' : 'Synthetic'}</span></button><button class="pill sm" data-hear="${p}" aria-label="Hear ${PARTS[p][0]}">▶</button></div>`).join('')}</div>
+        <p class="rc-say">Read only: <b class="zh">${esc(text)}</b></p>
         <div class="rc-btns">
-          <button class="pill" id="rcCur">▶ Current</button>
           <button class="btn" id="rcRec">🎙 Record <kbd>Space</kbd></button>
-          <button class="pill" id="rcPlayW" ${take ? '' : 'disabled'}>▶ New whole</button>
-          <button class="pill" id="rcPlayC" ${take?.ch ? '' : 'disabled'}>▶ New ${esc(it.c)}</button>
-          <button class="btn" id="rcSave" ${take && take.savable && !busy ? '' : 'disabled'}>${take && !take.ok ? 'Save anyway' : 'Save'} <kbd>Enter</kbd></button>
+          <button class="pill" id="rcPlay" ${take ? '' : 'disabled'}>▶ New recording</button>
+          <button class="btn" id="rcSave" ${take && !busy ? '' : 'disabled'}>${take && !take.ok ? 'Save anyway' : 'Save'} <kbd>Enter</kbd></button>
           <button class="pill" id="rcNext">Next <kbd>→</kbd></button>
         </div>
-        <p class="hint" id="rcHint">${take ? esc(take.msg) : 'Recording stops by itself when you stop speaking.'}</p>
+        <p class="hint" id="rcHint">${take ? esc(take.msg) : USE[part] + ' Recording stops by itself when you stop speaking.'}</p>
       </section>
       <div class="rc-grid">${g.items.map(q => `<button data-k="${esc(q.key)}" class="${h[q.key] ? 'h' : ''} ${q.key === it.key ? 'on' : ''}" title="${esc(q.py)}">${esc(q.c)}${q.key !== q.c ? `<small>${esc(q.py)}</small>` : ''}</button>`).join('')}</div>
-      <p class="note left">green = recorded by a person.</p>`;
+      <p class="note left">green = the character is recorded by a person. Example words come from the lesson; change them in the Course plan.</p>`;
     bind();
   };
   const hint = t => { const el = view.querySelector('#rcHint'); if (el) el.textContent = t; };
-  const go = it => { if (stopRec) stopRec(); pick(it); render(); };
+  const go = (it, p) => { if (busy) return; if (stopRec) stopRec(); pick(it, p); render(); };
   const nextItem = () => {
+    if (busy) return;
     const g = groups[gi], i = g.items.indexOf(cur), h = H();
     const after = g.items.slice(i + 1).find(q => !h[q.key]) ?? g.items[i + 1];
     if (after) go(after); else if (gi < groups.length - 1) { gi++; go(firstTodo(groups[gi])); } else hint('That was the last one.');
@@ -149,24 +150,21 @@ export function recordPage(view, app, ADM, startKey) {
   const doRecord = async () => {
     if (stopRec) return stopRec();
     if (busy) return;
-    if (!word.includes(cur.c)) { hint(`The example word must contain ${cur.c}.`); return; }
-    if (/(.)\1\1/.test(word)) { hint(`“${word}” repeats a character three times: check the example word.`); return; }
-    const btn = view.querySelector('#rcRec'), it = cur, cue = cueText(it.c, word);
+    const btn = view.querySelector('#rcRec'), it = cur, p = part, text = textOf(it, p);
     try {
       btn.classList.add('rec'); btn.innerHTML = '⏹ Listening… read it'; take = null;
-      ['#rcSave', '#rcPlayW', '#rcPlayC'].forEach(s => { const b = view.querySelector(s); if (b) b.disabled = true; });
+      ['#rcSave', '#rcPlay'].forEach(s => { const b = view.querySelector(s); if (b) b.disabled = true; });
       const raw = await record(v => btn.style.setProperty('--l', v));
+      if (!btn.isConnected) return;                                          // another character or part was opened meanwhile
       busy = true; hint('Cleaning and checking…');
       const c = await clean(raw);
       if (!c) { busy = false; render(); hint('No voice found. Try again a little louder.'); return; }
-      const ch = splitFirst(c);
       const [lame, y16] = await Promise.all([ADM.loadLame(), resample(c.y48, 48000, 16000)]);
-      const [wMp3, cMp3, chk] = await Promise.all([toMp3(c.y48, lame), ch ? toMp3(ch, lame) : null, app.checkPhrase(y16, 16000, cue, it.c)]);
-      const ok = chk.pct >= 0.6 && chk.charOk;
-      let msg = `Heard “${chk.text || 'nothing'}” (${Math.round(chk.pct * 100)}% of “${cue}”). `;
-      if (!ch) msg += 'Could not find the pause after the first character — record again with a clear short pause.';
-      else msg += ok ? `✓ Looks right. ${c.dur.toFixed(2)} s${ch ? `, ${it.c} ${(ch.length / 48000).toFixed(2)} s` : ''}.` : '⚠ That doesn’t sound like the text. Listen, then record again or save anyway.';
-      take = { y48: c.y48, ch, wMp3, cMp3, ok, savable: !!ch, msg, cue, word };
+      const [mp3, chk] = await Promise.all([toMp3(c.y48, lame), app.checkPhrase(y16, 16000, text, it.c)]);
+      const more = p === 'c' && (c.dur > 1.8 || !!splitFirst(c));           // the character and then something else
+      const ok = !more && chk.pct >= 0.6 && chk.charOk;
+      const msg = `Heard “${chk.text || 'nothing'}”. ` + (more ? `⚠ Read only “${text}”, once.` : ok ? `✓ Looks right. ${c.dur.toFixed(2)} s.` : `⚠ That doesn’t sound like “${text}”. Listen, then record again or save anyway.`);
+      take = { y48: c.y48, mp3, ok, msg };
       busy = false; render(); playBuf(c.y48, 48000);
     } catch (e) {
       busy = false; render();
@@ -174,23 +172,23 @@ export function recordPage(view, app, ADM, startKey) {
     }
   };
   const doSave = async () => {
-    if (!take || !take.savable || busy) return;
-    busy = true; const it = cur, t = take; view.querySelector('#rcSave').disabled = true; hint('Saving…');
+    if (!take || busy) return;
+    busy = true; const it = cur, p = part, t = take, text = textOf(it, p); view.querySelector('#rcSave').disabled = true; hint('Saving…');
     try {
-      const h = await ADM.saveHuman(it.key, { py: it.py, word: t.word, cue: t.cue, neutral: it.neutral }, t.cMp3, t.wMp3);
-      app.setHuman(it.key, h, t.cMp3, t.wMp3); take = null; busy = false;
-      app.toast(`Saved ${t.cue}`);
-      if (auto.next) nextItem(); else render();
+      const key = p === 'c' ? it.key : text;
+      const h = await ADM.saveHuman(key, p === 'c' ? { py: it.py, neutral: it.neutral } : { of: it.key }, t.mp3, text);
+      app.setHuman(key, h, t.mp3); take = null; busy = false;
+      app.toast(`Saved ${text}`);
+      if (auto.next && p === 'c') nextItem(); else render();
     } catch (e) { busy = false; render(); hint('Saving failed: ' + e.message); }
   };
   const bind = () => {
-    view.querySelector('#rcU').onchange = e => { gi = +e.target.value; go(firstTodo(groups[gi])); };
+    view.querySelector('#rcU').onchange = e => { if (busy) return render(); gi = +e.target.value; go(firstTodo(groups[gi])); };
     view.querySelector('#rcAuto').onchange = e => { auto.next = e.target.checked; };
-    view.querySelector('#rcW').oninput = e => { word = e.target.value.trim(); take = null; const s = view.querySelector('.rc-say'); if (s) s.innerHTML = sayHtml(cur.c, word); };
-    view.querySelector('#rcCur').onclick = async () => { await app.playKey(H()[cur.key]?.cue || cur.cue); await app.playKey(cur.key); };
+    view.querySelectorAll('[data-part]').forEach(b => b.onclick = () => go(cur, b.dataset.part));
+    view.querySelectorAll('[data-hear]').forEach(b => b.onclick = () => app.playKey(b.dataset.hear === 'c' ? cur.key : textOf(cur, b.dataset.hear), textOf(cur, b.dataset.hear)));
     view.querySelector('#rcRec').onclick = doRecord;
-    view.querySelector('#rcPlayW').onclick = () => take && playBuf(take.y48, 48000);
-    const pc = view.querySelector('#rcPlayC'); if (pc) pc.onclick = () => take?.ch && playBuf(take.ch, 48000);
+    view.querySelector('#rcPlay').onclick = () => take && playBuf(take.y48, 48000);
     view.querySelector('#rcSave').onclick = doSave;
     view.querySelector('#rcNext').onclick = nextItem;
     view.querySelectorAll('.rc-grid button').forEach(b => b.onclick = () => go(items.find(q => q.key === b.dataset.k)));
