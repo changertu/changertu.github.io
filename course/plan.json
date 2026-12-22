@@ -277,9 +277,23 @@
     ],
     "by": "draft",
     "reviewed": {
-     "hash": "f0a08172",
-     "at": "2026-12-09T21:29:22+00:00",
-     "by": "text-reviewer"
+     "hash": "c8096fc5",
+     "qhash": "3a48346e",
+     "at": "2026-12-22T04:14:00.135Z",
+     "by": "owner",
+     "checks": {
+      "natural": true,
+      "standalone": true,
+      "collocation": true,
+      "logic": true,
+      "repeat": true,
+      "positive": true,
+      "english": true,
+      "pinyin": true,
+      "picture": true,
+      "question": true
+     },
+     "issues": []
     },
     "confirmed": {
      "hash": "f0a08172",
@@ -471,6 +485,51 @@
      "hash": "c8096fc5",
      "at": "2026-12-20T23:09:39+00:00",
      "by": "text-reviewer"
+    },
+    "picture": {
+     "at": "2026-12-22T04:14:00.135Z",
+     "scene": {
+      "bg": "kitchen",
+      "alt": "Two slices of watermelon: Leo holds the big one out to Mia; Mia points at the small one on the table",
+      "props": [
+       {
+        "type": "table",
+        "x": 420,
+        "y": 440,
+        "size": 1
+       }
+      ],
+      "people": [
+       {
+        "who": "leo",
+        "x": 250,
+        "facing": 1,
+        "pose": "hold",
+        "mood": "happy"
+       },
+       {
+        "who": "mia",
+        "x": 600,
+        "facing": -1,
+        "pose": "point",
+        "mood": "happy"
+       }
+      ],
+      "front": [
+       {
+        "type": "watermelon",
+        "x": 334,
+        "y": 318,
+        "size": 1
+       },
+       {
+        "type": "watermelon",
+        "x": 450,
+        "y": 366,
+        "size": 0.5
+       }
+      ]
+     }
     }
    }
   },
@@ -56826,5 +56885,5 @@
   }
  ],
  "grammarLeft": 0,
- "savedAt": "2026-12-22T03:53:15.020Z"
+ "savedAt": "2026-12-22T04:14:02.663Z"
 }
