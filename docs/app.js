@@ -1922,6 +1922,8 @@ const cloud = () => cloudP ||= import('./cloud.js' + new URL(import.meta.url).se
 if (CLOUD_LINKED()) cloud().catch(() => { /* offline, or Firebase can't be reached here: the record stays on this device */ });
 
 const agoText = t => { if (!t) return 'not yet'; const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : new Date(t).toLocaleDateString(); };
+const TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const ONLY_HERE_SHORT = 'Without an account, progress is saved only in this browser on this device, and can be lost.';
 const ONLY_HERE = '<p>Without an account, progress is saved <b>only in this browser on this device</b>. It is lost if the browser data is cleared or the device changes, and Safari may clear it after 7 days without use.</p>';
 
 // The account page: For parents → Account, and step 2 of the set-up (opts.setup; opts.done when signed in).
@@ -1942,20 +1944,20 @@ function accountPage(box, opts = {}) {
 
   function signedOut(m, i) {
     const mode = host.dataset.mode || (i.linked ? 'in' : 'new');
-    host.innerHTML = `${i.state === 'signedOut' ? `<section class="card acc-warn"><p>${esc(i.msg)}</p></section>` : `<section class="card ob-note">${ONLY_HERE}</section>`}
-      <div class="tabs acc-tabs" role="tablist"><button type="button" role="tab" class="pill ${mode === 'new' ? 'on' : ''}" aria-selected="${mode === 'new'}" data-m="new">Create account</button><button type="button" role="tab" class="pill ${mode === 'in' ? 'on' : ''}" aria-selected="${mode === 'in'}" data-m="in">Sign in</button></div>
+    host.innerHTML = `${i.state === 'signedOut' ? `<p class="acc-note warn">${esc(i.msg)}</p>` : inSetup ? '' : `<p class="acc-note">${ONLY_HERE_SHORT}</p>`}
       <form class="card gate acc-form" id="accForm" novalidate>
+      <div class="acc-seg" role="tablist"><button type="button" role="tab" class="${mode === 'new' ? 'on' : ''}" aria-selected="${mode === 'new'}" data-m="new">Create account</button><button type="button" role="tab" class="${mode === 'in' ? 'on' : ''}" aria-selected="${mode === 'in'}" data-m="in">Sign in</button></div>
         <label for="accEmail">Parent’s email</label><input id="accEmail" type="email" autocomplete="email" inputmode="email" spellcheck="false" required value="${esc(i.email)}">
         <label for="accPw">Password</label><input id="accPw" type="password" autocomplete="${mode === 'new' ? 'new-password' : 'current-password'}" minlength="8" required>
         ${mode === 'new' ? `<p class="sub acc-hint">At least 8 characters.</p>
         <label for="accName">Child’s nickname</label><input id="accName" maxlength="30" autocomplete="off" required>
-        <p class="sub acc-hint">A nickname is enough. Please don’t use the full name.</p>
+        <p class="sub acc-hint">A nickname is enough, not the full name.</p>
         <label class="acc-ok"><input type="checkbox" id="accAgree"><span>I am the child’s parent or guardian, and I agree to the <a href="privacy.html" target="_blank" rel="noopener">privacy notice</a>.</span></label>` : ''}
         <p class="status" id="accS" role="alert"></p>
         <button class="btn wide">${mode === 'new' ? 'Create account' : 'Sign in'}</button>
         ${mode === 'in' ? '<button type="button" class="linkbtn" id="accForgot">Forgot the password?</button>' : ''}
       </form>
-      ${mode === 'in' && !i.linked && hasLearning() ? '<p class="sub acc-hint">The progress on this device will be added to the account.</p>' : ''}`;
+      ${mode === 'in' && !i.linked && hasLearning() ? '<p class="acc-note">The progress on this device will be added to the account.</p>' : ''}`;
     host.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { host.dataset.mode = b.dataset.m; signedOut(m, m.info()); });
     const st = $('#accS'), form = $('#accForm');
     form.onsubmit = async e => {
@@ -1983,32 +1985,38 @@ function accountPage(box, opts = {}) {
   }
 
   function signedIn(m, i) {
-    const state = { syncing: 'Saving…', ok: `Saved online ${agoText(i.synced)}`, offline: 'No connection. Progress is kept on this device and sent later.', error: i.msg, idle: `Saved online ${agoText(i.synced)}` }[i.state] || '';
-    host.innerHTML = `<section class="card">
-        <div class="acc-who"><b>Email</b><span class="acc-email">${esc(i.email)}</span>${i.verified ? '<span class="acc-good">Confirmed</span>' : ''}</div>
-        ${i.verified ? '' : `<p class="sub acc-hint">Not confirmed yet. Open the link in the email we sent (check the spam folder too).</p>
-        <div class="acc-row"><button class="pill" id="accResend">Send the email again</button><button class="pill" id="accCheck">I’ve opened the link</button></div>`}
-        ${field('Child’s nickname', '', `<form class="acc-inline" id="accNameF"><input id="accName" maxlength="30" value="${esc(i.name)}" aria-label="Child’s nickname"><button class="pill">Save</button></form>`)}
-        ${field('Progress', `<span id="accSt" class="${i.state === 'error' ? 'acc-bad' : ''}">${esc(state)}</span>`, '<button class="pill" id="accSync">Save now</button>')}
+    if (inSetup) {                                   // just signed up or in: nothing else to do here
+      host.innerHTML = `<section class="card acc-done"><span class="acc-tick">${TICK}</span>
+        <div><b>Signed in as ${esc(i.email)}</b><p class="sub">${i.name ? `${esc(i.name)}’s progress` : 'Progress'} is saved to the account automatically.</p></div></section>`;
+      return;
+    }
+    if (!i.verified && !host.dataset.checked) { host.dataset.checked = 1; m.refresh().catch(() => {}); }   // the link may have been opened meanwhile
+    const sync = { syncing: ['', 'Saving…'], offline: ['warn', 'No connection. Progress is kept on this device and sent later.'], error: ['bad', i.msg] }[i.state]
+      || ['good', `Saved automatically · ${agoText(i.synced)}`];
+    host.innerHTML = `<section class="card acc-card">
+        <div class="acc-head"><span class="acc-av">${ICON.user}</span><div><b>${esc(i.name || 'Your child')}</b><span>${esc(i.email)}</span></div></div>
+        <p class="acc-sync ${sync[0]}">${sync[0] === 'good' ? TICK : ''}<span>${esc(sync[1])}</span>${sync[0] === 'bad' || sync[0] === 'warn' ? '<button class="linkbtn" id="accSync">Try again</button>' : ''}</p>
+        ${i.verified ? '' : `<p class="acc-verify">Please confirm your email address with the link we sent, so you can reset the password if you forget it. <button class="linkbtn" id="accResend">Send the link again</button></p>`}
       </section>
-      ${inSetup ? '' : `<section class="card">
-        ${field('Password', 'We’ll email you a link to set a new one.', '<button class="pill" id="accPwd">Change</button>')}
-        ${field('Sign out', 'Progress stays in the account. This device starts empty until you sign in again.', '<button class="pill" id="accOut">Sign out</button>')}
-        ${field('Delete account', 'Deletes the account and its online copy of the progress.', '<button class="pill acc-danger" id="accDel">Delete</button>')}
+      <section class="card acc-list">
+        <button class="acc-item" id="accRename"><span>Child’s nickname</span><small>${esc(i.name)}</small>${ICON.chev}</button>
+        <button class="acc-item" id="accPwd"><span>Change password</span>${ICON.chev}</button>
+        <button class="acc-item" id="accOut"><span>Sign out</span>${ICON.chev}</button>
       </section>
-      <p class="sub acc-foot"><a href="privacy.html" target="_blank" rel="noopener">Privacy notice</a></p>`}`;
-    const say = t => { const e = $('#accSt'); if (e) e.textContent = t; };
-    $('#accResend') && ($('#accResend').onclick = async e => { e.currentTarget.disabled = true; try { await m.resendVerify(); toast('Email sent'); } catch (err) { toast(m.message(err)); } });
-    $('#accCheck') && ($('#accCheck').onclick = async () => { await m.refresh(); if (!m.info().verified) toast('Not confirmed yet. Open the link in the email first.'); });
-    $('#accNameF').onsubmit = async e => { e.preventDefault(); const v = $('#accName').value.trim(); if (!v) return; $('#accName').blur(); await m.setName(v); toast('Saved'); };
-    $('#accSync').onclick = () => m.sync();
-    if (inSetup) return;
-    $('#accPwd').onclick = async () => { try { await m.resetPassword(i.email); toast('Email sent. Open the link in it to set a new password.'); } catch (err) { toast(m.message(err)); } };
+      <p class="acc-foot"><a href="privacy.html" target="_blank" rel="noopener">Privacy notice</a><span>·</span><button class="linkbtn acc-del" id="accDel">Delete account</button></p>`;
+    $('#accSync') && ($('#accSync').onclick = () => m.sync());
+    $('#accResend') && ($('#accResend').onclick = async e => { e.currentTarget.disabled = true; try { await m.resendVerify(); toast('Email sent. Check the spam folder too.'); } catch (err) { toast(m.message(err)); } });
+    $('#accRename').onclick = () => accSheet('Child’s nickname', 'A nickname is enough. Please don’t use the full name.', 'Save', { type: 'text', value: i.name, label: 'Child’s nickname' }, async (st, again, v) => {
+      if (!v.trim()) return false; await m.setName(v); toast('Saved'); return true;
+    });
+    $('#accPwd').onclick = () => accSheet('Change password?', `We’ll email a link to <b>${esc(i.email)}</b>. Open it to set a new password.`, 'Send the link', null, async st => {
+      try { await m.resetPassword(i.email); toast('Email sent. Check the spam folder too.'); return true; } catch (err) { st.textContent = m.message(err); return false; }
+    });
     $('#accOut').onclick = () => accSheet('Sign out on this device?', 'Your child’s progress stays in the account. On this device the app starts empty; sign in again to get it back.', 'Sign out', null, async (st, again) => {
       try { await m.signOut(again); toast('Signed out'); return true; }
       catch (err) { st.textContent = m.message(err); return err.code === 'unsynced' ? 'Sign out anyway' : false; }
     });
-    $('#accDel').onclick = () => accSheet('Delete the account?', 'This deletes the account and the online copy of your child’s progress. It can’t be undone. The progress on this device stays here. Enter the password to go on.', 'Delete', 'password', async (st, again, pw) => {
+    $('#accDel').onclick = () => accSheet('Delete the account?', 'This deletes the account and the online copy of your child’s progress. It can’t be undone. The progress on this device stays here. Enter the password to go on.', 'Delete', { type: 'password', label: 'Password' }, async (st, again, pw) => {
       try { await m.deleteAccount(pw); toast('Account deleted'); return true; }
       catch (err) { st.textContent = m.message(err); return false; }
     });
@@ -2019,7 +2027,7 @@ const hasLearning = () => !!(Object.keys(S.done).length || S.learned.length || S
 function accSheet(title, text, label, input, act) {
   const w = document.createElement('div'); w.className = 'sheet-wrap';
   w.innerHTML = `<form class="sheet reset-ask" role="dialog" aria-modal="true" aria-labelledby="asT"><h2 id="asT">${title}</h2><p>${text}</p>
-    ${input ? '<input id="asIn" type="password" autocomplete="current-password" aria-label="Password">' : ''}
+    ${input ? `<input id="asIn" type="${input.type}" ${input.type === 'password' ? 'autocomplete="current-password"' : 'maxlength="30" autocomplete="off"'} aria-label="${input.label}" value="${esc(input.value || '')}">` : ''}
     <p class="status" id="asS" role="alert"></p>
     <div class="row"><button type="button" class="btn ghost" id="asNo">Cancel</button><button class="btn" id="asGo">${label}</button></div></form>`;
   document.body.appendChild(w);
@@ -2029,7 +2037,7 @@ function accSheet(title, text, label, input, act) {
   w.querySelector('form').onsubmit = async e => {
     e.preventDefault();
     const pw = w.querySelector('#asIn')?.value || '';
-    if (input && !pw) return w.querySelector('#asIn').focus();
+    if (input && !pw.trim()) return w.querySelector('#asIn').focus();
     const b = w.querySelector('#asGo'); b.disabled = true;
     const r = await act(w.querySelector('#asS'), again, pw);
     if (r === true) { w.remove(); if (location.hash.startsWith('#family')) family('account'); return; }
