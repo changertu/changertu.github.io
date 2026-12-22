@@ -8833,7 +8833,8 @@
 "text": "春节",
 "file": "33960ae6d599.mp3",
 "lessons": [
-"spring-1"
+"spring-1",
+"spring-2"
 ]
 },
 {
@@ -8852,6 +8853,105 @@
 "file": "6759709d6002.mp3",
 "lessons": [
 "spring-1"
+]
+},
+{
+"role": "mom",
+"key": "mom|今天是春节，我们去给爷爷奶奶拜年！",
+"text": "今天是春节，我们去给爷爷奶奶拜年！",
+"file": "ce6cacb6d323.mp3",
+"lessons": [
+"spring-2"
+]
+},
+{
+"role": "mia",
+"key": "mia|妈妈，拜年的时候要说什么？",
+"text": "妈妈，拜年的时候要说什么？",
+"file": "fab7d4809c27.mp3",
+"lessons": [
+"spring-2"
+]
+},
+{
+"role": "mom",
+"key": "mom|先说新年快乐，再说好听的话。",
+"text": "先说新年快乐，再说好听的话。",
+"file": "b96378f624c7.mp3",
+"lessons": [
+"spring-2"
+]
+},
+{
+"role": "leo",
+"key": "leo|我要跟奶奶说，您最好看！",
+"text": "我要跟奶奶说，您最好看！",
+"file": "fde960d06fa1.mp3",
+"lessons": [
+"spring-2"
+]
+},
+{
+"role": "dad",
+"key": "dad|说得好！拜年的时候，爷爷奶奶可能会给你们红包。",
+"text": "说得好！拜年的时候，爷爷奶奶可能会给你们红包。",
+"file": "0fa8061d284a.mp3",
+"lessons": [
+"spring-2"
+]
+},
+{
+"role": "mia",
+"key": "mia|我可以马上打开红包吗？",
+"text": "我可以马上打开红包吗？",
+"file": "afb214b762ab.mp3",
+"lessons": [
+"spring-2"
+]
+},
+{
+"role": "mom",
+"key": "mom|先说谢谢，回家再打开。",
+"text": "先说谢谢，回家再打开。",
+"file": "93b1af33c595.mp3",
+"lessons": [
+"spring-2"
+]
+},
+{
+"role": "leo",
+"key": "leo|我要用红包里的钱给奶奶买花！",
+"text": "我要用红包里的钱给奶奶买花！",
+"file": "c06962e4ef9d.mp3",
+"lessons": [
+"spring-2"
+]
+},
+{
+"role": "dad",
+"key": "dad|奶奶一定很喜欢！",
+"text": "奶奶一定很喜欢！",
+"file": "75929a418fed.mp3",
+"lessons": [
+"spring-2"
+]
+},
+{
+"role": "narrator",
+"key": "拜年",
+"text": "拜年",
+"file": "a13956b2478c.mp3",
+"lessons": [
+"spring-2"
+]
+},
+{
+"role": "narrator",
+"key": "红包",
+"text": "红包",
+"file": "df9c775dca0c.mp3",
+"lessons": [
+"spring-2"
 ]
 },
 {
