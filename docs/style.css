@@ -25,7 +25,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke
   padding:calc(env(safe-area-inset-top) + 10px) max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left))}
 .brand{display:flex;align-items:center;gap:8px;color:#fff;text-decoration:none;font-weight:800;font-size:19px;flex:1;white-space:nowrap}
 .seal{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;background:#fff;color:var(--red);font:600 22px var(--hz)}
-.brand .logo{width:36px;height:36px;border-radius:10px;box-shadow:0 0 0 2px rgba(255,255,255,.9)}
+.brand .logo{width:auto;height:40px}
 .brand span{font-family:var(--hz);font-weight:600;font-size:21px;letter-spacing:.06em}
 .stats{display:flex;gap:12px;font-weight:700}
 .stat{display:flex;align-items:center;gap:4px;white-space:nowrap}
