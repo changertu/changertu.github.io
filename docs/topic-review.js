@@ -91,7 +91,7 @@ export async function topicPage(view, app, id, adm) {
       : `<p class="sub">${st === 'changed' ? 'Changed since it was published. Children still see the published version.' : 'Not published yet. Edits are saved as a draft automatically.'}</p><button class="btn wide" id="tpRev">Review</button>`}
     ${P && st !== 'published' && job?.id !== X.id ? '<button class="link" id="tpUndo">Undo all changes (back to the published version)</button>' : ''}</div>`;
   const review = `<div class="card wb-card"><h3>Review</h3><h4>1 · Automatic checks</h4>${checks.length ? ul(checks, 'bad') : '<p class="pr-ok">✓ No problems found</p>'}
-    <h4>2 · Your check</h4>${X.textApproved?.hash === topicHash(X) ? `<p class="sub">You approved this text in chat on ${esc(X.textApproved.at)}, so those items are already ticked. Check the picture.</p>` : ''}
+    <h4>2 · Your check</h4>${X.textApproved?.hash === topicHash(X) ? `<p class="sub">You approved this text in chat on ${esc(X.textApproved.at)}. Check the picture.</p>` : '<p class="sub">Everything starts at OK. Tap Problem where something is wrong. The picture always needs your own answer.</p>'}
     <ol class="pr-cl">${CHECKLIST.map(([k, z, en]) => `<li data-cl="${k}"><div><b class="zh">${z}</b> <span class="sub">${esc(en)}</span></div><div class="pr-clb"><button class="pill" data-v="ok">OK</button><button class="pill" data-v="bad">Problem</button></div><input class="pr-clnote" placeholder="What is wrong (one line)" hidden></li>`).join('')}</ol>
     <div class="row"><button class="btn ghost" id="rvBack">Cancel</button><button class="btn" id="rvSave" disabled>Save review</button></div></div>`;
   view.innerHTML = `<div class="wb"><div class="wb-head"><h1>Topic lessons</h1><span id="tpSave" class="wb-save"></span><span class="wb-jobhead" id="tpJob">${job ? `Publishing ${esc(job.id)}… ${esc(job.msg)}` : ''}</span></div>
@@ -112,8 +112,8 @@ export async function topicPage(view, app, id, adm) {
   on('#tpPic', () => app.editScene({ id: X.id, title: X.title, en: X.en, lines: X.lines, scene: X.scene }, async sc => { X.scene = sc; change(`${X.id}: picture edited`); }, redraw));
   on('#tpUndo', () => { if (!confirm(`Undo all changes to ${X.title} since it was published?`)) return; Object.assign(X, clone(P.snap)); change(`${X.id}: back to the published version`); redraw(); });
   on('#tpRev', () => {
-    const same = X.reviewed?.hash === topicHash(X) ? X.reviewed.checks : {}, chat = X.textApproved?.hash === topicHash(X), picOk = X.reviewed && eq(X.reviewed.scene, X.scene);
-    ans = Object.fromEntries(CHECKLIST.map(([k]) => [k, k === 'picture' ? (picOk ? same[k] ?? null : null) : same[k] ?? (chat ? true : null)])); editing = false; panel = true; redraw(); });
+    const same = X.reviewed?.hash === topicHash(X) ? X.reviewed.checks : {}, picOk = X.reviewed && eq(X.reviewed.scene, X.scene);
+    ans = Object.fromEntries(CHECKLIST.map(([k]) => [k, k === 'picture' ? (picOk ? same[k] ?? null : null) : same[k] ?? true])); editing = false; panel = true; redraw(); });
   if (panel) {
     const paint = () => { view.querySelectorAll('[data-cl]').forEach(li => { const v = ans[li.dataset.cl], n = li.querySelector('.pr-clnote');
         li.querySelector('[data-v="ok"]').classList.toggle('on', v === true); li.querySelector('[data-v="bad"]').classList.toggle('on', typeof v === 'string'); n.hidden = typeof v !== 'string'; if (typeof v === 'string' && n.value !== v) n.value = v; });

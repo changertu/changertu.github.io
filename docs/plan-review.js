@@ -448,7 +448,7 @@ export async function planPage(view, app, sub, adm) {
         : `${open.length ? '<label class="pr-force"><input type="checkbox" id="pbForce"> Publish anyway — the lesson stays marked ⚠ until the problems are fixed and it is published again.</label>' : ''}
         <button class="btn wide" id="txPub">Publish</button><p class="sub">Publishing makes the voice clips and updates the app (a few minutes).</p>`}
       <button class="link" id="txReview">Review again</button>${Pb?.snap && st !== 'published' ? ' · <button class="link" id="txUndo">Undo all changes</button>' : ''}`;
-    else body = `<p class="sub">✓ This is the version children see.</p>${Pb?.issues?.length ? '<button class="link" id="txReview">Review again</button>' : ''}`;
+    else body = `<p class="sub">✓ This is the version children see.</p><p class="sub">To change it, tap <b>Edit</b> in the middle (Text, New characters, Exercises) or Edit picture. Then Review and Publish appear here. Children keep this version until you publish again.</p><button class="link" id="txReview">Review again</button>`;
     return `<div class="card wb-card"><ol class="wb-steps">${steps.map((k, j) => `<li class="${j < at ? 'done' : j === at ? 'now' : ''}">${ST[k]}</li>`).join('')}</ol>
       ${Pb?.issues?.length ? `<div class="pr-pubwarn"><b>⚠ Published with ${Pb.issues.length} open problem${Pb.issues.length > 1 ? 's' : ''}</b><ul>${Pb.issues.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
       ${body}${T.aiReviewed ? `<p class="sub wb-small">AI review in chat: ${esc((T.aiReviewed.at || '').slice(0, 10))}${T.aiReviewed.hash === textHash(T) ? '' : ' (of an earlier version)'}</p>` : ''}</div>`;
@@ -460,6 +460,7 @@ export async function planPage(view, app, sub, adm) {
       ${probs.length ? `<ul class="pr-checks">${probs.map(([k, t]) => `<li class="${k}">${esc(t)}</li>`).join('')}</ul>` : '<p class="pr-ok">✓ No problems found</p>'}
       ${hints.length ? `<ul class="pr-hints">${hints.map(([, t]) => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}
       <h4>2 · Your check <small>read the text in the middle, Chinese first</small></h4>
+      <p class="sub">Everything starts at OK. Tap Problem where something is wrong. The picture always needs your own answer.</p>
       <ol class="pr-cl">${CHECKLIST.map(([id, zh, en]) => `<li data-cl="${id}"><div><b class="zh">${zh}</b> <span class="sub">${esc(en)}</span></div>
         <div class="pr-clb"><button class="pill" data-v="ok">OK</button><button class="pill" data-v="bad">Problem</button></div>
         <input class="pr-clnote" placeholder="What is wrong (one line)" hidden></li>`).join('')}</ol>
@@ -602,7 +603,7 @@ export async function planPage(view, app, sub, adm) {
   const T = L.text;
   view.querySelector('#txReview')?.addEventListener('click', () => {
     const prev = T.reviewed?.hash === textHash(T) ? T.reviewed.checks || {} : {};   // a review of this same text: start from its answers
-    reviewAns = Object.fromEntries(CHECKLIST.map(([id]) => [id, prev[id] === undefined ? null : prev[id]]));
+    reviewAns = Object.fromEntries(CHECKLIST.map(([id]) => [id, prev[id] ?? (id === 'picture' ? null : true)]));   // everything starts at OK except the picture: change what is wrong
     panel = 'review'; editSec = null; redraw();
   });
   view.querySelector('#txUndo')?.addEventListener('click', () => {
