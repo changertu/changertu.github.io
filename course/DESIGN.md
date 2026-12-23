@@ -34,6 +34,13 @@
 - 适合排队、跑、追、面对面的场景，例如老鹰捉小鸡。插图编辑器里每个人物有 Front view / Side view 和 Standing / Walking 两个开关。
 - 代码：docs/scene-kit.js 的 personSide()。
 
+## 拆字动画（2026-12-23）
+- 生字页上能拆成左右或上下两部分的字（课程 1919 字里有 1273 个；L0 有 76/143 个，如妈好明们你）右上角有 Parts 按钮：字的笔画按部分染成红、蓝两色，左右（或上下）分开，下面写每部分是什么；6 秒后或点一下合回去。
+- 形声字写“meaning: woman / sound: mǎ”和“女 gives the meaning, 马 gives the sound”；会意字写每部分的意思和一句英文说明（如 A person 亻 leaning against a tree 木）。独体字、拆不干净的字、象形字没有按钮。
+- 偏旁变形（亻氵讠饣扌忄艹覀……）用 scripts/build_parts.py 里的 RAD 表给出孩子懂的意思（原数据把覀写成 west）。
+- 数据：Make Me a Hanzi 的 dictionary.txt（LGPL-3），抽成 docs/data/parts.json，许可证和说明在 docs/data/parts/；关于页加了“Credits and licences”（docs/credits.html），列出 app 用到的所有开源数据和程序。
+- 代码：app.js 的 playParts()。
+
 ## 句子排序（2026-12-23）
 - 每日复习里每天 1 题“Put it in order”：播放学完的课里的一句（只用学过的字，优先含今天到期的字），下面是打乱的词块，孩子按听到的顺序点；点已放好的词块可以退回。
 - 错了：从第一个错的词块起退回去，再听一遍；错满 3 次就显示正确顺序和 Next。第一次就对得 1 颗星。词块下的拼音和课文一样渐隐。
@@ -61,6 +68,7 @@
 | question | 课文问题的选项 | Tap the right answer! |
 | pyfade | 跟读时句子里第一次有拼音被隐藏的字 | Tap the sentence to see the pinyin. |
 | order | 复习里第一次句子排序 | Tap the words in the order you hear them! |
+| parts | 第二个生字页起，第一次有 Parts 按钮的字 | Tap to see the parts of this character! |
 - 代码：docs/app.js 的 tip()；样式 .coach。
 
 ## 首次引导（2026-12-22）

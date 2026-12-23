@@ -4,6 +4,7 @@ const view = $('#view');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const HAN = /[一-鿿]/;
 const ICON = {
+  puzzle: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h4v2.5a1.5 1.5 0 0 0 3 0V3h3a2 2 0 0 1 2 2v4h-2.5a1.5 1.5 0 0 0 0 3H21v7a2 2 0 0 1-2 2h-4v-2.5a1.5 1.5 0 0 0-3 0V21H5a2 2 0 0 1-2-2v-4h2.5a1.5 1.5 0 0 0 0-3H3V5a2 2 0 0 1 2-2z"/></svg>',
   star: '<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>',
   flame: '<svg viewBox="0 0 24 24"><path d="M12 22c4 0 7-2.8 7-6.8 0-4.4-3.6-6.7-4.4-11.2-2.6 1.6-4.1 4.2-3.9 7-1.3-.6-2.2-1.9-2.4-3.4C6.6 9.4 5 12 5 15.2 5 19.2 8 22 12 22z"/></svg>',
   speaker: '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>',
@@ -62,6 +63,8 @@ const useShared = () => { for (const k of ['skipRecording', 'rate']) if (SHARED[
 useShared(); save();
 let ALIKE = {};                         // quiz choices that make a child look twice: { 字: [look-alikes, homophones] } (scripts/build_placement.py)
 try { ALIKE = await (await fetch('data/alike.json', { cache: 'no-cache' })).json(); } catch (e) { /* random choices */ }
+let PARTS = {};                         // how a character splits into two parts (scripts/build_parts.py; data LGPL-3, docs/data/parts/)
+fetch('data/parts.json').then(r => r.json()).then(j => { PARTS = j; }).catch(() => {});
 const { stepsHtml } = await import('./install-guide.js' + new URL(import.meta.url).search);
 const ADM = await import('./admin-mode.js' + new URL(import.meta.url).search);
 const sceneSvg = L => L.scene ? renderScene(L.scene, C.artStyle || 'flat') : '';
@@ -1087,6 +1090,25 @@ function topicsHtml() {
    Each step is a page in the browser history (#lesson-1-1/2), so Back goes one step back.
    The run is saved in S.cur, so leaving and coming back continues where the child stopped. */
 // Topic lessons (#topic-spring-1/2) run here too: topic words → listen → shadow → question; their run is S.tcur.
+// The parts of a character (course/DESIGN.md 拆字动画, 2026-12-23): its strokes in two colours slide apart, each part with
+// what it means (or, for a sound-and-meaning character, which part gives the meaning and which the sound), then back together.
+async function playParts(card, c) {
+  const X = PARTS[c], big = card.querySelector('.mc-big'); if (!X || !big || card.querySelector('.parts')) return;
+  let data; try { data = await (await fetch(`data/strokes/${c.codePointAt(0).toString(16)}.json`)).json(); } catch (e) { return; }
+  const side = X.d === '⿰', col = ['#e8503a', '#2f6fe4'];
+  const g = k => `<g class="pg pg${k}" fill="${col[k]}">${data.strokes.filter((_, i) => X.m[i] === k).map(d => `<path d="${d}"/>`).join('')}</g>`;
+  const lab = k => { const p = X.p[k], role = X.k === 'sound' ? (k === X.s ? 'meaning' : 'sound') : '';
+    return `<div class="pl pl${k}" style="--c:${col[k]}"><b class="zh">${esc(p)}</b><span>${role === 'sound' ? `sound: ${esc(X.y[k])}` : role === 'meaning' ? `meaning: ${esc(X.w[k])}` : esc(X.w[k])}</span></div>`; };
+  const box = document.createElement('div'); box.className = `parts ${side ? 'lr' : 'tb'}`;
+  (S.tips ||= {}).parts ||= Date.now(); save();                       // used it: no need to point at it
+  document.querySelector('.coach')?.remove();
+  box.innerHTML = `<svg viewBox="${side ? '-280 -60 1584 1144' : '-60 -200 1144 1424'}" aria-hidden="true"><g transform="scale(1,-1) translate(0,-900)">${g(0)}${g(1)}</g></svg>
+    <div class="pls">${lab(0)}${lab(1)}</div><p class="ph">${X.k === 'sound' ? `${esc(X.p[X.s])} gives the meaning, ${esc(X.p[X.f])} gives the sound` : esc(X.h)}</p>`;
+  big.hidden = true; big.after(box);
+  requestAnimationFrame(() => requestAnimationFrame(() => box.classList.add('apart')));
+  const back = () => { if (!box.isConnected) return; box.classList.remove('apart'); setTimeout(() => { box.remove(); big.hidden = false; }, 600); };
+  const t = setTimeout(back, 6000); box.onclick = () => { clearTimeout(t); back(); };
+}
 function lesson(id, stepArg, subArg, topic = false) {
   const L = (topic ? topicById : lessonById)[id]; if (!L) return go('#home');
   const slot = topic ? 'tcur' : 'cur', base = `#${topic ? 'topic' : 'lesson'}-${id}`;
@@ -1223,7 +1245,7 @@ function lesson(id, stepArg, subArg, topic = false) {
     if (!window.__mfitOn) { window.__mfitOn = 1; addEventListener('resize', () => requestAnimationFrame(() => $('#mlist') && window.__mfit())); }
     const show = p => {
       const [c, w, h] = groups[p.gi][p.ci], idx = idxOf(p);
-      frame(`<div class="mc-big">${tzg(c, 'xl')}<small>${esc(charPy[c] || '')}</small></div>
+      frame(`${PARTS[c] ? `<button class="pill parts-btn" id="partsBtn" aria-label="See the parts of ${esc(c)}">${ICON.puzzle}Parts</button>` : ''}<div class="mc-big">${tzg(c, 'xl')}<small>${esc(charPy[c] || '')}</small></div>
         <p class="mc-cue"><span class="zh">${esc(w || h)}</span></p>`,
         '', false, idx, recDock({ next: skipRec() || m.pos < m.maxP, hint: 'Say the big character' }));
       const card = $('#mc'), say = () => sayCharWord(c, w, h, card.querySelector('.mc-big'), card.querySelector('.mc-cue'));
@@ -1238,7 +1260,9 @@ function lesson(id, stepArg, subArg, topic = false) {
         if (ok) setTimeout(() => { if (card.isConnected) $('#nx').click(); }, 900);
         else { await say(); nudge($('#mic')); }                           // not quite: hear it again, then try
       };
-      say().then(() => { nudge($('#mic')); tip('say', $('#mic'), 'Tap the red button and say it!'); });
+      say().then(() => { nudge($('#mic')); tip('say', $('#mic'), 'Tap the red button and say it!');
+        if (S.tips?.say && $('#partsBtn') && !card.querySelector('.parts')) tip('parts', $('#partsBtn'), 'Tap to see the parts of this character!'); });
+      if ($('#partsBtn')) $('#partsBtn').onclick = () => playParts(card, c);
     };
     const findIt = p => {
       const grp = groups[p.gi], key = `${p.gi}-${p.fi}`;
@@ -2214,6 +2238,7 @@ function about() {
   </section>
   <section class="card about-links">
     <a class="acc-item" href="privacy.html" target="_blank" rel="noopener"><span>Privacy notice</span>${ICON.chev}</a>
+    <a class="acc-item" href="credits.html" target="_blank" rel="noopener"><span>Credits and licences</span>${ICON.chev}</a>
     <div class="acc-item"><span>Contact us</span><small>Email coming soon</small></div><!-- the real address goes back before launch: course/BACKLOG.md 33 -->
   </section>${v ? `<p class="acc-foot">Version ${esc(v)}</p>` : ''}`;
 }

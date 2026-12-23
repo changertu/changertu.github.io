@@ -1568,3 +1568,18 @@ main:has(.rd-hint){padding-bottom:206px}
 .ord-t .c{display:inline-grid;justify-items:center}.ord-t i{font-style:normal;font-size:13px;color:var(--sub);min-height:16px}.ord-t b{font:600 30px/1.1 var(--hz)}
 .ord-t.wrong{border-color:var(--miss);animation:shake .4s}
 .ord-slots .ord-t{box-shadow:none}
+
+/* the parts of a character (playParts() in app.js) */
+.meet-card{position:relative}
+.parts-btn{position:absolute;top:10px;right:10px;display:inline-flex;align-items:center;gap:4px;font-size:14px;padding:6px 10px;z-index:2}
+.parts-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
+.parts{display:grid;justify-items:center;gap:6px;cursor:pointer;width:100%}
+.parts svg{width:min(260px,62vw);height:auto;stroke:none}
+.parts.tb svg{width:min(150px,38vw)}
+.parts .pg{transition:transform .6s ease}
+.parts.lr.apart .pg0{transform:translateX(-230px)}.parts.lr.apart .pg1{transform:translateX(230px)}
+.parts.tb.apart .pg0{transform:translateY(150px)}.parts.tb.apart .pg1{transform:translateY(-150px)}
+.pls{display:flex;gap:28px;justify-content:center;opacity:0;transition:opacity .4s .5s}
+.parts.apart .pls{opacity:1}
+.pl{display:grid;justify-items:center;color:var(--c);font-weight:800}.pl b{font-size:30px;line-height:1.1}.pl span{font-size:15px}
+.ph{margin:0;font-size:15px;color:var(--sub);font-weight:700;text-align:center;opacity:0;transition:opacity .4s .7s}.parts.apart .ph{opacity:1}
