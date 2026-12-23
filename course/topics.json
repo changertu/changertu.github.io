@@ -1277,6 +1277,258 @@
         "size": 0.9
        }
       ]
+     },
+     "reviewed": {
+      "hash": "dc376648",
+      "scene": {
+       "bg": "garden",
+       "alt": "Hide and seek in the garden: the car and a big rock; Dad points at the flower bush; a little hand sticks out of it: Leo has found Mia",
+       "props": [
+        {
+         "type": "car",
+         "x": 130,
+         "y": 440,
+         "size": 0.95
+        },
+        {
+         "type": "stone",
+         "x": 318,
+         "y": 442,
+         "size": 1.25
+        }
+       ],
+       "people": [
+        {
+         "who": "dad",
+         "x": 395,
+         "facing": 1,
+         "pose": "point",
+         "mood": "grin"
+        },
+        {
+         "who": "leo",
+         "x": 530,
+         "facing": 1,
+         "pose": "point",
+         "mood": "surprise"
+        }
+       ],
+       "front": [
+        {
+         "type": "bush",
+         "x": 705,
+         "y": 452,
+         "size": 1.4
+        },
+        {
+         "type": "hand",
+         "x": 700,
+         "y": 318,
+         "size": 1.2
+        },
+        {
+         "type": "flower",
+         "x": 612,
+         "y": 470,
+         "size": 1.1
+        },
+        {
+         "type": "flower",
+         "x": 650,
+         "y": 480,
+         "size": 1
+        },
+        {
+         "type": "flower",
+         "x": 760,
+         "y": 478,
+         "size": 1.1
+        },
+        {
+         "type": "flower",
+         "x": 792,
+         "y": 468,
+         "size": 0.9
+        }
+       ]
+      },
+      "at": "2026-12-23T00:08:45.693Z",
+      "by": "owner",
+      "checks": {
+       "natural": true,
+       "standalone": true,
+       "collocation": true,
+       "logic": true,
+       "repeat": true,
+       "positive": true,
+       "english": true,
+       "pinyin": true,
+       "picture": true,
+       "question": true
+      },
+      "issues": []
+     },
+     "published": {
+      "at": "2026-12-23T00:08:46.827Z",
+      "by": "owner",
+      "issues": [],
+      "snap": {
+       "after": 0,
+       "title": "捉迷藏",
+       "titlePinyin": "zhuō mí cáng",
+       "en": "Hide and seek",
+       "words": [
+        {
+         "w": "游戏",
+         "py": "yóu xì",
+         "en": "game",
+         "pic": "game"
+        },
+        {
+         "w": "捉迷藏",
+         "py": "zhuō mí cáng",
+         "en": "hide and seek",
+         "pic": "hideseek"
+        },
+        {
+         "w": "躲",
+         "py": "duǒ",
+         "en": "to hide",
+         "pic": "hide"
+        }
+       ],
+       "lines": [
+        {
+         "s": "mia",
+         "zh": "哥哥，我们来做游戏吧！",
+         "py": "gē ge, wǒ men lái zuò yóu xì ba",
+         "en": "Leo, let's play a game!"
+        },
+        {
+         "s": "leo",
+         "zh": "好啊！做什么游戏？",
+         "py": "hǎo a! zuò shén me yóu xì",
+         "en": "OK! What game?"
+        },
+        {
+         "s": "mia",
+         "zh": "捉迷藏！你来找我。",
+         "py": "zhuō mí cáng! nǐ lái zhǎo wǒ",
+         "en": "Hide and seek! You look for me."
+        },
+        {
+         "s": "leo",
+         "zh": "好！一，二，三，四，五，六，七，八，九，十！",
+         "py": "hǎo! yī, èr, sān, sì, wǔ, liù, qī, bā, jiǔ, shí",
+         "en": "OK! One, two, three, four, five, six, seven, eight, nine, ten!"
+        },
+        {
+         "s": "leo",
+         "zh": "妹妹躲在哪儿呢？车里没有，大石头那儿也没有。",
+         "py": "mèi mei duǒ zài nǎr ne? chē lǐ méi yǒu, dà shí tou nàr yě méi yǒu",
+         "en": "Where is Mia hiding? Not in the car, and not by the big rock either."
+        },
+        {
+         "s": "dad",
+         "zh": "你看看那儿的花！",
+         "py": "nǐ kàn kan nàr de huā",
+         "en": "Take a look at the flowers over there!"
+        },
+        {
+         "s": "leo",
+         "zh": "我看到了！花里有一只小手！",
+         "py": "wǒ kàn dào le! huā lǐ yǒu yì zhī xiǎo shǒu",
+         "en": "I see her! There's a little hand in the flowers!"
+        },
+        {
+         "s": "mia",
+         "zh": "哥哥真快！现在我来找你！",
+         "py": "gē ge zhēn kuài! xiàn zài wǒ lái zhǎo nǐ",
+         "en": "You're so fast! Now I'll look for you!"
+        }
+       ],
+       "question": {
+        "q": "Where was Mia hiding?",
+        "options": [
+         "车里",
+         "大石头那儿",
+         "花里"
+        ],
+        "answer": 3
+       },
+       "scene": {
+        "bg": "garden",
+        "alt": "Hide and seek in the garden: the car and a big rock; Dad points at the flower bush; a little hand sticks out of it: Leo has found Mia",
+        "props": [
+         {
+          "type": "car",
+          "x": 130,
+          "y": 440,
+          "size": 0.95
+         },
+         {
+          "type": "stone",
+          "x": 318,
+          "y": 442,
+          "size": 1.25
+         }
+        ],
+        "people": [
+         {
+          "who": "dad",
+          "x": 395,
+          "facing": 1,
+          "pose": "point",
+          "mood": "grin"
+         },
+         {
+          "who": "leo",
+          "x": 530,
+          "facing": 1,
+          "pose": "point",
+          "mood": "surprise"
+         }
+        ],
+        "front": [
+         {
+          "type": "bush",
+          "x": 705,
+          "y": 452,
+          "size": 1.4
+         },
+         {
+          "type": "hand",
+          "x": 700,
+          "y": 318,
+          "size": 1.2
+         },
+         {
+          "type": "flower",
+          "x": 612,
+          "y": 470,
+          "size": 1.1
+         },
+         {
+          "type": "flower",
+          "x": 650,
+          "y": 480,
+          "size": 1
+         },
+         {
+          "type": "flower",
+          "x": 760,
+          "y": 478,
+          "size": 1.1
+         },
+         {
+          "type": "flower",
+          "x": 792,
+          "y": 468,
+          "size": 0.9
+         }
+        ]
+       }
+      }
      }
     },
     {
