@@ -5,7 +5,7 @@
 // The SDK file holds only: initializeApp, initializeAuth, indexedDBLocalPersistence, browserLocalPersistence, connectAuthEmulator,
 // onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, sendEmailVerification,
 // sendPasswordResetEmail, reauthenticateWithCredential, EmailAuthProvider, deleteUser, reload, getFirestore,
-// connectFirestoreEmulator, doc, runTransaction, deleteDoc, serverTimestamp (vendor/firebase/README.txt).
+// connectFirestoreEmulator, doc, runTransaction, deleteDoc, serverTimestamp, writeBatch, increment, collection, getDocs (vendor/firebase/README.txt).
 const { mergeState, DEVICE_KEYS } = await import('./sync-merge.js' + new URL(import.meta.url).search);
 
 const CONFIG = {                       // public settings of the web app (not secret)
@@ -107,6 +107,7 @@ export function sync() {
     writeCK({ ...readCK(), name, nameSet: false, base: merged, rev, synced: Date.now() });
     if (changedHere) A.apply(merged);
     set('ok');
+    report(merged).catch(() => { /* counted next time */ });
     return changedHere;
   })().catch(e => {
     set(e.code === 'timeout' || e.code === 'unavailable' || !navigator.onLine ? 'offline' : 'error', message(e));
@@ -114,6 +115,38 @@ export function sync() {
   }).finally(() => { busy = null; });
   return busy;
 }
+
+// Usage totals for the admin (course/DESIGN.md 使用统计, 2026-12-23): anonymous counters only, never who.
+// stats/accounts {n}: parent accounts; stats/lesson-<id> {n}: accounts that finished the lesson at least once;
+// stats/topic-<id> {n}: the same for topic lessons; stats/day-<date> {active}: accounts that learned that day.
+// Each account adds 1 for each thing once and remembers it in its record (stats), so nothing is counted twice.
+// The rules allow only +1 (firebase/firestore.rules); only accounts listed in admins/ can read the totals.
+async function report(s) {
+  const st = s.stats || {}, done = new Set(st.lessons || []), tdone = new Set(st.topics || []), t = new Date().toLocaleDateString('en-CA');
+  const ops = [], add = { lessons: [], topics: [] };
+  if (!st.acct) ops.push(['accounts', 'n']);
+  for (const id of Object.keys(s.done || {})) if (!done.has(id)) { ops.push([`lesson-${id}`, 'n']); add.lessons.push(id); }
+  for (const id of Object.keys(s.tdone || {})) if (!tdone.has(id)) { ops.push([`topic-${id}`, 'n']); add.topics.push(id); }
+  const active = s.reviewDay === t || (s.days?.[t]?.lessons || 0) > 0 || (s.days?.[t]?.secs || 0) > 0;
+  if (active && !st.days?.[t]) ops.push([`day-${t}`, 'active']);
+  if (!ops.length) return;
+  for (let i = 0; i < ops.length; i += 200) {
+    const b = fb.writeBatch(db);
+    for (const [id, f] of ops.slice(i, i + 200)) b.set(fb.doc(db, 'stats', id), { [f]: fb.increment(1) }, { merge: true });
+    await withTimeout(b.commit());
+  }
+  A.markStats(x => {
+    x.acct = 1; x.lessons = [...new Set([...(x.lessons || []), ...add.lessons])]; x.topics = [...new Set([...(x.topics || []), ...add.topics])];
+    if (active) x.days = Object.fromEntries(Object.entries({ ...(x.days || {}), [t]: 1 }).sort().slice(-40));   // the last 40 days are enough
+  });
+}
+/** Admin → Usage: the totals. Needs this device to be signed in to an account listed in admins/ (else code permission-denied). */
+export async function usage() {
+  if (!user) throw Object.assign(new Error('signed out'), { code: 'signed-out' });
+  const snap = await withTimeout(fb.getDocs(fb.collection(db, 'stats')));
+  return { uid: user.uid, docs: Object.fromEntries(snap.docs.map(d => [d.id, d.data()])) };
+}
+export const myUid = () => user?.uid || null;
 
 // After signing in or creating the account: remember the link, then merge (no common copy yet, so the two records add up).
 async function link(u, name) {

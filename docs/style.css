@@ -1594,3 +1594,10 @@ main:has(.rd-hint){padding-bottom:206px}
 .fr-grid button{padding:0;border:0;background:none;border-radius:12px}.fr-grid .tzg{width:100%;font-size:56px}
 .fr-grid button.right .tzg{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--paper))}
 .fr-grid button.wrong{animation:shake .4s}.fr-grid button.wrong .tzg{border-color:var(--miss)}
+
+/* Admin → Usage (adminUsage() in app.js) */
+.adm-tabs{margin:6px 0 14px}.adm-tabs a{text-decoration:none}
+.us-bar{display:inline-block;width:100%;min-width:80px;height:10px;border-radius:6px;background:var(--line);overflow:hidden;vertical-align:middle}
+.us-bar i{display:block;height:100%;background:var(--red)}
+.us-t td:nth-child(3){width:45%}.us-t td:last-child{text-align:right;font-weight:800}
+.uid code{font-size:15px;word-break:break-all;background:var(--line);padding:4px 8px;border-radius:6px}

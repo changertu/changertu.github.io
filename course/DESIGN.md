@@ -34,6 +34,13 @@
 - 适合排队、跑、追、面对面的场景，例如老鹰捉小鸡。插图编辑器里每个人物有 Front view / Side view 和 Standing / Walking 两个开关。
 - 代码：docs/scene-kit.js 的 personSide()。
 
+## 使用统计（2026-12-23）
+- 负责人定：管理员只看统计数字（多少用户、学了什么），不看到具体哪个用户；只看不改；不显示邮箱，不从管理页重设密码。
+- 做法：不让管理员读别人的数据，而是每个家长账号同步时给几个匿名计数各加 1：家长账号数（stats/accounts）、完成过每课的账号数（stats/lesson-<id>）、完成过每篇主题课的账号数（stats/topic-<id>）、每天学习的账号数（stats/day-<日期>）。每个账号只加一次，记在自己的学习记录里（stats），重置进度也保留。已有账号下次打开时补上。
+- 安全规则只允许登录的账号“加 1”；只有列在 admins/ 里的账号能读。管理员页：Admin → Settings → Usage。第一次用：用自己的家长账号登录，在 Firebase 控制台 Firestore 里建 admins/<自己的 uid>（Usage 页会显示 uid），再发布 firebase/firestore.rules。
+- 只统计有家长账号的孩子；同一账号两台设备同时第一次上报时可能多算 1，可以接受。隐私说明已写明匿名统计。
+- 代码：cloud.js 的 report()、usage()；app.js 的 adminUsage()。Firebase SDK 文件按原方法重建，加了 writeBatch、increment、collection、getDocs。
+
 ## 功能开关（2026-12-23）
 - Admin → Settings → Features：9 个开关（每日复习、复习日、拼音渐隐、句子排序、找朋友、一字多词、拆字动画、写字、长耳兔指路），对所有用户生效；保存到 docs/data/app-settings.json 的 features（只存关掉的），大家下次打开 app 时生效。
 - 某项在这里关掉后，家长设置里对应的开关也不显示。没写的项一律算开。代码：app.js 的 FEATURES、on()。

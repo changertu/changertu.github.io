@@ -1,5 +1,6 @@
 rules_version = '2';
-// Shadow Chinese / LongEars: each parent account can read and write only its own child's record (docs/cloud.js).
+// Shadow Chinese / LongEars: each parent account can read and write only its own child's record (docs/cloud.js),
+// and add 1 to the anonymous usage totals (stats/).
 // users/{uid}/kids/main = { name: string ≤ 30, state: JSON text < 900 000, rev: int, updated: server time }
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -12,6 +13,23 @@ service cloud.firestore {
         && request.resource.data.state is string && request.resource.data.state.size() < 900000
         && request.resource.data.rev is int
         && request.resource.data.updated == request.time;
+    }
+    // Usage totals (docs/cloud.js report, course/DESIGN.md 使用统计): anonymous counters. Any signed-in account may add 1
+    // (a new document starts at 1); nothing else can be written. Only accounts listed in admins/ may read them.
+    // stats/accounts {n}, stats/lesson-<id> {n}, stats/topic-<id> {n}, stats/day-<YYYY-MM-DD> {active}
+    match /stats/{id} {
+      allow read: if request.auth != null && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+      allow create: if request.auth != null && id.matches('[a-z0-9-]{1,40}')
+        && request.resource.data.keys().hasOnly(['n', 'active'])
+        && request.resource.data.get('n', 1) == 1 && request.resource.data.get('active', 1) == 1;
+      allow update: if request.auth != null
+        && request.resource.data.keys().hasOnly(['n', 'active'])
+        && request.resource.data.get('n', 0) - resource.data.get('n', 0) in [0, 1]
+        && request.resource.data.get('active', 0) - resource.data.get('active', 0) in [0, 1];
+    }
+    // admins/<uid> {}: made by hand in the Firebase console; an account can only check whether it is listed itself
+    match /admins/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
     }
     match /{document=**} {
       allow read, write: if false;

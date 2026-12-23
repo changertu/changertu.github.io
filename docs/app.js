@@ -1971,15 +1971,44 @@ function resetAsk() {
   w.querySelector('form').onsubmit = e => {
     e.preventDefault(); if (!inp.value.trim()) return inp.focus();
     if (Number(inp.value) !== n * n) { w.querySelector('#rsS').textContent = 'Not right. Try this one.'; return ask(); }
-    const { homeTipShown, homeInstalled, onb } = S;                       // about this device, not the learning record
-    S = Object.assign(blank(), { homeTipShown, homeInstalled, onb }); useShared(); save();   // with an account, the reset goes there too
+    const { homeTipShown, homeInstalled, onb, stats } = S;                // about this device (and what the account added to the usage totals), not the learning record
+    S = Object.assign(blank(), { homeTipShown, homeInstalled, onb, stats }); useShared(); save();   // with an account, the reset goes there too
     w.remove(); renderStats(); setPy(); toast('Progress cleared'); family('settings');
   };
 }
 // Admin → Settings (#admin-settings): for everyone. Save writes docs/data/app-settings.json; devices read it when the app opens.
+const adminTabs = on2 => `<div class="ftabs adm-tabs" role="tablist">${[['settings', 'Settings', '#admin-settings'], ['usage', 'Usage', '#admin-usage']].map(([k, n, h]) =>
+  `<a role="tab" class="ftab ${k === on2 ? 'on' : ''}" aria-selected="${k === on2}" href="${h}">${n}</a>`).join('')}</div>`;
+// Admin → Usage (#admin-usage, course/DESIGN.md 使用统计): anonymous totals from parent accounts only, never who.
+async function adminUsage() {
+  view.innerHTML = `<p class="kicker">Admin</p><h1>Settings</h1>${adminTabs('usage')}<div id="us"><p class="sub">Loading…</p></div>`;
+  const box = $('#us'), note = '<p class="sub">Counted from parent accounts only: children who learn without an account are not in these numbers. No one can be told apart here.</p>';
+  let r;
+  try { const m = await cloud(); r = await m.usage(); }
+  catch (e) {
+    const uid = (await cloud().catch(() => null))?.myUid?.();
+    box.innerHTML = e.code === 'signed-out' || !uid ? `<section class="card"><p>Sign in with your parent account on this device first (For parents → Account). Then open this tab again.</p></section>`
+      : e.code === 'permission-denied' ? `<section class="card"><p>This account can’t read the totals yet. In the Firebase console, open <b>Firestore → Data</b>, start a collection named <b>admins</b> and add a document whose ID is:</p><p class="uid"><code>${esc(uid)}</code></p><p class="sub">It needs no fields. Also publish the latest security rules (firebase/firestore.rules). Then open this tab again.</p></section>`
+      : `<section class="card"><p>Could not load the totals: ${esc(e.message)}</p></section>`;
+    return;
+  }
+  const D = r.docs, n = id => D[id]?.n || 0, acc = n('accounts');
+  const days = [...Array(14)].map((_, i) => new Date(Date.now() - (13 - i) * 864e5).toLocaleDateString('en-CA'));
+  const act = days.map(d => D[`day-${d}`]?.active || 0), maxA = Math.max(1, ...act);
+  const week = act.slice(-7).reduce((a, b) => a + b, 0);
+  const bar = (v, max) => `<span class="us-bar"><i style="width:${Math.round(v / Math.max(1, max) * 100)}%"></i></span>`;
+  const levels = [...new Set(C.lessons.map(L => L.level))];
+  const lrow = L => `<tr><td>${esc(L.id)}</td><td class="zh">${esc(L.title)}</td><td>${bar(n(`lesson-${L.id}`), acc)}</td><td>${n(`lesson-${L.id}`)}</td></tr>`;
+  const topics = Object.values(topicById);
+  box.innerHTML = `${note}<div class="kpis"><div><b>${acc}</b><small>parent accounts</small></div><div><b>${act.at(-1)}</b><small>learned today</small></div><div><b>${Math.round(week / 7 * 10) / 10}</b><small>accounts a day on average, last 7 days</small></div></div>
+    <h2>Accounts that learned each day</h2><section class="card"><div class="bars">${days.map((d, i) => `<div class="bar"><span>${new Date(d + 'T12:00').toLocaleDateString('en', { month: 'short', day: 'numeric' })}</span>${bar(act[i], maxA)}<span>${act[i]}</span></div>`).join('')}</div></section>
+    <h2>Lessons: accounts that finished each one</h2>
+    ${levels.map(lv => `<h3>L${lv}</h3><section class="card"><table class="rep us-t"><tbody>${C.lessons.filter(L => L.level === lv).map(lrow).join('')}</tbody></table></section>`).join('')}
+    ${topics.length ? `<h2>Topic lessons</h2><section class="card"><table class="rep us-t"><tbody>${topics.map(L => `<tr><td class="zh">${esc(L.title)}</td><td>${bar(n(`topic-${L.id}`), acc)}</td><td>${n(`topic-${L.id}`)}</td></tr>`).join('')}</tbody></table></section>` : ''}`;
+}
 function adminSettings() {
   const v = { skipRecording: !!S.settings.skipRecording, rate: S.settings.rate, features: Object.fromEntries(FEATURES.map(([k]) => [k, on(k)])) };
-  view.innerHTML = `<p class="kicker">Admin</p><h1>Settings</h1><p class="sub" style="margin-bottom:12px">For everyone who uses the app.</p>
+  view.innerHTML = `<p class="kicker">Admin</p><h1>Settings</h1>${adminTabs('settings')}<p class="sub" style="margin-bottom:12px">For everyone who uses the app.</p>
     <section class="card">
       ${field('Skip recording', 'Can skip recording. Suggest OFF', `<button class="switch" id="skS" role="switch" aria-checked="${v.skipRecording}" aria-label="Skip recording"></button>`)}
       ${field('Voice speed', '', `<select id="rate" aria-label="Voice speed"><option value="0.65" ${v.rate < 0.7 ? 'selected' : ''}>Slow</option><option value="0.8" ${v.rate >= 0.7 && v.rate < 0.9 ? 'selected' : ''}>Normal</option><option value="1" ${v.rate >= 0.9 ? 'selected' : ''}>Natural</option></select>`)}
@@ -2178,6 +2207,7 @@ const CLOUD_LINKED = () => { try { return !!JSON.parse(localStorage.getItem(CLOU
 const KEEP_DEVICE = ['mic', 'homeTipShown', 'homeInstalled', 'onb'];
 const CLOUD_APP = {
   getS: () => S,
+  markStats(f) { f(S.stats ||= {}); save(); },                  // what this account has added to the usage totals (cloud.js report)
   apply(m) {                                        // the merged record: replace the learning part of S in place (lessons hold parts of it)
     const dev = Object.fromEntries(KEEP_DEVICE.filter(k => k in S).map(k => [k, S[k]]));
     for (const k of Object.keys(S)) if (!KEEP_DEVICE.includes(k)) delete S[k];
@@ -2417,6 +2447,7 @@ function route() {
   else if (['parent', 'settings'].includes(h)) family(h === 'parent' ? 'report' : h);
   else if (h === 'admin') adminPage();                                     // no link in the app: the owner types /#admin
   else if (h === 'admin-settings' && ADM.isAdmin()) adminSettings();
+  else if (h === 'admin-usage' && ADM.isAdmin()) adminUsage();
   else if (h === 'progress') progress();
   else if (h === 'badges-admin' && ADM.isAdmin()) badgesAdmin();
   else if (h.startsWith('plan/topic') && ADM.isAdmin()) import('./topic-review.js' + new URL(import.meta.url).search).then(m => m.topicPage(view, ADMIN_APP, h.split('/')[1].replace(/^topics?-?/, ''), ADM))
