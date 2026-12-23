@@ -390,7 +390,7 @@ export async function planPage(view, app, sub, adm) {
   let lastGroup = '';
   const listHtml = shown.map(([L, i]) => { const g = filter === 'all' || q ? `L${L.level} · Unit ${L.unit}` : `Unit ${L.unit}`;
     const head = g !== lastGroup ? `<div class="wb-unit">${esc(g)}</div>` : ''; lastGroup = g;
-    return `${head}<button class="wb-row ${sub === L.id ? 'on' : ''}" data-id="${esc(L.id)}"><b>${esc(L.id)}</b><span class="zh">${esc(L.chars.map(g => g.c).join(''))}</span>${stLabel(L)}<span class="pr-flag">${flags(L, i)}</span></button>`; }).join('')
+    return `${head}<button class="wb-row ${sub === L.id ? 'on' : ''}" data-id="${esc(L.id)}"><b>${esc(L.id)}</b><span class="zh">${esc(L.chars.map(g => g.c).join('') || '复习 ' + (L.text?.title || ''))}</span>${stLabel(L)}<span class="pr-flag">${flags(L, i)}</span></button>`; }).join('')
     || `<p class="sub">${todo ? 'Nothing waiting here.' : 'Nothing found.'}</p>`;
   const sumStats = Object.values(D.stats).reduce((a, v) => { for (const k in v) a[k] = (a[k] || 0) + v[k]; return a; }, {});
   const tip = (name, v = {}) => `${name}: ${v.lessons || 0} lessons · ${v.chars || 0} 字 · ${v.words || 0} 词 · ${(v.patterns || 0) + (v.grammar || 0)} 句/语法`;
