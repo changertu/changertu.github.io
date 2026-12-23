@@ -31,7 +31,7 @@ const tzg = (c, cls = '') => `<span class="tzg ${cls}"><span>${esc(c)}</span></s
 /* ---------- state ---------- */
 const KEY = 'shadowchinese.v1';
 const today = () => new Date().toLocaleDateString('en-CA');
-const blank = () => ({ mic: { ok: false }, settings: { pinyin: true, goal: 2, rate: 0.8, meaning: true, review: true, strokes: true, skipRecording: false }, sv: 2, srs: {}, reviewDay: '', done: {}, days: {}, learned: [], learnedOn: {}, misses: {}, streak: { n: 0, last: '', best: 0 },
+const blank = () => ({ mic: { ok: false }, settings: { pinyin: true, goal: 1, rate: 0.8, meaning: true, review: true, strokes: true, skipRecording: false }, sv: 2, srs: {}, reviewDay: '', done: {}, days: {}, learned: [], learnedOn: {}, misses: {}, streak: { n: 0, last: '', best: 0 },
   gems: { balance: 0, total: 0 }, badges: { owned: [], worn: null } });
 let S, S0 = {};                         // S0: what was stored on this device
 try { S0 = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { /* none */ }
@@ -567,7 +567,13 @@ function addKnown(cs) {
 }
 gapsIn();
 // how many old characters a day: by the level the child is at (low L0–L2, middle L3–L4, high L5–L6)
-const reviewN = () => { const lv = (todoLessons()[0] || C.lessons.at(-1)).level; return lv <= 2 ? 5 : lv <= 4 ? 8 : 12; };
+// Daily review (course/DESIGN.md 学和复习平衡, 2026-12-23): up to 30 characters a day (about 3–4 minutes). With 5 a day most
+// characters were never reviewed on time: a lesson a day brings about 7 new ones, and each needs 5–6 reviews in two months.
+const reviewN = () => 30;
+// A review day: when more characters are due than one review holds (+15), today's goal is the review alone; a new lesson
+// stays possible (One more lesson) but is not one of today's tasks. Decided once, at the start of the day.
+const CATCH_UP = 15;
+const dayGoal = () => { const d = dayRec(); if (d.catchUp == null) { d.catchUp = !!S.settings.review && S.reviewDay !== today() && dueChars().length > reviewN() + CATCH_UP; save(); } return d.catchUp ? 0 : S.settings.goal; };
 const needReview = () => S.settings.review && S.reviewDay !== today() && dueChars().length > 0;
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
@@ -578,11 +584,14 @@ const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { cons
 // Every segment is split into its steps (2026-12-21): a lesson 5, or 6 with warm-up characters; the review one per item.
 // Its width follows its number of steps, so all the blocks are the same size.
 // When every task today is done the bar turns gold and ends with a tick (2026-12-22).
-const todayBar = (active, sub) => { const segs = todaySegs(active, sub), all = segs.length && segs.every(x => x.c === 'done');
+// A review of up to 30 items is drawn as 8 blocks, so it stays about the size of a lesson (2026-12-23).
+const squeeze = b => b.length <= 8 ? b : Array.from({ length: 8 }, (_, i) => { const g = b.slice(Math.floor(i * b.length / 8), Math.floor((i + 1) * b.length / 8));
+  return g.includes('now') ? 'now' : g.every(y => y === 'done') ? 'done' : ''; });
+const todayBar = (active, sub) => { const segs = todaySegs(active, sub).map(x => ({ ...x, b: squeeze(x.b) })), all = segs.length && segs.every(x => x.c === 'done');
   return `<div class="today ${all ? 'alldone' : ''}" aria-label="${all ? "Today's tasks: all done" : "Today's tasks"}"><span>Today's tasks</span><div class="steps">${segs.map(x =>
   `<i class="seg ${x.c}" style="flex-grow:${x.b.length}"${x.c === 'now' && x.b.includes('now') ? ` aria-label="Step ${x.b.indexOf('now') + 1} of ${x.b.length}"` : ''}>${x.b.map(y => `<b class="${y}"></b>`).join('')}</i>`).join('')}</div>${all ? `<span class="tick">${ICON.check}</span>` : ''}</div>`; };
 // today's goal lessons are done and nothing is waiting (no review due, no lesson half-way)
-const dayDone = () => dayRec().lessons >= S.settings.goal && !needReview() && !(S.cur && !S.cur.finished && lessonById[S.cur.id]);
+const dayDone = () => dayRec().lessons >= dayGoal() && !needReview() && !(S.cur && !S.cur.finished && lessonById[S.cur.id]);
 // a topic lesson is not one of today's tasks: its bar shows only its own steps
 const topicBar = (L, s) => `<div class="today" aria-label="${esc(L.topicEn)}"><span>${esc(L.topicEn)}</span><div class="steps"><i class="seg now" style="flex-grow:4">${[0, 1, 2, 3].map(i => `<b class="${i < s ? 'done' : i === s ? 'now' : ''}"></b>`).join('')}</i></div></div>`;
 // states null: active is the bar itself (topic lessons)
@@ -936,7 +945,7 @@ function reviewCount() {
 // active: 'review' / 'lesson' while doing one — its segment is the "now" one, with sub = its blocks (an extra lesson
 // beyond the goal gets a segment of its own); elsewhere the first unfinished task is "now".
 function todaySegs(active, sub) {
-  const d = dayRec(), goal = S.settings.goal, segs = [], ids = d.ids || [];
+  const d = dayRec(), goal = dayGoal(), segs = [], ids = d.ids || [];
   const live = S.cur && !S.cur.finished && lessonById[S.cur.id] ? S.cur : null;
   const up = [...new Set([live && lessonById[live.id], ...todoLessons()].filter(Boolean))];   // the lessons still to do, in order
   if (S.settings.review && (needReview() || S.reviewDay === today())) segs.push({ k: 'review', c: needReview() ? '' : 'done', n: Math.max(1, reviewCount()) });
@@ -988,7 +997,7 @@ function homeDone() {
 }
 function home() {
   if (dayDone()) return homeDone();
-  const d = dayRec(), goal = S.settings.goal;
+  const d = dayRec(), goal = dayGoal();
   const cur = S.cur && !S.cur.finished && lessonById[S.cur.id] ? S.cur : null;
   const next = cur ? lessonById[cur.id] : todoLessons()[0] || C.lessons[0];
   const prev = S.done[next.id];
@@ -1005,6 +1014,7 @@ function home() {
         <h1 class="hz-title"><small>${esc(next.titlePinyin || '')}</small>${esc(next.title)}</h1>
         <p class="en-title">${esc(next.en)}</p>
         ${prev ? `<p class="prev">${starRow(prev.stars)}</p>` : ''}
+        ${d.catchUp ? '<p class="catchup">Review day: lots of characters to bring back today, so the review is today’s task. A new lesson can wait.</p>' : ''}
         <button class="btn wide big ${needReview() ? 'review' : ''}" id="heroGo" data-go="${to}">${label}</button>
       </div>
     </article>
@@ -1570,14 +1580,14 @@ function lesson(id, stepArg, subArg, topic = false) {
         S.streak.n = S.streak.last === y ? S.streak.n + 1 : 1; S.streak.last = t;
       }
       S.streak.best = Math.max(S.streak.best || 0, S.streak.n);
-      cur.result = { stars, newOnes, goalJustMet: d.lessons === S.settings.goal };
+      cur.result = { stars, newOnes, goalJustMet: d.lessons === dayGoal() };
       cur.finished = true; save(); renderStats(); chime(true);
     }
     const { stars, newOnes } = cur.result;
     const earned = cur.result.earned ??= Math.max(0, S.gems.total - (cur.g0 ?? S.gems.total)); save();
     const nextL = C.lessons[C.lessons.indexOf(L) + 1];
     // Today's goal met: allowed to go on, not pushed — Home is the main button (2026-12-22).
-    const goalMet = dayRec().lessons >= S.settings.goal;
+    const goalMet = dayRec().lessons >= dayGoal();
     const row = (ic, big, small) => `<li>${ic}<b>${big}</b><small>${small}</small></li>`;
     view.innerHTML = todayBar() + `<div class="duo done-duo"><section class="card done has-guide">
         ${guide('happy', ['', 'Good job!', 'Great job!', 'Amazing!'][stars], 'h1', 'cheers')}
@@ -1779,7 +1789,7 @@ function bindSwitches() {
 function settings() {
   view.innerHTML = `<h1>Settings</h1>
     <section class="card">
-      ${field('Daily goal', 'Lessons per day', `<select id="goal">${[1, 2, 3, 4].map(n => `<option ${n === S.settings.goal ? 'selected' : ''}>${n}</option>`).join('')}</select>`)}
+      ${field('Daily goal', 'Lessons per day. 1 is best: new characters stick only with review, and the review grows with every lesson.', `<select id="goal">${[1, 2, 3, 4].map(n => `<option ${n === S.settings.goal ? 'selected' : ''}>${n}</option>`).join('')}</select>`)}
       ${switchRow('review', 'Daily review', 'Turn off to skip reviewing old characters')}
       ${switchRow('pinyin', 'Show pinyin')}
       ${switchRow('meaning', 'Show English meaning')}
