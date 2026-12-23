@@ -1986,10 +1986,7 @@ async function adminUsage() {
   let r;
   try { const m = await cloud(); r = await m.usage(); }
   catch (e) {
-    const uid = (await cloud().catch(() => null))?.myUid?.();
-    box.innerHTML = e.code === 'signed-out' || !uid ? `<section class="card"><p>Sign in with your parent account on this device first (For parents → Account). Then open this tab again.</p></section>`
-      : e.code === 'permission-denied' ? `<section class="card"><p>This account can’t read the totals yet. In the Firebase console, open <b>Firestore → Data</b>, start a collection named <b>admins</b> and add a document whose ID is:</p><p class="uid"><code>${esc(uid)}</code></p><p class="sub">It needs no fields. Also publish the latest security rules (firebase/firestore.rules). Then open this tab again.</p></section>`
-      : `<section class="card"><p>Could not load the totals: ${esc(e.message)}</p></section>`;
+    box.innerHTML = `<section class="card"><p>Could not load the totals: ${esc(e.code === 'permission-denied' ? 'the latest security rules (firebase/firestore.rules) are not published yet' : e.message)}</p></section>`;
     return;
   }
   const D = r.docs, n = id => D[id]?.n || 0, acc = n('accounts');

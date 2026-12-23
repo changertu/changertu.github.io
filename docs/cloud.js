@@ -120,7 +120,7 @@ export function sync() {
 // stats/accounts {n}: parent accounts; stats/lesson-<id> {n}: accounts that finished the lesson at least once;
 // stats/topic-<id> {n}: the same for topic lessons; stats/day-<date> {active}: accounts that learned that day.
 // Each account adds 1 for each thing once and remembers it in its record (stats), so nothing is counted twice.
-// The rules allow only +1 (firebase/firestore.rules); only accounts listed in admins/ can read the totals.
+// The rules allow only +1 (firebase/firestore.rules); anyone may read the totals (they hold no personal data).
 async function report(s) {
   const st = s.stats || {}, done = new Set(st.lessons || []), tdone = new Set(st.topics || []), t = new Date().toLocaleDateString('en-CA');
   const ops = [], add = { lessons: [], topics: [] };
@@ -140,13 +140,11 @@ async function report(s) {
     if (active) x.days = Object.fromEntries(Object.entries({ ...(x.days || {}), [t]: 1 }).sort().slice(-40));   // the last 40 days are enough
   });
 }
-/** Admin → Usage: the totals. Needs this device to be signed in to an account listed in admins/ (else code permission-denied). */
+/** Admin → Usage: the totals (readable without signing in; the admin page itself is behind the GitHub key). */
 export async function usage() {
-  if (!user) throw Object.assign(new Error('signed out'), { code: 'signed-out' });
   const snap = await withTimeout(fb.getDocs(fb.collection(db, 'stats')));
-  return { uid: user.uid, docs: Object.fromEntries(snap.docs.map(d => [d.id, d.data()])) };
+  return { docs: Object.fromEntries(snap.docs.map(d => [d.id, d.data()])) };
 }
-export const myUid = () => user?.uid || null;
 
 // After signing in or creating the account: remember the link, then merge (no common copy yet, so the two records add up).
 async function link(u, name) {
