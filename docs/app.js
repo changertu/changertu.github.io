@@ -59,6 +59,20 @@ try { HUMAN = await (await fetch('data/human-audio.json', { cache: 'no-cache' })
 // Settings the owner sets for everyone (Admin → Settings → Save). Copied into S.settings, so a device that is offline keeps the last ones.
 let SHARED = {};
 try { SHARED = await (await fetch('data/app-settings.json', { cache: 'no-cache' })).json(); } catch (e) { /* keep this device's copy */ }
+// Features for everyone (Admin → Settings → Features, course/DESIGN.md 功能开关, 2026-12-23): app-settings.json features[name] = false
+// turns a feature off on every device; the parents' own switch for it is then hidden. Missing = on.
+const FEATURES = [
+  ['review', 'Daily review', 'Old characters come back on a schedule (spaced review). Off: no review at all.'],
+  ['catchUp', 'Review days', 'When too many characters are due, the day is a review day and a new lesson is optional.'],
+  ['pyFade', 'Hide pinyin of known characters', 'Characters right in two reviews show no pinyin in the lesson text.'],
+  ['order', 'Put it in order', 'One sentence a day in the review: tap the word tiles in order.'],
+  ['friends', 'Find the friends', 'One round a day in the review: tap the characters that share a part.'],
+  ['also', 'More words', 'After a right answer in the review: other words with the same character.'],
+  ['parts', 'Parts of a character', 'Parts button on new-character pages: the character splits into its parts.'],
+  ['writing', 'Practise writing', 'Watch, then write each new character stroke by stroke.'],
+  ['tips', 'Rabbit points the way', 'The first time a child meets something new, the rabbit points at what to tap.'],
+];
+const on = k => SHARED.features?.[k] !== false;
 const useShared = () => { for (const k of ['skipRecording', 'rate']) if (SHARED[k] != null) S.settings[k] = SHARED[k]; };
 useShared(); save();
 let ALIKE = {};                         // quiz choices that make a child look twice: { 字: [look-alikes, homophones] } (scripts/build_placement.py)
@@ -361,7 +375,7 @@ const CLOSE = '，。！？；：、”’）》…', OPEN = '“‘（《';
 // Pinyin fades (course/DESIGN.md 拼音渐隐, 2026-12-23): a character answered right in two reviews (box 3+) shows no pinyin
 // in lesson text and shadowing, so the child reads the character, not the pinyin. Tap the text to see it; a character
 // read wrong gets its pinyin back. Parents' Settings: "Hide pinyin of known characters" (on by default).
-const knownPy = c => S.settings.pyFade !== false && (S.srs[c]?.box || 0) >= 3;
+const knownPy = c => on('pyFade') && S.settings.pyFade !== false && (S.srs[c]?.box || 0) >= 3;
 function zhHtml(tokens, marks) {
   let k = 0;
   const groups = [];
@@ -499,7 +513,7 @@ function nudge(el) { if (!el) return; el.classList.remove('nudge'); void el.offs
 // round the place to tap and a bubble beside it with the pointing rabbit and one short line. Shown once per child (S.tips goes
 // with the account); any tap, a page change or 9 seconds take it away. Text only, no voice.
 function tip(key, el, line, waited = -1) {
-  if (!el || !el.isConnected || (S.tips ||= {})[key]) return;
+  if (!on('tips') || !el || !el.isConnected || (S.tips ||= {})[key]) return;
   if (waited < 0) return setTimeout(() => tip(key, el, line, 0), 1000);         // a sheet (the mic check) may open just after the page
   if (document.querySelector('.sheet-wrap')) { if (waited < 120) setTimeout(() => tip(key, el, line, waited + 1), 500); return; }   // wait until a sheet on top closes
   S.tips[key] = Date.now(); save();
@@ -581,8 +595,8 @@ const reviewN = () => 30;
 // A review day: when more characters are due than one review holds (+15), today's goal is the review alone; a new lesson
 // stays possible (One more lesson) but is not one of today's tasks. Decided once, at the start of the day.
 const CATCH_UP = 15;
-const dayGoal = () => { const d = dayRec(); if (d.catchUp == null) { d.catchUp = !!S.settings.review && S.reviewDay !== today() && dueChars().length > reviewN() + CATCH_UP; save(); } return d.catchUp ? 0 : S.settings.goal; };
-const needReview = () => S.settings.review && S.reviewDay !== today() && dueChars().length > 0;
+const dayGoal = () => { const d = dayRec(); if (d.catchUp == null) { d.catchUp = on('catchUp') && on('review') && !!S.settings.review && S.reviewDay !== today() && dueChars().length > reviewN() + CATCH_UP; save(); } return d.catchUp ? 0 : S.settings.goal; };
+const needReview = () => on('review') && S.settings.review && S.reviewDay !== today() && dueChars().length > 0;
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 /* ---------- compact step header: [progress ········ lesson tag] / [Title  hint] ---------- */
@@ -1192,7 +1206,7 @@ function lesson(id, stepArg, subArg, topic = false) {
     const W = (L.warm || []).filter(c => charPy[c]);                  // warm-up (course/DESIGN.md 复现规则): old characters to bring back
     const P = W.map((c, wi) => ({ warm: wi }));                          // the pages: warm-up, each character, then "Find it" after each group
     // After each group: "Find it" once for every character of the group (each right first try = 1 star).
-    const WR = !!S.settings.strokes;                                     // parents' Settings: Practise writing on = a Write page after each character
+    const WR = !!S.settings.strokes && on('writing');                                     // parents' Settings: Practise writing on = a Write page after each character
     groups.forEach((g, gi) => { g.forEach((_, ci) => { P.push({ gi, ci }); if (WR) P.push({ gi, ci, write: true }); }); if (g.length > 1) g.forEach((_, fi) => P.push({ gi, find: true, fi })); });
     P.push({ all: true });
     const m = st.meet ||= { pos: 0, maxP: 0 };
@@ -1245,7 +1259,7 @@ function lesson(id, stepArg, subArg, topic = false) {
     if (!window.__mfitOn) { window.__mfitOn = 1; addEventListener('resize', () => requestAnimationFrame(() => $('#mlist') && window.__mfit())); }
     const show = p => {
       const [c, w, h] = groups[p.gi][p.ci], idx = idxOf(p);
-      frame(`${PARTS[c] ? `<button class="pill parts-btn" id="partsBtn" aria-label="See the parts of ${esc(c)}">${ICON.puzzle}Parts</button>` : ''}<div class="mc-big">${tzg(c, 'xl')}<small>${esc(charPy[c] || '')}</small></div>
+      frame(`${PARTS[c] && on('parts') ? `<button class="pill parts-btn" id="partsBtn" aria-label="See the parts of ${esc(c)}">${ICON.puzzle}Parts</button>` : ''}<div class="mc-big">${tzg(c, 'xl')}<small>${esc(charPy[c] || '')}</small></div>
         <p class="mc-cue"><span class="zh">${esc(w || h)}</span></p>`,
         '', false, idx, recDock({ next: skipRec() || m.pos < m.maxP, hint: 'Say the big character' }));
       const card = $('#mc'), say = () => sayCharWord(c, w, h, card.querySelector('.mc-big'), card.querySelector('.mc-cue'));
@@ -1741,10 +1755,10 @@ function review(then, subArg) {
     const lines = C.lessons.filter(L => S.done[L.id]).flatMap(L => L.lines.map((l, li) => ({ l, lid: L.id, li }))).filter(x => x.l.tokens.every(t => !t.py || learned.has(t.c)));
     const reads = shuffle(lines).sort((a, b) => b.l.tokens.filter(t => dueSet.has(t.c)).length - a.l.tokens.filter(t => dueSet.has(t.c)).length).slice(0, lines.length > 3 ? 2 : 1);
     // Put it in order (course/DESIGN.md 句子排序): one sentence with word tiles (course.json lines[].w), not one of the reads
-    const order = shuffle(lines.filter(x => x.l.w && !reads.some(r => r.lid === x.lid && r.li === x.li)))
+    const order = !on('order') ? null : shuffle(lines.filter(x => x.l.w && !reads.some(r => r.lid === x.lid && r.li === x.li)))
       .sort((a, b) => b.l.tokens.filter(t => dueSet.has(t.c)).length - a.l.tokens.filter(t => dueSet.has(t.c)).length)[0];
     R = S.rv = { day: today(), chars, right: 0, max: 0, at: 0,
-      items: [...chars.flatMap((c, k) => [...(S.gapNew?.[c] ? [{ t: 'm', c }] : []), { t: 'c', c, dir: k % 2 && AUDIO[c] && !S.gapNew?.[c] ? 'see' : 'hear', again: false }]), ...(order ? [{ t: 'o', lid: order.lid, li: order.li }] : []), ...((f => f ? [f] : [])(friendsItem(dueSet))), ...reads.map(x => ({ t: 'r', lid: x.lid, li: x.li }))] };
+      items: [...chars.flatMap((c, k) => [...(S.gapNew?.[c] ? [{ t: 'm', c }] : []), { t: 'c', c, dir: k % 2 && AUDIO[c] && !S.gapNew?.[c] ? 'see' : 'hear', again: false }]), ...(order ? [{ t: 'o', lid: order.lid, li: order.li }] : []), ...((f => f ? [f] : [])(on('friends') ? friendsItem(dueSet) : null)), ...reads.map(x => ({ t: 'r', lid: x.lid, li: x.li }))] };
     save();
   }
   const pool = quizPool();
@@ -1784,7 +1798,7 @@ function review(then, subArg) {
         it.ok = ok;
         if (!it.again) { srsMark(it.c, ok); if (ok) R.right++; else R.items.splice(R.items.findIndex(x => x.t === 'r') < 0 ? R.items.length : R.items.findIndex(x => x.t === 'r'), 0, { t: 'c', c: it.c, dir: 'hear', again: true }); }
       }
-      const ws = ok ? wordsWith(it.c) : [];
+      const ws = ok && on('also') ? wordsWith(it.c) : [];
       if (!ws.length) return ahead();
       $('#cq').insertAdjacentHTML('beforeend', `<div class="also pop"><small>${esc(it.c)} is also in</small>${ws.map(w => `<button class="pill" data-w="${esc(w)}"><span class="zh">${esc(w)}</span></button>`).join('')}<button class="btn" id="alsoNx" hidden>Next</button></div>`);
       let wait = setTimeout(() => { if ($('#cq')) ahead(); }, 2600);
@@ -1928,11 +1942,11 @@ function settings() {
   view.innerHTML = `<h1>Settings</h1>
     <section class="card">
       ${field('Daily goal', 'Lessons per day. 1 is best: new characters stick only with review, and the review grows with every lesson.', `<select id="goal">${[1, 2, 3, 4].map(n => `<option ${n === S.settings.goal ? 'selected' : ''}>${n}</option>`).join('')}</select>`)}
-      ${switchRow('review', 'Daily review', 'Turn off to skip reviewing old characters')}
+      ${on('review') ? switchRow('review', 'Daily review', 'Turn off to skip reviewing old characters') : ''}
       ${switchRow('pinyin', 'Show pinyin')}
-      ${switchRow('pyFade', 'Hide pinyin of known characters', 'Characters your child has got right in two reviews show no pinyin in the lesson text: tap the text to see it')}
+      ${!on('pyFade') ? '' : switchRow('pyFade', 'Hide pinyin of known characters', 'Characters your child has got right in two reviews show no pinyin in the lesson text: tap the text to see it')}
       ${switchRow('meaning', 'Show English meaning')}
-      ${switchRow('strokes', 'Practise writing', 'Watch, then write new characters, stroke by stroke')}
+      ${on('writing') ? switchRow('strokes', 'Practise writing', 'Watch, then write new characters, stroke by stroke') : ''}
       ${field('Reset progress', 'Delete ALL learning record and start from zero', '<button class="pill" id="reset">Reset</button>')}
       ${IS_PHONE && !FROM_ICON() ? '<div class="field" id="homeRow"></div>' : ''}
     </section>`;
@@ -1964,18 +1978,21 @@ function resetAsk() {
 }
 // Admin → Settings (#admin-settings): for everyone. Save writes docs/data/app-settings.json; devices read it when the app opens.
 function adminSettings() {
-  const v = { skipRecording: !!S.settings.skipRecording, rate: S.settings.rate };
+  const v = { skipRecording: !!S.settings.skipRecording, rate: S.settings.rate, features: Object.fromEntries(FEATURES.map(([k]) => [k, on(k)])) };
   view.innerHTML = `<p class="kicker">Admin</p><h1>Settings</h1><p class="sub" style="margin-bottom:12px">For everyone who uses the app.</p>
     <section class="card">
       ${field('Skip recording', 'Can skip recording. Suggest OFF', `<button class="switch" id="skS" role="switch" aria-checked="${v.skipRecording}" aria-label="Skip recording"></button>`)}
       ${field('Voice speed', '', `<select id="rate" aria-label="Voice speed"><option value="0.65" ${v.rate < 0.7 ? 'selected' : ''}>Slow</option><option value="0.8" ${v.rate >= 0.7 && v.rate < 0.9 ? 'selected' : ''}>Normal</option><option value="1" ${v.rate >= 0.9 ? 'selected' : ''}>Natural</option></select>`)}
     </section>
+    <h2>Features</h2><p class="sub">Turn a feature off for everyone. Parents then don’t see its switch either.</p>
+    <section class="card">${FEATURES.map(([k, name, sub]) => field(name, sub, `<button class="switch" data-feat="${k}" role="switch" aria-checked="${v.features[k]}" aria-label="${name}"></button>`)).join('')}</section>
     <p class="status" id="asS" role="status"></p><button class="btn wide" id="asSave" disabled>Save</button>`;
+  view.querySelectorAll('[data-feat]').forEach(b => b.onclick = () => { const k = b.dataset.feat; v.features[k] = !v.features[k]; b.setAttribute('aria-checked', v.features[k]); changed(); });
   const changed = () => { $('#asSave').disabled = false; $('#asS').textContent = 'Not saved yet.'; };
   $('#skS').onclick = e => { v.skipRecording = !v.skipRecording; e.currentTarget.setAttribute('aria-checked', v.skipRecording); changed(); };
   $('#rate').onchange = e => { v.rate = +e.target.value; speak('你好', v.rate); changed(); };
   $('#asSave').onclick = async e => {
-    const b = e.currentTarget, st = $('#asS'), sent = { ...v }; b.disabled = true; st.textContent = 'Saving…';
+    const b = e.currentTarget, st = $('#asS'), sent = { ...v, features: Object.fromEntries(Object.entries(v.features).filter(([, x]) => !x)) }; b.disabled = true;   // only the ones turned off st.textContent = 'Saving…';
     try { await ADM.saveAppSettings(sent); SHARED = sent; useShared(); save(); st.textContent = 'Saved. Everyone gets it the next time they open the app (after about 1 minute).'; }
     catch (err) { st.textContent = 'Saving failed: ' + err.message; b.disabled = false; }
   };
