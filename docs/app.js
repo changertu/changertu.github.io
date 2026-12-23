@@ -501,7 +501,7 @@ if (window.ResizeObserver) { const ro = new ResizeObserver(fitSoon); for (const 
 document.addEventListener('click', e => {           // admin menu in the header
   const btn = $('#admMenu'), drop = $('#admDrop');
   if (!btn) return;
-  if (e.target.closest('#admOut')) { ADM.signOut(); renderStats(); toast('Signed out'); route(); return; }
+  if (e.target.closest('#admOut')) { ADM.signOut(); cloud().then(m => m.adminSignOut()).catch(() => {}); renderStats(); toast('Signed out'); route(); return; }
   const open = e.target.closest('#admMenu') ? drop.hidden : false;
   if (open) { const m = location.hash.match(/lesson-([0-9]+-[0-9]+)/);
     const a = $('#admPlan'); a.href = m ? '#plan/' + m[1] : '#plan'; a.textContent = m ? `Course plan: lesson ${m[1]}` : 'Course plan'; }
@@ -1986,20 +1986,8 @@ async function adminUsage() {
   let r;
   try { const m = await cloud(); r = await m.usage(); }
   catch (e) {
-    if (e.code === 'admin-signed-out') {                               // the admin account's own sign-in (not the parent account)
-      box.innerHTML = `<section class="card"><form id="admIn" class="adm-in"><p>Sign in with the <b>admin account</b> to see the totals. It is separate from parent accounts; this device remembers it.</p>
-        <input id="admE" type="email" autocomplete="username" placeholder="Admin email" aria-label="Admin email" required>
-        <input id="admP" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password" required>
-        <p class="status" id="admS" role="alert"></p><button class="btn wide">Sign in</button></form></section>`;
-      $('#admIn').onsubmit = async ev => { ev.preventDefault(); $('#admS').textContent = 'Signing in…';
-        try { const m = await cloud(); await m.adminSignIn($('#admE').value, $('#admP').value); adminUsage(); }
-        catch (err) { $('#admS').textContent = (await cloud()).message(err); } };
-      return;
-    }
-    box.innerHTML = e.code === 'permission-denied' && e.uid
-      ? `<section class="card"><p>This account is not an admin yet. In the Firebase console, open <b>Firestore → Data</b>, start a collection named <b>admins</b> and add a document whose ID is:</p><p class="uid"><code>${esc(e.uid)}</code></p><p class="sub">It needs no fields. The latest security rules (firebase/firestore.rules) must be published too. Then open this tab again.</p><button class="link" id="admFbOut">Sign out of the admin account</button></section>`
-      : `<section class="card"><p>Could not load the totals: ${esc(e.message)}</p><button class="link" id="admFbOut">Sign out of the admin account</button></section>`;
-    $('#admFbOut')?.addEventListener('click', async () => { await (await cloud()).adminSignOut(); adminUsage(); });
+    box.innerHTML = `<section class="card">${e.code === 'admin-signed-out' ? '<p>Sign in with the admin user name and password to see the totals.</p><a class="btn wide" href="#admin">Sign in</a>'
+      : `<p>Could not load the totals: ${esc(e.code === 'permission-denied' ? 'publish the latest security rules (firebase/firestore.rules) in the Firebase console first.' : e.message)}</p>`}</section>`;
     return;
   }
   const D = r.docs, n = id => D[id]?.n || 0, acc = n('accounts');
@@ -2010,12 +1998,11 @@ async function adminUsage() {
   const levels = [...new Set(C.lessons.map(L => L.level))];
   const lrow = L => `<tr><td>${esc(L.id)}</td><td class="zh">${esc(L.title)}</td><td>${bar(n(`lesson-${L.id}`), acc)}</td><td>${n(`lesson-${L.id}`)}</td></tr>`;
   const topics = Object.values(topicById);
-  box.innerHTML = `<p class="sub">Admin account: ${esc(r.email || '')} · <button class="link" id="admFbOut">Sign out</button></p>${note}<div class="kpis"><div><b>${acc}</b><small>parent accounts</small></div><div><b>${act.at(-1)}</b><small>learned today</small></div><div><b>${Math.round(week / 7 * 10) / 10}</b><small>accounts a day on average, last 7 days</small></div></div>
+  box.innerHTML = `${note}<div class="kpis"><div><b>${acc}</b><small>parent accounts</small></div><div><b>${act.at(-1)}</b><small>learned today</small></div><div><b>${Math.round(week / 7 * 10) / 10}</b><small>accounts a day on average, last 7 days</small></div></div>
     <h2>Accounts that learned each day</h2><section class="card"><div class="bars">${days.map((d, i) => `<div class="bar"><span>${new Date(d + 'T12:00').toLocaleDateString('en', { month: 'short', day: 'numeric' })}</span>${bar(act[i], maxA)}<span>${act[i]}</span></div>`).join('')}</div></section>
     <h2>Lessons: accounts that finished each one</h2>
     ${levels.map(lv => `<h3>L${lv}</h3><section class="card"><table class="rep us-t"><tbody>${C.lessons.filter(L => L.level === lv).map(lrow).join('')}</tbody></table></section>`).join('')}
     ${topics.length ? `<h2>Topic lessons</h2><section class="card"><table class="rep us-t"><tbody>${topics.map(L => `<tr><td class="zh">${esc(L.title)}</td><td>${bar(n(`topic-${L.id}`), acc)}</td><td>${n(`topic-${L.id}`)}</td></tr>`).join('')}</tbody></table></section>` : ''}`;
-  $('#admFbOut').onclick = async () => { await (await cloud()).adminSignOut(); adminUsage(); };
 }
 function adminSettings() {
   const v = { skipRecording: !!S.settings.skipRecording, rate: S.settings.rate, features: Object.fromEntries(FEATURES.map(([k]) => [k, on(k)])) };
@@ -2024,6 +2011,7 @@ function adminSettings() {
       ${field('Skip recording', 'Can skip recording. Suggest OFF', `<button class="switch" id="skS" role="switch" aria-checked="${v.skipRecording}" aria-label="Skip recording"></button>`)}
       ${field('Voice speed', '', `<select id="rate" aria-label="Voice speed"><option value="0.65" ${v.rate < 0.7 ? 'selected' : ''}>Slow</option><option value="0.8" ${v.rate >= 0.7 && v.rate < 0.9 ? 'selected' : ''}>Normal</option><option value="1" ${v.rate >= 0.9 ? 'selected' : ''}>Natural</option></select>`)}
     </section>
+    <p class="sub"><a href="#admin/key">Replace the GitHub key</a> (when it expires)</p>
     <h2>Features</h2><p class="sub">Turn a feature off for everyone. Parents then don’t see its switch either.</p>
     <section class="card">${FEATURES.map(([k, name, sub]) => field(name, sub, `<button class="switch" data-feat="${k}" role="switch" aria-checked="${v.features[k]}" aria-label="${name}"></button>`)).join('')}</section>
     <p class="status" id="asS" role="status"></p><button class="btn wide" id="asSave" disabled>Save</button>`;
@@ -2193,21 +2181,52 @@ const ADMIN_APP = {
   setOverride: (k, v, bytes) => { OVR[k] = v; LOCAL[k] = URL.createObjectURL(new Blob([bytes], { type: 'audio/mpeg' })); },
   record: opts => record(opts), isRecording: () => !!recording, stopRecording: () => recording && recording.stop(),
 };
+ADMIN_APP.freshKey = async () => (await cloud()).adminKey();        // the key may have been replaced on another device
 ADM.init(ADMIN_APP);
 // picture editor for a lesson of the course plan (opened from the Course plan workbench)
 async function sceneEditor(lesson, save, back) {
   const { openSceneEditor } = await import('./scene-editor.js' + new URL(import.meta.url).search);
   openSceneEditor({ view, lesson, renderScene, KIT, style: C.artStyle || 'flat', toast, back, save, savedText: 'Saved as a draft in the course plan. Children see it when the lesson is published.' });
 }
-function adminPage() {
-  if (ADM.isAdmin()) return go('#home');
-  view.innerHTML = ADM.signInHtml();
-  $('#adminForm').onsubmit = async e => {
-    e.preventDefault();
-    const b = e.target.querySelector('button'); b.disabled = true; b.textContent = 'Checking…';
-    try { await ADM.signIn($('#tok').value); renderStats(); toast('Admin mode is on'); go('#home'); }
-    catch (err) { toast(err.status === 401 ? 'That token is not valid.' : err.message); b.disabled = false; b.textContent = 'Sign in'; }
+// #admin: user name and password (course/DESIGN.md 管理员登录, 2026-12-23). The GitHub key comes from the admin's place in Firestore;
+// it is asked for only the first time, or when it stopped working. #admin/key replaces it.
+async function adminPage(replace = false) {
+  const here = () => location.hash.startsWith('#admin') && !/^#admin-/.test(location.hash), home = () => { renderStats(); toast('Admin mode is on'); go('#home'); };
+  view.innerHTML = '<p class="sub">Loading…</p>';
+  let m; try { m = await cloud(); } catch (e) { if (here()) view.innerHTML = '<h1>Admin sign-in</h1><p class="sub">No connection. Check the internet and open this page again.</p>'; return; }
+  const st = t => { if ($('#admS')) $('#admS').textContent = t; };
+  const askKey = (why, has) => {
+    if (!here()) return;
+    view.innerHTML = ADM.keyHtml(why, has);
+    const use = async (k, b) => { b.disabled = true; st('Checking the key…');
+      try { await ADM.useKey(k); await m.saveAdminKey(k.trim()); home(); } catch (e) { st(m.message(e)); b.disabled = false; } };
+    $('#keyForm').onsubmit = e => { e.preventDefault(); use($('#tok').value, e.submitter || e.target.querySelector('button')); };
+    if ($('#keyHere')) $('#keyHere').onclick = e => use(ADM.localKey(), e.currentTarget);
   };
+  const enter = async () => {                                   // signed in: get the key and turn admin mode on
+    let k;
+    try { k = await m.adminKey(); }
+    catch (e) {
+      if (e.code !== 'permission-denied') throw e;
+      await m.adminSignOut();
+      throw new Error('Signed in, but this account is not the admin, or the latest security rules (firebase/firestore.rules) are not published yet.');
+    }
+    if (replace || !k) return askKey('', replace);
+    try { await ADM.useKey(k); }
+    catch (e) { if (![401, 403, 404].includes(e.status)) throw e; return askKey('The saved GitHub key no longer works (it may have expired). Paste a new one.', true); }
+    if (here()) home();
+  };
+  const form = why => {
+    if (!here()) return;
+    view.innerHTML = ADM.signInHtml(); st(why || ''); $('#admP').focus();
+    $('#adminForm').onsubmit = async e => {
+      e.preventDefault(); const b = e.target.querySelector('button'); b.disabled = true; st('Signing in…');
+      try { await m.adminSignIn($('#admU').value, $('#admP').value); await enter(); }
+      catch (err) { st(m.message(err).replace('The email or password', 'The user name or password')); b.disabled = false; }
+    };
+  };
+  if (!await m.adminSignedIn()) return form();
+  enter().catch(e => form(m.message(e)));
 }
 
 /* ---------- parent account (course/DESIGN.md 账号与同步, 2026-12-22) ----------
@@ -2456,7 +2475,7 @@ function route() {
   else if (h === 'lessons') lessonsPage();
   else if (h === 'chars') chars();
   else if (['parent', 'settings'].includes(h)) family(h === 'parent' ? 'report' : h);
-  else if (h === 'admin') adminPage();                                     // no link in the app: the owner types /#admin
+  else if (h === 'admin' || h === 'admin/key') adminPage(h === 'admin/key');                                     // no link in the app: the owner types /#admin
   else if (h === 'admin-settings' && ADM.isAdmin()) adminSettings();
   else if (h === 'admin-usage' && ADM.isAdmin()) adminUsage();
   else if (h === 'progress') progress();

@@ -1,5 +1,6 @@
-// Admin mode: sign in with a GitHub fine-grained token (this repo only; Contents + Actions read/write).
-// The token stays in this browser's localStorage and is only ever sent to api.github.com.
+// Admin mode: on after signing in at #admin with the admin user name and password (cloud.js adminSignIn). The workbench saves
+// and publishes with a GitHub fine-grained token (this repo only; Contents + Actions read/write), kept in Firestore where only
+// the admin can read it (admin/config) and copied to this browser's localStorage while signed in; it is used only with api.github.com.
 // Used by the Course plan workbench: load and save the plan, publish (rebuild), fix one clip, record characters.
 const TOKEN_KEY = 'shadowchinese.admin.token';
 // Which repository serves this page: a project site is owner.github.io/<repo>/ (the old dogdad317.github.io/shadowchinese/);
@@ -29,6 +30,11 @@ async function gh(path, opts = {}) {
   if (res.status === 204) { clearTimeout(timer); return null; }
   const data = await res.json().catch(() => ({}));
   clearTimeout(timer);
+  if (res.status === 401 && !opts.token && app?.freshKey) {       // the key was replaced on another device: take the new one, once
+    const k = await app.freshKey().catch(() => null);
+    if (k && k !== token) { keep(k); return gh(path, opts); }
+    throw Object.assign(new Error('The GitHub key no longer works. Open #admin and paste a new one.'), { status: 401 });
+  }
   if (!res.ok) { const e = new Error(data.message || `GitHub error ${res.status}`); e.status = res.status; throw e; }
   return data;
 }
@@ -84,35 +90,39 @@ export async function saveHuman(key, entry, mp3, label) {
 export { loadLame };
 const dispatch = (workflow, inputs) => gh(`/actions/workflows/${workflow}/dispatches`, { method: 'POST', body: JSON.stringify({ ref: 'main', inputs }) });
 
-/* ---------- sign in / out ---------- */
-export async function signIn(t) {
+/* ---------- the GitHub key ---------- */
+const keep = t => { token = t; try { localStorage.setItem(TOKEN_KEY, t); } catch (e) { /* session only */ } };
+/** Check a key with GitHub, then turn admin mode on with it. */
+export async function useKey(t) {
   t = t.trim();
   const repo = await gh('', { token: t });
-  if (!repo.permissions?.push) throw new Error('This token cannot write to the repository.');
+  if (!repo.permissions?.push) throw new Error('This key cannot write to the repository.');
   await gh('/actions/workflows', { token: t });      // needs Actions permission
-  token = t; try { localStorage.setItem(TOKEN_KEY, t); } catch (e) { /* session only */ }
+  keep(t);
 }
+export const localKey = () => token;
 export function signOut() { token = null; try { localStorage.removeItem(TOKEN_KEY); } catch (e) { /* ignore */ } }
 
-export function signInHtml() {
-  return `<h1>Admin sign-in</h1>
-  <p class="sub">For the course owner. Admin mode adds “fix sound” buttons and audio/picture tools.</p>
+export const signInHtml = () => `<h1>Admin sign-in</h1>
+  <section class="card" style="margin-top:14px"><form id="adminForm" class="adm-in">
+    <input id="admU" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="User name" aria-label="User name" value="admin" required>
+    <input id="admP" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password" required>
+    <p class="status" id="admS" role="alert"></p><button class="btn wide">Sign in</button></form></section>`;
+export const keyHtml = (why, has) => `<h1>${has ? 'Replace the GitHub key' : 'One last step: the GitHub key'}</h1>
+  <p class="sub">${why || 'Course plan saves and publishes lessons with this key. You do this once: after that, every device needs only your user name and password.'}</p>
   <section class="card" style="margin-top:14px">
+    ${token && !has ? '<button class="btn wide big" id="keyHere">Use the key already on this device</button><p class="sub" style="margin:14px 0 6px">Or make a new one:</p>' : ''}
     <ol class="steps-list">
-      <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → new fine-grained token</a>.</li>
-      <li>Name it “LongEars admin”, choose an expiry (e.g. 90 days).</li>
-      <li>Repository access: <b>Only select repositories → ${esc(REPO)}</b>.</li>
+      <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → new fine-grained token</a>. Choose a long expiry.</li>
+      <li>Resource owner: <b>${esc(OWNER)}</b>. Repository access: <b>Only select repositories → ${esc(REPO)}</b>.</li>
       <li>Repository permissions: <b>Contents: Read and write</b> and <b>Actions: Read and write</b>.</li>
-      <li>Generate the token, copy it and paste it below.</li>
+      <li>Generate it, copy it and paste it here.</li>
     </ol>
-    <form id="adminForm" class="gate">
-      <label for="tok" style="font-weight:800">Token</label>
-      <input id="tok" type="password" autocomplete="off" spellcheck="false" style="margin:8px 0 12px" placeholder="github_pat_…">
-      <button class="btn wide">Sign in</button>
-    </form>
-    <p class="note" style="text-align:left">The token is kept only in this browser on this device and is sent only to GitHub.</p>
+    <form id="keyForm" class="adm-in"><input id="tok" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…" aria-label="GitHub key" required>
+      <button class="btn wide">Save the key</button></form>
+    <p class="status" id="admS" role="alert"></p>
+    <p class="note" style="text-align:left">The key is kept in your Firebase database, where only the admin account can read it, and on devices where you are signed in.</p>
   </section>`;
-}
 /* ---------- course plan (admin Course plan page) ---------- */
 // The plan is read straight from the repository (not the site copy, which lags a minute behind a save), with the
 // fingerprint (blob sha) of course/plan.json. Saving checks that nobody changed the file since: a stale page never

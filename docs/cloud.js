@@ -120,7 +120,7 @@ export function sync() {
 // stats/accounts {n}: parent accounts; stats/lesson-<id> {n}: accounts that finished the lesson at least once;
 // stats/topic-<id> {n}: the same for topic lessons; stats/day-<date> {active}: accounts that learned that day.
 // Each account adds 1 for each thing once and remembers it in its record (stats), so nothing is counted twice.
-// The rules allow only +1 (firebase/firestore.rules); only the admin account (admins/) may read the totals.
+// The rules allow only +1 (firebase/firestore.rules); only the admin account may read the totals.
 async function report(s) {
   const st = s.stats || {}, done = new Set(st.lessons || []), tdone = new Set(st.topics || []), t = new Date().toLocaleDateString('en-CA');
   const ops = [], add = { lessons: [], topics: [] };
@@ -140,27 +140,39 @@ async function report(s) {
     if (active) x.days = Object.fromEntries(Object.entries({ ...(x.days || {}), [t]: 1 }).sort().slice(-40));   // the last 40 days are enough
   });
 }
-// Admin → Usage: a second Firebase login of its own (the admin account: email and password, listed in admins/), so it never
-// touches this device's parent account or the child's record. It stays signed in on this device.
+// The admin (#admin: user name and password): a second Firebase login of its own, so it never touches this device's parent
+// account or the child's record. It stays signed in on this device. Firebase wants an email, so the user name becomes
+// <name>@changertu.github.io (no mailbox); the rules accept only admin@ (firebase/firestore.rules isAdmin).
 let adm = null;
-async function admin() {
-  if (adm) return adm;
+const admin = () => adm ||= (async () => {
   const app2 = fb.initializeApp(CONFIG, 'admin');
   const a2 = fb.initializeAuth(app2, { persistence: [fb.indexedDBLocalPersistence, fb.browserLocalPersistence] }), d2 = fb.getFirestore(app2);
   await new Promise(res => { const off = fb.onAuthStateChanged(a2, () => { off(); res(); }); });
-  return adm = { auth: a2, db: d2 };
+  return { auth: a2, db: d2 };
+})();
+export const adminSignedIn = async () => !!(await admin()).auth.currentUser;
+export async function adminSignIn(name, password) {
+  const n = name.trim().toLowerCase(), { auth: a2 } = await admin();
+  await withTimeout(fb.signInWithEmailAndPassword(a2, n.includes('@') ? n : `${n}@changertu.github.io`, password));
 }
-/** The totals. Throws code 'admin-signed-out' when the admin account is not signed in here, 'permission-denied' when it is not listed in admins/. */
+export async function adminSignOut() { const { auth: a2 } = await admin(); await fb.signOut(a2); }
+/** The GitHub key kept for the admin (admin/config), or null when none is saved yet. */
+export async function adminKey() {
+  const { auth: a2, db: d2 } = await admin(); if (!a2.currentUser) return null;
+  const snap = await withTimeout(fb.getDocs(fb.collection(d2, 'admin')));
+  return snap.docs.find(d => d.id === 'config')?.data().githubKey || null;
+}
+export async function saveAdminKey(key) {
+  const { db: d2 } = await admin(), b = fb.writeBatch(d2);
+  b.set(fb.doc(d2, 'admin', 'config'), { githubKey: key }); await withTimeout(b.commit());
+}
+/** Admin → Usage: the totals. Throws code 'admin-signed-out' when the admin is not signed in here. */
 export async function usage() {
   const { auth: a2, db: d2 } = await admin();
   if (!a2.currentUser) throw Object.assign(new Error('admin signed out'), { code: 'admin-signed-out' });
-  try {
-    const snap = await withTimeout(fb.getDocs(fb.collection(d2, 'stats')));
-    return { email: a2.currentUser.email, docs: Object.fromEntries(snap.docs.map(d => [d.id, d.data()])) };
-  } catch (e) { e.uid = a2.currentUser.uid; throw e; }
+  const snap = await withTimeout(fb.getDocs(fb.collection(d2, 'stats')));
+  return { docs: Object.fromEntries(snap.docs.map(d => [d.id, d.data()])) };
 }
-export async function adminSignIn(email, password) { const { auth: a2 } = await admin(); await fb.signInWithEmailAndPassword(a2, email.trim(), password); }
-export async function adminSignOut() { const { auth: a2 } = await admin(); await fb.signOut(a2); }
 
 // After signing in or creating the account: remember the link, then merge (no common copy yet, so the two records add up).
 async function link(u, name) {

@@ -4,6 +4,11 @@ rules_version = '2';
 // users/{uid}/kids/main = { name: string ≤ 30, state: JSON text < 900 000, rev: int, updated: server time }
 service cloud.firestore {
   match /databases/{database}/documents {
+    // The admin: the one account with this email, made by hand in the console (Authentication → Add user) BEFORE these
+    // rules are published. An email belongs to one account only, so nobody else can sign up with it.
+    function isAdmin() {
+      return request.auth != null && request.auth.token.email == 'admin@changertu.github.io';
+    }
     match /users/{uid}/kids/{kid} {
       allow read, delete: if request.auth != null && request.auth.uid == uid;
       allow create, update: if request.auth != null && request.auth.uid == uid
@@ -16,10 +21,10 @@ service cloud.firestore {
     }
     // Usage totals (docs/cloud.js report, course/DESIGN.md 使用统计): anonymous counters, no personal data. Any signed-in
     // account may add 1 (a new document starts at 1); nothing else can be written. Only the admin account may read them
-    // (an account listed in admins/, signed in on Admin → Settings → Usage).
+    // (signed in on #admin).
     // stats/accounts {n}, stats/lesson-<id> {n}, stats/topic-<id> {n}, stats/day-<YYYY-MM-DD> {active}
     match /stats/{id} {
-      allow read: if request.auth != null && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+      allow read: if isAdmin();
       allow create: if request.auth != null && id.matches('[a-z0-9-]{1,40}')
         && request.resource.data.keys().hasOnly(['n', 'active'])
         && request.resource.data.get('n', 1) == 1 && request.resource.data.get('active', 1) == 1;
@@ -28,9 +33,11 @@ service cloud.firestore {
         && request.resource.data.get('n', 0) - resource.data.get('n', 0) in [0, 1]
         && request.resource.data.get('active', 0) - resource.data.get('active', 0) in [0, 1];
     }
-    // admins/<uid> {}: made by hand in the Firebase console; an account can only check whether it is listed itself
-    match /admins/{uid} {
-      allow read: if request.auth != null && request.auth.uid == uid;
+    // admin/config { githubKey }: the key the Course plan workbench saves and publishes with; only the admin sees it
+    match /admin/{id} {
+      allow read: if isAdmin();
+      allow create, update: if isAdmin() && id == 'config' && request.resource.data.keys().hasOnly(['githubKey'])
+        && request.resource.data.githubKey is string && request.resource.data.githubKey.size() < 300;
     }
     match /{document=**} {
       allow read, write: if false;
