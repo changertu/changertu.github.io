@@ -438,7 +438,7 @@ export async function planPage(view, app, sub, adm) {
     return `<div class="pr-dh"><h2 class="wb-title"><small>L${L.level} · Unit ${L.unit} ·</small><b class="wb-id">${esc(L.id)}</b>${T ? `<span class="zh">${esc(T.title)}</span>` : ''}</h2>
         <span class="pr-nav">${prev ? `<a href="#plan/${prev.id}" aria-label="Previous lesson">‹</a>` : ''}${next ? `<a href="#plan/${next.id}" aria-label="Next lesson">›</a>` : ''}</span></div>
       ${secHead('Text', T ? 'text' : null)}${textHtml}
-      ${secHead(`New characters <small>${L.chars.length}</small> · words <small>${L.words.length}</small>`, 'targets')}
+      ${secHead(`${L.review ? "Review story, no new characters" : `New characters <small>${L.chars.length}</small>`} · words <small>${L.words.length}</small>`, 'targets')}
       ${editorFor(L)}
       <div class="pr-chargrid">${L.chars.map((g, k) => { const { w, h } = exampleOf(L, g.c), st = k => app.clipState ? app.clipState(k) : null;
         // three sounds: the character alone and its example word (played when meeting it), and the long hint for quizzes
