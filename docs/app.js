@@ -38,6 +38,7 @@ try { S0 = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { /*
 S = Object.assign(blank(), S0);
 // Settings of 2026-12-21 (sv 2): pinyin, English and writing are on by default; daily review is a switch (it was a number, 0 = off);
 // Skip recording moved to the admin Settings page and starts off. Applied once to devices that were used before.
+if (S.settings && S.settings.pyFade == null) S.settings.pyFade = true;
 if (S0.settings && !S0.sv) S.settings = { ...blank().settings, goal: S0.settings.goal ?? 2, rate: S0.settings.rate ?? 0.8, review: S0.settings.review !== 0 };
 S.srs ||= {};
 // A device with a parent account sends each change to it a little later (cloud.js; course/DESIGN.md 账号与同步).
@@ -354,13 +355,17 @@ function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.ad
 // Characters with pinyin above. Punctuation never starts a line: closing marks stick to the character
 // before them, opening quotes to the character after them.
 const CLOSE = '，。！？；：、”’）》…', OPEN = '“‘（《';
+// Pinyin fades (course/DESIGN.md 拼音渐隐, 2026-12-23): a character answered right in two reviews (box 3+) shows no pinyin
+// in lesson text and shadowing, so the child reads the character, not the pinyin. Tap the text to see it; a character
+// read wrong gets its pinyin back. Parents' Settings: "Hide pinyin of known characters" (on by default).
+const knownPy = c => S.settings.pyFade !== false && (S.srs[c]?.box || 0) >= 3;
 function zhHtml(tokens, marks) {
   let k = 0;
   const groups = [];
   let pendingOpen = '';
   for (const t of tokens) {
     const html = t.py
-      ? `<span class="c ${marks ? marks[k++] : ''}${t.pv ? ' pv' : ''}"><i>${esc(t.py)}</i><b>${esc(t.c)}</b></span>`
+      ? `<span class="c ${marks ? marks[k++] : ''}${t.pv ? ' pv' : knownPy(t.c) ? ' kn' : ''}"><i>${esc(t.py)}</i><b>${esc(t.c)}</b></span>`
       : `<span class="p">${esc(t.c)}</span>`;
     if (!t.py && OPEN.includes(t.c)) pendingOpen += html;
     else if (!t.py && CLOSE.includes(t.c) && groups.length) groups[groups.length - 1] += html;
@@ -1378,6 +1383,7 @@ function lesson(id, stepArg, subArg, topic = false) {
       if (run === my) { mark(null); nudge($('#nx')); }
     };
     lines.forEach((l, k) => l.onclick = async () => {
+      l.classList.add('showpy');
       const my = ++run; await say(l, my);
       if (run === my && k < lines.length - 1) setTimeout(() => { if (run === my) setCur(k + 1); }, 300);
     });
@@ -1414,6 +1420,8 @@ function lesson(id, stepArg, subArg, topic = false) {
     const note = t => toast(t);                                         // only problems are spelled out
     const say = () => speakLineHL(ln, $('#txt'));
     $('#say').onclick = say;
+    $('#txt').onclick = () => $('#txt').classList.toggle('showpy');
+    if ($('#txt .kn')) tip('pyfade', $('#txt'), 'Tap the sentence to see the pinyin.');
     const advance = () => { stopSound(); if (i + 1 < L.lines.length) { st.lineIdx = i + 1; save(); goSub(i + 1); } else next(); };
     $('#nx').onclick = () => { if (recording) recording.stop(); if (!st.best[i]) { st.best[i] = { pct: 0, stars: 0, marks: null, skipped: true }; save(); } advance(); };
     mic.onclick = async () => {
@@ -1785,6 +1793,7 @@ const field = (name, sub, ctl) => `<div class="field"><span><b>${name}</b>${sub 
 const switchRow = (k, name, sub) => field(name, sub, `<button class="switch" data-set="${k}" role="switch" aria-checked="${!!S.settings[k]}" aria-label="${name}"></button>`);
 function bindSwitches() {
   view.querySelectorAll('[data-set]').forEach(b => b.onclick = () => { const k = b.dataset.set; S.settings[k] = !S.settings[k]; save(); setPy(); b.setAttribute('aria-checked', S.settings[k]); });
+  view.querySelectorAll('[data-set="pyFade"]').forEach(b => b.setAttribute('aria-checked', S.settings.pyFade !== false));
 }
 function settings() {
   view.innerHTML = `<h1>Settings</h1>
@@ -1792,6 +1801,7 @@ function settings() {
       ${field('Daily goal', 'Lessons per day. 1 is best: new characters stick only with review, and the review grows with every lesson.', `<select id="goal">${[1, 2, 3, 4].map(n => `<option ${n === S.settings.goal ? 'selected' : ''}>${n}</option>`).join('')}</select>`)}
       ${switchRow('review', 'Daily review', 'Turn off to skip reviewing old characters')}
       ${switchRow('pinyin', 'Show pinyin')}
+      ${switchRow('pyFade', 'Hide pinyin of known characters', 'Characters your child has got right in two reviews show no pinyin in the lesson text: tap the text to see it')}
       ${switchRow('meaning', 'Show English meaning')}
       ${switchRow('strokes', 'Practise writing', 'Watch, then write new characters, stroke by stroke')}
       ${field('Reset progress', 'Delete ALL learning record and start from zero', '<button class="pill" id="reset">Reset</button>')}

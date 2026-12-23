@@ -1552,3 +1552,8 @@ main:has(.rd-hint){padding-bottom:206px}
 
 /* home on a review day (dayGoal() in app.js) */
 .catchup{margin:0 0 10px;padding:8px 12px;border-radius:12px;background:#fff3c4;color:#6b4a00;font-weight:700;font-size:15px}
+
+/* pinyin fades for known characters (knownPy() in app.js): hidden, kept in place; tap the text, or a wrong reading, shows it */
+.c.kn i{visibility:hidden}
+.showpy .c.kn i,.c.kn.miss i{visibility:visible}
+#txt{cursor:pointer}

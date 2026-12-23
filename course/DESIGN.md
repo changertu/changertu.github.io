@@ -34,6 +34,12 @@
 - 适合排队、跑、追、面对面的场景，例如老鹰捉小鸡。插图编辑器里每个人物有 Front view / Side view 和 Standing / Walking 两个开关。
 - 代码：docs/scene-kit.js 的 personSide()。
 
+## 拼音渐隐（2026-12-23）
+- 每日复习里答对过两次的字（复习盒子到第 3 盒，即 1 天、3 天后都答对）：在课文（听全文）和跟读里不显示拼音，位置留着。孩子读的是字，不是拼音。
+- 点一下句子显示整句拼音（听全文里点哪句显示哪句）；跟读时读错的字自动显示拼音。复习里的“自己先读”本来就先不给拼音。
+- 家长设置“Hide pinyin of known characters”，默认开；“Show pinyin”关掉时全部不显示，和以前一样。
+- 代码：app.js 的 knownPy()、zhHtml()；样式 .c.kn。
+
 ## 长耳兔第一次指路（2026-12-23）
 - 每个孩子账号第一次遇到下面 7 种操作时，要按的地方外面一圈闪动的红框，旁边一个白气泡：指路的兔子 + 一句英文，只显示文字、不念。
 - 任何一次点按、换页或 9 秒后消失；提示过就不再出现（记在 S.tips，跟着账号走；重置进度后会重新提示）。已经学过课的孩子（更新前就有学习记录）不提示。
@@ -47,6 +53,7 @@
 | write | 写字（开始描时） | Trace it with your finger! |
 | shadow | 跟读整句的红色麦克风 | Tap the red button and read it all! |
 | question | 课文问题的选项 | Tap the right answer! |
+| pyfade | 跟读时句子里第一次有拼音被隐藏的字 | Tap the sentence to see the pinyin. |
 - 代码：docs/app.js 的 tip()；样式 .coach。
 
 ## 首次引导（2026-12-22）
