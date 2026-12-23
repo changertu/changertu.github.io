@@ -2988,9 +2988,9 @@
 },
 {
 "role": "narrator",
-"key": "只，只有的只",
-"text": "只，只有的只",
-"file": "541366cfc33f.mp3",
+"key": "只，一只的只",
+"text": "只，一只的只",
+"file": "96a7194aab62.mp3",
 "lessons": [
 "5-4"
 ]
@@ -3033,9 +3033,9 @@
 },
 {
 "role": "narrator",
-"key": "只有",
-"text": "只有",
-"file": "570663ad137e.mp3",
+"key": "一只",
+"text": "一只",
+"file": "cdd16ce3b122.mp3",
 "lessons": [
 "5-4"
 ]

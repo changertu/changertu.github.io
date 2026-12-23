@@ -561,13 +561,17 @@ function go(hash) { location.hash = hash; }
 
 /* ---------- spaced review: each learned character has a box; right answers push it further out ---------- */
 const IVL = [0, 1, 3, 7, 14, 30, 60];                  // days until the next review, by box
+// A character right again after the 60 days has graduated (box 7, 2026-12-23): no more reviews, or old characters would fill every
+// day's review after about 1,000 of them and leave no room for new lessons. Misread in shadowing, it comes back the next day (once: the
+// listening can be wrong); wrong in the review, it starts again at box 1.
+const GRAD = IVL.length, NEVER = '9999-12-31';
 const addDays = n => new Date(Date.now() + n * 864e5).toLocaleDateString('en-CA');
 function srsInit() { for (const c of S.learned) S.srs[c] ||= { box: 1, due: today() }; }
 function srsAdd(c) { S.srs[c] ||= { box: 1, due: addDays(1) }; }
 function srsMark(c, ok) {
   const r = S.srs[c] ||= { box: 1, due: today() };
-  if (ok) r.box = Math.min(IVL.length - 1, r.box + 1); else { r.box = 1; S.misses[c] = (S.misses[c] || 0) + 1; }
-  r.due = addDays(IVL[r.box]); r.t = Date.now(); save();   // t: which device marked it last (sync-merge.js)
+  if (ok) r.box = Math.min(GRAD, r.box + 1); else { r.box = 1; S.misses[c] = (S.misses[c] || 0) + 1; }
+  r.due = r.box === GRAD ? NEVER : addDays(IVL[r.box]); r.t = Date.now(); save();   // t: which device marked it last (sync-merge.js)
 }
 const dueChars = () => { srsInit(); return Object.entries(S.srs).filter(([, r]) => r.due <= today()).sort((a, b) => a[1].box - b[1].box || a[1].due.localeCompare(b[1].due)).map(([c]) => c); };
 // Level test, levels skipped (course/DESIGN.md 水平测试): characters the child can't read are learned in the daily review, GAP_DAY new
@@ -1493,7 +1497,7 @@ function lesson(id, stepArg, subArg, topic = false) {
       if (res.stars && (st.takes[i] || 0) < 3) { st.takes[i] = (st.takes[i] || 0) + 1; const won = [...$('#sc').querySelectorAll('.stars .on')]; setTimeout(() => award(won), 450); }   // kept even if the child taps Next at once
       chime(res.stars >= 2);
       const missed = ln.tokens.filter(t => t.py).filter((t, k) => res.marks[k] === 'miss' && !(topic && !charPy[t.c]) && !t.pv).map(t => t.c);
-      missed.forEach(c => S.misses[c] = (S.misses[c] || 0) + 1);
+      missed.forEach(c => { S.misses[c] = (S.misses[c] || 0) + 1; const g = S.srs[c]; if (g?.box === GRAD) { g.box = GRAD - 2; g.due = addDays(1); g.t = Date.now(); } });   // graduated but misread: check it again tomorrow
       ln.tokens.filter(t => t.py).forEach((t, k) => { if (res.marks[k] !== 'miss' && S.srs[t.c] && S.srs[t.c].due <= today()) srsMark(t.c, true); });
       save();
       showNext();

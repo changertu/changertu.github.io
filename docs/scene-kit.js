@@ -104,6 +104,15 @@ function bgSchool(P) {
     P.shape('rect', `x="660" y="${GROUND - 130}" width="120" height="16" rx="5"`, '#b8733f') +
     P.shape('rect', `x="672" y="${GROUND - 114}" width="12" height="78"`, '#8a5a3c') + P.shape('rect', `x="756" y="${GROUND - 114}" width="12" height="78"`, '#8a5a3c');
 }
+function bgSchoolDoor(P) {                  // outside a Chinese school: closed double door, its name over the door
+  return P.shape('rect', 'width="800" height="500"', '#bfe6ff') + P.shape('rect', `y="${GROUND - 20}" width="800" height="${520 - GROUND}"`, '#cfc7bd') +
+    P.shape('rect', `x="60" y="0" width="680" height="${GROUND - 20}"`, '#f3dfb8') +
+    P.shape('rect', 'x="230" y="22" width="340" height="84" rx="10"', '#2f6b4f') +
+    P.detail('<text x="400" y="83" text-anchor="middle" font-size="56" letter-spacing="10" fill="#f4f4e8" font-family="KaiTi,STKaiti,serif">中文学校</text>') +
+    P.shape('rect', `x="290" y="126" width="220" height="${GROUND - 146}"`, '#8a5a3c') + P.shape('rect', `x="300" y="136" width="97" height="${GROUND - 156}"`, '#c9814a') + P.shape('rect', `x="403" y="136" width="97" height="${GROUND - 156}"`, '#c9814a') +
+    P.shape('circle', 'cx="384" cy="285" r="7"', '#ffd34d') + P.shape('circle', 'cx="416" cy="285" r="7"', '#ffd34d') +
+    [105, 585].map(x => P.shape('rect', `x="${x}" y="140" width="110" height="110" rx="6"`, '#8fd3ff') + P.detail(`<path d="M${x + 55} 140v110M${x} 195h110" stroke="#fff" stroke-width="6"/>`)).join('');
+}
 function bgKitchen(P) {
   return P.shape('rect', 'width="800" height="500"', '#e6f4ea') +
     P.detail('<path d="M0 0H800V230H0z" fill="#d6ecdc"/><path d="M0 115H800M0 172H800" stroke="#c5e2cd" stroke-width="3"/>') +
@@ -161,7 +170,7 @@ function bgFarm(P, spec) {                 // a red barn, hills and a path
     P.detail(`<path d="M615 ${GROUND - 190}l60 80M675 ${GROUND - 190}l-60 80" stroke="#fff" stroke-width="5" opacity=".8"/>`) +
     P.shape('rect', `x="0" y="${GROUND - 110}" width="800" height="${500 - GROUND + 110}"`, '#8fd16a');
 }
-const BACKGROUNDS = { park: bgPark, home: bgHome, school: bgSchool, kitchen: bgKitchen, street: bgStreet, mountain: bgMountain, night: bgNight, farm: bgFarm, garden: bgGarden, beach: bgBeach, field: bgField, winter: bgWinter };
+const BACKGROUNDS = { park: bgPark, home: bgHome, school: bgSchool, schooldoor: bgSchoolDoor, kitchen: bgKitchen, street: bgStreet, mountain: bgMountain, night: bgNight, farm: bgFarm, garden: bgGarden, beach: bgBeach, field: bgField, winter: bgWinter };
 
 /* ---------- props ---------- */
 function watermelon(P, { x, y, size = 1 }) {

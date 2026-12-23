@@ -101,6 +101,8 @@ if os.path.exists(f'{R}/course/plan.json'):
             for g in L['chars']:
                 y = used.get(g['c'], g['py'].split('/')[0])
                 if y == 'r': y = g['py'].split('/')[0]
+                own, flat = g['py'].split('/')[0], lambda p: ''.join(ch for ch in unicodedata.normalize('NFD', p) if unicodedata.category(ch) != 'Mn' or ch == '\u0308')
+                if own != y and flat(own) == flat(y) == unicodedata.normalize('NFD', y): y = own       # light only inside a word (喜欢 xǐ huan): alone it keeps its tone, huān
                 units.setdefault(u, []).append(g['c']); chars.append({'c': g['c'], 'u': u, 'py': y})
             def cue_word(c):
                 ws = [w['w'] for w in L['words'] if c in w['w'] and len(w['w']) > 1]
