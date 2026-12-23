@@ -164,7 +164,7 @@ async function textChecks(L, i, D) {
     const norm = p => p.normalize('NFC').toLowerCase().replace(/v/g, 'ü');
     for (const [k, ln] of T.lines.entries()) {
       const hz = [...bare(ln.zh)], dict = pinyin(hz.join(''), { toneType: 'symbol', type: 'array' }).map(norm);
-      const given = norm(ln.py).replace(/[^a-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü\s]/g, ' ').split(/\s+/).filter(Boolean);
+      const given = norm(ln.py).replace(/[^a-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜüńňǹ\s]/g, ' ').split(/\s+/).filter(Boolean);
       const diff = []; let j = 0;
       for (let c = 0; c < hz.length; c++, j++) {
         if (hz[c + 1] === '儿' && given[j] === dict[c] + 'r') { c++; continue; }
@@ -300,8 +300,9 @@ function derive(P, written, people = {}) {
       const unused = L.chars.map(g => g.c).filter(c => !used.has(c));
       if (unused.length) out.push(['warn', `New characters not in the text: ${unused.join('')}`]);
       const n = hanN(L), tg = target(L);
-      if (Math.abs(n - tg) > 8) out.push(['warn', `Text length ${n} characters; target for this lesson about ${tg} (±8)`]);
-      if (prevN != null && Math.abs(n - prevN) > 10) out.push(['warn', `Text length jumps from ${prevN} to ${n} characters (keep within 10 of the previous text)`]);
+      if (WHICH === 'live' && Math.abs(n - tg) > 8) out.push(['warn', `Text length ${n} characters; target for this lesson about ${tg} (±8)`]);
+      if (WHICH === 'live' && prevN != null && Math.abs(n - prevN) > 10)   // the new plan has no length targets: few new characters, natural texts
+        out.push(['warn', `Text length jumps from ${prevN} to ${n} characters (keep within 10 of the previous text)`]);
       prevN = n;
       const unknown = [...new Set(L.text.lines.map(l => l.s))].filter(k => k !== 'narrator' && Object.keys(people).length && !people[k]);
       if (unknown.length) out.push(['bad', `Speaker not in course/characters.json: ${unknown.join(', ')}`]);
