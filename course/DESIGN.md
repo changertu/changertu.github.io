@@ -34,6 +34,11 @@
 - 适合排队、跑、追、面对面的场景，例如老鹰捉小鸡。插图编辑器里每个人物有 Front view / Side view 和 Standing / Walking 两个开关。
 - 代码：docs/scene-kit.js 的 personSide()。
 
+## 一字多词、找朋友、快要忘的字（2026-12-23）
+- **一字多词：** 每日复习里答对一个字后，显示“我 is also in”和 2–3 个含这个字、已学过、有录音的词（不重复它平时提示里的那个词），点一下听；不点 2.6 秒后自动下一题，点了就出 Next。代码 wordsWith()。
+- **找朋友：** 学过 8 个字以上、有至少 2 个字含同一个部件时，每日复习加 1 题：显示部件（如 亻 person）和 6 个学过的字，点出所有含这个部件的字（2–4 个）；点错晃一下、丢星，全部找到得 1 颗星。部件来自拆字数据，优先含今天到期字的部件。代码 friendsItem()、friendsPage()。
+- **快要忘的字：** 家长“Learning report”里新增“Characters to practise”：复习错了 2 次以上还没再答对，或过了复习日 3 天以上的字，最多 24 个，点一下听。代码 atRisk()。
+
 ## 拆字动画（2026-12-23）
 - 生字页上能拆成左右或上下两部分的字（课程 1919 字里有 1273 个；L0 有 76/143 个，如妈好明们你）右上角有 Parts 按钮：字的笔画按部分染成红、蓝两色，左右（或上下）分开，下面写每部分是什么；6 秒后或点一下合回去。
 - 形声字写“meaning: woman / sound: mǎ”和“女 gives the meaning, 马 gives the sound”；会意字写每部分的意思和一句英文说明（如 A person 亻 leaning against a tree 木）。独体字、拆不干净的字、象形字没有按钮。
@@ -69,6 +74,7 @@
 | pyfade | 跟读时句子里第一次有拼音被隐藏的字 | Tap the sentence to see the pinyin. |
 | order | 复习里第一次句子排序 | Tap the words in the order you hear them! |
 | parts | 第二个生字页起，第一次有 Parts 按钮的字 | Tap to see the parts of this character! |
+| friends | 复习里第一次“找朋友” | Tap every character that has this part! |
 - 代码：docs/app.js 的 tip()；样式 .coach。
 
 ## 首次引导（2026-12-22）

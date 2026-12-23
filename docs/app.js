@@ -1643,6 +1643,47 @@ function lesson(id, stepArg, subArg, topic = false) {
 
 
 /* ---------- daily review: due characters (spaced), then read 1–2 old sentences on your own before hearing them ---------- */
+// One character, more words (course/DESIGN.md 一字多词, 2026-12-23): learned words with this character that have a voice clip,
+// not the word of its usual hint (大，大小的大). Shown after a right answer in the daily review.
+function wordsWith(c) {
+  const learned = new Set(S.learned), cue = cueFor(c), seen = new Set();
+  return C.lessons.filter(L => S.done[L.id]).flatMap(L => [...L.newChars.map(n => n[1]), ...(L.words || [])])
+    .filter(w => w && w.length > 1 && w.includes(c) && !cue.includes(w) && AUDIO[w] && [...w].every(x => learned.has(x) || !HAN.test(x)) && !seen.has(w) && seen.add(w)).slice(0, 3);
+}
+// Find the friends (course/DESIGN.md 找朋友, 2026-12-23): a part (女) and six learned characters; tap every one that has it.
+function friendsItem(due) {
+  const learned = S.learned.filter(c => PARTS[c]); if (S.learned.length < 8 || learned.length < 4) return null;
+  const by = {};
+  for (const c of learned) for (const p of new Set(PARTS[c].p)) (by[p] ||= []).push(c);
+  const parts = shuffle(Object.keys(by).filter(p => by[p].length >= 2)).sort((a, b) => by[b].filter(c => due.has(c)).length - by[a].filter(c => due.has(c)).length);
+  const p = parts[0]; if (!p) return null;
+  const ok = shuffle(by[p]).slice(0, 4), others = shuffle(S.learned.filter(c => !ok.includes(c) && !(PARTS[c]?.p || []).includes(p) && !c.includes(p))).slice(0, 6 - ok.length);
+  if (ok.length + others.length < 5) return null;
+  const k = PARTS[ok[0]].p.indexOf(p);
+  return { t: 'f', p, w: PARTS[ok[0]].w[k], ok, all: shuffle([...ok, ...others]) };
+}
+function friendsPage(it, headR, ahead) {
+  view.innerHTML = headR() + `<section class="card friends-card solo"><p class="mc-tag">Find the friends</p>
+      <div class="qstar" id="qstar">${it.missed ? `<span class="again-tag">Try again</span>${starRow(0, 1)}` : starRow(1, 1)}</div>
+      <div class="fr-part"><b class="zh">${esc(it.p)}</b><span>${esc(it.w)}</span></div>
+      <p class="q-hint">Tap every character that has this part</p>
+      <div class="fr-grid">${it.all.map(c => `<button data-c="${esc(c)}" aria-label="${esc(c)}">${tzg(c)}</button>`).join('')}</div></section>`;
+  const found = new Set(); let lost = false;
+  view.querySelectorAll('.fr-grid button').forEach(b => b.onclick = () => {
+    const c = b.dataset.c; if (found.has(c) || b.classList.contains('wrong')) return;
+    if (it.ok.includes(c)) {
+      found.add(c); b.classList.add('right'); speak(cueFor(c));
+      if (found.size === it.ok.length) {
+        chime(true); if (!it.missed && !it.won) { it.won = true; save(); award($('#qstar').querySelectorAll('.stars .on')); }
+        setTimeout(() => { if (b.isConnected) ahead(); }, 1500);
+      }
+    } else {
+      chime(false); b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 600);
+      if (!lost) { lost = true; it.missed = true; save(); loseStar($('#qstar')); }
+    }
+  });
+  tip('friends', view.querySelector('.fr-grid'), 'Tap every character that has this part!');
+}
 // Put it in order (course/DESIGN.md 句子排序, 2026-12-23): hear a sentence from a finished lesson, then tap its word tiles in
 // order. A wrong answer sends back everything from the first wrong tile; after three wrong tries the right order is shown.
 // Pinyin under a tile follows the same rule as the text (none for known characters). One star for a first-try answer.
@@ -1703,7 +1744,7 @@ function review(then, subArg) {
     const order = shuffle(lines.filter(x => x.l.w && !reads.some(r => r.lid === x.lid && r.li === x.li)))
       .sort((a, b) => b.l.tokens.filter(t => dueSet.has(t.c)).length - a.l.tokens.filter(t => dueSet.has(t.c)).length)[0];
     R = S.rv = { day: today(), chars, right: 0, max: 0, at: 0,
-      items: [...chars.flatMap((c, k) => [...(S.gapNew?.[c] ? [{ t: 'm', c }] : []), { t: 'c', c, dir: k % 2 && AUDIO[c] && !S.gapNew?.[c] ? 'see' : 'hear', again: false }]), ...(order ? [{ t: 'o', lid: order.lid, li: order.li }] : []), ...reads.map(x => ({ t: 'r', lid: x.lid, li: x.li }))] };
+      items: [...chars.flatMap((c, k) => [...(S.gapNew?.[c] ? [{ t: 'm', c }] : []), { t: 'c', c, dir: k % 2 && AUDIO[c] && !S.gapNew?.[c] ? 'see' : 'hear', again: false }]), ...(order ? [{ t: 'o', lid: order.lid, li: order.li }] : []), ...((f => f ? [f] : [])(friendsItem(dueSet))), ...reads.map(x => ({ t: 'r', lid: x.lid, li: x.li }))] };
     save();
   }
   const pool = quizPool();
@@ -1743,11 +1784,17 @@ function review(then, subArg) {
         it.ok = ok;
         if (!it.again) { srsMark(it.c, ok); if (ok) R.right++; else R.items.splice(R.items.findIndex(x => x.t === 'r') < 0 ? R.items.length : R.items.findIndex(x => x.t === 'r'), 0, { t: 'c', c: it.c, dir: 'hear', again: true }); }
       }
-      ahead();
+      const ws = ok ? wordsWith(it.c) : [];
+      if (!ws.length) return ahead();
+      $('#cq').insertAdjacentHTML('beforeend', `<div class="also pop"><small>${esc(it.c)} is also in</small>${ws.map(w => `<button class="pill" data-w="${esc(w)}"><span class="zh">${esc(w)}</span></button>`).join('')}<button class="btn" id="alsoNx" hidden>Next</button></div>`);
+      let wait = setTimeout(() => { if ($('#cq')) ahead(); }, 2600);
+      $('#cq').querySelectorAll('.also [data-w]').forEach(b => b.onclick = () => { clearTimeout(wait); $('#alsoNx').hidden = false; speak(b.dataset.w); });
+      $('#alsoNx').onclick = ahead;
     });
     return;
   }
   if (it.t === 'o') return orderPage(it, headR, ahead);
+  if (it.t === 'f') return friendsPage(it, headR, ahead);
   // Cold read: read it yourself first (mic), and only then may you hear it.
   const ln = lessonById[it.lid]?.lines[it.li]; if (!ln) return ahead();
   view.innerHTML = headR() + `<section class="card shadow-card cold solo">
@@ -1784,6 +1831,12 @@ function chars() {
 }
 
 /* ---------- parent report: data for adults ---------- */
+// characters most likely to be forgotten: missed in review two times or more and not yet right again, or overdue by 3+ days
+function atRisk() {
+  const t = today(), late = c => S.srs[c] && S.srs[c].due < t ? (Date.parse(t) - Date.parse(S.srs[c].due)) / 864e5 : 0;
+  return S.learned.filter(c => ((S.misses[c] || 0) >= 2 && (S.srs[c]?.box || 1) <= 1) || late(c) >= 3)
+    .sort((a, b) => (S.misses[b] || 0) - (S.misses[a] || 0) || late(b) - late(a)).slice(0, 24);
+}
 function parent() {
   const days = [...Array(7)].map((_, i) => new Date(Date.now() - (6 - i) * 864e5).toLocaleDateString('en-CA'));
   const recs = days.map(d => S.days[d] || { lessons: 0, secs: 0, scores: [] });
@@ -1801,12 +1854,14 @@ function parent() {
     <h2>Learning time</h2><section class="card"><div class="bars">${recs.map((r, i) => `<div class="bar"><span>${new Date(days[i] + 'T12:00').toLocaleDateString('en', { weekday: 'short' })}${i === 6 ? ' (Today)' : ''}</span><div><i style="width:${(r.secs / maxS * 100).toFixed(0)}%"></i></div><span>${r.lessons} · ${Math.round(r.secs / 60)} min</span></div>`).join('')}</div></section>
     ${S.placement?.v === 2 ? `<h2>Level test</h2><p class="sub">${S.placement.level > S.placement.top ? `L${S.placement.top} or above` : `Start at level L${S.placement.level}`} · ${new Date(S.placement.ts).toLocaleDateString()}${S.gapRun?.unknown.length ? ` · ${S.gapRun.unknown.length} characters of earlier levels to learn` : ''}</p>` : ''}
     <h2>Characters</h2>${since(`${S.learned.length} of ${C.chars.length} collected`, `${weekC.length} collected`)}${weekC.length ? `<p class="weak">${esc(weekC.join(''))}</p>` : ''}
+    ${(r => r.length ? `<h2>Characters to practise</h2><p class="sub">Missed in review or not reviewed in time. Tap one to hear it; the daily review brings them back.</p><section class="card"><div class="collected">${r.map(c => `<button data-c="${esc(c)}" aria-label="${esc(c)}">${tzg(c)}</button>`).join('')}</div></section>` : '')(atRisk())}
     ${topicRows ? `<h2>Topics</h2><section class="card"><table class="rep"><thead><tr><th>Text</th><th>Stars</th><th>Shadowing</th><th>Last</th></tr></thead><tbody>${topicRows}</tbody></table></section>` : ''}
     <h2>Lessons learned</h2>${since(`${doneL.length} ${doneL.length === 1 ? 'lesson' : 'lessons'}`, `${weekL.length} ${weekL.length === 1 ? 'lesson' : 'lessons'}`)}
     ${weekL.length ? `<section class="card"><table class="rep"><thead><tr><th>Lesson</th><th>Stars</th><th>Shadowing</th><th>Character check</th><th>Last</th></tr></thead><tbody>
       ${weekL.map(L => { const r = S.done[L.id]; return `<tr><td>${esc(L.id)} ${esc(L.title)}</td><td>${starRow(r.stars)}</td><td>${r.shadow ?? '–'}${r.shadow == null ? '' : '%'}</td><td>${r.check ?? '–'}${r.check == null ? '' : '%'}</td><td>${new Date(r.ts).toLocaleDateString(undefined, { month: 'numeric', day: 'numeric' })}</td></tr>`; }).join('')}
       </tbody></table></section>` : ''}
     <p class="note">Audio is never uploaded.</p>`;
+  view.querySelectorAll('.collected button').forEach(b => b.onclick = () => speak(cueFor(b.dataset.c)));
 }
 
 /* ---------- Use as an APP: add to the home screen (last row of Settings; phones only, hidden when the app was opened from its icon).

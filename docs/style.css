@@ -1583,3 +1583,14 @@ main:has(.rd-hint){padding-bottom:206px}
 .parts.apart .pls{opacity:1}
 .pl{display:grid;justify-items:center;color:var(--c);font-weight:800}.pl b{font-size:30px;line-height:1.1}.pl span{font-size:15px}
 .ph{margin:0;font-size:15px;color:var(--sub);font-weight:700;text-align:center;opacity:0;transition:opacity .4s .7s}.parts.apart .ph{opacity:1}
+
+/* one character, more words (after a right answer in the review) */
+.also{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin:12px auto 0;max-width:560px}
+.also small{width:100%;text-align:center;color:var(--sub);font-weight:700}.also .zh{font-size:22px}
+/* find the friends (friendsPage() in app.js) */
+.friends-card{display:grid;gap:10px;justify-items:center;text-align:center}
+.fr-part{display:grid;justify-items:center}.fr-part b{font-size:64px;line-height:1;color:#e8503a}.fr-part span{font-weight:800;color:var(--sub)}
+.fr-grid{display:grid;grid-template-columns:repeat(3,minmax(0,96px));gap:12px}
+.fr-grid button{padding:0;border:0;background:none;border-radius:12px}.fr-grid .tzg{width:100%;font-size:56px}
+.fr-grid button.right .tzg{border-color:var(--good);background:color-mix(in srgb,var(--good) 14%,var(--paper))}
+.fr-grid button.wrong{animation:shake .4s}.fr-grid button.wrong .tzg{border-color:var(--miss)}
