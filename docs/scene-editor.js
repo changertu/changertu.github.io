@@ -14,6 +14,8 @@ export function openSceneEditor({ view, lesson, renderScene, KIT, style, save, t
     const people = sc.people.map((p, i) => `<div class="ed-row" data-list="people" data-i="${i}">
       ${sel('who', KIT.people, p.who, LABEL)}
       <button class="mini" data-act="flip" title="Turn around">${p.facing < 0 ? '◀ facing left' : 'facing right ▶'}</button>
+      <button class="mini" data-act="view" title="Front or side view">${p.view === 'side' ? 'Side view' : 'Front view'}</button>
+      ${p.view === 'side' ? `<button class="mini" data-act="walk" title="Legs apart">${p.walk ? 'Walking' : 'Standing'}</button>` : ''}
       ${sel('pose', KIT.poses, p.pose || 'idle')} ${sel('mood', KIT.moods, p.mood || 'happy')}
       <label>Left ↔ right ${range('x', 40, 760, 5, p.x)}</label>
       <button class="iconx" data-act="del" aria-label="Remove">✕</button></div>`).join('');
@@ -56,6 +58,8 @@ export function openSceneEditor({ view, lesson, renderScene, KIT, style, save, t
         preview();
       }));
       row.querySelector('[data-act="flip"]')?.addEventListener('click', () => { item.facing = item.facing < 0 ? 1 : -1; render(); });
+      row.querySelector('[data-act="view"]')?.addEventListener('click', () => { if (item.view === 'side') { delete item.view; delete item.walk; } else item.view = 'side'; render(); });
+      row.querySelector('[data-act="walk"]')?.addEventListener('click', () => { if (item.walk) delete item.walk; else item.walk = true; render(); });
       row.querySelector('[data-act="del"]').onclick = () => { sc[list].splice(i, 1); render(); };
     });
     // drag on the picture: pick the nearest person / thing and move it

@@ -703,7 +703,81 @@ function eyes(mood, cx, cy, f) {
     `<circle cx="${ex - 12.5}" cy="${cy - 1.6}" r="1.4" fill="#fff"/><circle cx="${ex + 15.5}" cy="${cy - 1.6}" r="1.4" fill="#fff"/>`;
 }
 
-function person(P, { who, x, y = GROUND, facing = 1, pose = 'idle', mood = 'happy', dirty = false }) {
+function person(P, spec) {
+  if (spec.view === 'side') return personSide(P, spec);
+  return personFront(P, spec);
+}
+// Side view (2026-12-23): the same people in profile, looking the way they face; for a line of people (eagle and chicks),
+// walking, running. walk = legs apart. The near arm is drawn over the body, the far one behind it (a little darker).
+function personSide(P, { who, x, y = GROUND, facing = 1, pose = 'idle', mood = 'happy', walk = false }) {
+  const c = PEOPLE[who]; if (!c) return '';
+  const f = facing >= 0 ? 1 : -1, X = d => x + d * f;
+  let s = `<ellipse cx="${x}" cy="${y + 2}" rx="${40 * c.h * KID}" ry="9" fill="${INK}" opacity=".12"/>`;
+  s += `<g transform="translate(${x} ${y}) scale(${c.h * KID}) translate(${-x} ${-y})">`;
+  const hy = c.adult ? y - 222 : y - 206, R = c.adult ? 38 : 44, shY = y - 160;
+  const DARK = shade(SKIN, -0.12);
+  // legs: from the hip to the foot; walking puts one forward and one back
+  const legs = walk ? [[-20, shade(c.legs, -0.12)], [20, c.legs]] : [[-4, shade(c.legs, -0.12)], [6, c.legs]];
+  for (const [dx, col] of legs) {
+    s += P.limb(`M${X(0)} ${y - 80}L${X(dx)} ${y - 14}`, col, 14);
+    if (c.sock) s += P.limb(`M${X(dx * 0.75)} ${y - 30}L${X(dx)} ${y - 14}`, c.sock, 14);
+    s += P.shape('ellipse', `cx="${X(dx + 8)}" cy="${y - 8}" rx="15" ry="8"`, c.shoe);
+  }
+  // arms: pose angles as in front view, measured from the shoulder in the middle of the body
+  const P0 = POSES[pose] || POSES.idle, forward = ['reach', 'hold', 'show', 'bai', 'spread', 'cheer', 'point'].includes(pose);
+  const arm = (near) => {
+    const [[ex, ey], [hx, hy2]] = near ? P0.front : forward ? P0.front.map(([a, b]) => [a - 8, b - 6]) : P0.back;
+    const sx = X(near ? 4 : -2), col = near ? SKIN : DARK;
+    return P.limb(`M${sx} ${shY}Q${sx + ex * f} ${shY + ey} ${sx + hx * f} ${shY + hy2}`, col, 13) + P.shape('circle', `cx="${sx + hx * f}" cy="${shY + hy2}" r="8"`, col);
+  };
+  s += arm(false);
+  // body, narrower than from the front
+  if (c.dress) {
+    const hem = c.long ? y - 30 : y - 74, w = c.long ? 32 : 34;
+    s += P.shape('path', `d="M${X(-20)} ${y - 170}H${X(20)}L${X(w)} ${hem}Q${X(0)} ${hem + 8} ${X(-w)} ${hem}Z"`, c.top);
+  } else {
+    s += P.shape('rect', `x="${x - 22}" y="${y - 112}" width="44" height="36" rx="8"`, c.bottom);
+    s += P.shape('rect', `x="${x - 24}" y="${y - 172}" width="48" height="66" rx="18"`, c.top);
+  }
+  s += P.shape('rect', `x="${X(-2) - 8}" y="${hy + R - 8}" width="16" height="16" rx="5"`, SKIN);           // neck
+  // hair behind the head
+  if (who === 'mia') {
+    s += P.shape('circle', `cx="${X(-38)}" cy="${hy - 30}" r="20"`, c.hair) + P.limb(`M${X(-52)} ${hy - 46}l${12 * f} 10`, c.tie, 6);
+    s += P.shape('circle', `cx="${X(-4)}" cy="${hy - 4}" r="${R + 3}"`, c.hair);
+  } else if (who === 'mom') {
+    s += P.shape('circle', `cx="${X(-14)}" cy="${hy - R - 4}" r="16"`, c.hair);
+    s += P.shape('path', `d="M${X(-R - 6)} ${hy + 46}V${hy - 6}A${R + 6} ${R + 6} 0 0 ${f > 0 ? 1 : 0} ${X(R - 4)} ${hy - 12}L${X(-4)} ${hy + 46}z"`, c.hair);
+  } else if (who === 'teacher') {
+    s += P.shape('path', `d="M${X(-R - 6)} ${hy + 26}V${hy - 6}A${R + 6} ${R + 6} 0 0 ${f > 0 ? 1 : 0} ${X(R - 2)} ${hy - 14}L${X(-2)} ${hy + 26}z"`, c.hair);
+  } else {
+    s += P.shape('circle', `cx="${X(-4)}" cy="${hy - 2}" r="${R + 2}"`, c.hair);
+  }
+  // face in profile: shifted forward, a small nose at the front
+  s += P.shape('circle', `cx="${X(6)}" cy="${hy + 4}" r="${R - 2}"`, SKIN);
+  s += P.shape('circle', `cx="${X(R + 2)}" cy="${hy + 12}" r="6"`, SKIN);
+  // hair over the back and top of the face, cap for Leo
+  if (who === 'leo') {
+    s += P.shape('path', `d="M${X(-R - 4)} ${hy + 2}A${R + 4} ${R + 6} 0 0 ${f > 0 ? 1 : 0} ${X(R + 2)} ${hy - 6}z"`, c.cap);
+    s += P.shape('path', `d="M${X(R - 8)} ${hy - 12}h${f * 40}a6 6 0 0 1 0 12h${-f * 40}z"`, c.brim);
+    s += P.shape('circle', `cx="${X(-2)}" cy="${hy - R - 3}" r="5"`, c.brim);
+  } else {
+    const fr = who === 'dad' ? 6 : 10;                 // how far the hair comes down at the front
+    s += P.shape('path', `d="M${X(-R)} ${hy + 14}C${X(-R - 2)} ${hy - 30} ${X(-10)} ${hy - R - 8} ${X(14)} ${hy - R + 2}C${X(30)} ${hy - R + 8} ${X(R - 2)} ${hy - 22} ${X(R - 4)} ${hy - fr}C${X(20)} ${hy - 16} ${X(0)} ${hy - 14} ${X(-6)} ${hy + 6}z"`, c.hair);
+    if (who === 'mom') s += P.shape('circle', `cx="${X(-6)}" cy="${hy + 24}" r="4.5"`, c.ear);
+  }
+  // ear, cheek, one eye, mouth near the front
+  s += P.shape('ellipse', `cx="${X(-6)}" cy="${hy + 10}" rx="7" ry="9"`, SKIN) + P.detail(`<path d="M${X(-8)} ${hy + 6}q${4 * f} 4 0 8" stroke="${shade(SKIN, -0.25)}" stroke-width="2" fill="none"/>`);
+  s += P.detail(`<circle cx="${X(22)}" cy="${hy + 22}" r="7" fill="${CHEEK}" opacity=".55"/>`);
+  const ex = X(26), ey = hy + 8;
+  s += P.detail(mood === 'grin' ? `<path d="M${ex - 6} ${ey + 1}q6 -7 12 0" stroke="${INK}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`
+    : (mood === 'pout' ? `<path d="M${ex - 8 * f} ${ey - 12}l${12 * f} 4" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>` : '') +
+      `<circle cx="${ex}" cy="${ey}" r="4.6" fill="${INK}"/><circle cx="${ex + 1.5 * f}" cy="${ey - 1.6}" r="1.4" fill="#fff"/>`);
+  s += P.detail(`<g transform="translate(${X(28)} ${hy + 28}) scale(.75) translate(${-X(28)} ${-(hy + 28)})">${mouth(mood, X(24), hy + 28, f)}</g>`);
+  if (c.glasses) s += P.detail(`<g fill="none" stroke="${INK}" stroke-width="2.6"><circle cx="${ex}" cy="${ey}" r="9"/><path d="M${ex - 9 * f} ${ey}H${X(-4)}"/></g>`);
+  s += arm(true) + P.shape('circle', `cx="${X(2)}" cy="${shY}" r="12"`, c.top);    // near arm and its sleeve over the body
+  return s + '</g>';
+}
+function personFront(P, { who, x, y = GROUND, facing = 1, pose = 'idle', mood = 'happy', dirty = false }) {
   const c = PEOPLE[who]; if (!c) return '';
   const f = facing >= 0 ? 1 : -1;
   let s = '';

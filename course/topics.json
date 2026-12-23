@@ -1630,36 +1630,43 @@
      },
      "scene": {
       "bg": "garden",
-      "alt": "Eagle and chicks in the park: Dad is the eagle; Mom, the mother hen, spreads her arms; Mia and Leo line up behind her holding on",
+      "alt": "Eagle and chicks, seen from the side: Dad, the eagle, reaches for the chicks; Mom, the mother hen, holds out her arms to stop him; Mia holds on to Mom from behind and Leo holds on to Mia",
       "props": [],
       "people": [
        {
         "who": "dad",
-        "x": 170,
+        "x": 140,
         "facing": 1,
+        "view": "side",
         "pose": "reach",
-        "mood": "grin"
+        "mood": "grin",
+        "walk": true
        },
        {
         "who": "mom",
-        "x": 390,
+        "x": 375,
         "facing": -1,
+        "view": "side",
         "pose": "spread",
         "mood": "happy"
        },
        {
         "who": "mia",
-        "x": 520,
+        "x": 462,
         "facing": -1,
-        "pose": "reach",
-        "mood": "surprise"
+        "view": "side",
+        "pose": "show",
+        "mood": "surprise",
+        "walk": true
        },
        {
         "who": "leo",
-        "x": 650,
+        "x": 578,
         "facing": -1,
-        "pose": "reach",
-        "mood": "grin"
+        "view": "side",
+        "pose": "show",
+        "mood": "grin",
+        "walk": true
        }
       ],
       "front": []
