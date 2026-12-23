@@ -127,8 +127,10 @@ export const keyHtml = (why, has) => `<h1>${has ? 'Replace the GitHub key' : 'On
 // The plan is read straight from the repository (not the site copy, which lags a minute behind a save), with the
 // fingerprint (blob sha) of course/plan.json. Saving checks that nobody changed the file since: a stale page never
 // overwrites newer work.
-const PLAN_PATH = 'course/plan.json';
-export async function loadPlan() {
+// 'next' is the new course being written (course/plan_next.json): the app never reads it; it replaces the live plan as a whole.
+const PLAN_PATHS = { live: 'course/plan.json', next: 'course/plan_next.json' };
+export async function loadPlan(which = 'live') {
+  const PLAN_PATH = PLAN_PATHS[which];
   const meta = await gh(`/contents/${PLAN_PATH}?ref=main`, { accept: 'application/vnd.github.object' });
   const plan = await gh(`/contents/${PLAN_PATH}?ref=main`, { accept: 'application/vnd.github.raw' });
   if (!Array.isArray(plan?.lessons)) throw new Error(`GitHub sent something that is not the course plan (${Object.keys(plan || {}).slice(0, 6).join(', ') || 'empty'})`);
@@ -139,13 +141,14 @@ async function blobSha(bytes) {                         // git's blob id of thes
   all.set(head); all.set(bytes, head.length);
   return [...new Uint8Array(await crypto.subtle.digest('SHA-1', all))].map(b => b.toString(16).padStart(2, '0')).join('');
 }
-export async function savePlan(plan, message, baseSha) {
+export async function savePlan(plan, message, baseSha, which = 'live') {
+  const PLAN_PATH = PLAN_PATHS[which];
   if (baseSha) {
     const meta = await gh(`/contents/${PLAN_PATH}?ref=main`, { accept: 'application/vnd.github.object' });
     if (meta.sha !== baseSha) { const e = new Error('The course plan was changed somewhere else. Reload this page to get the newest version; your unsaved edits stay in this browser only until then.'); e.code = 'stale'; throw e; }
   }
   const enc = o => new TextEncoder().encode(o), bytes = enc(JSON.stringify(plan, null, 1));
-  await commitFiles([{ path: PLAN_PATH, bytes }, { path: 'docs/data/plan.json', bytes: enc(JSON.stringify(plan)) }], message);
+  await commitFiles([{ path: PLAN_PATH, bytes }, ...(which === 'live' ? [{ path: 'docs/data/plan.json', bytes: enc(JSON.stringify(plan)) }] : [])], message);
   return blobSha(bytes);
 }
 

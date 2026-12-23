@@ -1,0 +1,4357 @@
+{
+ "version": 1,
+ "draft": true,
+ "note": "The new course (rules of 2026-12-24 in course/DESIGN.md). The app does not read this file; it replaces course/plan.json as a whole when L0-L2 are done.",
+ "generated": "2026-12-23",
+ "config": {
+  "pace": {
+   "start": 4,
+   "peak": 15,
+   "end": 10
+  },
+  "firstLessonsMax": 10,
+  "familyStretch": [
+   0.15,
+   0.85
+  ],
+  "words": {
+   "start": 3,
+   "end": 12,
+   "full": 0.6
+  },
+  "grammar": {
+   "start": 0.5,
+   "end": 4,
+   "full": 0.5
+  },
+  "load": {
+   "char": 1,
+   "word": 0.5,
+   "grammar": 2
+  },
+  "lessonsPerUnit": 4
+ },
+ "sources": {},
+ "lessons": [
+  {
+   "id": "1-1",
+   "level": 0,
+   "unit": 1,
+   "t": 0,
+   "chars": [
+    {
+     "c": "大",
+     "py": "dà",
+     "en": "big",
+     "hsk": "1",
+     "tb": "一上"
+    },
+    {
+     "c": "的",
+     "py": "de",
+     "en": "(shows what belongs to whom, or describes)",
+     "hsk": "1",
+     "tb": "一上"
+    },
+    {
+     "c": "是",
+     "py": "shì",
+     "en": "am; is; are",
+     "hsk": "1",
+     "tb": "一上"
+    },
+    {
+     "c": "我",
+     "py": "wǒ",
+     "en": "I; me",
+     "hsk": "1",
+     "tb": "一上"
+    },
+    {
+     "c": "小",
+     "py": "xiǎo",
+     "en": "small; little",
+     "hsk": "1",
+     "tb": "一上"
+    },
+    {
+     "c": "你",
+     "py": "nǐ",
+     "en": "you",
+     "hsk": "1",
+     "tb": "一上"
+    }
+   ],
+   "words": [
+    {
+     "w": "大的",
+     "py": "dà de",
+     "en": "the big one"
+    },
+    {
+     "w": "小的",
+     "py": "xiǎo de",
+     "en": "the small one"
+    },
+    {
+     "w": "我的",
+     "py": "wǒ de",
+     "en": "my; mine"
+    },
+    {
+     "w": "你的",
+     "py": "nǐ de",
+     "en": "your; yours"
+    }
+   ],
+   "patterns": [],
+   "grammar": [],
+   "load": 8.0,
+   "exercises": [
+    {
+     "type": "meet",
+     "targets": [
+      "大",
+      "的",
+      "是",
+      "我",
+      "小",
+      "你"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "check",
+     "targets": [
+      "大",
+      "的",
+      "是",
+      "我",
+      "小",
+      "你"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "shadow",
+     "targets": [
+      "课文"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "question",
+     "targets": [
+      "课文"
+     ],
+     "built": true,
+     "qs": [
+      {
+       "q": "What does Mia want?",
+       "options": [
+        "大的",
+        "小的"
+       ],
+       "answer": 1
+      }
+     ]
+    }
+   ],
+   "text": {
+    "title": "大的是我的！",
+    "titlePinyin": "dà de shì wǒ de!",
+    "en": "The big one is mine!",
+    "scene": {
+     "bg": "home",
+     "alt": "Not drawn yet: 分东西",
+     "props": [],
+     "people": [],
+     "front": []
+    },
+    "lines": [
+     {
+      "s": "leo",
+      "zh": "大的是我的，小的是你的。",
+      "py": "dà de shì wǒ de, xiǎo de shì nǐ de",
+      "en": "The big one is mine, and the small one is yours."
+     },
+     {
+      "s": "mia",
+      "zh": "大的是我的！",
+      "py": "dà de shì wǒ de!",
+      "en": "The big one is mine!"
+     }
+    ],
+    "preview": [],
+    "by": "draft",
+    "aiReviewed": {
+     "hash": "dad23618",
+     "at": "2026-12-23T17:50:59+00:00",
+     "by": "text-reviewer"
+    }
+   }
+  },
+  {
+   "id": "1-2",
+   "level": 0,
+   "unit": 1,
+   "t": 0,
+   "chars": [
+    {
+     "c": "有",
+     "py": "yǒu",
+     "en": "to have; there is",
+     "hsk": "1",
+     "tb": "一上"
+    },
+    {
+     "c": "人",
+     "py": "rén",
+     "en": "person; people",
+     "hsk": "1",
+     "tb": "一上"
+    },
+    {
+     "c": "好",
+     "py": "hǎo",
+     "en": "good; OK",
+     "hsk": "1",
+     "tb": "一上"
+    },
+    {
+     "c": "了",
+     "py": "le",
+     "en": "(something has happened or changed)",
+     "hsk": "1",
+     "tb": "一上"
+    },
+    {
+     "c": "在",
+     "py": "zài",
+     "en": "to be at; to be doing",
+     "hsk": "1",
+     "tb": "一上"
+    },
+    {
+     "c": "手",
+     "py": "shǒu",
+     "en": "hand",
+     "hsk": "1",
+     "tb": "一上"
+    }
+   ],
+   "words": [
+    {
+     "w": "有人",
+     "py": "yǒu rén",
+     "en": "there is someone"
+    },
+    {
+     "w": "好了",
+     "py": "hǎo le",
+     "en": "done; ready; all right"
+    }
+   ],
+   "patterns": [],
+   "grammar": [],
+   "load": 7.0,
+   "exercises": [
+    {
+     "type": "meet",
+     "targets": [
+      "有",
+      "人",
+      "好",
+      "了",
+      "在",
+      "手"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "check",
+     "targets": [
+      "有",
+      "人",
+      "好",
+      "了",
+      "在",
+      "手"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "shadow",
+     "targets": [
+      "课文"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "question",
+     "targets": [
+      "课文"
+     ],
+     "built": true,
+     "qs": [
+      {
+       "q": "What does Mia say first?",
+       "options": [
+        "有人",
+        "好了"
+       ],
+       "answer": 1
+      }
+     ]
+    }
+   ],
+   "text": {
+    "title": "你好了吗？",
+    "titlePinyin": "nǐ hǎo le ma?",
+    "en": "Are you done?",
+    "scene": {
+     "bg": "home",
+     "alt": "Not drawn yet: 洗手间的门关着",
+     "props": [],
+     "people": [],
+     "front": []
+    },
+    "lines": [
+     {
+      "s": "leo",
+      "zh": "有人吗？",
+      "py": "yǒu rén ma?",
+      "en": "Is anyone in there?"
+     },
+     {
+      "s": "mia",
+      "zh": "有人！我在洗手。",
+      "py": "yǒu rén! wǒ zài xǐ shǒu",
+      "en": "Yes! I'm washing my hands."
+     },
+     {
+      "s": "leo",
+      "zh": "你好了吗？",
+      "py": "nǐ hǎo le ma?",
+      "en": "Are you done?"
+     },
+     {
+      "s": "mia",
+      "zh": "好了，好了！",
+      "py": "hǎo le, hǎo le!",
+      "en": "Done, done!"
+     }
+    ],
+    "preview": [
+     "吗",
+     "洗"
+    ],
+    "by": "draft",
+    "aiReviewed": {
+     "hash": "d79d8d65",
+     "at": "2026-12-23T17:50:59+00:00",
+     "by": "text-reviewer"
+    }
+   }
+  },
+  {
+   "id": "1-3",
+   "level": 0,
+   "unit": 1,
+   "t": 0,
+   "chars": [
+    {
+     "c": "一",
+     "py": "yī",
+     "en": "one",
+     "hsk": "1",
+     "tb": "一上"
+    },
+    {
+     "c": "个",
+     "py": "gè",
+     "en": "(counts people and things)",
+     "hsk": "1",
+     "tb": "一上"
+    },
+    {
+     "c": "这",
+     "py": "zhè",
+     "en": "this",
+     "hsk": "1",
+     "tb": "一下"
+    },
+    {
+     "c": "那",
+     "py": "nà",
+     "en": "that; then",
+     "hsk": "1",
+     "tb": "一上"
+    }
+   ],
+   "words": [
+    {
+     "w": "一个",
+     "py": "yí gè",
+     "en": "one (of something)"
+    },
+    {
+     "w": "这个",
+     "py": "zhè ge",
+     "en": "this one"
+    },
+    {
+     "w": "那个",
+     "py": "nà ge",
+     "en": "that one"
+    },
+    {
+     "w": "一人",
+     "py": "yì rén",
+     "en": "each person"
+    }
+   ],
+   "patterns": [],
+   "grammar": [],
+   "load": 6.0,
+   "exercises": [
+    {
+     "type": "meet",
+     "targets": [
+      "一",
+      "个",
+      "这",
+      "那"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "check",
+     "targets": [
+      "一",
+      "个",
+      "这",
+      "那"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "shadow",
+     "targets": [
+      "课文"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "question",
+     "targets": [
+      "课文"
+     ],
+     "built": true,
+     "qs": [
+      {
+       "q": "Which one does Mia get?",
+       "options": [
+        "小的",
+        "大的"
+       ],
+       "answer": 2
+      }
+     ]
+    }
+   ],
+   "text": {
+    "title": "一人一个",
+    "titlePinyin": "yì rén yí gè",
+    "en": "One each",
+    "scene": {
+     "bg": "home",
+     "alt": "Not drawn yet: 分饼",
+     "props": [],
+     "people": [],
+     "front": []
+    },
+    "lines": [
+     {
+      "s": "leo",
+      "zh": "一人一个！",
+      "py": "yì rén yí gè!",
+      "en": "One each!"
+     },
+     {
+      "s": "mia",
+      "zh": "这个小，那个大。",
+      "py": "zhè ge xiǎo, nà ge dà",
+      "en": "This one is small, and that one is big."
+     },
+     {
+      "s": "leo",
+      "zh": "好，大的给你。",
+      "py": "hǎo, dà de gěi nǐ",
+      "en": "OK, you can have the big one."
+     }
+    ],
+    "preview": [
+     "给"
+    ],
+    "by": "draft",
+    "aiReviewed": {
+     "hash": "5a18da15",
+     "at": "2026-12-23T17:50:59+00:00",
+     "by": "text-reviewer"
+    }
+   }
+  },
+  {
+   "id": "1-4",
+   "level": 0,
+   "unit": 1,
+   "t": 0,
+   "chars": [
+    {
+     "c": "上",
+     "py": "shàng",
+     "en": "up; on",
+     "hsk": "1",
+     "tb": "一上"
+    },
+    {
+     "c": "下",
+     "py": "xià",
+     "en": "down; under; (one) time",
+     "hsk": "1",
+     "tb": "一上"
+    },
+    {
+     "c": "来",
+     "py": "lái",
+     "en": "to come",
+     "hsk": "1",
+     "tb": "一上"
+    },
+    {
+     "c": "去",
+     "py": "qù",
+     "en": "to go",
+     "hsk": "1",
+     "tb": "一上"
+    },
+    {
+     "c": "也",
+     "py": "yě",
+     "en": "also; too",
+     "hsk": "1",
+     "tb": "一下"
+    },
+    {
+     "c": "不",
+     "py": "bù",
+     "en": "not; no",
+     "hsk": "1",
+     "tb": "一上"
+    }
+   ],
+   "words": [
+    {
+     "w": "上来",
+     "py": "shàng lái",
+     "en": "to come up"
+    },
+    {
+     "w": "下去",
+     "py": "xià qù",
+     "en": "to go down"
+    },
+    {
+     "w": "不好",
+     "py": "bù hǎo",
+     "en": "not good"
+    }
+   ],
+   "patterns": [],
+   "grammar": [],
+   "load": 7.5,
+   "exercises": [
+    {
+     "type": "meet",
+     "targets": [
+      "上",
+      "下",
+      "来",
+      "去",
+      "也",
+      "不"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "check",
+     "targets": [
+      "上",
+      "下",
+      "来",
+      "去",
+      "也",
+      "不"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "shadow",
+     "targets": [
+      "课文"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "question",
+     "targets": [
+      "课文"
+     ],
+     "built": true,
+     "qs": [
+      {
+       "q": "What do they both say?",
+       "options": [
+        "你下去",
+        "我下去"
+       ],
+       "answer": 1
+      }
+     ]
+    }
+   ],
+   "text": {
+    "title": "你下去！",
+    "titlePinyin": "nǐ xià qù!",
+    "en": "You go down!",
+    "scene": {
+     "bg": "home",
+     "alt": "Not drawn yet: 两人都不敢先滑",
+     "props": [],
+     "people": [],
+     "front": []
+    },
+    "lines": [
+     {
+      "s": "mia",
+      "zh": "这个滑梯好大！你也上来！",
+      "py": "zhè ge huá tī hǎo dà! nǐ yě shàng lái!",
+      "en": "This slide is so big! You come up too!"
+     },
+     {
+      "s": "leo",
+      "zh": "好，我来了！",
+      "py": "hǎo, wǒ lái le!",
+      "en": "OK, here I come!"
+     },
+     {
+      "s": "mia",
+      "zh": "你下去。",
+      "py": "nǐ xià qù",
+      "en": "You go down."
+     },
+     {
+      "s": "leo",
+      "zh": "不，你下去！",
+      "py": "bù, nǐ xià qù!",
+      "en": "No, you go down!"
+     }
+    ],
+    "preview": [
+     "滑",
+     "梯"
+    ],
+    "by": "draft",
+    "aiReviewed": {
+     "hash": "b71ec89c",
+     "at": "2026-12-23T17:50:59+00:00",
+     "by": "text-reviewer"
+    }
+   }
+  },
+  {
+   "id": "2-1",
+   "level": 0,
+   "unit": 2,
+   "t": 0,
+   "chars": [
+    {
+     "c": "儿",
+     "py": "ér",
+     "en": "son; child",
+     "hsk": "1",
+     "tb": "一上"
+    },
+    {
+     "c": "子",
+     "py": "zǐ",
+     "en": "child",
+     "hsk": "1",
+     "tb": "一上"
+    },
+    {
+     "c": "他",
+     "py": "tā",
+     "en": "he; him",
+     "hsk": "1",
+     "tb": "一上"
+    },
+    {
+     "c": "们",
+     "py": "men",
+     "en": "(more than one person)",
+     "hsk": "1",
+     "tb": "一上"
+    }
+   ],
+   "words": [
+    {
+     "w": "他们",
+     "py": "tā men",
+     "en": "they; them"
+    },
+    {
+     "w": "我们",
+     "py": "wǒ men",
+     "en": "we; us"
+    },
+    {
+     "w": "儿子",
+     "py": "ér zi",
+     "en": "son"
+    },
+    {
+     "w": "那儿",
+     "py": "nàr",
+     "en": "there"
+    },
+    {
+     "w": "大个子",
+     "py": "dà gè zi",
+     "en": "tall person"
+    }
+   ],
+   "patterns": [],
+   "grammar": [],
+   "load": 6.5,
+   "exercises": [
+    {
+     "type": "meet",
+     "targets": [
+      "儿",
+      "子",
+      "他",
+      "们"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "check",
+     "targets": [
+      "儿",
+      "子",
+      "他",
+      "们"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "shadow",
+     "targets": [
+      "课文"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "question",
+     "targets": [
+      "课文"
+     ],
+     "built": true,
+     "qs": [
+      {
+       "q": "Is the tall man Dad?",
+       "options": [
+        "是",
+        "不是"
+       ],
+       "answer": 2
+      }
+     ]
+    }
+   ],
+   "text": {
+    "title": "他来了！",
+    "titlePinyin": "tā lái le!",
+    "en": "He's here!",
+    "scene": {
+     "bg": "home",
+     "alt": "Not drawn yet: 机场接爸爸",
+     "props": [],
+     "people": [],
+     "front": []
+    },
+    "lines": [
+     {
+      "s": "mia",
+      "zh": "爸爸在哪儿？",
+      "py": "bà ba zài nǎr?",
+      "en": "Where's Dad?"
+     },
+     {
+      "s": "leo",
+      "zh": "在那儿！那个大个子。",
+      "py": "zài nàr! nà ge dà gè zi",
+      "en": "Over there! That tall man."
+     },
+     {
+      "s": "mia",
+      "zh": "那不是他。",
+      "py": "nà bú shì tā",
+      "en": "That's not him."
+     },
+     {
+      "s": "leo",
+      "zh": "来了，他来了！",
+      "py": "lái le, tā lái le!",
+      "en": "He's coming! Here he comes!"
+     },
+     {
+      "s": "mia",
+      "zh": "爸爸，我们在这儿！",
+      "py": "bà ba, wǒ men zài zhèr!",
+      "en": "Dad, we're over here!"
+     }
+    ],
+    "preview": [
+     "爸",
+     "哪"
+    ],
+    "by": "draft",
+    "aiReviewed": {
+     "hash": "d46aaf7e",
+     "at": "2026-12-23T17:50:59+00:00",
+     "by": "text-reviewer"
+    }
+   }
+  },
+  {
+   "id": "2-2",
+   "level": 0,
+   "unit": 2,
+   "t": 0,
+   "chars": [
+    {
+     "c": "什",
+     "py": "shén",
+     "en": "what (in 什么)",
+     "hsk": "1",
+     "tb": "一上"
+    },
+    {
+     "c": "么",
+     "py": "me",
+     "en": "(in 什么, 怎么)",
+     "hsk": "1",
+     "tb": "一上"
+    },
+    {
+     "c": "马",
+     "py": "mǎ",
+     "en": "horse",
+     "hsk": "1",
+     "tb": "一上"
+    },
+    {
+     "c": "会",
+     "py": "huì",
+     "en": "can; know how to",
+     "hsk": "1",
+     "tb": "一上"
+    }
+   ],
+   "words": [
+    {
+     "w": "什么",
+     "py": "shén me",
+     "en": "what"
+    },
+    {
+     "w": "不会",
+     "py": "bú huì",
+     "en": "can't; doesn't know how"
+    },
+    {
+     "w": "小马",
+     "py": "xiǎo mǎ",
+     "en": "pony"
+    }
+   ],
+   "patterns": [],
+   "grammar": [],
+   "load": 5.5,
+   "exercises": [
+    {
+     "type": "meet",
+     "targets": [
+      "什",
+      "么",
+      "马",
+      "会"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "check",
+     "targets": [
+      "什",
+      "么",
+      "马",
+      "会"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "shadow",
+     "targets": [
+      "课文"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "question",
+     "targets": [
+      "课文"
+     ],
+     "built": true,
+     "qs": [
+      {
+       "q": "Can Leo draw a horse?",
+       "options": [
+        "会",
+        "不会"
+       ],
+       "answer": 2
+      }
+     ]
+    }
+   ],
+   "text": {
+    "title": "这是马？",
+    "titlePinyin": "zhè shì mǎ?",
+    "en": "This is a horse?",
+    "scene": {
+     "bg": "home",
+     "alt": "Not drawn yet: Mia 在画画",
+     "props": [],
+     "people": [],
+     "front": []
+    },
+    "lines": [
+     {
+      "s": "leo",
+      "zh": "你画的是什么？",
+      "py": "nǐ huà de shì shén me?",
+      "en": "What are you drawing?"
+     },
+     {
+      "s": "mia",
+      "zh": "是马！",
+      "py": "shì mǎ!",
+      "en": "A horse!"
+     },
+     {
+      "s": "leo",
+      "zh": "这是马？",
+      "py": "zhè shì mǎ?",
+      "en": "This is a horse?"
+     },
+     {
+      "s": "mia",
+      "zh": "你会画，你来！",
+      "py": "nǐ huì huà, nǐ lái!",
+      "en": "If you can draw, you do it!"
+     },
+     {
+      "s": "leo",
+      "zh": "我也不会。",
+      "py": "wǒ yě bú huì",
+      "en": "I can't either."
+     }
+    ],
+    "preview": [
+     "画"
+    ],
+    "by": "draft",
+    "aiReviewed": {
+     "hash": "450300a4",
+     "at": "2026-12-23T17:50:59+00:00",
+     "by": "text-reviewer"
+    }
+   }
+  },
+  {
+   "id": "2-3",
+   "level": 0,
+   "unit": 2,
+   "t": 0,
+   "chars": [
+    {
+     "c": "可",
+     "py": "kě",
+     "en": "can; may (in 可以)",
+     "hsk": "2",
+     "tb": "一上"
+    },
+    {
+     "c": "以",
+     "py": "yǐ",
+     "en": "(in 可以, 以后)",
+     "hsk": "2",
+     "tb": "一上"
+    },
+    {
+     "c": "吗",
+     "py": "ma",
+     "en": "(makes a question)",
+     "hsk": "1",
+     "tb": "一上"
+    },
+    {
+     "c": "又",
+     "py": "yòu",
+     "en": "again",
+     "hsk": "2",
+     "tb": "一上"
+    },
+    {
+     "c": "天",
+     "py": "tiān",
+     "en": "day; sky",
+     "hsk": "1",
+     "tb": "一上"
+    }
+   ],
+   "words": [
+    {
+     "w": "可以",
+     "py": "kě yǐ",
+     "en": "can; may"
+    },
+    {
+     "w": "一天",
+     "py": "yì tiān",
+     "en": "one day; a day"
+    },
+    {
+     "w": "来了",
+     "py": "lái le",
+     "en": "has come; coming"
+    }
+   ],
+   "patterns": [],
+   "grammar": [],
+   "load": 6.5,
+   "exercises": [
+    {
+     "type": "meet",
+     "targets": [
+      "可",
+      "以",
+      "吗",
+      "又",
+      "天"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "check",
+     "targets": [
+      "可",
+      "以",
+      "吗",
+      "又",
+      "天"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "shadow",
+     "targets": [
+      "课文"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "question",
+     "targets": [
+      "课文"
+     ],
+     "built": true,
+     "qs": [
+      {
+       "q": "How many can Mia have a day?",
+       "options": [
+        "一个大的，一个小的",
+        "一个"
+       ],
+       "answer": 2
+      }
+     ]
+    }
+   ],
+   "text": {
+    "title": "可以吗？",
+    "titlePinyin": "kě yǐ ma?",
+    "en": "May I?",
+    "scene": {
+     "bg": "home",
+     "alt": "Not drawn yet: 讨价还价",
+     "props": [],
+     "people": [],
+     "front": []
+    },
+    "lines": [
+     {
+      "s": "mia",
+      "zh": "我可以吃两个吗？",
+      "py": "wǒ kě yǐ chī liǎng gè ma?",
+      "en": "Can I have two?"
+     },
+     {
+      "s": "mom",
+      "zh": "不可以，一天一个。",
+      "py": "bù kě yǐ, yì tiān yí gè",
+      "en": "No. One a day."
+     },
+     {
+      "s": "mia",
+      "zh": "那我吃一个大的，可以吗？",
+      "py": "nà wǒ chī yí gè dà de, kě yǐ ma?",
+      "en": "Then can I have a big one?"
+     },
+     {
+      "s": "mom",
+      "zh": "你又来了！",
+      "py": "nǐ yòu lái le!",
+      "en": "There you go again!"
+     }
+    ],
+    "preview": [
+     "吃",
+     "两"
+    ],
+    "by": "draft",
+    "aiReviewed": {
+     "hash": "4ef6107e",
+     "at": "2026-12-23T17:50:59+00:00",
+     "by": "text-reviewer"
+    }
+   }
+  },
+  {
+   "id": "2-4",
+   "level": 0,
+   "unit": 2,
+   "t": 0,
+   "chars": [
+    {
+     "c": "妈",
+     "py": "mā",
+     "en": "mom",
+     "hsk": "1",
+     "tb": "一上"
+    },
+    {
+     "c": "开",
+     "py": "kāi",
+     "en": "to open; to drive",
+     "hsk": "1",
+     "tb": ""
+    },
+    {
+     "c": "门",
+     "py": "mén",
+     "en": "door; gate",
+     "hsk": "1",
+     "tb": "一上"
+    },
+    {
+     "c": "看",
+     "py": "kàn",
+     "en": "to look; to read",
+     "hsk": "1",
+     "tb": "一上"
+    },
+    {
+     "c": "车",
+     "py": "chē",
+     "en": "car; vehicle",
+     "hsk": "1",
+     "tb": "一上"
+    },
+    {
+     "c": "太",
+     "py": "tài",
+     "en": "too (much); so",
+     "hsk": "1",
+     "tb": "一下"
+    }
+   ],
+   "words": [
+    {
+     "w": "妈妈",
+     "py": "mā ma",
+     "en": "mom"
+    },
+    {
+     "w": "开门",
+     "py": "kāi mén",
+     "en": "to open the door"
+    },
+    {
+     "w": "太好了",
+     "py": "tài hǎo le",
+     "en": "great!"
+    },
+    {
+     "w": "开车",
+     "py": "kāi chē",
+     "en": "to drive"
+    }
+   ],
+   "patterns": [],
+   "grammar": [],
+   "load": 8.0,
+   "exercises": [
+    {
+     "type": "meet",
+     "targets": [
+      "妈",
+      "开",
+      "门",
+      "看",
+      "车",
+      "太"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "check",
+     "targets": [
+      "妈",
+      "开",
+      "门",
+      "看",
+      "车",
+      "太"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "shadow",
+     "targets": [
+      "课文"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "question",
+     "targets": [
+      "课文"
+     ],
+     "built": true,
+     "qs": [
+      {
+       "q": "How do they know Mom isn't home?",
+       "options": [
+        "门开了",
+        "车不在"
+       ],
+       "answer": 2
+      }
+     ]
+    }
+   ],
+   "text": {
+    "title": "妈妈，开门！",
+    "titlePinyin": "mā ma, kāi mén!",
+    "en": "Mom, open the door!",
+    "scene": {
+     "bg": "home",
+     "alt": "Not drawn yet: 放学到家，没带钥匙",
+     "props": [],
+     "people": [],
+     "front": []
+    },
+    "lines": [
+     {
+      "s": "mia",
+      "zh": "妈妈，开门！",
+      "py": "mā ma, kāi mén!",
+      "en": "Mom, open the door!"
+     },
+     {
+      "s": "leo",
+      "zh": "妈妈不在。你看，车也不在。",
+      "py": "mā ma bú zài. nǐ kàn, chē yě bú zài",
+      "en": "Mom isn't home. Look, the car isn't here either."
+     },
+     {
+      "s": "mia",
+      "zh": "来了，来了！妈妈的车！",
+      "py": "lái le, lái le! mā ma de chē!",
+      "en": "She's coming, she's coming! It's Mom's car!"
+     },
+     {
+      "s": "leo",
+      "zh": "太好了！",
+      "py": "tài hǎo le!",
+      "en": "Great!"
+     }
+    ],
+    "preview": [],
+    "by": "draft",
+    "aiReviewed": {
+     "hash": "3cc95926",
+     "at": "2026-12-23T17:50:59+00:00",
+     "by": "text-reviewer"
+    }
+   }
+  },
+  {
+   "id": "3-1",
+   "level": 0,
+   "unit": 3,
+   "t": 0,
+   "chars": [
+    {
+     "c": "没",
+     "py": "méi",
+     "en": "not (have)",
+     "hsk": "1",
+     "tb": "一上"
+    },
+    {
+     "c": "吧",
+     "py": "ba",
+     "en": "(suggests or guesses)",
+     "hsk": "1",
+     "tb": "一上"
+    },
+    {
+     "c": "到",
+     "py": "dào",
+     "en": "to arrive; to",
+     "hsk": "1",
+     "tb": "一上"
+    },
+    {
+     "c": "出",
+     "py": "chū",
+     "en": "to go out; to come out",
+     "hsk": "1",
+     "tb": "一上"
+    }
+   ],
+   "words": [
+    {
+     "w": "看到",
+     "py": "kàn dào",
+     "en": "to see"
+    },
+    {
+     "w": "出来",
+     "py": "chū lái",
+     "en": "to come out"
+    },
+    {
+     "w": "没有",
+     "py": "méi yǒu",
+     "en": "don't have; there isn't"
+    }
+   ],
+   "patterns": [],
+   "grammar": [],
+   "load": 5.5,
+   "exercises": [
+    {
+     "type": "meet",
+     "targets": [
+      "没",
+      "吧",
+      "到",
+      "出"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "check",
+     "targets": [
+      "没",
+      "吧",
+      "到",
+      "出"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "shadow",
+     "targets": [
+      "课文"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "question",
+     "targets": [
+      "课文"
+     ],
+     "built": true,
+     "qs": [
+      {
+       "q": "Did Leo find Mia?",
+       "options": [
+        "没看到",
+        "看到了"
+       ],
+       "answer": 2
+      }
+     ]
+    }
+   ],
+   "text": {
+    "title": "我不在！",
+    "titlePinyin": "wǒ bú zài!",
+    "en": "I'm not here!",
+    "scene": {
+     "bg": "home",
+     "alt": "Not drawn yet: 捉迷藏，藏的人自己出声",
+     "props": [],
+     "people": [],
+     "front": []
+    },
+    "lines": [
+     {
+      "s": "leo",
+      "zh": "我来了！你在哪儿？",
+      "py": "wǒ lái le! nǐ zài nǎr?",
+      "en": "Here I come! Where are you?"
+     },
+     {
+      "s": "mia",
+      "zh": "我不在！",
+      "py": "wǒ bú zài!",
+      "en": "I'm not here!"
+     },
+     {
+      "s": "leo",
+      "zh": "我看到你了，出来吧！",
+      "py": "wǒ kàn dào nǐ le, chū lái ba!",
+      "en": "I can see you. Come out!"
+     },
+     {
+      "s": "mia",
+      "zh": "你没看到！",
+      "py": "nǐ méi kàn dào!",
+      "en": "You can't see me!"
+     }
+    ],
+    "preview": [
+     "哪"
+    ],
+    "by": "draft",
+    "aiReviewed": {
+     "hash": "8c001656",
+     "at": "2026-12-23T17:50:59+00:00",
+     "by": "text-reviewer"
+    }
+   }
+  },
+  {
+   "id": "3-2",
+   "level": 0,
+   "unit": 3,
+   "t": 0,
+   "chars": [
+    {
+     "c": "要",
+     "py": "yào",
+     "en": "to want; must",
+     "hsk": "1",
+     "tb": "一上"
+    },
+    {
+     "c": "啊",
+     "py": "a",
+     "en": "ah; oh",
+     "hsk": "2",
+     "tb": "二上"
+    },
+    {
+     "c": "就",
+     "py": "jiù",
+     "en": "just; then",
+     "hsk": "1",
+     "tb": "一下"
+    },
+    {
+     "c": "口",
+     "py": "kǒu",
+     "en": "mouth; a mouthful",
+     "hsk": "1",
+     "tb": "一上"
+    }
+   ],
+   "words": [
+    {
+     "w": "一口",
+     "py": "yì kǒu",
+     "en": "one bite; one mouthful"
+    },
+    {
+     "w": "不要",
+     "py": "bú yào",
+     "en": "don't want; don't"
+    }
+   ],
+   "patterns": [],
+   "grammar": [],
+   "load": 5.0,
+   "exercises": [
+    {
+     "type": "meet",
+     "targets": [
+      "要",
+      "啊",
+      "就",
+      "口"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "check",
+     "targets": [
+      "要",
+      "啊",
+      "就",
+      "口"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "shadow",
+     "targets": [
+      "课文"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "question",
+     "targets": [
+      "课文"
+     ],
+     "built": true,
+     "qs": [
+      {
+       "q": "What does Mia think of Leo's bite?",
+       "options": [
+        "太大了",
+        "太小了"
+       ],
+       "answer": 1
+      }
+     ]
+    }
+   ],
+   "text": {
+    "title": "就一口！",
+    "titlePinyin": "jiù yì kǒu!",
+    "en": "Just one bite!",
+    "scene": {
+     "bg": "home",
+     "alt": "Not drawn yet: 想尝一口妹妹的点心",
+     "props": [],
+     "people": [],
+     "front": []
+    },
+    "lines": [
+     {
+      "s": "leo",
+      "zh": "好吃吗？我也要吃！",
+      "py": "hǎo chī ma? wǒ yě yào chī!",
+      "en": "Is it good? I want some too!"
+     },
+     {
+      "s": "mia",
+      "zh": "好啊，就一口！",
+      "py": "hǎo a, jiù yì kǒu!",
+      "en": "OK, just one bite!"
+     },
+     {
+      "s": "leo",
+      "zh": "好，就一口。",
+      "py": "hǎo, jiù yì kǒu",
+      "en": "OK, just one bite."
+     },
+     {
+      "s": "mia",
+      "zh": "啊！你这一口也太大了！",
+      "py": "a! nǐ zhè yì kǒu yě tài dà le!",
+      "en": "Hey! That was a huge bite!"
+     }
+    ],
+    "preview": [
+     "吃"
+    ],
+    "by": "draft",
+    "aiReviewed": {
+     "hash": "1e61aa18",
+     "at": "2026-12-23T17:50:59+00:00",
+     "by": "text-reviewer"
+    }
+   }
+  },
+  {
+   "id": "3-3",
+   "level": 0,
+   "unit": 3,
+   "t": 0,
+   "chars": [
+    {
+     "c": "几",
+     "py": "jǐ",
+     "en": "how many; a few",
+     "hsk": "1",
+     "tb": "一上"
+    },
+    {
+     "c": "里",
+     "py": "lǐ",
+     "en": "in; inside",
+     "hsk": "1",
+     "tb": "一上"
+    },
+    {
+     "c": "五",
+     "py": "wǔ",
+     "en": "five",
+     "hsk": "1",
+     "tb": "一上"
+    },
+    {
+     "c": "对",
+     "py": "duì",
+     "en": "right; correct",
+     "hsk": "1",
+     "tb": "一上"
+    },
+    {
+     "c": "二",
+     "py": "èr",
+     "en": "two",
+     "hsk": "1",
+     "tb": "一上"
+    },
+    {
+     "c": "三",
+     "py": "sān",
+     "en": "three",
+     "hsk": "1",
+     "tb": "一上"
+    },
+    {
+     "c": "四",
+     "py": "sì",
+     "en": "four",
+     "hsk": "1",
+     "tb": "一上"
+    }
+   ],
+   "words": [
+    {
+     "w": "几个",
+     "py": "jǐ gè",
+     "en": "how many"
+    },
+    {
+     "w": "不对",
+     "py": "bú duì",
+     "en": "wrong"
+    },
+    {
+     "w": "五个",
+     "py": "wǔ gè",
+     "en": "five (of something)"
+    },
+    {
+     "w": "三个",
+     "py": "sān gè",
+     "en": "three (of something)"
+    }
+   ],
+   "patterns": [],
+   "grammar": [],
+   "load": 9.0,
+   "exercises": [
+    {
+     "type": "meet",
+     "targets": [
+      "几",
+      "里",
+      "五",
+      "对",
+      "二",
+      "三",
+      "四"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "check",
+     "targets": [
+      "几",
+      "里",
+      "五",
+      "对",
+      "二",
+      "三",
+      "四"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "shadow",
+     "targets": [
+      "课文"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "question",
+     "targets": [
+      "课文"
+     ],
+     "built": true,
+     "qs": [
+      {
+       "q": "How many does Leo have?",
+       "options": [
+        "三个",
+        "五个",
+        "四个"
+       ],
+       "answer": 3
+      }
+     ]
+    }
+   ],
+   "text": {
+    "title": "有几个？",
+    "titlePinyin": "yǒu jǐ gè?",
+    "en": "How many?",
+    "scene": {
+     "bg": "home",
+     "alt": "Not drawn yet: 猜手里有几个",
+     "props": [],
+     "people": [],
+     "front": []
+    },
+    "lines": [
+     {
+      "s": "leo",
+      "zh": "我手里有几个？",
+      "py": "wǒ shǒu li yǒu jǐ gè?",
+      "en": "How many are in my hand?"
+     },
+     {
+      "s": "mia",
+      "zh": "五个！",
+      "py": "wǔ gè!",
+      "en": "Five!"
+     },
+     {
+      "s": "leo",
+      "zh": "不对，你看！一，二，三，四！",
+      "py": "bú duì, nǐ kàn! yī, èr, sān, sì!",
+      "en": "No, look! One, two, three, four!"
+     },
+     {
+      "s": "mia",
+      "zh": "给我两个吧！",
+      "py": "gěi wǒ liǎng gè ba!",
+      "en": "Give me two!"
+     }
+    ],
+    "preview": [
+     "给",
+     "两"
+    ],
+    "by": "draft",
+    "aiReviewed": {
+     "hash": "7301c1af",
+     "at": "2026-12-23T17:50:59+00:00",
+     "by": "text-reviewer"
+    }
+   }
+  },
+  {
+   "id": "3-4",
+   "level": 0,
+   "unit": 3,
+   "t": 0,
+   "chars": [
+    {
+     "c": "先",
+     "py": "xiān",
+     "en": "first",
+     "hsk": "1",
+     "tb": "二上"
+    },
+    {
+     "c": "六",
+     "py": "liù",
+     "en": "six",
+     "hsk": "1",
+     "tb": "二上"
+    },
+    {
+     "c": "七",
+     "py": "qī",
+     "en": "seven",
+     "hsk": "1",
+     "tb": "一下"
+    },
+    {
+     "c": "八",
+     "py": "bā",
+     "en": "eight",
+     "hsk": "1",
+     "tb": ""
+    },
+    {
+     "c": "九",
+     "py": "jiǔ",
+     "en": "nine",
+     "hsk": "1",
+     "tb": "二上"
+    },
+    {
+     "c": "十",
+     "py": "shí",
+     "en": "ten",
+     "hsk": "1",
+     "tb": ""
+    },
+    {
+     "c": "快",
+     "py": "kuài",
+     "en": "fast; quick",
+     "hsk": "1",
+     "tb": "一上"
+    }
+   ],
+   "words": [
+    {
+     "w": "十个",
+     "py": "shí gè",
+     "en": "ten (of something)"
+    },
+    {
+     "w": "太快了",
+     "py": "tài kuài le",
+     "en": "too fast"
+    },
+    {
+     "w": "快来",
+     "py": "kuài lái",
+     "en": "come quickly"
+    }
+   ],
+   "patterns": [],
+   "grammar": [],
+   "load": 8.5,
+   "exercises": [
+    {
+     "type": "meet",
+     "targets": [
+      "先",
+      "六",
+      "七",
+      "八",
+      "九",
+      "十",
+      "快"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "check",
+     "targets": [
+      "先",
+      "六",
+      "七",
+      "八",
+      "九",
+      "十",
+      "快"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "shadow",
+     "targets": [
+      "课文"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "question",
+     "targets": [
+      "课文"
+     ],
+     "built": true,
+     "qs": [
+      {
+       "q": "Why does Mia say 不对?",
+       "options": [
+        "太大了",
+        "太快了"
+       ],
+       "answer": 2
+      }
+     ]
+    }
+   ],
+   "text": {
+    "title": "一人十下",
+    "titlePinyin": "yì rén shí xià",
+    "en": "Ten times each",
+    "scene": {
+     "bg": "home",
+     "alt": "Not drawn yet: 轮流荡秋千，一人十下",
+     "props": [],
+     "people": [],
+     "front": []
+    },
+    "lines": [
+     {
+      "s": "leo",
+      "zh": "我也要玩！一人十下，你先来！",
+      "py": "wǒ yě yào wán! yì rén shí xià, nǐ xiān lái!",
+      "en": "I want to play too! Ten times each. You go first!"
+     },
+     {
+      "s": "mia",
+      "zh": "一，二，三，四，五，六！",
+      "py": "yī, èr, sān, sì, wǔ, liù!",
+      "en": "One, two, three, four, five, six!"
+     },
+     {
+      "s": "leo",
+      "zh": "七八九十！好了，下来吧！",
+      "py": "qī bā jiǔ shí! hǎo le, xià lái ba!",
+      "en": "Seven-eight-nine-ten! OK, get down!"
+     },
+     {
+      "s": "mia",
+      "zh": "不对，你太快了！",
+      "py": "bú duì, nǐ tài kuài le!",
+      "en": "No fair, you counted too fast!"
+     }
+    ],
+    "preview": [
+     "玩"
+    ],
+    "by": "draft",
+    "aiReviewed": {
+     "hash": "04fe97e4",
+     "at": "2026-12-23T17:50:59+00:00",
+     "by": "text-reviewer"
+    }
+   }
+  },
+  {
+   "id": "4-1",
+   "level": 0,
+   "unit": 4,
+   "t": 0,
+   "chars": [
+    {
+     "c": "今",
+     "py": "jīn",
+     "en": "today; now",
+     "hsk": "1",
+     "tb": "二上"
+    },
+    {
+     "c": "月",
+     "py": "yuè",
+     "en": "month; moon",
+     "hsk": "1",
+     "tb": "一上"
+    },
+    {
+     "c": "生",
+     "py": "shēng",
+     "en": "to be born; to grow",
+     "hsk": "1",
+     "tb": "一下"
+    },
+    {
+     "c": "日",
+     "py": "rì",
+     "en": "day; sun",
+     "hsk": "1",
+     "tb": "一上"
+    },
+    {
+     "c": "给",
+     "py": "gěi",
+     "en": "to give; for",
+     "hsk": "1",
+     "tb": "一上"
+    }
+   ],
+   "words": [
+    {
+     "w": "今天",
+     "py": "jīn tiān",
+     "en": "today"
+    },
+    {
+     "w": "生日",
+     "py": "shēng rì",
+     "en": "birthday"
+    },
+    {
+     "w": "日子",
+     "py": "rì zi",
+     "en": "day; date"
+    },
+    {
+     "w": "给你",
+     "py": "gěi nǐ",
+     "en": "for you"
+    }
+   ],
+   "patterns": [],
+   "grammar": [],
+   "load": 7.0,
+   "exercises": [
+    {
+     "type": "meet",
+     "targets": [
+      "今",
+      "月",
+      "生",
+      "日",
+      "给"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "check",
+     "targets": [
+      "今",
+      "月",
+      "生",
+      "日",
+      "给"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "shadow",
+     "targets": [
+      "课文"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "question",
+     "targets": [
+      "课文"
+     ],
+     "built": true,
+     "qs": [
+      {
+       "q": "Why does Mia keep asking about today?",
+       "options": [
+        "今天没有车",
+        "今天是生日"
+       ],
+       "answer": 2
+      }
+     ]
+    }
+   ],
+   "text": {
+    "title": "什么日子？",
+    "titlePinyin": "shén me rì zi?",
+    "en": "What day is it?",
+    "scene": {
+     "bg": "home",
+     "alt": "Not drawn yet: 妹妹生日，哥哥假装不记得",
+     "props": [],
+     "people": [],
+     "front": []
+    },
+    "lines": [
+     {
+      "s": "mia",
+      "zh": "今天是什么日子？",
+      "py": "jīn tiān shì shén me rì zi?",
+      "en": "What day is it today?"
+     },
+     {
+      "s": "leo",
+      "zh": "五月三日啊。",
+      "py": "wǔ yuè sān rì a",
+      "en": "It's May 3rd."
+     },
+     {
+      "s": "mia",
+      "zh": "五月三日是什么日子？",
+      "py": "wǔ yuè sān rì shì shén me rì zi?",
+      "en": "What's special about May 3rd?"
+     },
+     {
+      "s": "leo",
+      "zh": "不就是五月三日吗？",
+      "py": "bú jiù shì wǔ yuè sān rì ma?",
+      "en": "Isn't it just May 3rd?"
+     },
+     {
+      "s": "mia",
+      "zh": "是我的生日！",
+      "py": "shì wǒ de shēng rì!",
+      "en": "It's my birthday!"
+     },
+     {
+      "s": "leo",
+      "zh": "好了，好了，你看，这是给你的！",
+      "py": "hǎo le, hǎo le, nǐ kàn, zhè shì gěi nǐ de!",
+      "en": "OK, OK. Look, this is for you!"
+     }
+    ],
+    "preview": [],
+    "by": "draft",
+    "aiReviewed": {
+     "hash": "85cc9ed2",
+     "at": "2026-12-23T17:50:59+00:00",
+     "by": "text-reviewer"
+    }
+   }
+  },
+  {
+   "id": "4-2",
+   "level": 0,
+   "unit": 4,
+   "t": 0,
+   "chars": [
+    {
+     "c": "吃",
+     "py": "chī",
+     "en": "to eat",
+     "hsk": "1",
+     "tb": "一下"
+    },
+    {
+     "c": "饭",
+     "py": "fàn",
+     "en": "meal; cooked rice",
+     "hsk": "1",
+     "tb": "二下"
+    },
+    {
+     "c": "洗",
+     "py": "xǐ",
+     "en": "to wash",
+     "hsk": "1",
+     "tb": "一下"
+    },
+    {
+     "c": "真",
+     "py": "zhēn",
+     "en": "really; true",
+     "hsk": "1",
+     "tb": "一上"
+    }
+   ],
+   "words": [
+    {
+     "w": "吃饭",
+     "py": "chī fàn",
+     "en": "to have a meal"
+    },
+    {
+     "w": "洗手",
+     "py": "xǐ shǒu",
+     "en": "to wash one's hands"
+    },
+    {
+     "w": "真的",
+     "py": "zhēn de",
+     "en": "really; true"
+    }
+   ],
+   "patterns": [],
+   "grammar": [],
+   "load": 5.5,
+   "exercises": [
+    {
+     "type": "meet",
+     "targets": [
+      "吃",
+      "饭",
+      "洗",
+      "真"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "check",
+     "targets": [
+      "吃",
+      "饭",
+      "洗",
+      "真"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "shadow",
+     "targets": [
+      "课文"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "question",
+     "targets": [
+      "课文"
+     ],
+     "built": true,
+     "qs": [
+      {
+       "q": "Had Leo washed his hands when Mom called?",
+       "options": [
+        "洗了",
+        "没有"
+       ],
+       "answer": 2
+      }
+     ]
+    }
+   ],
+   "text": {
+    "title": "你洗手了吗？",
+    "titlePinyin": "nǐ xǐ shǒu le ma?",
+    "en": "Did you wash your hands?",
+    "scene": {
+     "bg": "home",
+     "alt": "Not drawn yet: 吃饭前洗手",
+     "props": [],
+     "people": [],
+     "front": []
+    },
+    "lines": [
+     {
+      "s": "mom",
+      "zh": "吃饭了！你洗手了吗？",
+      "py": "chī fàn le! nǐ xǐ shǒu le ma?",
+      "en": "Time to eat! Did you wash your hands?"
+     },
+     {
+      "s": "leo",
+      "zh": "洗了。",
+      "py": "xǐ le",
+      "en": "Yes."
+     },
+     {
+      "s": "mom",
+      "zh": "真的吗？给我看看。",
+      "py": "zhēn de ma? gěi wǒ kàn kan",
+      "en": "Really? Let me see."
+     },
+     {
+      "s": "leo",
+      "zh": "我这就去洗！",
+      "py": "wǒ zhè jiù qù xǐ!",
+      "en": "I'll go and wash them right now!"
+     }
+    ],
+    "preview": [],
+    "by": "draft",
+    "aiReviewed": {
+     "hash": "0906d34d",
+     "at": "2026-12-23T17:50:59+00:00",
+     "by": "text-reviewer"
+    }
+   }
+  },
+  {
+   "id": "4-3",
+   "level": 0,
+   "unit": 4,
+   "t": 0,
+   "chars": [
+    {
+     "c": "王",
+     "py": "wáng",
+     "en": "king",
+     "hsk": "2",
+     "tb": "一下"
+    },
+    {
+     "c": "说",
+     "py": "shuō",
+     "en": "to say; to speak",
+     "hsk": "1",
+     "tb": "一上"
+    },
+    {
+     "c": "走",
+     "py": "zǒu",
+     "en": "to walk; to go",
+     "hsk": "1",
+     "tb": "一上"
+    },
+    {
+     "c": "怎",
+     "py": "zěn",
+     "en": "how (in 怎么)",
+     "hsk": "1",
+     "tb": "一下"
+    },
+    {
+     "c": "明",
+     "py": "míng",
+     "en": "bright; (in 明天) tomorrow",
+     "hsk": "1",
+     "tb": "一上"
+    }
+   ],
+   "words": [
+    {
+     "w": "大王",
+     "py": "dà wáng",
+     "en": "king"
+    },
+    {
+     "w": "明天",
+     "py": "míng tiān",
+     "en": "tomorrow"
+    },
+    {
+     "w": "怎么",
+     "py": "zěn me",
+     "en": "how; why"
+    },
+    {
+     "w": "走了",
+     "py": "zǒu le",
+     "en": "left; gone"
+    }
+   ],
+   "patterns": [],
+   "grammar": [],
+   "load": 7.0,
+   "exercises": [
+    {
+     "type": "meet",
+     "targets": [
+      "王",
+      "说",
+      "走",
+      "怎",
+      "明"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "check",
+     "targets": [
+      "王",
+      "说",
+      "走",
+      "怎",
+      "明"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "shadow",
+     "targets": [
+      "课文"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "question",
+     "targets": [
+      "课文"
+     ],
+     "built": true,
+     "qs": [
+      {
+       "q": "Why does Leo let Mia be king today?",
+       "options": [
+        "门开了",
+        "有人要走了"
+       ],
+       "answer": 2
+      }
+     ]
+    }
+   ],
+   "text": {
+    "title": "我是大王！",
+    "titlePinyin": "wǒ shì dà wáng!",
+    "en": "I'm the king!",
+    "scene": {
+     "bg": "home",
+     "alt": "Not drawn yet: 玩当大王的游戏",
+     "props": [],
+     "people": [],
+     "front": []
+    },
+    "lines": [
+     {
+      "s": "leo",
+      "zh": "我是大王！我说走，你就走！",
+      "py": "wǒ shì dà wáng! wǒ shuō zǒu, nǐ jiù zǒu!",
+      "en": "I'm the king! When I say go, you go!"
+     },
+     {
+      "s": "mia",
+      "zh": "怎么又是你？",
+      "py": "zěn me yòu shì nǐ?",
+      "en": "Why is it you again?"
+     },
+     {
+      "s": "leo",
+      "zh": "明天你是大王。",
+      "py": "míng tiān nǐ shì dà wáng",
+      "en": "You can be king tomorrow."
+     },
+     {
+      "s": "mia",
+      "zh": "那我走了，你一个人玩吧！",
+      "py": "nà wǒ zǒu le, nǐ yí gè rén wán ba!",
+      "en": "Then I'm leaving. Play by yourself!"
+     },
+     {
+      "s": "leo",
+      "zh": "好吧，好吧，今天你是大王！",
+      "py": "hǎo ba, hǎo ba, jīn tiān nǐ shì dà wáng!",
+      "en": "All right, all right, you're the king today!"
+     }
+    ],
+    "preview": [
+     "玩"
+    ],
+    "by": "draft",
+    "aiReviewed": {
+     "hash": "e027f128",
+     "at": "2026-12-23T17:50:59+00:00",
+     "by": "text-reviewer"
+    }
+   }
+  },
+  {
+   "id": "4-4",
+   "level": 0,
+   "unit": 4,
+   "t": 0,
+   "chars": [
+    {
+     "c": "爸",
+     "py": "bà",
+     "en": "dad",
+     "hsk": "1",
+     "tb": "一上"
+    },
+    {
+     "c": "见",
+     "py": "jiàn",
+     "en": "to see; to meet",
+     "hsk": "1",
+     "tb": "一上"
+    },
+    {
+     "c": "书",
+     "py": "shū",
+     "en": "book",
+     "hsk": "1",
+     "tb": "一上"
+    },
+    {
+     "c": "家",
+     "py": "jiā",
+     "en": "home; family",
+     "hsk": "1",
+     "tb": "一上"
+    },
+    {
+     "c": "哪",
+     "py": "nǎ",
+     "en": "which; where",
+     "hsk": "1",
+     "tb": "一下"
+    }
+   ],
+   "words": [
+    {
+     "w": "爸爸",
+     "py": "bà ba",
+     "en": "dad"
+    },
+    {
+     "w": "看见",
+     "py": "kàn jiàn",
+     "en": "to see"
+    },
+    {
+     "w": "看书",
+     "py": "kàn shū",
+     "en": "to read"
+    },
+    {
+     "w": "家里",
+     "py": "jiā li",
+     "en": "at home"
+    },
+    {
+     "w": "哪儿",
+     "py": "nǎr",
+     "en": "where"
+    }
+   ],
+   "patterns": [],
+   "grammar": [],
+   "load": 7.5,
+   "exercises": [
+    {
+     "type": "meet",
+     "targets": [
+      "爸",
+      "见",
+      "书",
+      "家",
+      "哪"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "check",
+     "targets": [
+      "爸",
+      "见",
+      "书",
+      "家",
+      "哪"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "shadow",
+     "targets": [
+      "课文"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "question",
+     "targets": [
+      "课文"
+     ],
+     "built": true,
+     "qs": [
+      {
+       "q": "Where is Dad's book?",
+       "options": [
+        "在手里",
+        "在车里",
+        "在家里"
+       ],
+       "answer": 1
+      }
+     ]
+    }
+   ],
+   "text": {
+    "title": "书在哪儿？",
+    "titlePinyin": "shū zài nǎr?",
+    "en": "Where's the book?",
+    "scene": {
+     "bg": "home",
+     "alt": "Not drawn yet: 爸爸找书",
+     "props": [],
+     "people": [],
+     "front": []
+    },
+    "lines": [
+     {
+      "s": "dad",
+      "zh": "你看见我的书了吗？",
+      "py": "nǐ kàn jiàn wǒ de shū le ma?",
+      "en": "Have you seen my book?"
+     },
+     {
+      "s": "mia",
+      "zh": "没看见。",
+      "py": "méi kàn jiàn",
+      "en": "No."
+     },
+     {
+      "s": "dad",
+      "zh": "家里没有，车里也没有，去哪儿了？",
+      "py": "jiā li méi yǒu, chē li yě méi yǒu, qù nǎr le?",
+      "en": "It's not in the house, and it's not in the car. Where did it go?"
+     },
+     {
+      "s": "mia",
+      "zh": "爸爸，你手里的是什么？",
+      "py": "bà ba, nǐ shǒu li de shì shén me?",
+      "en": "Dad, what's that in your hand?"
+     }
+    ],
+    "preview": [],
+    "by": "draft",
+    "aiReviewed": {
+     "hash": "9ecc0663",
+     "at": "2026-12-23T17:50:59+00:00",
+     "by": "text-reviewer"
+    }
+   }
+  },
+  {
+   "id": "5-1",
+   "level": 0,
+   "unit": 5,
+   "t": 0,
+   "chars": [
+    {
+     "c": "雨",
+     "py": "yǔ",
+     "en": "rain",
+     "hsk": "1",
+     "tb": "一上"
+    },
+    {
+     "c": "风",
+     "py": "fēng",
+     "en": "wind",
+     "hsk": "1",
+     "tb": "一上"
+    },
+    {
+     "c": "回",
+     "py": "huí",
+     "en": "to go back",
+     "hsk": "1",
+     "tb": "一上"
+    },
+    {
+     "c": "多",
+     "py": "duō",
+     "en": "many; much",
+     "hsk": "1",
+     "tb": "一上"
+    },
+    {
+     "c": "水",
+     "py": "shuǐ",
+     "en": "water",
+     "hsk": "1",
+     "tb": "一上"
+    },
+    {
+     "c": "玩",
+     "py": "wán",
+     "en": "to play",
+     "hsk": "1",
+     "tb": "一上"
+    }
+   ],
+   "words": [
+    {
+     "w": "下雨",
+     "py": "xià yǔ",
+     "en": "to rain"
+    },
+    {
+     "w": "回家",
+     "py": "huí jiā",
+     "en": "to go home"
+    },
+    {
+     "w": "好玩",
+     "py": "hǎo wán",
+     "en": "fun"
+    },
+    {
+     "w": "大风",
+     "py": "dà fēng",
+     "en": "strong wind"
+    },
+    {
+     "w": "好多",
+     "py": "hǎo duō",
+     "en": "lots of"
+    }
+   ],
+   "patterns": [],
+   "grammar": [],
+   "load": 8.5,
+   "exercises": [
+    {
+     "type": "meet",
+     "targets": [
+      "雨",
+      "风",
+      "回",
+      "多",
+      "水",
+      "玩"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "check",
+     "targets": [
+      "雨",
+      "风",
+      "回",
+      "多",
+      "水",
+      "玩"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "shadow",
+     "targets": [
+      "课文"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "question",
+     "targets": [
+      "课文"
+     ],
+     "built": true,
+     "qs": [
+      {
+       "q": "What does Mia want to do?",
+       "options": [
+        "回家",
+        "玩水"
+       ],
+       "answer": 2
+      }
+     ]
+    }
+   ],
+   "text": {
+    "title": "太好玩了！",
+    "titlePinyin": "tài hǎo wán le!",
+    "en": "So much fun!",
+    "scene": {
+     "bg": "home",
+     "alt": "Not drawn yet: 下雨踩水坑",
+     "props": [],
+     "people": [],
+     "front": []
+    },
+    "lines": [
+     {
+      "s": "leo",
+      "zh": "风好大，雨也好大，我们快回家吧！",
+      "py": "fēng hǎo dà, yǔ yě hǎo dà, wǒ men kuài huí jiā ba!",
+      "en": "It's so windy, and it's raining so hard. Let's go home, quick!"
+     },
+     {
+      "s": "mia",
+      "zh": "不要！你看，这儿有好多水！",
+      "py": "bú yào! nǐ kàn, zhèr yǒu hǎo duō shuǐ!",
+      "en": "No! Look, there's so much water here!"
+     },
+     {
+      "s": "leo",
+      "zh": "不可以玩水！",
+      "py": "bù kě yǐ wán shuǐ!",
+      "en": "Don't play in the water!"
+     },
+     {
+      "s": "mia",
+      "zh": "太好玩了，你也来吧！",
+      "py": "tài hǎo wán le, nǐ yě lái ba!",
+      "en": "It's so much fun! Come on, you too!"
+     },
+     {
+      "s": "leo",
+      "zh": "快走，妈妈来了！",
+      "py": "kuài zǒu, mā ma lái le!",
+      "en": "Quick, go! Mom's coming!"
+     }
+    ],
+    "preview": [],
+    "by": "draft",
+    "aiReviewed": {
+     "hash": "0a2de58d",
+     "at": "2026-12-23T17:50:59+00:00",
+     "by": "text-reviewer"
+    }
+   }
+  },
+  {
+   "id": "5-2",
+   "level": 0,
+   "unit": 5,
+   "t": 0,
+   "chars": [
+    {
+     "c": "羊",
+     "py": "yáng",
+     "en": "sheep; goat",
+     "hsk": "3",
+     "tb": "一下"
+    },
+    {
+     "c": "草",
+     "py": "cǎo",
+     "en": "grass",
+     "hsk": "2",
+     "tb": "一上"
+    },
+    {
+     "c": "花",
+     "py": "huā",
+     "en": "flower",
+     "hsk": "1",
+     "tb": "一上"
+    },
+    {
+     "c": "心",
+     "py": "xīn",
+     "en": "heart",
+     "hsk": "2",
+     "tb": "一上"
+    }
+   ],
+   "words": [
+    {
+     "w": "小羊",
+     "py": "xiǎo yáng",
+     "en": "lamb; little sheep"
+    },
+    {
+     "w": "吃草",
+     "py": "chī cǎo",
+     "en": "to eat grass"
+    },
+    {
+     "w": "小心",
+     "py": "xiǎo xīn",
+     "en": "be careful"
+    },
+    {
+     "w": "花草",
+     "py": "huā cǎo",
+     "en": "flowers and plants"
+    }
+   ],
+   "patterns": [],
+   "grammar": [],
+   "load": 6.0,
+   "exercises": [
+    {
+     "type": "meet",
+     "targets": [
+      "羊",
+      "草",
+      "花",
+      "心"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "check",
+     "targets": [
+      "羊",
+      "草",
+      "花",
+      "心"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "shadow",
+     "targets": [
+      "课文"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "question",
+     "targets": [
+      "课文"
+     ],
+     "built": true,
+     "qs": [
+      {
+       "q": "What does the little sheep eat by mistake?",
+       "options": [
+        "花",
+        "手"
+       ],
+       "answer": 1
+      }
+     ]
+    }
+   ],
+   "text": {
+    "title": "小羊，来吃草！",
+    "titlePinyin": "xiǎo yáng, lái chī cǎo!",
+    "en": "Little sheep, come eat some grass!",
+    "scene": {
+     "bg": "home",
+     "alt": "Not drawn yet: 农场喂小羊，手里还拿着花",
+     "props": [],
+     "people": [],
+     "front": []
+    },
+    "lines": [
+     {
+      "s": "mia",
+      "zh": "爸爸，我可以给小羊吃草吗？",
+      "py": "bà ba, wǒ kě yǐ gěi xiǎo yáng chī cǎo ma?",
+      "en": "Dad, can I feed the little sheep some grass?"
+     },
+     {
+      "s": "dad",
+      "zh": "可以，去吧。",
+      "py": "kě yǐ, qù ba",
+      "en": "Yes, go ahead."
+     },
+     {
+      "s": "mia",
+      "zh": "小羊，来吃草！",
+      "py": "xiǎo yáng, lái chī cǎo!",
+      "en": "Little sheep, come eat some grass!"
+     },
+     {
+      "s": "dad",
+      "zh": "小心你的花！",
+      "py": "xiǎo xīn nǐ de huā!",
+      "en": "Watch your flower!"
+     },
+     {
+      "s": "mia",
+      "zh": "不要吃我的花！",
+      "py": "bú yào chī wǒ de huā!",
+      "en": "Don't eat my flower!"
+     }
+    ],
+    "preview": [],
+    "by": "draft",
+    "aiReviewed": {
+     "hash": "061cb6b2",
+     "at": "2026-12-23T17:50:59+00:00",
+     "by": "text-reviewer"
+    }
+   }
+  },
+  {
+   "id": "5-3",
+   "level": 0,
+   "unit": 5,
+   "t": 0,
+   "chars": [
+    {
+     "c": "牛",
+     "py": "niú",
+     "en": "cow; ox",
+     "hsk": "1",
+     "tb": "一上"
+    },
+    {
+     "c": "云",
+     "py": "yún",
+     "en": "cloud",
+     "hsk": "2",
+     "tb": "一上"
+    },
+    {
+     "c": "鱼",
+     "py": "yú",
+     "en": "fish",
+     "hsk": "2",
+     "tb": "一上"
+    },
+    {
+     "c": "鸟",
+     "py": "niǎo",
+     "en": "bird",
+     "hsk": "2",
+     "tb": "一上"
+    },
+    {
+     "c": "呀",
+     "py": "ya",
+     "en": "ah; oh",
+     "hsk": "4",
+     "tb": "一上"
+    }
+   ],
+   "words": [
+    {
+     "w": "天上",
+     "py": "tiān shàng",
+     "en": "in the sky"
+    },
+    {
+     "w": "小鸟",
+     "py": "xiǎo niǎo",
+     "en": "little bird"
+    },
+    {
+     "w": "小鱼",
+     "py": "xiǎo yú",
+     "en": "little fish"
+    },
+    {
+     "w": "小牛",
+     "py": "xiǎo niú",
+     "en": "calf"
+    }
+   ],
+   "patterns": [],
+   "grammar": [],
+   "load": 7.0,
+   "exercises": [
+    {
+     "type": "meet",
+     "targets": [
+      "牛",
+      "云",
+      "鱼",
+      "鸟",
+      "呀"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "check",
+     "targets": [
+      "牛",
+      "云",
+      "鱼",
+      "鸟",
+      "呀"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "shadow",
+     "targets": [
+      "课文"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "question",
+     "targets": [
+      "课文"
+     ],
+     "built": true,
+     "qs": [
+      {
+       "q": "What are they really looking at?",
+       "options": [
+        "云",
+        "鱼",
+        "小鸟"
+       ],
+       "answer": 1
+      }
+     ]
+    }
+   ],
+   "text": {
+    "title": "天上有牛！",
+    "titlePinyin": "tiān shàng yǒu niú!",
+    "en": "There's a cow in the sky!",
+    "scene": {
+     "bg": "home",
+     "alt": "Not drawn yet: 看云",
+     "props": [],
+     "people": [],
+     "front": []
+    },
+    "lines": [
+     {
+      "s": "mia",
+      "zh": "你看，天上有牛！",
+      "py": "nǐ kàn, tiān shàng yǒu niú!",
+      "en": "Look, there's a cow in the sky!"
+     },
+     {
+      "s": "leo",
+      "zh": "哪儿有牛呀？",
+      "py": "nǎr yǒu niú ya?",
+      "en": "Where is there a cow?"
+     },
+     {
+      "s": "mia",
+      "zh": "你看那儿的云啊！",
+      "py": "nǐ kàn nàr de yún a!",
+      "en": "Look at that cloud over there!"
+     },
+     {
+      "s": "leo",
+      "zh": "那不是牛，是鱼！",
+      "py": "nà bú shì niú, shì yú!",
+      "en": "That's not a cow, it's a fish!"
+     },
+     {
+      "s": "mia",
+      "zh": "你看，是小鸟了！",
+      "py": "nǐ kàn, shì xiǎo niǎo le!",
+      "en": "Look, it's a little bird!"
+     },
+     {
+      "s": "leo",
+      "zh": "啊，小鸟没了，风太大了！",
+      "py": "a, xiǎo niǎo méi le, fēng tài dà le!",
+      "en": "Oh, the bird is gone. It's too windy!"
+     }
+    ],
+    "preview": [],
+    "by": "draft",
+    "aiReviewed": {
+     "hash": "bc9d56ba",
+     "at": "2026-12-23T17:50:59+00:00",
+     "by": "text-reviewer"
+    }
+   }
+  },
+  {
+   "id": "5-4",
+   "level": 0,
+   "unit": 5,
+   "t": 0,
+   "chars": [
+    {
+     "c": "火",
+     "py": "huǒ",
+     "en": "fire",
+     "hsk": "1",
+     "tb": "一上"
+    },
+    {
+     "c": "山",
+     "py": "shān",
+     "en": "mountain; hill",
+     "hsk": "1",
+     "tb": "一上"
+    },
+    {
+     "c": "田",
+     "py": "tián",
+     "en": "field",
+     "hsk": "6",
+     "tb": "一上"
+    },
+    {
+     "c": "都",
+     "py": "dōu",
+     "en": "all; both",
+     "hsk": "1",
+     "tb": "一下"
+    }
+   ],
+   "words": [
+    {
+     "w": "火车",
+     "py": "huǒ chē",
+     "en": "train"
+    },
+    {
+     "w": "山下",
+     "py": "shān xià",
+     "en": "at the foot of the mountain"
+    },
+    {
+     "w": "田里",
+     "py": "tián li",
+     "en": "in the field"
+    },
+    {
+     "w": "上山",
+     "py": "shàng shān",
+     "en": "to go up the mountain"
+    }
+   ],
+   "patterns": [],
+   "grammar": [],
+   "load": 6.0,
+   "exercises": [
+    {
+     "type": "meet",
+     "targets": [
+      "火",
+      "山",
+      "田",
+      "都"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "check",
+     "targets": [
+      "火",
+      "山",
+      "田",
+      "都"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "shadow",
+     "targets": [
+      "课文"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "question",
+     "targets": [
+      "课文"
+     ],
+     "built": true,
+     "qs": [
+      {
+       "q": "Why didn't Mia see the cows?",
+       "options": [
+        "火车太快了",
+        "牛太小了"
+       ],
+       "answer": 1
+      }
+     ]
+    }
+   ],
+   "text": {
+    "title": "火车太快了！",
+    "titlePinyin": "huǒ chē tài kuài le!",
+    "en": "The train is too fast!",
+    "scene": {
+     "bg": "home",
+     "alt": "Not drawn yet: 坐火车看窗外",
+     "props": [],
+     "people": [],
+     "front": []
+    },
+    "lines": [
+     {
+      "s": "mia",
+      "zh": "火车好快啊！",
+      "py": "huǒ chē hǎo kuài a!",
+      "en": "The train is so fast!"
+     },
+     {
+      "s": "leo",
+      "zh": "你看那儿，山下有好多牛！",
+      "py": "nǐ kàn nàr, shān xià yǒu hǎo duō niú!",
+      "en": "Look over there, there are lots of cows at the foot of the mountain!"
+     },
+     {
+      "s": "mia",
+      "zh": "牛在哪儿？",
+      "py": "niú zài nǎr?",
+      "en": "Where are the cows?"
+     },
+     {
+      "s": "leo",
+      "zh": "在田里。",
+      "py": "zài tián li",
+      "en": "In the field."
+     },
+     {
+      "s": "mia",
+      "zh": "我什么都没看到，火车太快了！",
+      "py": "wǒ shén me dōu méi kàn dào, huǒ chē tài kuài le!",
+      "en": "I didn't see anything. The train is too fast!"
+     }
+    ],
+    "preview": [],
+    "by": "draft",
+    "aiReviewed": {
+     "hash": "5e9aeb8b",
+     "at": "2026-12-23T17:50:59+00:00",
+     "by": "text-reviewer"
+    }
+   }
+  },
+  {
+   "id": "6-1",
+   "level": 0,
+   "unit": 6,
+   "t": 0,
+   "chars": [
+    {
+     "c": "牙",
+     "py": "yá",
+     "en": "tooth",
+     "hsk": "4",
+     "tb": "一上"
+    },
+    {
+     "c": "呢",
+     "py": "ne",
+     "en": "(asks \"what about…?\")",
+     "hsk": "1",
+     "tb": "一下"
+    },
+    {
+     "c": "早",
+     "py": "zǎo",
+     "en": "early; morning",
+     "hsk": "1",
+     "tb": "一上"
+    },
+    {
+     "c": "果",
+     "py": "guǒ",
+     "en": "fruit",
+     "hsk": "1",
+     "tb": "一上"
+    }
+   ],
+   "words": [
+    {
+     "w": "水果",
+     "py": "shuǐ guǒ",
+     "en": "fruit"
+    },
+    {
+     "w": "早上",
+     "py": "zǎo shang",
+     "en": "morning"
+    },
+    {
+     "w": "门牙",
+     "py": "mén yá",
+     "en": "front tooth"
+    },
+    {
+     "w": "果子",
+     "py": "guǒ zi",
+     "en": "fruit (on a tree)"
+    }
+   ],
+   "patterns": [],
+   "grammar": [],
+   "load": 6.0,
+   "exercises": [
+    {
+     "type": "meet",
+     "targets": [
+      "牙",
+      "呢",
+      "早",
+      "果"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "check",
+     "targets": [
+      "牙",
+      "呢",
+      "早",
+      "果"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "shadow",
+     "targets": [
+      "课文"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "question",
+     "targets": [
+      "课文"
+     ],
+     "built": true,
+     "qs": [
+      {
+       "q": "What was Mia eating?",
+       "options": [
+        "水果",
+        "草"
+       ],
+       "answer": 1
+      }
+     ]
+    }
+   ],
+   "text": {
+    "title": "你的牙呢？",
+    "titlePinyin": "nǐ de yá ne?",
+    "en": "Where's your tooth?",
+    "scene": {
+     "bg": "home",
+     "alt": "Not drawn yet: 掉牙",
+     "props": [],
+     "people": [],
+     "front": []
+    },
+    "lines": [
+     {
+      "s": "leo",
+      "zh": "你的牙呢？",
+      "py": "nǐ de yá ne?",
+      "en": "Where's your tooth?"
+     },
+     {
+      "s": "mia",
+      "zh": "早上我吃水果，牙就掉了。",
+      "py": "zǎo shang wǒ chī shuǐ guǒ, yá jiù diào le",
+      "en": "I was eating fruit this morning, and it fell out."
+     },
+     {
+      "s": "leo",
+      "zh": "掉在哪儿了？",
+      "py": "diào zài nǎr le?",
+      "en": "Where did it go?"
+     },
+     {
+      "s": "mia",
+      "zh": "我也没看见。",
+      "py": "wǒ yě méi kàn jiàn",
+      "en": "I didn't see it."
+     },
+     {
+      "s": "leo",
+      "zh": "你不会吃下去了吧！",
+      "py": "nǐ bú huì chī xià qù le ba!",
+      "en": "You didn't swallow it, did you?"
+     }
+    ],
+    "preview": [
+     "掉"
+    ],
+    "by": "draft",
+    "aiReviewed": {
+     "hash": "12dc2a6f",
+     "at": "2026-12-23T17:50:59+00:00",
+     "by": "text-reviewer"
+    }
+   }
+  },
+  {
+   "id": "6-2",
+   "level": 0,
+   "unit": 6,
+   "t": 0,
+   "chars": [
+    {
+     "c": "土",
+     "py": "tǔ",
+     "en": "soil; dirt",
+     "hsk": "3",
+     "tb": "一上"
+    },
+    {
+     "c": "谢",
+     "py": "xiè",
+     "en": "to thank",
+     "hsk": "1",
+     "tb": "二上"
+    },
+    {
+     "c": "女",
+     "py": "nǚ",
+     "en": "female; woman",
+     "hsk": "1",
+     "tb": ""
+    }
+   ],
+   "words": [
+    {
+     "w": "谢谢",
+     "py": "xiè xie",
+     "en": "thank you"
+    },
+    {
+     "w": "女儿",
+     "py": "nǚ ér",
+     "en": "daughter"
+    },
+    {
+     "w": "不谢",
+     "py": "bú xiè",
+     "en": "you're welcome"
+    },
+    {
+     "w": "都没了",
+     "py": "dōu méi le",
+     "en": "all gone"
+    }
+   ],
+   "patterns": [],
+   "grammar": [],
+   "load": 5.0,
+   "exercises": [
+    {
+     "type": "meet",
+     "targets": [
+      "土",
+      "谢",
+      "女"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "check",
+     "targets": [
+      "土",
+      "谢",
+      "女"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "shadow",
+     "targets": [
+      "课文"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "question",
+     "targets": [
+      "课文"
+     ],
+     "built": true,
+     "qs": [
+      {
+       "q": "Why is Mom upset at the end?",
+       "options": [
+        "草太多了",
+        "花也没了",
+        "手上有土"
+       ],
+       "answer": 2
+      }
+     ]
+    }
+   ],
+   "text": {
+    "title": "我的花呢？",
+    "titlePinyin": "wǒ de huā ne?",
+    "en": "Where are my flowers?",
+    "scene": {
+     "bg": "home",
+     "alt": "Not drawn yet: 帮妈妈拔草，把花也拔了",
+     "props": [],
+     "people": [],
+     "front": []
+    },
+    "lines": [
+     {
+      "s": "mom",
+      "zh": "你手上怎么都是土？",
+      "py": "nǐ shǒu shàng zěn me dōu shì tǔ?",
+      "en": "Why are your hands covered in dirt?"
+     },
+     {
+      "s": "mia",
+      "zh": "妈妈，我去拔草了。你看，草都没了！",
+      "py": "mā ma, wǒ qù bá cǎo le. nǐ kàn, cǎo dōu méi le!",
+      "en": "Mom, I pulled up the grass. Look, it's all gone!"
+     },
+     {
+      "s": "mom",
+      "zh": "谢谢你，真是妈妈的好女儿！",
+      "py": "xiè xie nǐ, zhēn shì mā ma de hǎo nǚ ér!",
+      "en": "Thank you! You're such a good daughter."
+     },
+     {
+      "s": "mia",
+      "zh": "不谢，不谢！",
+      "py": "bú xiè, bú xiè!",
+      "en": "You're welcome!"
+     },
+     {
+      "s": "mom",
+      "zh": "啊！我的花呢？",
+      "py": "a! wǒ de huā ne?",
+      "en": "Oh no! Where are my flowers?"
+     },
+     {
+      "s": "mia",
+      "zh": "花？那不是草吗？",
+      "py": "huā? nà bú shì cǎo ma?",
+      "en": "Flowers? Wasn't that grass?"
+     }
+    ],
+    "preview": [
+     "拔"
+    ],
+    "by": "draft",
+    "aiReviewed": {
+     "hash": "f3306737",
+     "at": "2026-12-23T17:50:59+00:00",
+     "by": "text-reviewer"
+    }
+   }
+  },
+  {
+   "id": "6-3",
+   "level": 0,
+   "unit": 6,
+   "t": 0,
+   "chars": [
+    {
+     "c": "妹",
+     "py": "mèi",
+     "en": "younger sister",
+     "hsk": "1",
+     "tb": "一上"
+    },
+    {
+     "c": "姐",
+     "py": "jiě",
+     "en": "older sister",
+     "hsk": "1",
+     "tb": "一下"
+    },
+    {
+     "c": "她",
+     "py": "tā",
+     "en": "she; her",
+     "hsk": "1",
+     "tb": "一下"
+    },
+    {
+     "c": "岁",
+     "py": "suì",
+     "en": "years old",
+     "hsk": "1",
+     "tb": "二上"
+    }
+   ],
+   "words": [
+    {
+     "w": "妹妹",
+     "py": "mèi mei",
+     "en": "younger sister"
+    },
+    {
+     "w": "姐姐",
+     "py": "jiě jie",
+     "en": "older sister"
+    },
+    {
+     "w": "几岁",
+     "py": "jǐ suì",
+     "en": "how old"
+    },
+    {
+     "w": "八岁",
+     "py": "bā suì",
+     "en": "eight years old"
+    }
+   ],
+   "patterns": [],
+   "grammar": [],
+   "load": 6.0,
+   "exercises": [
+    {
+     "type": "meet",
+     "targets": [
+      "妹",
+      "姐",
+      "她",
+      "岁"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "check",
+     "targets": [
+      "妹",
+      "姐",
+      "她",
+      "岁"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "shadow",
+     "targets": [
+      "课文"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "question",
+     "targets": [
+      "课文"
+     ],
+     "built": true,
+     "qs": [
+      {
+       "q": "Who had no front teeth?",
+       "options": [
+        "妈妈",
+        "姐姐"
+       ],
+       "answer": 1
+      }
+     ]
+    }
+   ],
+   "text": {
+    "title": "她是我姐姐",
+    "titlePinyin": "tā shì wǒ jiě jie",
+    "en": "She's my big sister",
+    "scene": {
+     "bg": "home",
+     "alt": "Not drawn yet: 看妈妈小时候的照片",
+     "props": [],
+     "people": [],
+     "front": []
+    },
+    "lines": [
+     {
+      "s": "mia",
+      "zh": "妈妈，照片里的小妹妹是你吗？",
+      "py": "mā ma, zhào piàn li de xiǎo mèi mei shì nǐ ma?",
+      "en": "Mom, is the little girl in the photo you?"
+     },
+     {
+      "s": "mom",
+      "zh": "是我啊！",
+      "py": "shì wǒ a!",
+      "en": "Yes, that's me!"
+     },
+     {
+      "s": "mia",
+      "zh": "那她呢？",
+      "py": "nà tā ne?",
+      "en": "And who is she?"
+     },
+     {
+      "s": "mom",
+      "zh": "她是我姐姐，那天是她八岁的生日。",
+      "py": "tā shì wǒ jiě jie, nà tiān shì tā bā suì de shēng rì",
+      "en": "She's my big sister. It was her eighth birthday."
+     },
+     {
+      "s": "mia",
+      "zh": "妈妈，你看，你也没有门牙！",
+      "py": "mā ma, nǐ kàn, nǐ yě méi yǒu mén yá!",
+      "en": "Mom, look, you had no front teeth either!"
+     }
+    ],
+    "preview": [
+     "照",
+     "片"
+    ],
+    "by": "draft",
+    "aiReviewed": {
+     "hash": "d682eaa5",
+     "at": "2026-12-23T17:50:59+00:00",
+     "by": "text-reviewer"
+    }
+   }
+  },
+  {
+   "id": "6-4",
+   "level": 0,
+   "unit": 6,
+   "t": 0,
+   "chars": [
+    {
+     "c": "想",
+     "py": "xiǎng",
+     "en": "to want to; to think",
+     "hsk": "1",
+     "tb": "一下"
+    },
+    {
+     "c": "木",
+     "py": "mù",
+     "en": "wood; tree",
+     "hsk": "3",
+     "tb": "一上"
+    },
+    {
+     "c": "元",
+     "py": "yuán",
+     "en": "yuan (Chinese money)",
+     "hsk": "1",
+     "tb": ""
+    },
+    {
+     "c": "哥",
+     "py": "gē",
+     "en": "older brother",
+     "hsk": "1",
+     "tb": "一下"
+    },
+    {
+     "c": "和",
+     "py": "hé",
+     "en": "and; with",
+     "hsk": "1",
+     "tb": "一上"
+    }
+   ],
+   "words": [
+    {
+     "w": "木马",
+     "py": "mù mǎ",
+     "en": "wooden horse; merry-go-round horse"
+    },
+    {
+     "w": "哥哥",
+     "py": "gē ge",
+     "en": "older brother"
+    },
+    {
+     "w": "五元",
+     "py": "wǔ yuán",
+     "en": "five yuan"
+    },
+    {
+     "w": "想要",
+     "py": "xiǎng yào",
+     "en": "to want"
+    }
+   ],
+   "patterns": [],
+   "grammar": [],
+   "load": 7.0,
+   "exercises": [
+    {
+     "type": "meet",
+     "targets": [
+      "想",
+      "木",
+      "元",
+      "哥",
+      "和"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "check",
+     "targets": [
+      "想",
+      "木",
+      "元",
+      "哥",
+      "和"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "shadow",
+     "targets": [
+      "课文"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "question",
+     "targets": [
+      "课文"
+     ],
+     "built": true,
+     "qs": [
+      {
+       "q": "What does Leo want in the end?",
+       "options": [
+        "我不去",
+        "我也想去"
+       ],
+       "answer": 2
+      }
+     ]
+    }
+   ],
+   "text": {
+    "title": "我不去！",
+    "titlePinyin": "wǒ bú qù!",
+    "en": "I'm not going!",
+    "scene": {
+     "bg": "home",
+     "alt": "Not drawn yet: 坐旋转木马",
+     "props": [],
+     "people": [],
+     "front": []
+    },
+    "lines": [
+     {
+      "s": "mia",
+      "zh": "妈妈，我想坐木马！",
+      "py": "mā ma, wǒ xiǎng zuò mù mǎ!",
+      "en": "Mom, I want to ride the merry-go-round!"
+     },
+     {
+      "s": "mom",
+      "zh": "我看看，一人五元。好，你和哥哥去吧。",
+      "py": "wǒ kàn kan, yì rén wǔ yuán. hǎo, nǐ hé gē ge qù ba",
+      "en": "Let me see. Five yuan each. OK, go with your brother."
+     },
+     {
+      "s": "leo",
+      "zh": "我不去，那是小妹妹玩的。",
+      "py": "wǒ bú qù, nà shì xiǎo mèi mei wán de",
+      "en": "I'm not going. That's for little girls."
+     },
+     {
+      "s": "mia",
+      "zh": "哥哥，你看我！太好玩了！",
+      "py": "gē ge, nǐ kàn wǒ! tài hǎo wán le!",
+      "en": "Leo, look at me! It's so much fun!"
+     },
+     {
+      "s": "leo",
+      "zh": "妈妈，我也想去！",
+      "py": "mā ma, wǒ yě xiǎng qù!",
+      "en": "Mom, I want to go too!"
+     }
+    ],
+    "preview": [
+     "坐"
+    ],
+    "by": "draft",
+    "aiReviewed": {
+     "hash": "eebac630",
+     "at": "2026-12-23T17:50:59+00:00",
+     "by": "text-reviewer"
+    }
+   }
+  },
+  {
+   "id": "7-1",
+   "level": 0,
+   "unit": 7,
+   "t": 0,
+   "chars": [
+    {
+     "c": "球",
+     "py": "qiú",
+     "en": "ball",
+     "hsk": "1",
+     "tb": "一下"
+    },
+    {
+     "c": "求",
+     "py": "qiú",
+     "en": "to beg; to ask for",
+     "hsk": "2",
+     "tb": "二下"
+    },
+    {
+     "c": "很",
+     "py": "hěn",
+     "en": "very",
+     "hsk": "1",
+     "tb": "一上"
+    },
+    {
+     "c": "弟",
+     "py": "dì",
+     "en": "younger brother",
+     "hsk": "1",
+     "tb": "二下"
+    }
+   ],
+   "words": [
+    {
+     "w": "弟弟",
+     "py": "dì di",
+     "en": "younger brother"
+    },
+    {
+     "w": "玩球",
+     "py": "wán qiú",
+     "en": "to play ball"
+    },
+    {
+     "w": "很快",
+     "py": "hěn kuài",
+     "en": "very fast; soon"
+    },
+    {
+     "w": "求求你",
+     "py": "qiú qiú nǐ",
+     "en": "please, I beg you"
+    }
+   ],
+   "patterns": [],
+   "grammar": [],
+   "load": 6.0,
+   "exercises": [
+    {
+     "type": "meet",
+     "targets": [
+      "球",
+      "求",
+      "很",
+      "弟"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "check",
+     "targets": [
+      "球",
+      "求",
+      "很",
+      "弟"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "shadow",
+     "targets": [
+      "课文"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "question",
+     "targets": [
+      "课文"
+     ],
+     "built": true,
+     "qs": [
+      {
+       "q": "Who has the ball?",
+       "options": [
+        "妹妹",
+        "弟弟",
+        "哥哥"
+       ],
+       "answer": 1
+      }
+     ]
+    }
+   ],
+   "text": {
+    "title": "我很快的！",
+    "titlePinyin": "wǒ hěn kuài de!",
+    "en": "I'm really fast!",
+    "scene": {
+     "bg": "home",
+     "alt": "Not drawn yet: 想和哥哥们一起玩球",
+     "props": [],
+     "people": [],
+     "front": []
+    },
+    "lines": [
+     {
+      "s": "mia",
+      "zh": "哥哥，我也想玩球！",
+      "py": "gē ge, wǒ yě xiǎng wán qiú!",
+      "en": "Leo, I want to play ball too!"
+     },
+     {
+      "s": "leo",
+      "zh": "你太小了，去和小弟弟们玩吧。",
+      "py": "nǐ tài xiǎo le, qù hé xiǎo dì di men wán ba",
+      "en": "You're too little. Go and play with the little boys."
+     },
+     {
+      "s": "mia",
+      "zh": "我不小了！求求你了，我很快的！",
+      "py": "wǒ bù xiǎo le! qiú qiú nǐ le, wǒ hěn kuài de!",
+      "en": "I'm not little! Please, please! I'm really fast!"
+     },
+     {
+      "s": "leo",
+      "zh": "好吧，你来吧。啊，球怎么没了？",
+      "py": "hǎo ba, nǐ lái ba. a, qiú zěn me méi le?",
+      "en": "All right, come on. Hey, where did the ball go?"
+     },
+     {
+      "s": "mia",
+      "zh": "在我这儿！我很快吧？",
+      "py": "zài wǒ zhèr! wǒ hěn kuài ba?",
+      "en": "I've got it! I'm fast, right?"
+     }
+    ],
+    "preview": [],
+    "by": "draft",
+    "aiReviewed": {
+     "hash": "00561209",
+     "at": "2026-12-23T17:50:59+00:00",
+     "by": "text-reviewer"
+    }
+   }
+  },
+  {
+   "id": "7-2",
+   "level": 0,
+   "unit": 7,
+   "t": 0,
+   "chars": [
+    {
+     "c": "过",
+     "py": "guò",
+     "en": "to pass; to spend (a holiday)",
+     "hsk": "1",
+     "tb": "一上"
+    },
+    {
+     "c": "年",
+     "py": "nián",
+     "en": "year",
+     "hsk": "1",
+     "tb": "二上"
+    },
+    {
+     "c": "两",
+     "py": "liǎng",
+     "en": "two (of something)",
+     "hsk": "1",
+     "tb": "一上"
+    },
+    {
+     "c": "米",
+     "py": "mǐ",
+     "en": "rice",
+     "hsk": "1",
+     "tb": "一下"
+    }
+   ],
+   "words": [
+    {
+     "w": "过年",
+     "py": "guò nián",
+     "en": "to celebrate the New Year"
+    },
+    {
+     "w": "米饭",
+     "py": "mǐ fàn",
+     "en": "cooked rice"
+    },
+    {
+     "w": "两个",
+     "py": "liǎng gè",
+     "en": "two (of something)"
+    },
+    {
+     "w": "两天",
+     "py": "liǎng tiān",
+     "en": "two days"
+    }
+   ],
+   "patterns": [],
+   "grammar": [],
+   "load": 6.0,
+   "exercises": [
+    {
+     "type": "meet",
+     "targets": [
+      "过",
+      "年",
+      "两",
+      "米"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "check",
+     "targets": [
+      "过",
+      "年",
+      "两",
+      "米"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "shadow",
+     "targets": [
+      "课文"
+     ],
+     "built": true,
+     "qs": []
+    },
+    {
+     "type": "question",
+     "targets": [
+      "课文"
+     ],
+     "built": true,
+     "qs": [
+      {
+       "q": "What does Mia not want to eat?",
+       "options": [
+        "水果",
+        "米饭"
+       ],
+       "answer": 2
+      }
+     ]
+    }
+   ],
+   "text": {
+    "title": "不吃米饭！",
+    "titlePinyin": "bù chī mǐ fàn!",
+    "en": "No rice!",
+    "scene": {
+     "bg": "home",
+     "alt": "Not drawn yet: 快过年了",
+     "props": [],
+     "people": [],
+     "front": []
+    },
+    "lines": [
+     {
+      "s": "mia",
+      "zh": "妈妈，明天过年吗？",
+      "py": "mā ma, míng tiān guò nián ma?",
+      "en": "Mom, is it Chinese New Year tomorrow?"
+     },
+     {
+      "s": "mom",
+      "zh": "不是明天，过两天就是了。",
+      "py": "bú shì míng tiān, guò liǎng tiān jiù shì le",
+      "en": "Not tomorrow. In a couple of days."
+     },
+     {
+      "s": "mia",
+      "zh": "过年可以吃什么？",
+      "py": "guò nián kě yǐ chī shén me?",
+      "en": "What can we eat at New Year?"
+     },
+     {
+      "s": "mom",
+      "zh": "你想吃什么？",
+      "py": "nǐ xiǎng chī shén me?",
+      "en": "What would you like to eat?"
+     },
+     {
+      "s": "mia",
+      "zh": "什么都想吃，就是不想吃米饭！",
+      "py": "shén me dōu xiǎng chī, jiù shì bù xiǎng chī mǐ fàn!",
+      "en": "Anything, just not rice!"
+     }
+    ],
+    "preview": [],
+    "by": "draft",
+    "aiReviewed": {
+     "hash": "dc53433b",
+     "at": "2026-12-23T17:50:59+00:00",
+     "by": "text-reviewer"
+    }
+   }
+  }
+ ],
+ "grammarLeft": 0,
+ "savedAt": "2026-12-23T17:50:59+00:00",
+ "stats": {
+  "0": {
+   "lessons": 26,
+   "chars": 125,
+   "words": 97,
+   "patterns": 0,
+   "grammar": 0
+  }
+ }
+}

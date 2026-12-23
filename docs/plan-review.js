@@ -5,7 +5,10 @@
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const tag = g => `${g.hsk ? `<i class="pr-hsk">HSK ${esc(g.hsk)}</i>` : ''}${g.tb ? `<i class="pr-tb">统编${esc(g.tb)}</i>` : ''}`;
 const HANRE = /[一-鿿]/;
-const DKEY = 'shadowchinese.planDraft';
+// Which plan is open: 'live' (what the app is built from) or 'next' (the new course being written: review and edit only).
+const WKEY = 'shadowchinese.planWhich';
+let WHICH = 'live'; try { if (localStorage.getItem(WKEY) === 'next') WHICH = 'next'; } catch (e) { /* private mode */ }
+const dkey = () => 'shadowchinese.planDraft' + (WHICH === 'next' ? '.next' : '');
 // Exercise types. auto = made by the app from the lesson's characters / words / text (nothing to write);
 // fields = what one question of this type needs. built = the app can show it today (others can be written now, used later).
 export const TYPES = {
@@ -176,18 +179,18 @@ async function textChecks(L, i, D) {
   return out;
 }
 // Unsaved changes are kept in this browser too (until saved), tied to the plan version they were made on.
-const keep = () => { try { if (CHANGES.length) localStorage.setItem(DKEY, JSON.stringify({ base: PLANSHA, plan: DRAFT, changes: CHANGES })); else localStorage.removeItem(DKEY); } catch (e) { /* full */ } };
+const keep = () => { try { if (CHANGES.length) localStorage.setItem(dkey(), JSON.stringify({ base: PLANSHA, plan: DRAFT, changes: CHANGES })); else localStorage.removeItem(dkey()); } catch (e) { /* full */ } };
 // Every edit is saved to GitHub as a draft by itself, a few seconds after the last change (children see only published lessons).
 const change = text => { CHANGES.push(text); keep(); scheduleSave(); paintSave(); };
 function scheduleSave(ms = 2500) { clearTimeout(saveTimer); if (saveErr?.code !== 'stale') saveTimer = setTimeout(() => flush().catch(() => {}), ms); }
-function flush(head = 'Course plan draft') {
+function flush(head = WHICH === 'next' ? 'New course plan draft' : 'Course plan draft') {
   clearTimeout(saveTimer);
   if (saving) return saving.then(() => flush(head), () => flush(head));   // after the save in progress, save what came since
   if (!CHANGES.length) return Promise.resolve();
   if (saveErr?.code === 'stale') return Promise.reject(saveErr);
   const n = CHANGES.length, msgs = CHANGES.slice(0, n), out = clone(DRAFT);
   out.savedAt = new Date().toISOString(); out.stats = statsOf(out); saveErr = null;
-  saving = ADM.savePlan(out, `${head}: ${n} change${n > 1 ? 's' : ''}\n\n${msgs.slice(0, 40).join('\n')}`, PLANSHA)
+  saving = ADM.savePlan(out, `${head}: ${n} change${n > 1 ? 's' : ''}\n\n${msgs.slice(0, 40).join('\n')}`, PLANSHA, WHICH)
     .then(sha => { PLAN = out; PLANSHA = sha; DRAFT.savedAt = out.savedAt; DRAFT.stats = out.stats; CHANGES = CHANGES.slice(n); keep();
       savedAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); })
     .catch(e => { saveErr = e; throw e; })
@@ -277,7 +280,7 @@ function derive(P, written, people = {}) {
       const notYet = [...used].filter(c => !known[i].has(c) && !pre.has(c));
       if (notYet.length) out.push(['bad', `The text uses characters not taught by here: ${notYet.join('')} (mark them as preview characters, at most 2)`]);
       if (pre.size > 2) out.push(['warn', `More than 2 preview characters: ${[...pre].join('')}`]);
-      const never = [...pre].filter(c => at[c] == null || at[c] <= i);
+      const never = [...pre].filter(c => at[c] == null ? WHICH === 'live' : at[c] <= i);   // (the new plan is still being written: later levels are not in it yet)
       if (never.length) out.push(['bad', `Preview characters must be taught in a later lesson: ${never.join('')}`]);
       const once = L.chars.map(g => g.c).filter(c => all.filter(x => x === c).length === 1);
       if (once.length) out.push(['info', `New characters only once in the text (a hint only — naturalness comes first): ${once.join('')}`]);
@@ -345,8 +348,8 @@ function exampleOf(L, c) {
   return { w, h: APP?.inApp?.(c) ? APP.cueFor(c) : c };
 }
 const rePub = L => textState(L) === 'published' && reviewedNow(L) && L.text.reviewed.at > L.text.published.at;
-const canPub = L => !!L.text && (textState(L) === 'reviewed' || rePub(L));
-const isTodo = L => !!L.text && (['draft', 'changed', 'reviewed'].includes(textState(L)) || rePub(L));
+const canPub = L => WHICH === 'live' && !!L.text && (textState(L) === 'reviewed' || rePub(L));
+const isTodo = L => !!L.text && ((WHICH === 'live' ? ['draft', 'changed', 'reviewed'] : ['draft']).includes(textState(L)) || rePub(L));
 
 // The Course plan workbench: lesson list (left), the open lesson's content (middle), its status and actions (right).
 export async function planPage(view, app, sub, adm) {
@@ -354,11 +357,11 @@ export async function planPage(view, app, sub, adm) {
   if (!PLAN) {
     view.innerHTML = '<p class="sub" id="prLoad">Loading the course plan from GitHub…</p>';
     const t0 = Date.now(), tick = setInterval(() => { const el = document.getElementById('prLoad'); if (el) el.textContent = `Loading the course plan from GitHub… ${Math.round((Date.now() - t0) / 1000)} s`; }, 1000);
-    try { const r = await adm.loadPlan(); PLAN = r.plan; PLANSHA = r.sha; }
+    try { const r = await adm.loadPlan(WHICH); PLAN = r.plan; PLANSHA = r.sha; }
     catch (e) { view.innerHTML = `<p class="sub">Could not load the course plan from GitHub. Send this to Claude:</p><pre class="wb-err">${esc(e.message)}</pre><button class="btn" onclick="location.reload()">Try again</button>`; return; }
     finally { clearInterval(tick); }
     try {                                                   // edits from before that were not saved yet, made on this same version
-      const d = JSON.parse(localStorage.getItem(DKEY) || 'null');
+      const d = JSON.parse(localStorage.getItem(dkey()) || 'null');
       if (d && d.base === PLANSHA && d.changes?.length) { DRAFT = d.plan; CHANGES = d.changes; }
     } catch (e) { /* ignore */ }
     DRAFT ||= clone(PLAN);
@@ -471,11 +474,11 @@ export async function planPage(view, app, sub, adm) {
   };
   const statusCard = L => {
     const i = idx(L.id), T = L.text, st = textState(L), rp = rePub(L), R = T.reviewed, Pb = T.published;
-    const steps = ['draft', 'reviewed', 'published'], at = rp ? 1 : st === 'changed' ? 0 : steps.indexOf(st);
+    const steps = WHICH === 'next' ? ['draft', 'reviewed'] : ['draft', 'reviewed', 'published'], at = rp ? 1 : st === 'changed' ? 0 : steps.indexOf(st);
     const mine = job?.ids.includes(L.id), open = R?.issues || [], bl = blockers(L, i);
     let body = '';
     if (mine) body = `<p class="wb-job">Publishing… ${esc(job.msg)}</p>`;
-    else if (st === 'draft' || st === 'changed') body = `<p class="sub">${st === 'changed' ? 'Changed since it was published. Children still see the published version until you publish this one.' : 'Not published yet. Edits are saved as a draft automatically.'}</p>
+    else if (st === 'draft' || st === 'changed') body = `<p class="sub">${st === 'changed' ? 'Changed since it was published. Children still see the published version until you publish this one.' : WHICH === 'next' ? 'Part of the new course: children do not see it. Edits are saved automatically.' : 'Not published yet. Edits are saved as a draft automatically.'}</p>
       <button class="btn wide" id="txReview">Review</button>
       ${Pb?.snap ? '<button class="link" id="txUndo">Undo all changes (back to the published version)</button>' : ''}`;
     else if (canPub(L)) body = `<p class="sub">Reviewed ${esc((R.at || '').slice(0, 10))}${open.length ? ` with <b>${open.length} open problem${open.length > 1 ? 's' : ''}</b>:` : ', no open problems.'}</p>
@@ -484,6 +487,7 @@ export async function planPage(view, app, sub, adm) {
         : `${open.length ? '<label class="pr-force"><input type="checkbox" id="pbForce"> Publish anyway — the lesson stays marked ⚠ until the problems are fixed and it is published again.</label>' : ''}
         <button class="btn wide" id="txPub">Publish</button><p class="sub">Publishing makes the voice clips and updates the app (a few minutes).</p>`}
       <button class="link" id="txReview">Review again</button>${Pb?.snap && st !== 'published' ? ' · <button class="link" id="txUndo">Undo all changes</button>' : ''}`;
+    else if (WHICH === 'next') body = `<p class="sub">✓ Reviewed ${esc((R.at || '').slice(0, 10))}${open.length ? ` with ${open.length} open problem${open.length > 1 ? 's' : ''}:` : '. Nothing more to do here.'}</p>${open.length ? `<ul class="pr-checks">${open.map(t => `<li class="warn">${esc(t)}</li>`).join('')}</ul>` : ''}<button class="link" id="txReview">Review again</button>`;
     else body = `<p class="sub">✓ This is the version children see.</p><p class="sub">To change it, tap <b>Edit</b> in the middle (Text, New characters, Exercises) or Edit picture. Then Review and Publish appear here. Children keep this version until you publish again.</p><button class="link" id="txReview">Review again</button>`;
     return `<div class="card wb-card"><ol class="wb-steps">${steps.map((k, j) => `<li class="${j < at ? 'done' : j === at ? 'now' : ''}">${ST[k]}</li>`).join('')}</ol>
       ${Pb?.issues?.length ? `<div class="pr-pubwarn"><b>⚠ Published with ${Pb.issues.length} open problem${Pb.issues.length > 1 ? 's' : ''}</b><ul>${Pb.issues.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
@@ -511,11 +515,19 @@ export async function planPage(view, app, sub, adm) {
       <p class="sub wb-small">● = not recorded yet: tap to record. ✓ = a person's recording.</p></div>`; };
   const ops = L ? `${L.text ? (panel === 'review' ? reviewPanel(L) : statusCard(L)) : ''}${L.text?.published?.snap && textState(L) !== 'published' ? changesCard(sideOf(L.text.published.snap), sideOf(L), L.text.published.at, app.sceneSvg) : ''}${checksCard(i0)}${recCard(L)}` : '';
 
-  view.innerHTML = `<div class="wb ${railOpen ? '' : 'rail-closed'}"><div class="wb-head"><button class="wb-railbtn" id="wbRail" aria-expanded="${railOpen}" aria-label="${railOpen ? 'Hide' : 'Show'} the lesson list" title="${railOpen ? 'Hide' : 'Show'} the lesson list">${SIDEBAR}</button><h1>Course plan</h1><span id="prSave" class="wb-save"></span><span id="prJob" class="wb-jobhead">${job ? `Publishing ${esc(job.ids.join(' '))}… ${esc(job.msg)}` : ''}</span><input id="prQ" class="wb-search" type="search" placeholder="Find a character, word or grammar point" value="${esc(query)}"></div>
+  view.innerHTML = `<div class="wb ${railOpen ? '' : 'rail-closed'}"><div class="wb-head"><button class="wb-railbtn" id="wbRail" aria-expanded="${railOpen}" aria-label="${railOpen ? 'Hide' : 'Show'} the lesson list" title="${railOpen ? 'Hide' : 'Show'} the lesson list">${SIDEBAR}</button><h1>Course plan</h1><span class="wb-which" role="group" aria-label="Which plan">${[['live', 'Live'], ['next', 'New']].map(([k, n]) => `<button data-which="${k}" aria-pressed="${WHICH === k}">${n}</button>`).join('')}</span><span id="prSave" class="wb-save"></span><span id="prJob" class="wb-jobhead">${job ? `Publishing ${esc(job.ids.join(' '))}… ${esc(job.msg)}` : ''}</span><input id="prQ" class="wb-search" type="search" placeholder="Find a character, word or grammar point" value="${esc(query)}"></div>
     <div class="wb-grid">${rail}<section class="wb-main card">${main()}</section><aside class="wb-ops">${ops}</aside></div></div>`;
   paintSave();
 
   // ----- wiring: list -----
+  view.querySelectorAll('[data-which]').forEach(b => b.onclick = async () => {
+    const to = b.dataset.which; if (to === WHICH) return;
+    if (job) return app.toast('Wait until publishing has finished.');
+    try { await flush(); } catch (e) { return app.toast('Your last change is not saved yet: ' + e.message); }
+    WHICH = to; try { localStorage.setItem(WKEY, to); } catch (e) { /* private mode */ }
+    PLAN = PLANSHA = DRAFT = null; CHANGES = []; saveErr = null; savedAt = ''; filter = 'all'; query = '';
+    if (location.hash === '#plan') redraw(); else location.hash = '#plan';
+  });
   view.querySelectorAll('.wb-row').forEach(b => b.onclick = () => { location.hash = '#plan/' + b.dataset.id; });
   view.querySelectorAll('[data-lv]').forEach(b => b.onclick = () => { filter = b.dataset.lv; redraw(); });
   view.querySelector('#prTodo').onchange = e => { todo = e.target.checked; redraw(); };

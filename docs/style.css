@@ -1152,6 +1152,7 @@ main:has(.wb){max-width:1560px}
 .wb-rail,.wb-ops{position:sticky;top:70px;max-height:calc(100dvh - 84px);overflow:auto;scrollbar-width:none}
 .wb-rail::-webkit-scrollbar,.wb-ops::-webkit-scrollbar{display:none}
 .wb-rail input[type=search]{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font:inherit;margin:6px 0}
+.wb-which{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.wb-which button{border:0;background:none;color:inherit;font:inherit;font-size:14px;padding:6px 12px;min-height:36px;cursor:pointer}.wb-which button[aria-pressed=true]{background:var(--red2);color:#fff}
 .wb-levels{display:flex;gap:3px;margin:4px 0 8px}.wb-levels button{flex:1 1 0;min-width:0;padding:4px 0;border-radius:8px;background:var(--paper);font-size:13px;font-weight:700}
 .wb-levels button.on{background:var(--red);color:#fff}
 .wb-stats{font-size:12px;margin:6px 0}
