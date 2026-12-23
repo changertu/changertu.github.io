@@ -37,7 +37,7 @@
 ## 使用统计（2026-12-23）
 - 负责人定：管理员只看统计数字（多少用户、学了什么），不看到具体哪个用户；只看不改；不显示邮箱，不从管理页重设密码。
 - 做法：不让管理员读别人的数据，而是每个家长账号同步时给几个匿名计数各加 1：家长账号数（stats/accounts）、完成过每课的账号数（stats/lesson-<id>）、完成过每篇主题课的账号数（stats/topic-<id>）、每天学习的账号数（stats/day-<日期>）。每个账号只加一次，记在自己的学习记录里（stats），重置进度也保留。已有账号下次打开时补上。
-- 安全规则只允许登录的账号“加 1”。管理员仍用 GitHub key 进入（负责人定，2026-12-23）：Firebase 认不出 GitHub key，所以总数设成任何人可读（只有计数，没有个人信息）；Usage 页本身只在管理员模式里。管理员页：Admin → Settings → Usage。要先发布 firebase/firestore.rules。
+- 安全规则只允许登录的账号“加 1”；只有管理员账号能读（负责人定，2026-12-23：总数不公开，愿意用密码登录）。管理员模式仍用 GitHub key 打开；Usage 页再用单独的管理员账号（邮箱+密码，Firebase 控制台 Authentication 里建，和家长账号分开）登录一次，设备记住。这个登录是 Firebase 的第二个实例，不碰本设备的家长账号和孩子记录。第一次用：发布 firebase/firestore.rules；在 Firestore 里建 admins/<管理员账号 uid>（登录后 Usage 页会显示 uid）。
 - 只统计有家长账号的孩子；同一账号两台设备同时第一次上报时可能多算 1，可以接受。隐私说明已写明匿名统计。
 - 代码：cloud.js 的 report()、usage()；app.js 的 adminUsage()。Firebase SDK 文件按原方法重建，加了 writeBatch、increment、collection、getDocs。
 

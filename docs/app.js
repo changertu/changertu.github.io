@@ -1986,7 +1986,20 @@ async function adminUsage() {
   let r;
   try { const m = await cloud(); r = await m.usage(); }
   catch (e) {
-    box.innerHTML = `<section class="card"><p>Could not load the totals: ${esc(e.code === 'permission-denied' ? 'the latest security rules (firebase/firestore.rules) are not published yet' : e.message)}</p></section>`;
+    if (e.code === 'admin-signed-out') {                               // the admin account's own sign-in (not the parent account)
+      box.innerHTML = `<section class="card"><form id="admIn" class="adm-in"><p>Sign in with the <b>admin account</b> to see the totals. It is separate from parent accounts; this device remembers it.</p>
+        <input id="admE" type="email" autocomplete="username" placeholder="Admin email" aria-label="Admin email" required>
+        <input id="admP" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password" required>
+        <p class="status" id="admS" role="alert"></p><button class="btn wide">Sign in</button></form></section>`;
+      $('#admIn').onsubmit = async ev => { ev.preventDefault(); $('#admS').textContent = 'Signing in…';
+        try { const m = await cloud(); await m.adminSignIn($('#admE').value, $('#admP').value); adminUsage(); }
+        catch (err) { $('#admS').textContent = (await cloud()).message(err); } };
+      return;
+    }
+    box.innerHTML = e.code === 'permission-denied' && e.uid
+      ? `<section class="card"><p>This account is not an admin yet. In the Firebase console, open <b>Firestore → Data</b>, start a collection named <b>admins</b> and add a document whose ID is:</p><p class="uid"><code>${esc(e.uid)}</code></p><p class="sub">It needs no fields. The latest security rules (firebase/firestore.rules) must be published too. Then open this tab again.</p><button class="link" id="admFbOut">Sign out of the admin account</button></section>`
+      : `<section class="card"><p>Could not load the totals: ${esc(e.message)}</p><button class="link" id="admFbOut">Sign out of the admin account</button></section>`;
+    $('#admFbOut')?.addEventListener('click', async () => { await (await cloud()).adminSignOut(); adminUsage(); });
     return;
   }
   const D = r.docs, n = id => D[id]?.n || 0, acc = n('accounts');
@@ -1997,11 +2010,12 @@ async function adminUsage() {
   const levels = [...new Set(C.lessons.map(L => L.level))];
   const lrow = L => `<tr><td>${esc(L.id)}</td><td class="zh">${esc(L.title)}</td><td>${bar(n(`lesson-${L.id}`), acc)}</td><td>${n(`lesson-${L.id}`)}</td></tr>`;
   const topics = Object.values(topicById);
-  box.innerHTML = `${note}<div class="kpis"><div><b>${acc}</b><small>parent accounts</small></div><div><b>${act.at(-1)}</b><small>learned today</small></div><div><b>${Math.round(week / 7 * 10) / 10}</b><small>accounts a day on average, last 7 days</small></div></div>
+  box.innerHTML = `<p class="sub">Admin account: ${esc(r.email || '')} · <button class="link" id="admFbOut">Sign out</button></p>${note}<div class="kpis"><div><b>${acc}</b><small>parent accounts</small></div><div><b>${act.at(-1)}</b><small>learned today</small></div><div><b>${Math.round(week / 7 * 10) / 10}</b><small>accounts a day on average, last 7 days</small></div></div>
     <h2>Accounts that learned each day</h2><section class="card"><div class="bars">${days.map((d, i) => `<div class="bar"><span>${new Date(d + 'T12:00').toLocaleDateString('en', { month: 'short', day: 'numeric' })}</span>${bar(act[i], maxA)}<span>${act[i]}</span></div>`).join('')}</div></section>
     <h2>Lessons: accounts that finished each one</h2>
     ${levels.map(lv => `<h3>L${lv}</h3><section class="card"><table class="rep us-t"><tbody>${C.lessons.filter(L => L.level === lv).map(lrow).join('')}</tbody></table></section>`).join('')}
     ${topics.length ? `<h2>Topic lessons</h2><section class="card"><table class="rep us-t"><tbody>${topics.map(L => `<tr><td class="zh">${esc(L.title)}</td><td>${bar(n(`topic-${L.id}`), acc)}</td><td>${n(`topic-${L.id}`)}</td></tr>`).join('')}</tbody></table></section>` : ''}`;
+  $('#admFbOut').onclick = async () => { await (await cloud()).adminSignOut(); adminUsage(); };
 }
 function adminSettings() {
   const v = { skipRecording: !!S.settings.skipRecording, rate: S.settings.rate, features: Object.fromEntries(FEATURES.map(([k]) => [k, on(k)])) };

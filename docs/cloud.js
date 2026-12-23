@@ -120,7 +120,7 @@ export function sync() {
 // stats/accounts {n}: parent accounts; stats/lesson-<id> {n}: accounts that finished the lesson at least once;
 // stats/topic-<id> {n}: the same for topic lessons; stats/day-<date> {active}: accounts that learned that day.
 // Each account adds 1 for each thing once and remembers it in its record (stats), so nothing is counted twice.
-// The rules allow only +1 (firebase/firestore.rules); anyone may read the totals (they hold no personal data).
+// The rules allow only +1 (firebase/firestore.rules); only the admin account (admins/) may read the totals.
 async function report(s) {
   const st = s.stats || {}, done = new Set(st.lessons || []), tdone = new Set(st.topics || []), t = new Date().toLocaleDateString('en-CA');
   const ops = [], add = { lessons: [], topics: [] };
@@ -140,11 +140,27 @@ async function report(s) {
     if (active) x.days = Object.fromEntries(Object.entries({ ...(x.days || {}), [t]: 1 }).sort().slice(-40));   // the last 40 days are enough
   });
 }
-/** Admin → Usage: the totals (readable without signing in; the admin page itself is behind the GitHub key). */
-export async function usage() {
-  const snap = await withTimeout(fb.getDocs(fb.collection(db, 'stats')));
-  return { docs: Object.fromEntries(snap.docs.map(d => [d.id, d.data()])) };
+// Admin → Usage: a second Firebase login of its own (the admin account: email and password, listed in admins/), so it never
+// touches this device's parent account or the child's record. It stays signed in on this device.
+let adm = null;
+async function admin() {
+  if (adm) return adm;
+  const app2 = fb.initializeApp(CONFIG, 'admin');
+  const a2 = fb.initializeAuth(app2, { persistence: [fb.indexedDBLocalPersistence, fb.browserLocalPersistence] }), d2 = fb.getFirestore(app2);
+  await new Promise(res => { const off = fb.onAuthStateChanged(a2, () => { off(); res(); }); });
+  return adm = { auth: a2, db: d2 };
 }
+/** The totals. Throws code 'admin-signed-out' when the admin account is not signed in here, 'permission-denied' when it is not listed in admins/. */
+export async function usage() {
+  const { auth: a2, db: d2 } = await admin();
+  if (!a2.currentUser) throw Object.assign(new Error('admin signed out'), { code: 'admin-signed-out' });
+  try {
+    const snap = await withTimeout(fb.getDocs(fb.collection(d2, 'stats')));
+    return { email: a2.currentUser.email, docs: Object.fromEntries(snap.docs.map(d => [d.id, d.data()])) };
+  } catch (e) { e.uid = a2.currentUser.uid; throw e; }
+}
+export async function adminSignIn(email, password) { const { auth: a2 } = await admin(); await fb.signInWithEmailAndPassword(a2, email.trim(), password); }
+export async function adminSignOut() { const { auth: a2 } = await admin(); await fb.signOut(a2); }
 
 // After signing in or creating the account: remember the link, then merge (no common copy yet, so the two records add up).
 async function link(u, name) {

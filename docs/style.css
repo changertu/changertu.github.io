@@ -1601,3 +1601,5 @@ main:has(.rd-hint){padding-bottom:206px}
 .us-bar i{display:block;height:100%;background:var(--red)}
 .us-t td:nth-child(3){width:45%}.us-t td:last-child{text-align:right;font-weight:800}
 .uid code{font-size:15px;word-break:break-all;background:var(--line);padding:4px 8px;border-radius:6px}
+
+.adm-in{display:grid;gap:10px}.adm-in input{font:inherit;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--paper);color:var(--ink)}

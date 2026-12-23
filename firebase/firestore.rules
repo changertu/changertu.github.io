@@ -15,11 +15,11 @@ service cloud.firestore {
         && request.resource.data.updated == request.time;
     }
     // Usage totals (docs/cloud.js report, course/DESIGN.md 使用统计): anonymous counters, no personal data. Any signed-in
-    // account may add 1 (a new document starts at 1); nothing else can be written. Anyone may read them: the admin page
-    // (opened with the GitHub key, not a Firebase account) reads them without signing in.
+    // account may add 1 (a new document starts at 1); nothing else can be written. Only the admin account may read them
+    // (an account listed in admins/, signed in on Admin → Settings → Usage).
     // stats/accounts {n}, stats/lesson-<id> {n}, stats/topic-<id> {n}, stats/day-<YYYY-MM-DD> {active}
     match /stats/{id} {
-      allow read: if true;
+      allow read: if request.auth != null && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
       allow create: if request.auth != null && id.matches('[a-z0-9-]{1,40}')
         && request.resource.data.keys().hasOnly(['n', 'active'])
         && request.resource.data.get('n', 1) == 1 && request.resource.data.get('active', 1) == 1;
@@ -27,6 +27,10 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['n', 'active'])
         && request.resource.data.get('n', 0) - resource.data.get('n', 0) in [0, 1]
         && request.resource.data.get('active', 0) - resource.data.get('active', 0) in [0, 1];
+    }
+    // admins/<uid> {}: made by hand in the Firebase console; an account can only check whether it is listed itself
+    match /admins/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
     }
     match /{document=**} {
       allow read, write: if false;
