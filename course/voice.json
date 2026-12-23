@@ -8,11 +8,8 @@
   "teacher": 96,
   "narrator": 180
  },
- "version": "v1797975406",
- "avgSoundError": 0.061,
- "fallbacks": [
-  "害怕 (narrator 180 → 114)",
-  "鞭炮 (narrator 180 → 114)"
- ],
- "lastRun": "all"
+ "version": "v1797984579",
+ "avgSoundError": 0.08,
+ "fallbacks": [],
+ "lastRun": "all missing"
 }
