@@ -12,6 +12,10 @@ for L in plan['lessons']:
     for x in L['chars']:
         level[x['c']] = min(level.get(x['c'], 99), L['level'])
 bad = 0
+def syllables(zh, py):
+    # erhua: 哪儿 is one syllable (nǎr) over two characters, as in scripts/build_course.py er_split
+    sy, hz = re.findall(r"[^\s,.!?]+", py), HAN.findall(zh)
+    return len(sy) + sum(1 for i, t in enumerate(sy) if t.endswith('r') and t[:-1] not in ('e', 'é', 'è', 'ě', 'ē') and '儿' in zh) if len(hz) > len(sy) else len(sy)
 for T in json.load(open(f'{R}/topics.json', encoding='utf-8'))['topics']:
     for L in T['lessons']:
         err, text = [], ''.join(l['zh'] for l in L['lines'])
@@ -27,7 +31,7 @@ for T in json.load(open(f'{R}/topics.json', encoding='utf-8'))['topics']:
         if not 1 <= len(words) <= 5: err.append(f'{len(words)} topic words (at most 5)')
         err += [f'{w}: not in the text' for w in words if w not in text]
         for zh, py in [(L['title'], L['titlePinyin'])] + [(l['zh'], l['py']) for l in L['lines']] + [(w['w'], w['py']) for w in L['words']]:
-            if len(HAN.findall(zh)) != len(re.findall(r"[^\s,.!?]+", py)): err.append(f'pinyin count: {zh}')
+            if len(HAN.findall(zh)) != syllables(zh, py): err.append(f'pinyin count: {zh}')
             if L['after'] <= 1 and re.search(r'[^\u4e00-\u9fff，。！？]', zh): err.append(f'punctuation: {zh}')
         q = L['question']
         for o in q['options']:

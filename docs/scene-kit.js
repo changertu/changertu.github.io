@@ -27,7 +27,8 @@ const POSES = {
   ear:   { front: [[40, 0], [22, -40]],   back: [[-6, 34], [-10, 70]], over: true },     // hand cupped at the ear
   head:  { front: [[42, -30], [-6, -86]], back: [[-6, 34], [-10, 70]], over: true },     // hand on the head (ouch)
   bai:   { front: [[22, 58], [-19, 12]],  back: [[-22, 58], [19, 12]] },                   // hands together in front of the chest (New Year greeting)
-  show:  { front: [[28, 20], [54, 6]],    back: [[40, 24], [44, 12]] },                 // both hands held out in front                  // both hands held out, palms up
+  show:  { front: [[28, 20], [54, 6]],    back: [[40, 24], [44, 12]] },
+  spread: { front: [[36, 6], [74, 2]],     back: [[-36, 6], [-74, 2]] },                 // both arms out to the sides (mother hen)                 // both hands held out in front                  // both hands held out, palms up
 };
 
 function shade(hex, amt) {                 // amt -1..1: darken / lighten
@@ -479,6 +480,77 @@ function minnow(P, { x, y, size = 1, facing = 1 }) {   // a little fish swimming
   return P.shape('path', `d="M${x - 14 * k * f} ${y}l${-14 * k * f} ${-9 * k}v${18 * k}z"`, '#e07b1f') + P.shape('ellipse', `cx="${x}" cy="${y}" rx="${18 * k}" ry="${9 * k}"`, '#ff9a3c') +
     P.detail(`<circle cx="${x + 10 * k * f}" cy="${y - 2 * k}" r="${2.2 * k}" fill="${INK}"/>`);
 }
+// ---- games (topic 游戏, 2026-12-23) ----
+function car(P, { x, y, size = 1, color = '#2f6fe4', facing = 1 }) {   // a family car, side view (y = ground)
+  const k = size, f = facing >= 0 ? 1 : -1, X = d => x + d * k * f;
+  return P.shape('path', `d="M${X(-120)} ${y - 26 * k}V${y - 62 * k}Q${X(-118)} ${y - 74 * k} ${X(-100)} ${y - 76 * k}L${X(-64)} ${y - 80 * k}L${X(-34)} ${y - 118 * k}H${X(50)}L${X(84)} ${y - 80 * k}L${X(110)} ${y - 74 * k}Q${X(124)} ${y - 70 * k} ${X(124)} ${y - 56 * k}V${y - 26 * k}z"`, color) +
+    P.shape('path', `d="M${X(-52)} ${y - 82 * k}L${X(-28)} ${y - 110 * k}H${X(4)}V${y - 82 * k}zM${X(14)} ${y - 82 * k}V${y - 110 * k}H${X(44)}L${X(70)} ${y - 82 * k}z"`, '#cfeaff') +
+    P.shape('rect', `x="${Math.min(X(112), X(124))}" y="${y - 66 * k}" width="${12 * k}" height="${10 * k}" rx="3"`, '#ffd34d') +
+    [-72, 76].map(d => P.shape('circle', `cx="${X(d)}" cy="${y - 24 * k}" r="${24 * k}"`, INK) + P.shape('circle', `cx="${X(d)}" cy="${y - 24 * k}" r="${10 * k}"`, '#c3ccd5')).join('');
+}
+function hand(P, { x, y, size = 1 }) {        // a small hand sticking out (hide and seek)
+  const k = size;
+  return P.shape('ellipse', `cx="${x}" cy="${y}" rx="${11 * k}" ry="${13 * k}"`, SKIN) +
+    [-8, -2, 4, 10].map(d => P.shape('rect', `x="${x + d * k - 2.5 * k}" y="${y - 24 * k}" width="${5.5 * k}" height="${14 * k}" rx="${2.7 * k}"`, SKIN)).join('');
+}
+function eagle(P, { x, y, size = 1, facing = 1 }) {   // an eagle with its wings spread (x, y = its middle)
+  const k = size, f = facing >= 0 ? 1 : -1, X = d => x + d * k * f, B = '#7a4a2a';
+  const wing = s => `d="M${X(0)} ${y - 4 * k}C${X(30 * s)} ${y - 44 * k} ${X(70 * s)} ${y - 46 * k} ${X(104 * s)} ${y - 34 * k}L${X(88 * s)} ${y - 22 * k}L${X(98 * s)} ${y - 12 * k}L${X(80 * s)} ${y - 4 * k}L${X(86 * s)} ${y + 6 * k}C${X(52 * s)} ${y + 6 * k} ${X(24 * s)} ${y + 12 * k} ${X(0)} ${y + 14 * k}z"`;
+  return P.shape('path', wing(-1), shade(B, -0.15)) + P.shape('path', wing(1), B) +
+    P.shape('ellipse', `cx="${X(0)}" cy="${y + 8 * k}" rx="${20 * k}" ry="${28 * k}"`, B) +
+    P.shape('path', `d="M${X(-12)} ${y + 32 * k}l${-4 * k * f} ${16 * k}h${32 * k * f}l${-4 * k * f} ${-16 * k}z"`, shade(B, -0.2)) +
+    P.shape('circle', `cx="${X(18)}" cy="${y - 22 * k}" r="${15 * k}"`, '#ffffff') +
+    P.shape('path', `d="M${X(30)} ${y - 26 * k}q${14 * k * f} ${2 * k} ${12 * k * f} ${14 * k}q${-6 * k * f} ${-6 * k} ${-14 * k * f} ${-4 * k}z"`, '#ffc21a') +
+    P.detail(`<circle cx="${X(22)}" cy="${y - 26 * k}" r="${2.6 * k}" fill="${INK}"/><path d="M${X(14)} ${y - 32 * k}l${12 * k * f} ${2 * k}" stroke="${INK}" stroke-width="${2.4 * k}" stroke-linecap="round"/>`);
+}
+function hen(P, { x, y, size = 1, facing = 1 }) {     // a mother hen (y = ground)
+  const k = size, f = facing >= 0 ? 1 : -1, X = d => x + d * k * f;
+  return P.shape('path', `d="M${X(-30)} ${y - 52 * k}l${-12 * k * f} ${-26 * k}l${16 * k * f} ${10 * k}l${2 * k * f} ${-18 * k}l${12 * k * f} ${22 * k}z"`, '#e39400') +
+    P.shape('ellipse', `cx="${X(0)}" cy="${y - 34 * k}" rx="${36 * k}" ry="${28 * k}"`, '#ffffff') +
+    P.shape('circle', `cx="${X(28)}" cy="${y - 66 * k}" r="${16 * k}"`, '#ffffff') +
+    P.shape('path', `d="M${X(20)} ${y - 80 * k}q${4 * k * f} ${-12 * k} ${10 * k * f} ${-2 * k}q${6 * k * f} ${-10 * k} ${10 * k * f} ${2 * k}z"`, '#e8302a') +
+    P.shape('path', `d="M${X(42)} ${y - 68 * k}l${10 * k * f} ${4 * k}l${-10 * k * f} ${4 * k}z"`, '#ffc21a') +
+    P.shape('path', `d="M${X(38)} ${y - 58 * k}q${4 * k * f} ${8 * k} ${-2 * k * f} ${10 * k}z"`, '#e8302a') +
+    P.shape('path', `d="M${X(-14)} ${y - 40 * k}q${18 * k * f} ${-12 * k} ${30 * k * f} ${4 * k}q${-14 * k * f} ${14 * k} ${-30 * k * f} ${-4 * k}z"`, '#f1e6d6') +
+    P.detail(`<circle cx="${X(32)}" cy="${y - 70 * k}" r="${2.4 * k}" fill="${INK}"/><path d="M${X(-8)} ${y - 6 * k}v${6 * k}M${X(10)} ${y - 6 * k}v${6 * k}" stroke="#e39400" stroke-width="${3 * k}" stroke-linecap="round"/>`);
+}
+function chick(P, { x, y, size = 1, facing = 1 }) {    // a little yellow chick (y = ground)
+  const k = size, f = facing >= 0 ? 1 : -1, X = d => x + d * k * f;
+  return P.shape('ellipse', `cx="${X(0)}" cy="${y - 14 * k}" rx="${16 * k}" ry="${13 * k}"`, '#ffd34d') +
+    P.shape('circle', `cx="${X(10)}" cy="${y - 30 * k}" r="${10 * k}"`, '#ffd34d') +
+    P.shape('path', `d="M${X(19)} ${y - 32 * k}l${7 * k * f} ${2 * k}l${-7 * k * f} ${3 * k}z"`, '#e39400') +
+    P.detail(`<circle cx="${X(13)}" cy="${y - 33 * k}" r="${1.8 * k}" fill="${INK}"/>`);
+}
+function gamepad(P, { x, y, size = 1, color = '#4a4a68' }) {   // a game controller (x, y = its middle)
+  const k = size;
+  return P.shape('path', `d="M${x - 46 * k} ${y - 16 * k}Q${x - 44 * k} ${y - 26 * k} ${x - 30 * k} ${y - 26 * k}H${x + 30 * k}Q${x + 44 * k} ${y - 26 * k} ${x + 46 * k} ${y - 16 * k}L${x + 56 * k} ${y + 18 * k}Q${x + 58 * k} ${y + 32 * k} ${x + 44 * k} ${y + 32 * k}Q${x + 34 * k} ${y + 32 * k} ${x + 26 * k} ${y + 16 * k}H${x - 26 * k}Q${x - 34 * k} ${y + 32 * k} ${x - 44 * k} ${y + 32 * k}Q${x - 58 * k} ${y + 32 * k} ${x - 56 * k} ${y + 18 * k}z"`, color) +
+    P.detail(`<path d="M${x - 34 * k} ${y - 2 * k}h${20 * k}M${x - 24 * k} ${y - 12 * k}v${20 * k}" stroke="#fff" stroke-width="${6 * k}" stroke-linecap="round"/>` +
+      [[24, -8, '#ffc21a'], [36, 2, '#e8503a'], [24, 12, '#17946a'], [12, 2, '#2f6fe4']].map(([dx, dy, c]) => `<circle cx="${x + dx * k}" cy="${y + dy * k}" r="${5 * k}" fill="${c}"/>`).join(''));
+}
+function gamescreen(P, x, y, w, h) {         // what is on the screen: a kitten jumping over holes to its house, a flag
+  const g = y + h * 0.72, u = w / 200;
+  return P.shape('rect', `x="${x}" y="${y}" width="${w}" height="${h}"`, '#8fd3ff') +
+    P.shape('rect', `x="${x}" y="${g}" width="${w}" height="${y + h - g}"`, '#7cc95a') +
+    [0.32, 0.58].map(t => P.shape('rect', `x="${x + w * t}" y="${g}" width="${w * 0.1}" height="${y + h - g}"`, '#2b1b3d')).join('') +
+    P.shape('path', `d="M${x + w * 0.84} ${g}v${-26 * u}l${14 * u} ${-12 * u}l${14 * u} ${12 * u}v${26 * u}z"`, '#e8503a') +
+    P.shape('rect', `x="${x + w * 0.84 + 9 * u}" y="${g - 14 * u}" width="${10 * u}" height="${14 * u}"`, '#9b5b3a') +
+    cat(P, { x: x + w * 0.45, y: g - 18 * u, size: 0.42 * u }) +
+    P.shape('circle', `cx="${x + w * 0.14}" cy="${y + h * 0.22}" r="${6 * u}"`, '#ffd34d');
+}
+function tv(P, { x, y, size = 1 }) {          // a TV on a low cabinet, showing the game (y = floor)
+  const k = size, w = 230 * k, h = 140 * k, X = x - w / 2, Y = y - 70 * k - h - 16 * k;
+  return P.shape('rect', `x="${x - 140 * k}" y="${y - 70 * k}" width="${280 * k}" height="${70 * k}" rx="${6 * k}"`, '#9b5b3a') +
+    P.shape('rect', `x="${x - 12 * k}" y="${Y + h + 4 * k}" width="${24 * k}" height="${16 * k}"`, INK) +
+    P.shape('rect', `x="${X - 8 * k}" y="${Y - 8 * k}" width="${w + 16 * k}" height="${h + 16 * k}" rx="${8 * k}"`, INK) +
+    gamescreen(P, X, Y, w, h);
+}
+function dice(P, { x, y, size = 1 }) {        // a die showing five (x, y = its middle)
+  const k = size;
+  return P.shape('rect', `x="${x - 26 * k}" y="${y - 26 * k}" width="${52 * k}" height="${52 * k}" rx="${12 * k}"`, '#ffffff') +
+    P.detail([[-12, -12], [12, -12], [0, 0], [-12, 12], [12, 12]].map(([a, b]) => `<circle cx="${x + a * k}" cy="${y + b * k}" r="${5 * k}" fill="${a || b ? INK : '#e8503a'}"/>`).join('') +
+      `<rect x="${x - 26 * k}" y="${y - 26 * k}" width="${52 * k}" height="${52 * k}" rx="${12 * k}" fill="none" stroke="#d8d0ca" stroke-width="${3 * k}"/>`);
+}
+
 function wood(P, { x, y, size = 1, len = 90 }) {   // a piece of wood lying down (y = ground)
   const k = size, r = 11 * k, h = len * k / 2;
   return P.limb(`M${x - h} ${y - r}H${x + h}`, '#a5693a', r * 2) + P.detail(`<circle cx="${x + h}" cy="${y - r}" r="${r * .82}" fill="#e6c08f"/><circle cx="${x + h}" cy="${y - r}" r="${r * .4}" fill="none" stroke="#a5693a" stroke-width="${2 * k}"/><path d="M${x - h * .6} ${y - r * 1.3}h${h * .7}M${x - h * .2} ${y - r * .6}h${h * .6}" stroke="#7a4b2a" stroke-width="${2 * k}"/>`);
@@ -544,7 +616,7 @@ function rabbit(P, { x, y, size = 1, facing = 1 }) {   // a white rabbit (y = gr
     P.detail(`<ellipse cx="${x + 16 * k * f}" cy="${y - 62 * k}" rx="${2 * k}" ry="${10 * k}" fill="#ffc0cb"/><circle cx="${x + 25 * k * f}" cy="${y - 36 * k}" r="${2 * k}" fill="${INK}"/><circle cx="${x - 22 * k * f}" cy="${y - 20 * k}" r="${6 * k}" fill="#f2f2f2"/>`);
 }
 
-const PROPS = { minnow, water, wood, stone, bug, bread, bamboo, rabbit, fire, coat, doll, photo, toycar, plane, blanket, bag, crown, egg, dragon, caterpillar, dumpling, dumplings, meat, redpacket, firecracker, nian, bubble, fu, sheep, stall, coin, teddy, easel, pig, tank, watch, pond, dog, watermelon, apple, phone, heart, ball, book, cake, flower, table, cat, cup, snack, candy, bush, rain, bowl, fish, lantern, grass, can, fence, horse, cow, bird, darkcloud, wind };
+const PROPS = { car, hand, eagle, hen, chick, gamepad, tv, dice, minnow, water, wood, stone, bug, bread, bamboo, rabbit, fire, coat, doll, photo, toycar, plane, blanket, bag, crown, egg, dragon, caterpillar, dumpling, dumplings, meat, redpacket, firecracker, nian, bubble, fu, sheep, stall, coin, teddy, easel, pig, tank, watch, pond, dog, watermelon, apple, phone, heart, ball, book, cake, flower, table, cat, cup, snack, candy, bush, rain, bowl, fish, lantern, grass, can, fence, horse, cow, bird, darkcloud, wind };
 
 /* ---------- Chinese New Year (topic lessons, 2026-12-21) ---------- */
 function dumpling(P, { x, y, size = 1, open = false }) {   // a dumpling (y = bottom); open: the edge has come apart and the filling shows
@@ -732,6 +804,16 @@ const WORD_PICS = {
   nian: P => nian(P, { x: 92, y: 160, size: .72, scared: false }),
   red: P => P.shape('path', 'd="M40 118C30 70 70 42 104 48C150 38 176 76 162 112C166 150 120 160 98 150C66 164 42 146 40 118z"', '#e8302a') + P.detail('<path d="M66 84q16 -18 38 -16" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" opacity=".55"/>'),
   firecracker: P => firecracker(P, { x: 100, y: 16, size: .95 }),
+  game: P => dice(P, { x: 66, y: 110, size: 1.1 }) + gamepad(P, { x: 128, y: 112, size: .95 }),
+  hideseek: P => `<g transform="translate(100 186) scale(.62) translate(-100 -186)">${person(P, { who: 'leo', x: 100, y: 186, facing: 1, pose: 'cover', mood: 'grin' })}</g>`,
+  hide: P => `<g transform="translate(100 198) scale(.62) translate(-100 -186)">${person(P, { who: 'mia', x: 112, y: 186, facing: -1, pose: 'idle', mood: 'grin' })}</g>` + bush(P, { x: 100, y: 200, size: .9 }),
+  eaglegame: P => eagle(P, { x: 64, y: 70, size: .5, facing: 1 }) + hen(P, { x: 108, y: 168, size: .62, facing: -1 }) + chick(P, { x: 148, y: 168, size: .7, facing: -1 }) + chick(P, { x: 174, y: 168, size: .6, facing: -1 }),
+  eagle: P => eagle(P, { x: 100, y: 96, size: .82 }),
+  hen: P => hen(P, { x: 92, y: 160, size: .95 }) + chick(P, { x: 150, y: 164, size: .8, facing: -1 }),
+  videogame: P => `<g>${P.shape('rect', 'x="28" y="44" width="144" height="94" rx="8"', INK)}${gamescreen(P, 36, 52, 128, 78)}</g>` + gamepad(P, { x: 100, y: 160, size: .5 }),
+  levels: P => [[30, 150, 1], [80, 120, 2], [130, 90, 3]].map(([x, y, n]) => P.shape('rect', `x="${x}" y="${y}" width="44" height="${190 - y}" rx="6"`, ['#7cc95a', '#3fa45a', '#17946a'][n - 1]) + P.detail(`<text x="${x + 22}" y="${y + 30}" text-anchor="middle" font-size="22" font-weight="800" fill="#fff" font-family="sans-serif">${n}</text>`)).join('') +
+    P.detail('<path d="M156 90V40" stroke="#2b1b3d" stroke-width="4"/>') + P.shape('path', 'd="M158 40l26 10l-26 10z"', '#e8503a') + cat(P, { x: 52, y: 150, size: .42 }),
+  controller: P => gamepad(P, { x: 100, y: 104, size: 1.45 }),
 };
 export function renderWordPic(name, style = 'flat') {
   if (!WORD_PICS[name]) return '';

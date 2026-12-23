@@ -1115,6 +1115,453 @@
      }
     }
    ]
+  },
+  {
+   "id": "games",
+   "zh": "游戏",
+   "en": "Games",
+   "lessons": [
+    {
+     "id": "games-1",
+     "after": 0,
+     "title": "捉迷藏",
+     "titlePinyin": "zhuō mí cáng",
+     "en": "Hide and seek",
+     "words": [
+      {
+       "w": "游戏",
+       "py": "yóu xì",
+       "en": "game",
+       "pic": "game"
+      },
+      {
+       "w": "捉迷藏",
+       "py": "zhuō mí cáng",
+       "en": "hide and seek",
+       "pic": "hideseek"
+      },
+      {
+       "w": "躲",
+       "py": "duǒ",
+       "en": "to hide",
+       "pic": "hide"
+      }
+     ],
+     "lines": [
+      {
+       "s": "mia",
+       "zh": "哥哥，我们来做游戏吧！",
+       "py": "gē ge, wǒ men lái zuò yóu xì ba",
+       "en": "Leo, let's play a game!"
+      },
+      {
+       "s": "leo",
+       "zh": "好啊！做什么游戏？",
+       "py": "hǎo a! zuò shén me yóu xì",
+       "en": "OK! What game?"
+      },
+      {
+       "s": "mia",
+       "zh": "捉迷藏！你来找我。",
+       "py": "zhuō mí cáng! nǐ lái zhǎo wǒ",
+       "en": "Hide and seek! You look for me."
+      },
+      {
+       "s": "leo",
+       "zh": "好！一，二，三，四，五，六，七，八，九，十！",
+       "py": "hǎo! yī, èr, sān, sì, wǔ, liù, qī, bā, jiǔ, shí",
+       "en": "OK! One, two, three, four, five, six, seven, eight, nine, ten!"
+      },
+      {
+       "s": "leo",
+       "zh": "妹妹躲在哪儿呢？车里没有，大石头那儿也没有。",
+       "py": "mèi mei duǒ zài nǎr ne? chē lǐ méi yǒu, dà shí tou nàr yě méi yǒu",
+       "en": "Where is Mia hiding? Not in the car, and not by the big rock either."
+      },
+      {
+       "s": "dad",
+       "zh": "你看看那儿的花！",
+       "py": "nǐ kàn kan nàr de huā",
+       "en": "Take a look at the flowers over there!"
+      },
+      {
+       "s": "leo",
+       "zh": "我看到了！花里有一只小手！",
+       "py": "wǒ kàn dào le! huā lǐ yǒu yì zhī xiǎo shǒu",
+       "en": "I see her! There's a little hand in the flowers!"
+      },
+      {
+       "s": "mia",
+       "zh": "哥哥真快！现在我来找你！",
+       "py": "gē ge zhēn kuài! xiàn zài wǒ lái zhǎo nǐ",
+       "en": "You're so fast! Now I'll look for you!"
+      }
+     ],
+     "question": {
+      "q": "Where was Mia hiding?",
+      "options": [
+       "车里",
+       "大石头那儿",
+       "花里"
+      ],
+      "answer": 3
+     },
+     "scene": {
+      "bg": "garden",
+      "alt": "Hide and seek in the garden: the car and a big rock; Dad points at the flower bush; a little hand sticks out of it: Leo has found Mia",
+      "props": [
+       {
+        "type": "car",
+        "x": 130,
+        "y": 440,
+        "size": 0.95
+       },
+       {
+        "type": "stone",
+        "x": 318,
+        "y": 442,
+        "size": 1.25
+       }
+      ],
+      "people": [
+       {
+        "who": "dad",
+        "x": 395,
+        "facing": 1,
+        "pose": "point",
+        "mood": "grin"
+       },
+       {
+        "who": "leo",
+        "x": 530,
+        "facing": 1,
+        "pose": "point",
+        "mood": "surprise"
+       }
+      ],
+      "front": [
+       {
+        "type": "bush",
+        "x": 705,
+        "y": 452,
+        "size": 1.4
+       },
+       {
+        "type": "hand",
+        "x": 700,
+        "y": 318,
+        "size": 1.2
+       },
+       {
+        "type": "flower",
+        "x": 612,
+        "y": 470,
+        "size": 1.1
+       },
+       {
+        "type": "flower",
+        "x": 650,
+        "y": 480,
+        "size": 1
+       },
+       {
+        "type": "flower",
+        "x": 760,
+        "y": 478,
+        "size": 1.1
+       },
+       {
+        "type": "flower",
+        "x": 792,
+        "y": 468,
+        "size": 0.9
+       }
+      ]
+     }
+    },
+    {
+     "id": "games-2",
+     "after": 1,
+     "title": "老鹰捉小鸡",
+     "titlePinyin": "lǎo yīng zhuō xiǎo jī",
+     "en": "Eagle and chicks",
+     "words": [
+      {
+       "w": "老鹰捉小鸡",
+       "py": "lǎo yīng zhuō xiǎo jī",
+       "en": "eagle and chicks (a game)",
+       "pic": "eaglegame"
+      },
+      {
+       "w": "老鹰",
+       "py": "lǎo yīng",
+       "en": "eagle",
+       "pic": "eagle"
+      },
+      {
+       "w": "鸡妈妈",
+       "py": "jī mā ma",
+       "en": "mother hen",
+       "pic": "hen"
+      }
+     ],
+     "lines": [
+      {
+       "s": "leo",
+       "zh": "我们来玩老鹰捉小鸡吧！",
+       "py": "wǒ men lái wán lǎo yīng zhuō xiǎo jī ba",
+       "en": "Let's play eagle and chicks!"
+      },
+      {
+       "s": "mia",
+       "zh": "好！谁当老鹰？",
+       "py": "hǎo! shéi dāng lǎo yīng",
+       "en": "OK! Who's the eagle?"
+      },
+      {
+       "s": "dad",
+       "zh": "我当老鹰！你们都是小鸡。",
+       "py": "wǒ dāng lǎo yīng! nǐ men dōu shì xiǎo jī",
+       "en": "I'll be the eagle! You're all chicks."
+      },
+      {
+       "s": "mom",
+       "zh": "我当鸡妈妈。小鸡在我后面，拉好我的衣服！",
+       "py": "wǒ dāng jī mā ma. xiǎo jī zài wǒ hòu miàn, lā hǎo wǒ de yī fu",
+       "en": "I'll be the mother hen. Chicks, stay behind me and hold on to my clothes!"
+      },
+      {
+       "s": "dad",
+       "zh": "老鹰来了！我要抓小鸡了！",
+       "py": "lǎo yīng lái le! wǒ yào zhuā xiǎo jī le",
+       "en": "Here comes the eagle! I'm going to catch a chick!"
+      },
+      {
+       "s": "mia",
+       "zh": "哥哥，小心！别让老鹰抓到你！",
+       "py": "gē ge, xiǎo xīn! bié ràng lǎo yīng zhuā dào nǐ",
+       "en": "Leo, watch out! Don't let the eagle catch you!"
+      },
+      {
+       "s": "mom",
+       "zh": "别怕，鸡妈妈在这儿！",
+       "py": "bié pà, jī mā ma zài zhèr",
+       "en": "Don't be scared, the mother hen is here!"
+      },
+      {
+       "s": "dad",
+       "zh": "老鹰跑不动了！小鸡们真快！",
+       "py": "lǎo yīng pǎo bú dòng le! xiǎo jī men zhēn kuài",
+       "en": "The eagle can't run any more! You chicks are so fast!"
+      },
+      {
+       "s": "mia",
+       "zh": "老鹰一只小鸡也没抓到！",
+       "py": "lǎo yīng yì zhī xiǎo jī yě méi zhuā dào",
+       "en": "The eagle didn't catch a single chick!"
+      },
+      {
+       "s": "leo",
+       "zh": "下次我当老鹰！",
+       "py": "xià cì wǒ dāng lǎo yīng",
+       "en": "Next time I'll be the eagle!"
+      }
+     ],
+     "question": {
+      "q": "Who plays the eagle?",
+      "options": [
+       "爸爸",
+       "妈妈",
+       "哥哥"
+      ],
+      "answer": 1
+     },
+     "scene": {
+      "bg": "garden",
+      "alt": "Eagle and chicks in the park: Dad is the eagle; Mom, the mother hen, spreads her arms; Mia and Leo line up behind her holding on",
+      "props": [],
+      "people": [
+       {
+        "who": "dad",
+        "x": 170,
+        "facing": 1,
+        "pose": "reach",
+        "mood": "grin"
+       },
+       {
+        "who": "mom",
+        "x": 390,
+        "facing": -1,
+        "pose": "spread",
+        "mood": "happy"
+       },
+       {
+        "who": "mia",
+        "x": 520,
+        "facing": -1,
+        "pose": "reach",
+        "mood": "surprise"
+       },
+       {
+        "who": "leo",
+        "x": 650,
+        "facing": -1,
+        "pose": "reach",
+        "mood": "grin"
+       }
+      ],
+      "front": []
+     }
+    },
+    {
+     "id": "games-3",
+     "after": 2,
+     "title": "一起闯关",
+     "titlePinyin": "yì qǐ chuǎng guān",
+     "en": "Taking on levels together",
+     "words": [
+      {
+       "w": "电子游戏",
+       "py": "diàn zǐ yóu xì",
+       "en": "video game",
+       "pic": "videogame"
+      },
+      {
+       "w": "闯关",
+       "py": "chuǎng guān",
+       "en": "to take on game levels",
+       "pic": "levels"
+      },
+      {
+       "w": "手柄",
+       "py": "shǒu bǐng",
+       "en": "game controller",
+       "pic": "controller"
+      }
+     ],
+     "lines": [
+      {
+       "s": "leo",
+       "zh": "妹妹，快来看！我在玩一个新的电子游戏。",
+       "py": "mèi mei, kuài lái kàn! wǒ zài wán yí gè xīn de diàn zǐ yóu xì",
+       "en": "Mia, come and look! I'm playing a new video game."
+      },
+      {
+       "s": "mia",
+       "zh": "这是什么游戏？",
+       "py": "zhè shì shén me yóu xì",
+       "en": "What game is it?"
+      },
+      {
+       "s": "leo",
+       "zh": "要帮小猫回家。路上有很多洞，都跳过去才能过关。",
+       "py": "yào bāng xiǎo māo huí jiā. lù shàng yǒu hěn duō dòng, dōu tiào guò qù cái néng guò guān",
+       "en": "You have to help a kitten get home. There are lots of holes on the way, and you have to jump over all of them to pass the level."
+      },
+      {
+       "s": "mia",
+       "zh": "我也想玩！",
+       "py": "wǒ yě xiǎng wán",
+       "en": "I want to play too!"
+      },
+      {
+       "s": "leo",
+       "zh": "这个游戏两个人可以一起玩。你拿这个手柄！",
+       "py": "zhè ge yóu xì liǎng gè rén kě yǐ yì qǐ wán. nǐ ná zhè ge shǒu bǐng",
+       "en": "Two people can play this game together. You take this controller!"
+      },
+      {
+       "s": "mia",
+       "zh": "啊，我掉下去了！",
+       "py": "ā, wǒ diào xià qù le",
+       "en": "Oh no, I fell in!"
+      },
+      {
+       "s": "leo",
+       "zh": "没关系，再来一次！先跑，再跳。",
+       "py": "méi guān xì, zài lái yí cì! xiān pǎo, zài tiào",
+       "en": "That's OK, try again! Run first, then jump."
+      },
+      {
+       "s": "mia",
+       "zh": "我跳过去了！我们过关了！",
+       "py": "wǒ tiào guò qù le! wǒ men guò guān le",
+       "en": "I jumped over! We passed the level!"
+      },
+      {
+       "s": "mom",
+       "zh": "你们玩了半个小时了，该让眼睛休息一下了。",
+       "py": "nǐ men wán le bàn gè xiǎo shí le, gāi ràng yǎn jīng xiū xi yí xià le",
+       "en": "You've played for half an hour. Your eyes need a rest now."
+      },
+      {
+       "s": "leo",
+       "zh": "好吧，我们明天再一起闯关！",
+       "py": "hǎo ba, wǒ men míng tiān zài yì qǐ chuǎng guān",
+       "en": "OK then, we'll take on more levels together tomorrow!"
+      }
+     ],
+     "question": {
+      "q": "What do the children have to do in the game?",
+      "options": [
+       "帮小猫回家",
+       "找小狗",
+       "种花"
+      ],
+      "answer": 1
+     },
+     "scene": {
+      "bg": "home",
+      "alt": "Leo and Mia play a video game together on the TV, each with a controller: a kitten jumps over holes to its house; Mom comes in to say it is time to rest their eyes",
+      "props": [
+       {
+        "type": "tv",
+        "x": 400,
+        "y": 420,
+        "size": 1.1
+       }
+      ],
+      "people": [
+       {
+        "who": "leo",
+        "x": 175,
+        "facing": 1,
+        "pose": "hold",
+        "mood": "grin"
+       },
+       {
+        "who": "mia",
+        "x": 565,
+        "facing": -1,
+        "pose": "hold",
+        "mood": "surprise"
+       },
+       {
+        "who": "mom",
+        "x": 728,
+        "facing": -1,
+        "pose": "point",
+        "mood": "happy"
+       }
+      ],
+      "front": [
+       {
+        "type": "gamepad",
+        "x": 216,
+        "y": 328,
+        "size": 0.45
+       },
+       {
+        "type": "gamepad",
+        "x": 524,
+        "y": 328,
+        "size": 0.45,
+        "color": "#e8503a"
+       }
+      ]
+     }
+    }
+   ]
   }
  ]
 }
