@@ -2,3 +2,4 @@ sherpa-onnx
 pypinyin
 numpy
 huggingface_hub
+jieba

@@ -9,6 +9,24 @@ Checks: every lesson character is taught in its unit or earlier; pinyin count ma
 """
 import csv, json, re, sys, argparse, unicodedata, hashlib, os
 
+# Word tiles for "Put it in order" in the daily review (course/DESIGN.md 句子排序, 2026-12-23): jieba's words, with a pronoun,
+# 不 and a final 了/的/着/过 split off, so a tile is one thing a child can place. None when the sentence would not make a good
+# puzzle (fewer than 3 or more than 7 tiles, or a tile of 4+ characters such as a counted run 一二三四五).
+try:
+    import jieba; jieba.setLogLevel(60)
+except ImportError:
+    jieba = None
+def tiles(zh):
+    if not jieba or re.search(r'[。！？].', zh.rstrip('。！？')): return None     # one sentence only
+    out = []
+    for t in jieba.lcut(re.sub(r'[^\u4e00-\u9fff]', '', zh), HMM=False):
+        parts = [t]
+        if len(t) > 1 and t[0] in '我你他她它' and t[1] not in '们': parts = [t[0], t[1:]]
+        if len(parts[-1]) > 1 and parts[-1][0] == '不': parts[-1:] = ['不', parts[-1][1:]]
+        if len(parts[-1]) > 1 and parts[-1][-1] in '了的着过' and parts[-1] not in ('为了', '除了', '目的', '接着', '跟着', '随着'): parts[-1:] = [parts[-1][:-1], parts[-1][-1]]
+        out += parts
+    return out if 3 <= len(out) <= 7 and all(len(t) <= 3 for t in out) else None
+
 ap = argparse.ArgumentParser()
 ap.add_argument('--dict', default='course/char_common_base.json', help='chinese-dictionary char_common_base.json (MIT)')
 ap.add_argument('--root', default='.')
@@ -91,7 +109,7 @@ if os.path.exists(f'{R}/course/plan.json'):
             sp = [ln['s'] for ln in T['lines'] if ln['s'] not in seen_sp and ln['s'] not in ('leo', 'mia', 'mom', 'narrator')]
             seen_sp.update(ln['s'] for ln in T['lines'])
             lessons.append({'id': L['id'], 'unit': u, 'level': L['level'], 'title': T['title'], 'titlePinyin': T['titlePinyin'], 'en': T['en'],
-                            'lines': [{**{k: ln[k] for k in ('s', 'zh', 'py', 'en')}, 'py': er_split(ln['zh'], ln['py'])} for ln in T['lines']],
+                            'lines': [{**{k: ln[k] for k in ('s', 'zh', 'py', 'en')}, 'py': er_split(ln['zh'], ln['py']), **({'w': tiles(ln['zh'])} if tiles(ln['zh']) else {})} for ln in T['lines']],
                             'newChars': [[g['c'], cue_word(g['c'])] for g in L['chars']],
                             'question': {'type': 'choice', 'q': q['qs'][0]['q'], 'options': q['qs'][0]['options'], 'answer': q['qs'][0]['answer'] - 1} if q else None,
                             'scene': T.get('scene'), 'preview': T.get('preview') or [], 'warm': warm[i], 'newPeople': list(dict.fromkeys(sp)),

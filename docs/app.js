@@ -1619,6 +1619,52 @@ function lesson(id, stepArg, subArg, topic = false) {
 
 
 /* ---------- daily review: due characters (spaced), then read 1–2 old sentences on your own before hearing them ---------- */
+// Put it in order (course/DESIGN.md 句子排序, 2026-12-23): hear a sentence from a finished lesson, then tap its word tiles in
+// order. A wrong answer sends back everything from the first wrong tile; after three wrong tries the right order is shown.
+// Pinyin under a tile follows the same rule as the text (none for known characters). One star for a first-try answer.
+function orderPage(it, headR, ahead) {
+  const ln = lessonById[it.lid]?.lines[it.li]; if (!ln?.w) return ahead();
+  const pyOf = []; let k = 0; for (const t of ln.tokens) if (t.py) pyOf.push(t.py);
+  const tiles = ln.w.map(w => { const p = pyOf.slice(k, k + w.length); k += w.length;
+    [...w].forEach((c, j) => { if (c === '儿' && p[j] === 'r' && j) { p[j - 1] += 'r'; p[j] = ''; } });   // 哪儿: nǎr over 哪
+    return { w, p }; });
+  let deal = shuffle(tiles.map((t, i) => i)); if (deal.every((v, i) => v === i)) deal = [...deal.slice(1), deal[0]];
+  const tile = i => `<button class="ord-t" data-i="${i}">${[...tiles[i].w].map((c, j) => `<span class="c${knownPy(c) ? ' kn' : ''}"><i>${esc(tiles[i].p[j] || '')}</i><b>${esc(c)}</b></span>`).join('')}</button>`;
+  view.innerHTML = headR() + `<section class="card order-card solo"><div class="lineno">${who(ln.s, 'inline')}<button class="round listen" id="again" aria-label="Hear it again">${ICON.speaker}</button></div>
+      <p class="mc-tag">Put it in order</p><div class="qstar" id="qstar">${it.tries ? `<span class="again-tag">Try again</span>${starRow(0, 1)}` : starRow(1, 1)}</div>
+      <div class="ord-slots" id="slots" aria-label="Your sentence"></div><div class="ord-pool" id="pool">${deal.map(tile).join('')}</div>
+      ${S.settings.meaning ? `<p class="en">${esc(ln.en)}</p>` : ''}<div class="actionbar" id="ordNext" hidden><button class="btn wide big" id="nx">Next</button></div></section>`;
+  const slots = $('#slots'), pool = $('#pool'), hear = () => speakLineHL(ln, document.createElement('div'));
+  $('#again').onclick = hear; $('#nx').onclick = ahead;
+  let done = false;
+  const check = () => {
+    const got = [...slots.children].map(b => tiles[+b.dataset.i].w);
+    if (got.length < tiles.length) return;
+    const bad = got.findIndex((w, i) => w !== tiles[i].w);
+    if (bad < 0) {
+      done = true; chime(true); slots.classList.add('right');
+      if (!it.tries && !it.ok) { it.ok = true; save(); award($('#qstar').querySelectorAll('.stars .on')); }
+      return setTimeout(() => { if (slots.isConnected) ahead(); }, 1400);
+    }
+    chime(false); it.tries = (it.tries || 0) + 1; save();
+    if (it.tries === 1) loseStar($('#qstar'));
+    [...slots.children].slice(bad).forEach(b => b.classList.add('wrong'));
+    setTimeout(() => {
+      if (!slots.isConnected) return;
+      if (it.tries >= 3) {                                                   // show the right order
+        done = true; slots.innerHTML = tiles.map((_, i) => tile(i)).join(''); pool.innerHTML = ''; slots.classList.add('shown');
+        $('#ordNext').hidden = false; nudge($('#nx')); return hear();
+      }
+      [...slots.children].slice(bad).forEach(b => { b.classList.remove('wrong'); pool.append(b); });
+      hear();
+    }, 1100);
+  };
+  view.querySelector('.order-card').addEventListener('click', e => {
+    const b = e.target.closest('.ord-t'); if (!b || done) return;
+    (b.parentElement === pool ? slots : pool).append(b); check();
+  });
+  hear().then(() => tip('order', pool, 'Tap the words in the order you hear them!'));
+}
 function review(then, subArg) {
   then = then || 'home';
   const base = `#review/${then}`;
@@ -1629,8 +1675,11 @@ function review(then, subArg) {
     // sentences from finished lessons that use only learned characters; prefer ones with characters due today
     const lines = C.lessons.filter(L => S.done[L.id]).flatMap(L => L.lines.map((l, li) => ({ l, lid: L.id, li }))).filter(x => x.l.tokens.every(t => !t.py || learned.has(t.c)));
     const reads = shuffle(lines).sort((a, b) => b.l.tokens.filter(t => dueSet.has(t.c)).length - a.l.tokens.filter(t => dueSet.has(t.c)).length).slice(0, lines.length > 3 ? 2 : 1);
+    // Put it in order (course/DESIGN.md 句子排序): one sentence with word tiles (course.json lines[].w), not one of the reads
+    const order = shuffle(lines.filter(x => x.l.w && !reads.some(r => r.lid === x.lid && r.li === x.li)))
+      .sort((a, b) => b.l.tokens.filter(t => dueSet.has(t.c)).length - a.l.tokens.filter(t => dueSet.has(t.c)).length)[0];
     R = S.rv = { day: today(), chars, right: 0, max: 0, at: 0,
-      items: [...chars.flatMap((c, k) => [...(S.gapNew?.[c] ? [{ t: 'm', c }] : []), { t: 'c', c, dir: k % 2 && AUDIO[c] && !S.gapNew?.[c] ? 'see' : 'hear', again: false }]), ...reads.map(x => ({ t: 'r', lid: x.lid, li: x.li }))] };
+      items: [...chars.flatMap((c, k) => [...(S.gapNew?.[c] ? [{ t: 'm', c }] : []), { t: 'c', c, dir: k % 2 && AUDIO[c] && !S.gapNew?.[c] ? 'see' : 'hear', again: false }]), ...(order ? [{ t: 'o', lid: order.lid, li: order.li }] : []), ...reads.map(x => ({ t: 'r', lid: x.lid, li: x.li }))] };
     save();
   }
   const pool = quizPool();
@@ -1674,6 +1723,7 @@ function review(then, subArg) {
     });
     return;
   }
+  if (it.t === 'o') return orderPage(it, headR, ahead);
   // Cold read: read it yourself first (mic), and only then may you hear it.
   const ln = lessonById[it.lid]?.lines[it.li]; if (!ln) return ahead();
   view.innerHTML = headR() + `<section class="card shadow-card cold solo">

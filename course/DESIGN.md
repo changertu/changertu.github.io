@@ -34,6 +34,12 @@
 - 适合排队、跑、追、面对面的场景，例如老鹰捉小鸡。插图编辑器里每个人物有 Front view / Side view 和 Standing / Walking 两个开关。
 - 代码：docs/scene-kit.js 的 personSide()。
 
+## 句子排序（2026-12-23）
+- 每日复习里每天 1 题“Put it in order”：播放学完的课里的一句（只用学过的字，优先含今天到期的字），下面是打乱的词块，孩子按听到的顺序点；点已放好的词块可以退回。
+- 错了：从第一个错的词块起退回去，再听一遍；错满 3 次就显示正确顺序和 Next。第一次就对得 1 颗星。词块下的拼音和课文一样渐隐。
+- 词块在生成课程时用 jieba 分词（scripts/build_course.py 的 tiles()）：拆开开头的代词、“不”和结尾的“了/的/着/过”；只用单句、3–7 块、每块最多 3 个字的句子（目前 331 句里有 141 句可用）。
+- 代码：app.js 的 orderPage()。
+
 ## 拼音渐隐（2026-12-23）
 - 每日复习里答对过两次的字（复习盒子到第 3 盒，即 1 天、3 天后都答对）：在课文（听全文）和跟读里不显示拼音，位置留着。孩子读的是字，不是拼音。
 - 点一下句子显示整句拼音（听全文里点哪句显示哪句）；跟读时读错的字自动显示拼音。复习里的“自己先读”本来就先不给拼音。
@@ -54,6 +60,7 @@
 | shadow | 跟读整句的红色麦克风 | Tap the red button and read it all! |
 | question | 课文问题的选项 | Tap the right answer! |
 | pyfade | 跟读时句子里第一次有拼音被隐藏的字 | Tap the sentence to see the pinyin. |
+| order | 复习里第一次句子排序 | Tap the words in the order you hear them! |
 - 代码：docs/app.js 的 tip()；样式 .coach。
 
 ## 首次引导（2026-12-22）
