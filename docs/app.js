@@ -1961,6 +1961,12 @@ addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = 
 addEventListener('appinstalled', () => { installEvt = null; S.homeInstalled = true; save(); document.dispatchEvent(new Event('sc-installed')); });
 // what adding it gets you; said before the steps
 const homeResult = () => `Add 长耳兔跟读 (LongEars) to the home screen and open it from its icon: it starts full screen, like an app.${IS_IOS ? ' (Stars and progress from the browser don’t move over, so add it before your child starts.)' : ''}`;
+// Added, but no icon to be seen (2026-12-25): where to look, and the phone setting that blocks it.
+const NO_ICON = () => `<details class="noicon"><summary>Can’t find the icon?</summary><ul>
+  <li>It may take a minute to appear.</li>
+  <li>Look in the list of all apps (swipe up on the home screen), or search for <b>长耳兔跟读</b>.</li>
+  <li>Xiaomi, Redmi and POCO phones: open <b>Settings → Apps → Chrome → Other permissions</b>, turn on <b>Home screen shortcuts</b>, then add it again: Chrome menu <b>⋮ → Add to home screen</b>.</li>
+</ul></details>`;
 const homeSteps = () => (installEvt && !IS_IOS ? '<p>Tap <b>Add</b>, or use the browser menu:</p>' : '')
   + stepsHtml({ ua: navigator.userAgent, ios: IS_IOS, ipad: /iPad|Macintosh/.test(navigator.userAgent) });
 // Once per device: the first time the parents' page opens on a phone (not from the icon), show the same steps
@@ -1993,7 +1999,7 @@ function homeTip() {
 function homeRow(row) {
   const draw = () => {
     if (!row.isConnected) return;
-    row.innerHTML = `<span><b>Use as an APP</b><br><span class="sub">${S.homeInstalled ? '<span class="mstat ok">Added. Open it from the home screen from now on.</span>' : homeResult()}</span></span>`
+    row.innerHTML = `<span><b>Use as an APP</b><br><span class="sub">${S.homeInstalled ? `<span class="mstat ok">Added. Open it from the home screen from now on.</span>${FROM_ICON() ? '' : NO_ICON()}` : homeResult()}</span></span>`
       + (!S.homeInstalled && installEvt && !IS_IOS ? '<button class="pill" id="homeAdd">Add</button>' : '')
       + (S.homeInstalled ? '' : `<div class="ig-row">${homeSteps()}</div>`);
     const add = row.querySelector('#homeAdd');
@@ -2483,7 +2489,8 @@ function accSheet(title, text, label, input, act) {
    Devices that already have progress never see it. */
 if (!S.onb && (Object.keys(S.done).length || S.cur || S.placement || S.learned.length)) { S.onb = true; save(); }
 if (!S.tips && (Object.keys(S.done).length || S.learned.length)) { S.tips = { old: 1, start: 1, say: 1, shadow: 1, hear: 1, see: 1, write: 1, question: 1 }; save(); }   // learners from before the tips know the way
-const SETUP = () => [IS_PHONE && !FROM_ICON() && !S.homeInstalled ? 'home' : null, 'account', 'mic', 'settings', 'level'].filter(Boolean);
+// In a phone browser the step stays even after 'added': some phones (Xiaomi and others) report it added but show no icon.
+const SETUP = () => [IS_PHONE && !FROM_ICON() ? 'home' : null, 'account', 'mic', 'settings', 'level'].filter(Boolean);
 const MASCOT = '<div class="ob-stage"><img class="ob-mascot" src="mascot.svg" alt="" width="196" height="545"></div>';
 function welcome(sub) {
   view.innerHTML = sub === 'child'
@@ -2509,7 +2516,7 @@ function setup(k) {
       if (S.homeInstalled) {
         S.obResume = steps[i + 1]; save();
         $('#obHome').innerHTML = `<section class="card acc-done"><span class="acc-tick">${TICK}</span><div><b>Added to the home screen</b>
-          <p class="sub">Now close the browser and open <b>长耳兔跟读</b> from the home screen. The set-up carries on there.</p></div></section>`
+          <p class="sub">Now close the browser and open <b>长耳兔跟读</b> from the home screen. The set-up carries on there.</p>${NO_ICON()}</div></section>`
           + bar('Or carry on in the browser', true);
       } else {
         $('#obHome').innerHTML = '<section class="card"><div class="field" id="homeRow"></div></section>'

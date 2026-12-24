@@ -1634,3 +1634,11 @@ main:has(.rd-hint){padding-bottom:206px}
 }
 .tw-chars .dim .tzg span,.tw-chars .dim small{opacity:.5}
 .nopy .ns-pair .tw-chars small{visibility:visible}
+.noicon{margin-top:8px;font-size:14.5px;color:var(--sub)}
+.noicon summary{cursor:pointer;font-weight:700;color:var(--red2);list-style:none}
+.noicon summary::-webkit-details-marker{display:none}
+.noicon summary::after{content:' ›'}
+.noicon[open] summary::after{content:''}
+.noicon ul{margin:6px 0 0;padding-left:18px}
+.noicon li{margin:4px 0}
+.acc-done:has(.noicon){align-items:flex-start}
