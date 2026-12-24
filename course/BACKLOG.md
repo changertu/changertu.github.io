@@ -19,6 +19,8 @@
 | 28 | 买了域名后：把域名加进 Firebase 授权域名（Authentication → Settings → Authorized domains） | 域名买好 | 人工 |
 | 29 | 一个家长账号多个孩子（数据已按 users/{uid}/kids/{孩子} 存，现只用 main） | 有家长提出需要 | 人工 |
 | 30 | 免费额度：同步每次 1 读 1 写；活跃用户超过约 200 人/天时，把同步间隔（cloud.js WAIT）调长或升级 | 用户多起来时 | 人工 |
+| 31 | 安卓 App（PWABuilder 打包成 APK）：负责人打包 → 发来 assetlinks.json（放 docs/.well-known/）→ APK 改名 LongEars.apk 传到 GitHub Releases → 把 app.js 的 APK_READY 改为 true。之后安卓只显示下载 App | APK 做好 | 人工 |
+| 32 | 安卓开发者验证（Android Developer Console，个人、full distribution）并登记包名 com.changertu.shadowreading 和签名指纹；2027 年起全球执行，不登记 APK 将装不上 | 尽快 | 人工 |
 | 24 | 品牌（名称、图标已改为长耳兔跟读，2026-12-22）：买域名、查商标；网址指向域名（GitHub Pages 自定义域名 + DNS）；再接 Firebase 登录 | 域名买好 | 人工 |
 | 9 | 抽查笔顺数据与统编规范是否一致；Hanzi Writer 数据许可证的商用条款 | 正式上线前 | 人工 |
 | 10 | CC-CEDICT 等资料在 App 里注明出处 | 正式上线前 | 人工 |

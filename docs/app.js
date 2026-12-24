@@ -1958,7 +1958,20 @@ function parent() {
    Android Chrome: the browser's own install box. iPhone/iPad: no install API, so the taps are described. Steps with pictures, per browser: install-guide.js. ---------- */
 const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 const IS_PHONE = IS_IOS || /Android/i.test(navigator.userAgent);
-const FROM_ICON = () => matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
+// Android: the app is a downloadable APK (a Trusted Web Activity wrapping this site, made with PWABuilder, 2026-12-25), because
+// "Add to Home screen" fails on some phones (Xiaomi). Until the APK is on the release page (APK_READY), Android keeps the old way.
+// The app opens this site in Chrome, so it shares this browser's storage; it says so with an android-app:// referrer.
+const IS_ANDROID = /Android/i.test(navigator.userAgent);
+const APK_READY = false;
+const APK_URL = 'https://github.com/changertu/changertu.github.io/releases/latest/download/LongEars.apk';
+try { if (document.referrer.startsWith('android-app://')) sessionStorage.setItem('sc.inApk', '1'); } catch (e) { /* storage blocked */ }
+const IN_APK = () => { try { return sessionStorage.getItem('sc.inApk') === '1'; } catch (e) { return false; } };
+const USE_APK = () => IS_ANDROID && APK_READY;
+const APK_STEPS = () => `<ol class="apk-steps">
+  <li><a class="btn apk-dl" id="apkDl" href="${APK_URL}" download>Download the Android app</a></li>
+  <li>When the phone asks, allow <b>Chrome</b> to install apps (<b>Install unknown apps → Allow</b>), then tap <b>Install</b>. If it warns that the app comes from outside the store, choose to install anyway.</li>
+  <li>Open <b>长耳兔跟读</b> from the app list or the home screen.</li></ol>`;
+const FROM_ICON = () => IN_APK() || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
 let installEvt = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; document.dispatchEvent(new Event('sc-installable')); });
 addEventListener('appinstalled', () => { installEvt = null; S.homeInstalled = true; save(); document.dispatchEvent(new Event('sc-installed')); });
@@ -2002,6 +2015,11 @@ function homeTip() {
 function homeRow(row) {
   const draw = () => {
     if (!row.isConnected) return;
+    if (USE_APK()) {
+      row.innerHTML = FROM_ICON() ? '<span><b>Android app</b><br><span class="sub"><span class="mstat ok">You are using the app.</span></span></span>'
+        : `<span><b>Android app</b><br><span class="sub">Install the app: it opens full screen with its own icon, and keeps the progress from this browser.</span>${APK_STEPS()}</span>`;
+      return;
+    }
     row.innerHTML = `<span><b>Use as an APP</b><br><span class="sub">${S.homeInstalled ? `<span class="mstat ok">Added. Open it from the home screen from now on.</span>${FROM_ICON() ? '' : NO_ICON()}` : homeResult()}</span></span>`
       + (!S.homeInstalled && installEvt && !IS_IOS ? '<button class="pill" id="homeAdd">Add</button>' : '')
       + (S.homeInstalled ? '' : `<div class="ig-row">${homeSteps()}</div>`);
@@ -2518,7 +2536,10 @@ function setup(k) {
     // it picks up at the next step (S.obResume, see route). iPhone: the icon has storage of its own; Safari can't tell it was added.
     const draw = () => {
       if (!view.contains($('#obHome'))) return document.removeEventListener('sc-installed', draw);
-      if (S.homeInstalled) {
+      if (USE_APK()) {                                  // Android: only the app download
+        $('#obHome').innerHTML = `<section class="card">${APK_STEPS()}</section><p class="ob-note">The set-up carries on in the app.</p>` + bar('Skip: use it in the browser', true);
+        $('#apkDl').addEventListener('click', () => { S.obResume = steps[i + 1]; save(); });
+      } else if (S.homeInstalled) {
         S.obResume = steps[i + 1]; save();
         $('#obHome').innerHTML = `<section class="card acc-done"><span class="acc-tick">${TICK}</span><div><b>Added to the home screen</b>
           <p class="sub">Now close the browser and open <b>长耳兔跟读</b> from the home screen. The set-up carries on there.</p>${NO_ICON()}</div></section>`
@@ -2531,7 +2552,7 @@ function setup(k) {
       }
       $('#obGo').onclick = () => leave(nextTo);
     };
-    view.innerHTML = head('Add it to the Home Screen', IS_IOS ? 'Do this before your child starts.' : '') + '<div id="obHome"></div>';
+    view.innerHTML = head(USE_APK() ? 'Install the Android app' : 'Add it to the Home Screen', IS_IOS ? 'Do this before your child starts.' : USE_APK() ? 'It opens full screen with its own icon. Free.' : '') + '<div id="obHome"></div>';
     draw(); document.addEventListener('sc-installed', draw);
   } else if (k === 'account') {
     view.innerHTML = head('Parent account', 'Keeps your child’s progress safe, and lets you use the app on more than one device. Free.') + '<div id="obAcc"></div>' + (CLOUD_LINKED() ? bar('Next') : bar('Skip: save on this device only', true));

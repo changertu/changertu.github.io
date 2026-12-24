@@ -1662,3 +1662,6 @@ main:has(.rd-hint){padding-bottom:206px}
 .wb-ns>div{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;padding:4px 0}.wb-nsc{display:inline-flex;gap:5px;align-items:center}.wb-nsc small{color:var(--sub)}
 @media (max-width:700px){.td-list li{grid-template-columns:minmax(0,1fr)}.td-st{justify-self:start;padding:2px 10px}.td-form{grid-template-columns:1fr}}
 .wb-main h3:has(+.wb-ns){margin-top:14px}
+.apk-steps{margin:10px 0 0;padding-left:22px;display:flex;flex-direction:column;gap:10px}
+.apk-steps li::marker{font-weight:800;color:var(--red)}
+.apk-dl{display:inline-flex;text-decoration:none;margin:2px 0}
