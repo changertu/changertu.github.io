@@ -117,7 +117,7 @@ if os.path.exists(f'{R}/course/plan.json'):
                             'newChars': [[g['c'], cue_word(g['c'])] for g in L['chars']],
                             'question': {'type': 'choice', 'q': q['qs'][0]['q'], 'options': q['qs'][0]['options'], 'answer': q['qs'][0]['answer'] - 1} if q else None,
                             'scene': T.get('scene'), 'preview': T.get('preview') or [], 'warm': warm[i], 'newPeople': list(dict.fromkeys(sp)),
-                            'words': [w['w'] for w in L['words']]})
+                            'words': [{'w': w['w'], 'py': er_split(w['w'], w['py']), 'en': w['en']} for w in L['words']]})
         src = {**src, 'lessons': lessons}
 default_py = {ch['c']: ch['py'] for ch in chars}
 TONED = set('āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ')
@@ -135,6 +135,10 @@ cue_words = json.load(open(f'{R}/course/cue_words.json', encoding='utf-8')) if o
 taught = {}            # char -> readings taught so far (in lesson order)
 new_readings = []      # readings met in a lesson before they were taught
 errors = []
+# The second reading of a character (只 zhī → zhǐ) gets a "new sound" card before the text of the lesson that uses it first
+# (course/DESIGN.md 每课流程 1b); the words come from course/new_sounds.json.
+NEW_SOUNDS = {(x['c'], x['py']): x for x in json.load(open(f'{R}/course/new_sounds.json', encoding='utf-8'))}
+NOT_NEW = {('儿', 'r'), ('呀', 'yā'), ('哦', 'ó')}      # 哪儿, 哎呀, 哦？: the same sound for a child
 seen = set()
 cum = set()
 for L in src['lessons']:
@@ -149,6 +153,13 @@ for L in src['lessons']:
             errors.append(f"{L['id']} pinyin count {len(py)} != {len(hz)}: {ln['zh']}")
         for c, p in zip(hz, py):
             r = norm_reading(c, p)
+            here = taught.get(c) or ({default_py.get(c)} if plan_mode and c in cues else None)
+            if here and (c, r) in NEW_SOUNDS and r not in here:
+                x = NEW_SOUNDS[(c, r)]; L.setdefault('sounds', []).append({k: x[k] for k in ('c', 'py', 'w', 'wpy', 'en', 'old')})
+                taught.setdefault(c, {default_py.get(c)}).add(r)
+                late = [z for z in x['w'] + x['old']['w'] if HAN.match(z) and z not in cum and z not in allowed]
+                if late: errors.append(f"{L['id']} new sound {c} {r}: {''.join(late)} is not taught yet (course/new_sounds.json)")
+            if (c, r) in NOT_NEW: continue
             if c in taught and r not in taught[c] and r != default_py.get(c):
                 new_readings.append(f"{L['id']}: {c} read {p} in {ln['zh']} (taught so far: {'/'.join(sorted(taught[c]))})")
         for c in hz:
@@ -206,15 +217,62 @@ def word_for(c, py, lesson_word=None):    # a person's recording > the lesson's 
     h = human.get(rec_key(c, py))
     return (h or {}).get('word') or lesson_word or cue_words.get(c if py == default_py.get(c) else f'{c}|{py}') or c
 items, used_in = [], {}
+# The pinyin of each clip's text (speech_texts.json "py"): the voice engine reads 得 always dé and 转 always zhuǎn, so
+# scripts/tts_core.py is told how to read every character. A word without written pinyin gets it from pypinyin.
+from pypinyin import pinyin as _pp, Style as _St
+clip_py, word_py = {}, {}
+for L in src['lessons']:
+    for w in L.get('words') or []:
+        if isinstance(w, dict): word_py.setdefault(w['w'], w['py'])
+for x in NEW_SOUNDS.values(): word_py[x['w']] = x['wpy']; word_py[x['old']['w']] = x['old']['wpy']
+def py_of(w, c=None, py=None):
+    hz = HAN.findall(w); p = (word_py.get(w) or '').split()
+    if len(p) != len(hz): p = [y[0] for y in _pp(''.join(hz), style=_St.TONE)]
+    if c and py and c in hz:                              # the character being taught keeps its taught reading
+        i = hz.index(c)
+        if not neutral(p[i]) or bare(p[i]) != bare(py): p[i] = {'一': p[i], '不': p[i]}.get(c, py)
+    return p
+def cue_py(cue_text, c, py):                        # 转，转一转的转
+    head, _, tail = cue_text.partition('，')
+    if head != c or not tail: return ' '.join(py_of(cue_text, c, py))
+    if tail.endswith('的' + c) and len(tail) > 3: return ' '.join([py] + py_of(tail[:-2], c, py) + ['de', py])
+    return ' '.join([py] + py_of(tail, c, py))
 for L in src['lessons']:
     L['newChars'] = [[c, word_for(c, rest[0] if rest else default_py.get(c), w if w != c else None), cue(c, word_for(c, rest[0] if rest else default_py.get(c), w if w != c else None), rest[0] if rest else None)] + ([rest[0]] if rest else [])
                      for c, w, *rest in L['newChars']]
     # new words are said on their own from L2 (Read the new words, course/DESIGN.md 每课流程 1b), by the narrator
-    wordItems = [('narrator', w, w) for w in L.get('words', [])] if L.get('level', 0) >= 2 else []
+    wordItems = [('narrator', w['w'], w['w']) for w in L.get('words', [])] if L.get('level', 0) >= 2 else []
+    wordItems += [('narrator', w, w) for x in L.get('sounds', []) for w in (x['old']['w'], x['w'])]
     # meeting a character says it alone, then its example word (course/DESIGN.md 每课流程 1): the word is a clip of its own
     exWords = [('narrator', n[1], n[1]) for n in L['newChars'] if n[1] != n[0]]
     for k in [(ln['s'], f"{ln['s']}|{ln['zh']}", ln['zh']) for ln in L['lines']] + [('narrator', n[2], n[2]) for n in L['newChars']] + exWords + wordItems:
         items.append(k); used_in.setdefault(k[1], []).append(L['id'])
+    for ln in L['lines']: clip_py[f"{ln['s']}|{ln['zh']}"] = ln['py']
+    for n in L['newChars']:
+        y = n[3] if len(n) > 3 else default_py.get(n[0], '')
+        clip_py.setdefault(n[2], cue_py(n[2], n[0], y)); clip_py.setdefault(n[1], ' '.join(py_of(n[1], n[0], y)))
+    for w in L.get('words') or []: clip_py[w['w']] = w['py']
+    for x in L.get('sounds') or []: clip_py[x['w']] = x['wpy']; clip_py[x['old']['w']] = x['old']['wpy']
+# Match the words (course/DESIGN.md 每课流程 4b, from L2): 3–4 new words of the lesson with their English; a review story takes
+# 5 words from the lessons of its unit. Words whose English looks alike (记忆 / 回忆 memory) never meet in one round.
+import re as _re
+def gloss(e): return _re.split(r'[;；]', e)[0].strip()
+def gist(e): return set(_re.sub(r"\(.*?\)|\b(to|a|an|the|be|is|of|in|on|at|up|your|very|one|it|out)\b|[^a-z ]", ' ', gloss(e).lower()).split())
+SAME = [{x for x in l.split()} for l in open(f'{R}/course/same_meaning.txt', encoding='utf-8') if l.strip() and not l.startswith('#')] if os.path.exists(f'{R}/course/same_meaning.txt') else []
+def clash(a, b): return bool(gist(a['en']) & gist(b['en'])) or gloss(a['en']).lower() == gloss(b['en']).lower() or any(a['w'] in g and b['w'] in g for g in SAME)
+def pick_words(ws, n):
+    out = []
+    for w in ws:
+        if len(out) < n and len(w['w']) > 1 and gloss(w['en']) and not any(clash(w, x) or w['w'] == x['w'] for x in out): out.append(w)
+    return out
+unit_words = {}
+for L in src['lessons']:
+    if L.get('level', 0) < 2 or not plan_mode: continue
+    if L['words']: unit_words.setdefault(L['unit'], []).append(L['words']); m = pick_words(L['words'], 4)
+    else:                                    # one word of each lesson in turn, so every lesson of the unit comes back
+        ls = unit_words.get(L['unit'], [])
+        m = pick_words([l[i] for i in range(max(map(len, ls), default=0)) for l in ls if i < len(l)], 5)
+    if len(m) >= 3: L['match'] = [[w['w'], gloss(w['en'])] for w in m]
 # Topic lessons (course/topics.json, course/DESIGN.md 主题课): only published ones, from their snapshots.
 # faint = characters of the topic words the course has not taught by the end of the lesson's level: never tested, shown in a faded colour.
 topics = []
@@ -238,6 +296,8 @@ if plan_mode and os.path.exists(f'{R}/course/topics.json'):
                           'question': {'type': 'choice', 'q': Z['question']['q'], 'options': Z['question']['options'], 'answer': Z['question']['answer'] - 1}})
             for k in [(ln['s'], f"{ln['s']}|{ln['zh']}", ln['zh']) for ln in lines] + [('narrator', w['w'], w['w']) for w in Z['words']]:
                 items.append(k); used_in.setdefault(k[1], []).append(X['id'])
+            for ln in lines: clip_py.setdefault(f"{ln['s']}|{ln['zh']}", ln['py'])
+            for w in Z['words']: clip_py.setdefault(w['w'], w['py'])
         if out_l: topics.append({'id': t['id'], 'zh': t['zh'], 'en': t['en'], 'lessons': out_l})
 if errors:
     print('\n'.join(errors)); sys.exit(1)
@@ -254,17 +314,21 @@ alone = [r['c'] for r in record if r['word'] == r['c']]      # a character said 
 if alone: print('WARNING no example word (add to course/cue_words.json):', ' '.join(alone))
 for ch in chars: ch['cue'] = next(r['cue'] for r in record if r['key'] == ch['c']); ch['neutral'] = neutral(ch['py'])
 items += [('narrator', r['cue'], r['cue']) for r in record]
+for r in record: clip_py.setdefault(r['cue'], cue_py(r['cue'], r['c'], r['py']))
+for ch in chars: clip_py.setdefault(ch['c'], ch['py'])
+clip_py.setdefault('你好', 'nǐ hǎo'); clip_py.setdefault('mia|中文', 'zhōng wén')
 items += [('narrator', ch['c'], ch['c']) for ch in chars] + [('narrator', '你好', '你好')]
 # Meet the family / new-character cards: each character says its own introduction (course/characters.json)
 people = {k: v for k, v in json.load(open(f'{R}/course/characters.json', encoding='utf-8')).items() if not k.startswith('_')}
 for k, v in people.items():
     if k in src['speakers']:                            # every character with a voice introduces themself
         key = f"{k}|{v['intro']['zh']}"; items.append((k, key, v['intro']['zh'])); used_in.setdefault(key, []).append('people')
+        if v['intro'].get('py'): clip_py.setdefault(key, v['intro']['py'])
 # microphone check line (docs/app.js MIC_KEY), Mia's voice
 items.append(('mia', 'mia|中文', '中文')); used_in.setdefault('mia|中文', []).append('mic')
 items = list({k: (r, k, t) for r, k, t in items}.values())
 clip = lambda k: hashlib.sha1(k.encode('utf-8')).hexdigest()[:12] + '.mp3'
-json.dump([{'role': r, 'key': k, 'text': t, 'file': clip(k), 'lessons': sorted(set(used_in.get(k, [])))} for r, k, t in items],
+json.dump([{'role': r, 'key': k, 'text': t, **({'py': clip_py[k]} if k in clip_py else {}), 'file': clip(k), 'lessons': sorted(set(used_in.get(k, [])))} for r, k, t in items],
           open(f'{R}/course/speech_texts.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
 texts = [k for _, k, _ in items]
 audio = {t: clip(t) for t in texts if os.path.exists(f'{R}/docs/audio/{clip(t)}')}

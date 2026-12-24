@@ -38,7 +38,7 @@ stem = it['file'][:-4]
 os.makedirs(T.ROOT + 'docs/candidates', exist_ok=True)
 out = []
 for k in range(1, max(1, min(a.n, 5)) + 1):
-    got = T.synth(text, sid)
+    got = T.synth(text, sid, None if a.say_as.strip() else it.get('py'))
     if got is None: raise SystemExit(f'Voice {sid} could not say: {text}')
     e, x, sr = got
     name = f'{stem}-{k}.mp3'

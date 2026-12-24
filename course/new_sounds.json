@@ -1,0 +1,626 @@
+[
+{
+"c": "着",
+"py": "zhe",
+"w": "写着",
+"wpy": "xiě zhe",
+"en": "is written",
+"old": {
+"py": "zháo",
+"w": "睡着",
+"wpy": "shuì zháo"
+}
+},
+{
+"c": "只",
+"py": "zhǐ",
+"w": "只吃",
+"wpy": "zhǐ chī",
+"en": "to eat only",
+"old": {
+"py": "zhī",
+"w": "一只",
+"wpy": "yì zhī"
+}
+},
+{
+"c": "数",
+"py": "shǔ",
+"w": "数一数",
+"wpy": "shǔ yì shǔ",
+"en": "to count",
+"old": {
+"py": "shù",
+"w": "数学",
+"wpy": "shù xué"
+}
+},
+{
+"c": "干",
+"py": "gān",
+"w": "干净",
+"wpy": "gān jìng",
+"en": "clean",
+"old": {
+"py": "gàn",
+"w": "干什么",
+"wpy": "gàn shén me"
+}
+},
+{
+"c": "为",
+"py": "wéi",
+"w": "以为",
+"wpy": "yǐ wéi",
+"en": "to think (wrongly)",
+"old": {
+"py": "wèi",
+"w": "为什么",
+"wpy": "wèi shén me"
+}
+},
+{
+"c": "了",
+"py": "liǎo",
+"w": "穿不了",
+"wpy": "chuān bu liǎo",
+"en": "can't wear",
+"old": {
+"py": "le",
+"w": "好了",
+"wpy": "hǎo le"
+}
+},
+{
+"c": "背",
+"py": "bèi",
+"w": "背后",
+"wpy": "bèi hòu",
+"en": "behind",
+"old": {
+"py": "bēi",
+"w": "背着",
+"wpy": "bēi zhe"
+}
+},
+{
+"c": "和",
+"py": "huo",
+"w": "暖和",
+"wpy": "nuǎn huo",
+"en": "warm",
+"old": {
+"py": "hé",
+"w": "我和你",
+"wpy": "wǒ hé nǐ"
+}
+},
+{
+"c": "发",
+"py": "fā",
+"w": "发来",
+"wpy": "fā lái",
+"en": "to send over",
+"old": {
+"py": "fà",
+"w": "头发",
+"wpy": "tóu fà"
+}
+},
+{
+"c": "当",
+"py": "dàng",
+"w": "当成",
+"wpy": "dàng chéng",
+"en": "to take as",
+"old": {
+"py": "dāng",
+"w": "当老师",
+"wpy": "dāng lǎo shī"
+}
+},
+{
+"c": "转",
+"py": "zhuǎn",
+"w": "转车",
+"wpy": "zhuǎn chē",
+"en": "to change buses",
+"old": {
+"py": "zhuàn",
+"w": "转一转",
+"wpy": "zhuàn yí zhuàn"
+}
+},
+{
+"c": "得",
+"py": "dé",
+"w": "得奖",
+"wpy": "dé jiǎng",
+"en": "to win a prize",
+"old": {
+"py": "de",
+"w": "画得好",
+"wpy": "huà de hǎo"
+}
+},
+{
+"c": "量",
+"py": "liàng",
+"w": "力量",
+"wpy": "lì liàng",
+"en": "strength",
+"old": {
+"py": "liáng",
+"w": "量一量",
+"wpy": "liáng yì liáng"
+}
+},
+{
+"c": "觉",
+"py": "jué",
+"w": "觉得",
+"wpy": "jué de",
+"en": "to feel; to think",
+"old": {
+"py": "jiào",
+"w": "睡觉",
+"wpy": "shuì jiào"
+}
+},
+{
+"c": "种",
+"py": "zhǒng",
+"w": "各种",
+"wpy": "gè zhǒng",
+"en": "all kinds of",
+"old": {
+"py": "zhòng",
+"w": "种花",
+"wpy": "zhòng huā"
+}
+},
+{
+"c": "地",
+"py": "de",
+"w": "慢慢地",
+"wpy": "màn màn de",
+"en": "slowly",
+"old": {
+"py": "dì",
+"w": "地上",
+"wpy": "dì shàng"
+}
+},
+{
+"c": "长",
+"py": "cháng",
+"w": "很长",
+"wpy": "hěn cháng",
+"en": "very long",
+"old": {
+"py": "zhǎng",
+"w": "长大",
+"wpy": "zhǎng dà"
+}
+},
+{
+"c": "答",
+"py": "dá",
+"w": "回答",
+"wpy": "huí dá",
+"en": "to answer",
+"old": {
+"py": "dā",
+"w": "答应",
+"wpy": "dā ying"
+}
+},
+{
+"c": "教",
+"py": "jiào",
+"w": "教室",
+"wpy": "jiào shì",
+"en": "classroom",
+"old": {
+"py": "jiāo",
+"w": "教我",
+"wpy": "jiāo wǒ"
+}
+},
+{
+"c": "几",
+"py": "jī",
+"w": "几乎",
+"wpy": "jī hū",
+"en": "almost",
+"old": {
+"py": "jǐ",
+"w": "几个",
+"wpy": "jǐ gè"
+}
+},
+{
+"c": "漂",
+"py": "piāo",
+"w": "漂走",
+"wpy": "piāo zǒu",
+"en": "to float away",
+"old": {
+"py": "piào",
+"w": "漂亮",
+"wpy": "piào liang"
+}
+},
+{
+"c": "行",
+"py": "háng",
+"w": "银行",
+"wpy": "yín háng",
+"en": "bank",
+"old": {
+"py": "xíng",
+"w": "不行",
+"wpy": "bù xíng"
+}
+},
+{
+"c": "乐",
+"py": "yuè",
+"w": "音乐",
+"wpy": "yīn yuè",
+"en": "music",
+"old": {
+"py": "lè",
+"w": "快乐",
+"wpy": "kuài lè"
+}
+},
+{
+"c": "降",
+"py": "xiáng",
+"w": "投降",
+"wpy": "tóu xiáng",
+"en": "to give up",
+"old": {
+"py": "jiàng",
+"w": "降落",
+"wpy": "jiàng luò"
+}
+},
+{
+"c": "空",
+"py": "kòng",
+"w": "空出来",
+"wpy": "kòng chū lái",
+"en": "to be left empty",
+"old": {
+"py": "kōng",
+"w": "空中",
+"wpy": "kōng zhōng"
+}
+},
+{
+"c": "模",
+"py": "mó",
+"w": "模型",
+"wpy": "mó xíng",
+"en": "model",
+"old": {
+"py": "mú",
+"w": "一模一样",
+"wpy": "yì mú yí yàng"
+}
+},
+{
+"c": "倒",
+"py": "dào",
+"w": "倒水",
+"wpy": "dào shuǐ",
+"en": "to pour water",
+"old": {
+"py": "dǎo",
+"w": "倒了",
+"wpy": "dǎo le"
+}
+},
+{
+"c": "划",
+"py": "huà",
+"w": "计划",
+"wpy": "jì huà",
+"en": "plan",
+"old": {
+"py": "huá",
+"w": "划船",
+"wpy": "huá chuán"
+}
+},
+{
+"c": "兴",
+"py": "xīng",
+"w": "兴奋",
+"wpy": "xīng fèn",
+"en": "excited",
+"old": {
+"py": "xìng",
+"w": "高兴",
+"wpy": "gāo xìng"
+}
+},
+{
+"c": "重",
+"py": "chóng",
+"w": "重新",
+"wpy": "chóng xīn",
+"en": "again",
+"old": {
+"py": "zhòng",
+"w": "很重",
+"wpy": "hěn zhòng"
+}
+},
+{
+"c": "便",
+"py": "pián",
+"w": "便宜",
+"wpy": "pián yi",
+"en": "cheap",
+"old": {
+"py": "biàn",
+"w": "方便",
+"wpy": "fāng biàn"
+}
+},
+{
+"c": "假",
+"py": "jià",
+"w": "暑假",
+"wpy": "shǔ jià",
+"en": "summer vacation",
+"old": {
+"py": "jiǎ",
+"w": "假的",
+"wpy": "jiǎ de"
+}
+},
+{
+"c": "相",
+"py": "xiàng",
+"w": "相册",
+"wpy": "xiàng cè",
+"en": "photo album",
+"old": {
+"py": "xiāng",
+"w": "相信",
+"wpy": "xiāng xìn"
+}
+},
+{
+"c": "中",
+"py": "zhòng",
+"w": "打中",
+"wpy": "dǎ zhòng",
+"en": "to hit",
+"old": {
+"py": "zhōng",
+"w": "中国",
+"wpy": "zhōng guó"
+}
+},
+{
+"c": "冠",
+"py": "guān",
+"w": "皇冠",
+"wpy": "huáng guān",
+"en": "crown",
+"old": {
+"py": "guàn",
+"w": "冠军",
+"wpy": "guàn jūn"
+}
+},
+{
+"c": "系",
+"py": "jì",
+"w": "系好",
+"wpy": "jì hǎo",
+"en": "to tie well",
+"old": {
+"py": "xì",
+"w": "没关系",
+"wpy": "méi guān xi"
+}
+},
+{
+"c": "结",
+"py": "jiē",
+"w": "结葫芦",
+"wpy": "jiē hú lu",
+"en": "to grow gourds",
+"old": {
+"py": "jié",
+"w": "结果",
+"wpy": "jié guǒ"
+}
+},
+{
+"c": "藏",
+"py": "zàng",
+"w": "宝藏",
+"wpy": "bǎo zàng",
+"en": "treasure",
+"old": {
+"py": "cáng",
+"w": "藏起来",
+"wpy": "cáng qǐ lái"
+}
+},
+{
+"c": "应",
+"py": "yìng",
+"w": "供应",
+"wpy": "gōng yìng",
+"en": "to supply",
+"old": {
+"py": "yīng",
+"w": "应该",
+"wpy": "yīng gāi"
+}
+},
+{
+"c": "折",
+"py": "zhē",
+"w": "折腾",
+"wpy": "zhē teng",
+"en": "to make a fuss",
+"old": {
+"py": "zhé",
+"w": "折纸",
+"wpy": "zhé zhǐ"
+}
+},
+{
+"c": "斗",
+"py": "dǒu",
+"w": "筋斗",
+"wpy": "jīn dǒu",
+"en": "somersault",
+"old": {
+"py": "dòu",
+"w": "战斗",
+"wpy": "zhàn dòu"
+}
+},
+{
+"c": "场",
+"py": "cháng",
+"w": "一场雪",
+"wpy": "yì cháng xuě",
+"en": "a fall of snow",
+"old": {
+"py": "chǎng",
+"w": "广场",
+"wpy": "guǎng chǎng"
+}
+},
+{
+"c": "调",
+"py": "diào",
+"w": "调查",
+"wpy": "diào chá",
+"en": "to look into",
+"old": {
+"py": "tiáo",
+"w": "调皮",
+"wpy": "tiáo pí"
+}
+},
+{
+"c": "钉",
+"py": "dìng",
+"w": "钉歪",
+"wpy": "dìng wāi",
+"en": "to nail crooked",
+"old": {
+"py": "dīng",
+"w": "钉子",
+"wpy": "dīng zi"
+}
+},
+{
+"c": "卷",
+"py": "juǎn",
+"w": "卷走",
+"wpy": "juǎn zǒu",
+"en": "to roll up and carry off",
+"old": {
+"py": "juàn",
+"w": "试卷",
+"wpy": "shì juàn"
+}
+},
+{
+"c": "铺",
+"py": "pū",
+"w": "铺满",
+"wpy": "pū mǎn",
+"en": "to cover all over",
+"old": {
+"py": "pù",
+"w": "铺子",
+"wpy": "pù zi"
+}
+},
+{
+"c": "撒",
+"py": "sǎ",
+"w": "撒在地上",
+"wpy": "sǎ zài dì shàng",
+"en": "to scatter on the ground",
+"old": {
+"py": "sā",
+"w": "撒谎",
+"wpy": "sā huǎng"
+}
+},
+{
+"c": "与",
+"py": "yǔ",
+"w": "龙与凤",
+"wpy": "lóng yǔ fèng",
+"en": "dragon and phoenix",
+"old": {
+"py": "yù",
+"w": "参与",
+"wpy": "cān yù"
+}
+},
+{
+"c": "薄",
+"py": "bó",
+"w": "薄膜",
+"wpy": "bó mó",
+"en": "thin film",
+"old": {
+"py": "báo",
+"w": "很薄",
+"wpy": "hěn báo"
+}
+},
+{
+"c": "得",
+"py": "děi",
+"w": "得走了",
+"wpy": "děi zǒu le",
+"en": "to have to go",
+"old": {
+"py": "de",
+"w": "画得好",
+"wpy": "huà de hǎo"
+}
+},
+{
+"c": "大",
+"py": "dài",
+"w": "大夫",
+"wpy": "dài fu",
+"en": "doctor",
+"old": {
+"py": "dà",
+"w": "大小",
+"wpy": "dà xiǎo"
+}
+},
+{
+"c": "挨",
+"py": "āi",
+"w": "挨着",
+"wpy": "āi zhe",
+"en": "to be next to",
+"old": {
+"py": "ái",
+"w": "挨饿",
+"wpy": "ái è"
+}
+}
+]

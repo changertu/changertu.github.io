@@ -13,10 +13,11 @@ export const TYPES = {
   meet:         { zh: '认识生字 + 找字', en: 'New characters + Quick check', built: true, auto: 'the lesson’s new characters' },
   check:        { zh: '听音选字 / 看字选读音', en: 'Character check', built: true, auto: 'the lesson’s new characters' },
   shadow:       { zh: '影子跟读', en: 'Shadow the text', built: true, auto: 'the lesson text' },
-  wordRead:     { zh: '词语认读', en: 'Read the new words', auto: 'the lesson’s new words' },
+  wordRead:     { zh: '词语认读', en: 'Read the new words', built: true, auto: 'the lesson’s new words' },
+  newSound:     { zh: '新读音', en: 'A new sound of a known character', built: true, auto: 'course/new_sounds.json, in the first lesson that uses the sound' },
   question:     { zh: '理解题（单选）', en: 'Comprehension: pick one', built: true, fields: [['q', 'Question (English)'], ['options', 'Options, one per line', 'list'], ['answer', 'Right option (number)', 'num']] },
   match:        { zh: '理解题（配对）', en: 'Comprehension: match pairs', built: true, fields: [['q', 'Question (English)'], ['pairs', 'Pairs, one per line: left = right', 'pairs']] },
-  wordMatch:    { zh: '词语配对 / 连线', en: 'Match words (to meanings or words)', fields: [['pairs', 'Pairs, one per line: word = meaning', 'pairs']] },
+  wordMatch:    { zh: '词语配对 / 连线', en: 'Match the words', built: true, auto: 'the new words and their English (a review story: words of the whole unit)' },
   wordBuild:    { zh: '看字说词（组词）', en: 'See a character, say a word with it', fields: [['c', 'Character'], ['answers', 'Accepted words, one per line', 'list']] },
   fillWord:     { zh: '选词填空', en: 'Pick the word for the gap', fields: [['s', 'Sentence, gap as ＿'], ['options', 'Options, one per line', 'list'], ['answer', 'Right option (number)', 'num']] },
   reorder:      { zh: '连词成句', en: 'Put the words in order', fields: [['pieces', 'Words in the right order, one per line', 'list']] },
@@ -253,7 +254,7 @@ function derive(P, written, people = {}) {
   const firstSeen = {};                     // where each character first speaks: a card introduces a later character there
   Ls.forEach((L, i) => (L.text?.lines || []).forEach(l => { firstSeen[l.s] ??= i; }));
   // Work put off until a level gets its first text (course/BACKLOG.md): shown on that level's first lesson with a text
-  const DUE = { 2: 'BACKLOG 1, 2 are due: Read the new words, word matching',
+  const DUE = {
     3: 'BACKLOG 3, 4, 6 are due: sentence questions in the Level test, L3–L4 exercise types, reviews with words', 5: 'BACKLOG 5 is due: L5–L6 exercise types' };
   const firstText = {}; Ls.forEach(L => { if (L.text) firstText[L.level] ??= L.id; });
   const checks = Ls.map((L, i) => {

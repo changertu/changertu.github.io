@@ -3,7 +3,9 @@ Model: csukuangfj/vits-zh-hf-fanchen-C (voices 0–186). The app's own recognize
 import json, os, re, subprocess
 import numpy as np
 import sherpa_onnx
-from pypinyin import lazy_pinyin
+import tempfile, unicodedata
+from pypinyin import lazy_pinyin, pinyin, Style
+from pypinyin.style import convert as to_bpmf
 
 FALLBACK_VOICE = 114
 ROLES = ('mia', 'leo', 'mom', 'dad', 'teacher', 'narrator')
@@ -31,14 +33,43 @@ def parse_voices(spec, voices):
         voices[role] = int(num)
     return voices
 
+# The engine takes each word's reading from its lexicon, whatever the sentence: 得 is always dé, 地 dì, 转 zhuǎn, 一 yī (一圈).
+# With the course's pinyin of the text at hand, every character is sent as a private sign that stands for exactly one
+# syllable; the signs are added to a copy of the lexicon (init). 儿 after another syllable (哪儿) and 嗯 stay as they are.
+TONE_MARK = {'1': 'ˉ', '2': 'ˊ', '3': 'ˇ', '4': 'ˋ', '5': '˙'}
+SIGNS = {}                      # 'ㄉㄜ5' -> private character
+def syllable(p):
+    n = unicodedata.normalize('NFD', p.lower()); t = next((k for m, k in (('\u0304', '1'), ('\u0301', '2'), ('\u030c', '3'), ('\u0300', '4')) if m in n), '5')
+    return re.sub('[ˉˊˇˋ˙]', '', to_bpmf(p.lower(), Style.BOPOMOFO, strict=True)) + t
+def spoken(text, py):
+    """The text with a sign for every character, or the text itself when the pinyin does not fit."""
+    p = re.sub(r'[,.!?;:，。！？…]', ' ', py or '').split()
+    if len(p) != len(HAN.findall(text)): return text
+    k = iter(p); out = []
+    for c in text:
+        if not HAN.match(c): out.append(c); continue
+        y = next(k); out.append(c if y == 'r' else SIGNS.get(syllable(y), c))
+    return ''.join(out)
+
 tts = asr = None
 def init(model_dir):
     global tts, asr
     D = model_dir.rstrip('/') + '/'
     threads = os.cpu_count() or 2
+    seen = set()
+    for line in open(D + 'lexicon.txt', encoding='utf-8'):
+        c = ''
+        for x in line.split()[1:]:
+            if x in TONE_MARK.values(): seen.add(c); c = ''
+            else: c += x
+    for i, k in enumerate(f'{c}{t}' for c in sorted(seen) for t in '12345'): SIGNS[k] = chr(0xE000 + i)
+    lex = os.path.join(tempfile.mkdtemp(), 'lexicon.txt')
+    with open(lex, 'w', encoding='utf-8') as f:
+        f.write(open(D + 'lexicon.txt', encoding='utf-8').read().rstrip('\n') + '\n')
+        for k, ch in SIGNS.items(): f.write(f"{ch} {' '.join(k[:-1])} {TONE_MARK[k[-1]]}\n")
     tts = sherpa_onnx.OfflineTts(sherpa_onnx.OfflineTtsConfig(
         model=sherpa_onnx.OfflineTtsModelConfig(vits=sherpa_onnx.OfflineTtsVitsModelConfig(
-            model=D + 'vits-zh-hf-fanchen-C.onnx', lexicon=D + 'lexicon.txt', tokens=D + 'tokens.txt', dict_dir=D + 'dict'),
+            model=D + 'vits-zh-hf-fanchen-C.onnx', lexicon=lex, tokens=D + 'tokens.txt', dict_dir=D + 'dict'),
             num_threads=threads),
         rule_fsts=','.join(D + f for f in ['phone.fst', 'date.fst', 'number.fst', 'new_heteronym.fst'])))
     asr = sherpa_onnx.OnlineRecognizer.from_zipformer2_ctc(tokens=M + 'tokens.txt', model=M + 'model.int8.onnx', num_threads=threads)
@@ -51,30 +82,36 @@ def recog(x, sr):
     while asr.is_ready(s): asr.decode_stream(s)
     return asr.get_result(s)
 
-def sound_err(ref, hyp):
-    A = lazy_pinyin(''.join(HAN.findall(ref))); B = lazy_pinyin(''.join(HAN.findall(hyp.replace('10', '十'))))
+def flat(p): return re.sub('[ˉˊˇˋ˙]', '', syllable(p)[:-1])
+def sound_err(ref, hyp, py=None):
+    # with the course's pinyin: every reading of a recognised character counts (慢慢的 for 慢慢地, 只 for 只)
+    h = ''.join(HAN.findall(hyp.replace('10', '十'))); p = re.sub(r'[,.!?;:，。！？…]', ' ', py or '').split()
+    if p and len(p) == len(HAN.findall(ref)):
+        A = [flat(y) if y != 'r' else flat('ér') for y in p]; B = [{flat(y) for y in r} for r in pinyin(h, style=Style.TONE, heteronym=True)] if h else []
+    else: A = lazy_pinyin(''.join(HAN.findall(ref))); B = [{y} for y in lazy_pinyin(h)]
     d = list(range(len(B) + 1))
     for i, x in enumerate(A, 1):
         p = d[:]; d[0] = i
-        for j, y in enumerate(B, 1): d[j] = min(p[j] + 1, d[j - 1] + 1, p[j - 1] + (x != y))
+        for j, y in enumerate(B, 1): d[j] = min(p[j] + 1, d[j - 1] + 1, p[j - 1] + (x not in y))
     return d[-1] / max(1, len(A))
 
 def audible(x, sr, n_han):
     return len(x) >= sr * min(0.25 * n_han, 0.6) and float(np.max(np.abs(x))) >= 0.05
 
-def synth(text, sid):
+def synth(text, sid, py=None):
     """Best take for this voice, or None if the voice cannot say it.
     Single characters are often clipped or near-silent ("爱" → 0.1 s); "爱！" comes out clearly."""
     multi = len(HAN.findall(text)) > 1
     best, loudest = None, None
-    for variant in (text, text + '！', text + '。'):
+    say = spoken(text, py)
+    for variant in (say, say + '！', say + '。'):
         for _ in range(A.takes if multi else 3):
             g = tts.generate(variant, sid=sid, speed=1.0)
             x = np.nan_to_num(np.array(g.samples, dtype=np.float32)); sr = g.sample_rate
             peak = float(np.max(np.abs(x))) if len(x) else 0.0
             if len(x) >= 0.15 * sr and (loudest is None or peak > loudest[0]): loudest = (peak, x, sr)
             if not audible(x, sr, len(HAN.findall(text))): continue
-            e = sound_err(text, recog(x, sr)) if multi else 0.0
+            e = sound_err(text, recog(x, sr), py) if multi else 0.0
             if best is None or e < best[0]: best = (e, x, sr)
             if e == 0: return best
         if best: return best

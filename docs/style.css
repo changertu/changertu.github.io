@@ -1612,3 +1612,25 @@ main:has(.rd-hint){padding-bottom:206px}
 .planet-nav svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 3; }
 .planet-nav button:first-child svg { transform: rotate(90deg); }
 .planet-nav button:last-child svg { transform: rotate(-90deg); }
+
+/* ---------- read the new words, new sounds (2026-12-24) ---------- */
+.meet-card .qstar{position:absolute;top:10px;right:14px}
+.nw-duo .tw-chars{margin-top:22px}
+.nw-line{display:block;width:100%;margin-top:14px;padding:12px 4px 2px;border-top:2px dashed var(--line);border-radius:0;background:none;text-align:center}
+.nw-line .zh{justify-content:center}
+.mt-i .zh{display:block;text-align:center}
+.nw-line .c.nw b{color:var(--red)}
+.ns-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:34px}
+.ns-old,.ns-new{border-radius:16px;padding:8px 6px 10px;background:color-mix(in srgb,var(--line) 35%,transparent)}
+.ns-new{background:color-mix(in srgb,var(--star) 22%,transparent)}
+.ns-tag{display:block;font-weight:700;color:var(--sub);font-size:15px}
+.tw-chars.sm{gap:4px}
+.tw-chars.sm .tzg{width:min(64px,11vw,12dvh);font-size:min(44px,7.6vw,8.4dvh)}
+.tw-chars.sm.long{gap:2px}.tw-chars.sm.long .tzg{width:min(44px,8.2vw,12dvh);font-size:min(30px,5.8vw,8.4dvh)}.tw-chars.sm.long small{font-size:14px}
+.ns-pair .tw-chars{margin-top:6px}
+@media (orientation:landscape) and (max-height:600px){
+  .nw-duo .tw-chars{margin-top:2px}.ns-pair{margin-top:22px}.ns-old,.ns-new{padding:3px 6px 4px}.ns-tag{font-size:13px}
+  .nw-line{margin-top:6px;padding:6px 2px 0}.nw-line .zh{font-size:22px}.nw-line .c i{font-size:11px}
+}
+.tw-chars .dim .tzg span,.tw-chars .dim small{opacity:.5}
+.nopy .ns-pair .tw-chars small{visibility:visible}

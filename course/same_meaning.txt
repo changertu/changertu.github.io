@@ -1,0 +1,12 @@
+# Words too close in meaning to stand in one "Match the words" round (scripts/build_course.py). One group per line.
+大胆 勇敢
+尽快 立刻
+继续 连续
+防止 阻止
+返回 撤退
+建造 制造
+战斗 出击
+规则 守则
+善良 良好
+窗户 门户
+提示 线索

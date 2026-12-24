@@ -69,6 +69,8 @@ try { SHARED = await (await fetch('data/app-settings.json', { cache: 'no-cache' 
 const FEATURES = [
   ['review', 'Daily review', 'Old characters come back on a schedule (spaced review). Off: no review at all.'],
   ['catchUp', 'Review days', 'When too many characters are due, the day is a review day and a new lesson is optional.'],
+  ['wordRead', 'Read the new words', 'From Level 2: each new word on a card, with its sentence, before the story.'],
+  ['wordMatch', 'Match the words', 'From Level 2: new words and their English; at the end of a unit, words of the whole unit.'],
   ['pyFade', 'Hide pinyin of known characters', 'Characters right in two reviews show no pinyin in the lesson text.'],
   ['order', 'Put it in order', 'One sentence a day in the review: tap the word tiles in order.'],
   ['friends', 'Find the friends', 'One round a day in the review: tap the characters that share a part.'],
@@ -96,6 +98,8 @@ const topicReady = L => C.lessons.every(x => x.level > L.after || S.done[x.id] |
 const openTopics = () => Object.values(topicById).filter(topicOpen);
 const todoLessons = () => C.lessons.filter(L => !S.done[L.id] && L.level >= (S.startAt || 0));   // S.startAt: the level chosen after the Level test
 const charPy = Object.fromEntries(C.chars.map(c => [c.c, c.py]));
+const wordTokens = (w, py) => { const p = py.split(' '); let k = 0; return [...w].map(ch => HAN.test(ch) ? { c: ch, py: p[k++] } : { c: ch }); };
+for (const L of C.lessons) for (const w of L.words || []) w.tokens = wordTokens(w.w, w.py);
 for (const L of C.lessons) for (const ln of L.lines) {
   const py = ln.py.split(' '); let k = 0, pv = new Set(L.preview || []);
   ln.tokens = [...ln.zh].map(ch => HAN.test(ch) ? { c: ch, py: py[k++], pv: pv.has(ch) } : { c: ch });
@@ -387,7 +391,7 @@ function zhHtml(tokens, marks) {
   let pendingOpen = '';
   for (const t of tokens) {
     const html = t.py
-      ? `<span class="c ${marks ? marks[k++] : ''}${t.pv ? ' pv' : knownPy(t.c) ? ' kn' : ''}"><i>${esc(t.py)}</i><b>${esc(t.c)}</b></span>`
+      ? `<span class="c ${marks ? marks[k++] : ''}${t.w ? ' nw' : ''}${t.pv ? ' pv' : knownPy(t.c) ? ' kn' : ''}"><i>${esc(t.py)}</i><b>${esc(t.c)}</b></span>`
       : `<span class="p">${esc(t.c)}</span>`;
     if (!t.py && OPEN.includes(t.c)) pendingOpen += html;
     else if (!t.py && CLOSE.includes(t.c) && groups.length) groups[groups.length - 1] += html;
@@ -961,7 +965,12 @@ function charQuestion(host, c, dir, pool, { star = true } = {}) {
 const warmOf = L => (L?.warm || []).filter(c => charPy[c]);
 // a review story at the end of a unit has no new characters: Listen, Shadow, Question only
 const isStory = L => !L.isTopic && !L.newChars.length;
-const baseSteps = L => isStory(L) ? 3 : 5;
+// Read the new words (course/DESIGN.md 每课流程 1b, 2026-12-24): first the new sounds of known characters (只 zhī → zhǐ), any
+// level; then, from Level 2, each new word (one just said as a new sound is not repeated).
+const wordCards = L => [...(L.sounds || []), ...(L.level >= 2 && on('wordRead') ? (L.words || []).filter(w => !(L.sounds || []).some(x => x.w === w.w)) : [])];
+const lessonParts = L => [...(isStory(L) ? [] : ['meet']), ...(wordCards(L).length ? ['newWords'] : []), 'listen', 'shadow',
+  ...(isStory(L) ? [] : ['check']), ...(L.match && on('wordMatch') ? ['pairs'] : []), 'question', 'done'];
+const baseSteps = L => lessonParts(L).length - 1;
 const lessonSteps = L => baseSteps(L) + (warmOf(L).length ? 1 : 0);
 // the blocks of lesson L at step s (0–4; 5 = finished); onWarm: on a warm-up page of step 0
 function lessonBlocks(L, s, onWarm) {
@@ -1139,13 +1148,20 @@ async function playParts(card, c) {
 function lesson(id, stepArg, subArg, topic = false) {
   const L = (topic ? topicById : lessonById)[id]; if (!L) return go('#home');
   const slot = topic ? 'tcur' : 'cur', base = `#${topic ? 'topic' : 'lesson'}-${id}`;
-  const STEPS = topic ? ['words', 'listen', 'shadow', 'question', 'done'] : isStory(L) ? ['listen', 'shadow', 'question', 'done'] : ['meet', 'listen', 'shadow', 'check', 'question', 'done'];
+  const STEPS = topic ? ['words', 'listen', 'shadow', 'question', 'done'] : lessonParts(L);
   if (topic) { const f = new Set(L.faint); [...L.lines, ...L.words].forEach(x => x.tokens.forEach(t => { t.pv = f.has(t.c) && !S.learned.includes(t.c); })); }
   // Every lesson keeps its own place (2026-12-22): the one open now is S[slot]; one left in the middle waits in S.runs.
   let cur = S[slot]?.id === id ? S[slot] : S.runs?.[slot + id] || null;
   if (cur?.finished && stepArg !== STEPS.length - 1) cur = null;                    // finished: a new visit starts again; the done page itself stays
   if (!cur) cur = { id, step: 0, max: 0, started: Date.now(), g0: S.gems.total,
       st: { lineIdx: 0, best: L.lines.map(() => null), quizRight: 0, quizTotal: 0, quizPts: 0, qRight: false, qTries: 0, got: [], takes: {}, meet: null } };
+  // The steps can change between visits (an update, a switch in the admin page): keep the child at the same step by name.
+  const was = cur.parts || (topic ? STEPS : isStory(L) ? ['listen', 'shadow', 'question', 'done'] : ['meet', 'listen', 'shadow', 'check', 'question', 'done']);
+  if (was.join() !== STEPS.join()) {
+    const to = i => { for (let k = Math.min(i, was.length - 1); k >= 0; k--) { const n = STEPS.indexOf(was[k]); if (n >= 0) return n; } return 0; };
+    cur.step = to(cur.step); cur.max = to(cur.max); stepArg = null; subArg = null;
+  }
+  cur.parts = STEPS;
   if (S[slot] !== cur) {
     if (S[slot] && !S[slot].finished) (S.runs ||= {})[slot + S[slot].id] = S[slot];   // park the lesson that was open
     S[slot] = cur;
@@ -1156,7 +1172,7 @@ function lesson(id, stepArg, subArg, topic = false) {
   cur.step = stepArg; save();
   const st = cur.st;
   // each new character: the character alone, its example word and the long hint (Meet plays the first two)
-  preloadClips([...new Set([...L.newChars.flatMap(n => [n[0], n[1], n[2]]), ...(topic ? L.words.map(w => w.w) : []), ...L.lines.map(l => `${l.s}|${l.zh}`)])].filter(k => AUDIO[k]).map(clipUrl));
+  preloadClips([...new Set([...L.newChars.flatMap(n => [n[0], n[1], n[2]]), ...(topic ? L.words : wordCards(L)).flatMap(w => [w.old?.w, w.w]), ...L.lines.map(l => `${l.s}|${l.zh}`)])].filter(k => AUDIO[k]).map(clipUrl));
   const [un, ln] = L.id.split('-');
   const head = (title, sub, onWarm) => topic ? stepHead(null, esc(L.title), title, sub, topicBar(L, cur.step)) : stepHead(lessonBlocks(L, cur.step, onWarm), `<small>Unit ${un} · Lesson ${ln}</small>${esc(L.title)}`, title, sub, 'lesson');
   const bar = (label, why) => `<div class="actionbar"><button class="btn wide big ${why ? 'locked' : ''}" id="nx" ${why ? `aria-disabled="true" data-why="${esc(why)}"` : ''}>${label}</button></div>`;
@@ -1170,7 +1186,7 @@ function lesson(id, stepArg, subArg, topic = false) {
     return k;
   };
   const goSub = k => { stopSound(); go(`${base}/${cur.step}/${k}`); };
-  ({ words, meet, listen, shadow, check, question, done: topic ? topicDone : done })[STEPS[cur.step]](); view.focus();
+  ({ words, meet, newWords, listen, shadow, check, pairs, question, done: topic ? topicDone : done })[STEPS[cur.step]](); view.focus();
 
   // Topic words: one word at a time, with its picture — hear it, say it (no score, not tested, not reviewed later).
   function words() {
@@ -1190,6 +1206,49 @@ function lesson(id, stepArg, subArg, topic = false) {
       if (ok) setTimeout(() => { if (card.isConnected) $('#nx').click(); }, 900); else { await say(); nudge($('#mic')); }
     };
     say().then(() => { nudge($('#mic')); tip('say', $('#mic'), 'Tap the red button and say it!'); });
+  }
+
+  // Read the new words: one card each. Hear it, say it; said right = 1 star; Next leaves it, nothing is lost and it is not asked
+  // again. Below: the sentence of the story with the word lit; a tap plays it (only to look and hear: it is read in Shadow it).
+  function newWords() {
+    const W = wordCards(L), m = st.nw ||= { pos: 0, maxP: 0 }; m.maxP = Math.min(m.maxP, W.length - 1);
+    const k = m.pos = subPage(Math.min(m.pos, W.length - 1), m.maxP), w = W[k], sound = !!w.old; save();
+    const big = (ts, cls = '', only) => `<span class="tw-chars ${cls} ${ts.length > 3 ? 'long' : ''}">${ts.map(t => `<span class="${only && t.c !== only ? 'dim' : ''}">${tzg(t.c)}<small>${esc(t.py || '')}</small></span>`).join('')}</span>`;
+    // the sentence with the word; for a new sound the one where the character has this sound
+    const hit = ln => { if (sound) { const i = ln.tokens.findIndex(t => t.c === w.c && t.py === w.py); return i < 0 ? null : [i, 1]; }
+      const i = [...ln.zh].join('').indexOf(w.w); return i < 0 ? null : [[...ln.zh.slice(0, i)].length, [...w.w].length]; };
+    const li = L.lines.findIndex(hit), ln = L.lines[li], [at, len] = ln ? hit(ln) : [];
+    const canWin = !got.has('r' + w.w), en = S.settings.meaning ? `<p class="tw-en">${esc(w.en)}</p>` : '';
+    view.innerHTML = head(sound ? 'A new sound' : 'New words', `${k + 1}/${W.length}`) + `<div class="duo meet-duo nw-duo"><section class="card meet-card" id="mc">
+        <div class="qstar">${starRow(canWin ? 0 : 1, 1)}</div>
+        ${sound ? `<div class="ns-pair"><div class="ns-old"><small class="ns-tag">You know</small>${big(wordTokens(w.old.w, w.old.wpy), 'sm', w.c)}</div>
+          <div class="ns-new"><small class="ns-tag">New sound</small>${big(wordTokens(w.w, w.wpy), 'sm', w.c)}${en}</div></div>` : big(w.tokens) + en}
+        ${ln ? `<button class="nw-line" id="nwLine" aria-label="Hear the sentence">${zhHtml(ln.tokens.map((t, i) => i >= at && i < at + len ? { ...t, w: 1 } : t))}</button>` : ''}</section><div class="mc-ops" id="ops"></div></div>
+      ${recDock({ next: skipRec() || k < m.maxP || !canWin, hint: sound ? 'Say the new word' : 'Say the word' })}`;
+    const card = $('#mc'), lit = async (sel, text) => { const el = card.querySelector(sel); el?.classList.add('hl'); await speak(text); el?.classList.remove('hl'); };
+    let run = 0;
+    const say = async both => { const my = ++run; stopSound(); if (sound && both) { await lit('.ns-old .tw-chars', w.old.w); if (my !== run || !card.isConnected) return; await new Promise(r => setTimeout(r, 300)); if (my !== run || !card.isConnected) return; }
+      await lit(sound ? '.ns-new .tw-chars' : '.tw-chars', w.w); };
+    const forward = () => { stopSound(); if (k + 1 < W.length) { m.pos = k + 1; m.maxP = Math.max(m.maxP, k + 1); save(); goSub(k + 1); } else next(); };
+    $('#say').onclick = () => say(true); $('#nx').onclick = () => { if (recording) recording.stop(); forward(); };
+    if (ln) $('#nwLine').onclick = () => { run++; stopSound(); $('#nwLine').classList.add('showpy'); speakLineHL(ln, $('#nwLine')); };
+    $('#mic').onclick = async () => {
+      run++;
+      const r = await listenOnce({ mic: $('#mic'), hint: { set textContent(t) { if (/blocked|No microphone|could not|failed/.test(t)) toast(t); } }, pg: $('#pg'), maxSecs: 4, prompt: '' });
+      if (!card.isConnected) return;
+      if (!r) { nudge($('#mic')); return; }
+      keepTake(r.take); showNext();
+      const ok = score(sound ? wordTokens(w.w, w.wpy) : w.tokens, r.text).stars >= 2; chime(ok); card.classList.toggle('good', ok);
+      if (!ok) { await say(false); nudge($('#mic')); return; }
+      const win = !got.has('r' + w.w);
+      if (win) { gotAdd('r' + w.w); card.querySelector('.qstar').innerHTML = starRow(1, 1); award(card.querySelectorAll('.qstar .stars .on')); }
+      setTimeout(() => { if (card.isConnected) $('#nx').click(); }, win ? FLY_MS + 500 : 900);
+    };
+    say(true).then(() => { if (card.isConnected && !recording) { nudge($('#mic')); tip('say', $('#mic'), 'Tap the red button and say it!'); } });
+  }
+  // Match the words (course/DESIGN.md 每课流程 4b): new words and their English; a right pair says the word.
+  function pairs() {
+    matchBoard({ q: 'Match the words', pairs: L.match }, { key: 'm', miss: () => {}, right: k => speak(L.match[k][0]) });
   }
 
   // The end of a topic lesson: stars, then home or another topic lesson. Not a lesson of the day; the minutes count in the Learning report.
@@ -1564,8 +1623,9 @@ function lesson(id, stepArg, subArg, topic = false) {
   }
 
   // Match: tap a picture/word on the left, then its partner on the right (either order). Right pairs get a line.
-  function matchQ() {
-    const q = L.question, P = q.pairs;
+  function matchQ() { matchBoard(L.question, { key: 'q', miss: () => { st.qTries++; }, all: () => { if (!st.qTries) st.qRight = true; } }); }
+  function matchBoard(q, { key, miss, right, all }) {
+    const P = q.pairs;
     let left = 1, sel = null, matched = 0;       // one star: a wrong pair greys it, no star
     const item = (x, side, k) => `<button class="mt-i ${speakerByName[x] ? 'pic' : ''}" data-side="${side}" data-k="${k}">${
       speakerByName[x] ? who(speakerByName[x], 'big') : HAN.test(x) ? `<span class="zh">${esc(x)}</span>` : esc(x)}</button>`;
@@ -1607,14 +1667,14 @@ function lesson(id, stepArg, subArg, topic = false) {
       if (!sel || sel.side === side) { box.querySelectorAll('.mt-i.sel').forEach(x => x.classList.remove('sel')); sel = { side, k }; b.classList.add('sel'); return; }
       const other = el(sel.side, sel.k); other.classList.remove('sel');
       if (sel.k === k) {
-        b.classList.add('ok'); other.classList.add('ok'); sel = null; matched++; chime(true); draw();
+        b.classList.add('ok'); other.classList.add('ok'); sel = null; matched++; chime(true); draw(); right?.(k);
         if (matched === P.length) {
-          if (!st.qTries) st.qRight = true; save();
-          if (!got.has('q')) { gotAdd('q'); award($('#tries').querySelectorAll('.stars .on')); }
+          all?.(); save();
+          if (!got.has(key)) { gotAdd(key); award($('#tries').querySelectorAll('.stars .on')); }
           setTimeout(() => { removeEventListener('resize', draw); next(); }, 1300 + (left ? FLY_MS + 400 : 0));
         }
       } else {
-        sel = null; chime(false); st.qTries++; left = Math.max(0, left - 1); showLeft();
+        sel = null; chime(false); miss(); left = Math.max(0, left - 1); showLeft();
         [b, other].forEach(x => { x.classList.remove('bad'); void x.offsetWidth; x.classList.add('bad'); });
       }
     });
@@ -1674,7 +1734,7 @@ function lesson(id, stepArg, subArg, topic = false) {
 // not the word of its usual hint (大，大小的大). Shown after a right answer in the daily review.
 function wordsWith(c) {
   const learned = new Set(S.learned), cue = cueFor(c), seen = new Set();
-  return C.lessons.filter(L => S.done[L.id]).flatMap(L => [...L.newChars.map(n => n[1]), ...(L.words || [])])
+  return C.lessons.filter(L => S.done[L.id]).flatMap(L => [...L.newChars.map(n => n[1]), ...(L.words || []).map(w => w.w)])
     .filter(w => w && w.length > 1 && w.includes(c) && !cue.includes(w) && AUDIO[w] && [...w].every(x => learned.has(x) || !HAN.test(x)) && !seen.has(w) && seen.add(w)).slice(0, 3);
 }
 // Find the friends (course/DESIGN.md 找朋友, 2026-12-23): a part (女) and six learned characters; tap every one that has it.

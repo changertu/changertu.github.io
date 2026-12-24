@@ -21,6 +21,7 @@ ap.add_argument('--missing', action='store_true', help='only clips that have no 
 ap.add_argument('--report', default='', help='write the list of generated clips to this JSON file')
 ap.add_argument('--include-fixed', action='store_true', help='also redo clips fixed by hand in admin mode')
 ap.add_argument('--texts', default='', help='another list of clips (course/speech_queue.json: levels not live yet); app data and voice.json stay as they are')
+ap.add_argument('--again', default='', help='with --texts: make these clips even if they exist; the file named here keeps the ones done, so a run can be continued')
 ap.add_argument('--minutes', type=float, default=0, help='stop after this many minutes')
 a = ap.parse_args()
 if a.texts: a.missing = True
@@ -35,7 +36,9 @@ fixed = {}
 if os.path.exists(ROOT + 'docs/data/audio-overrides.json'):
     fixed = json.load(open(ROOT + 'docs/data/audio-overrides.json', encoding='utf-8'))
 items = [i for i in all_items if not a.lesson or a.lesson in i.get('lessons', [])]
-if a.missing: items = [i for i in items if not os.path.exists(ROOT + 'docs/audio/' + i['file'])]
+done = set(open(a.again).read().split()) if a.again and os.path.exists(a.again) else set()
+if a.again: items = [i for i in items if i['file'] not in done]
+elif a.missing: items = [i for i in items if not os.path.exists(ROOT + 'docs/audio/' + i['file'])]
 # Human single-character recordings (admin "Record characters" page) are never regenerated, not even with --include-fixed.
 human = {}
 if os.path.exists(ROOT + 'docs/data/human-audio.json'):
@@ -56,15 +59,16 @@ T0 = time.time()
 for n, it in enumerate(items):
     if a.minutes and time.time() - T0 > a.minutes * 60: print('time is up, left', len(items) - n, flush=True); break
     sid = voices[it['role']]
-    got = T.synth(it['text'], sid)
+    got = T.synth(it['text'], sid, it.get('py'))
     if got is None or (got[0] >= 1.0 and sid != T.FALLBACK_VOICE):
-        alt = T.synth(it['text'], T.FALLBACK_VOICE)
+        alt = T.synth(it['text'], T.FALLBACK_VOICE, it.get('py'))
         if alt is not None and (got is None or alt[0] < got[0]):
             got = alt; fallbacks.append(f"{it['text']} ({it['role']} {sid} → {T.FALLBACK_VOICE})")
     if got is None: raise SystemExit(f"No voice could say: {it['text']}")
     e, x, sr = got
     if len(T.HAN.findall(it['text'])) > 1: errs.append(e)
     T.encode(x, sr, ROOT + 'docs/audio/' + it['file'])
+    if a.again: open(a.again, 'a').write(it['file'] + '\n')
     print(f"{e:.2f} {it['role']}:{sid} {it['text']}", flush=True)
 
 if a.report: json.dump([{'key': i['key'], 'text': i['text'], 'role': i['role'], 'file': i['file']} for i in items], open(a.report, 'w', encoding='utf-8'), ensure_ascii=False)
