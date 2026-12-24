@@ -1,0 +1,55 @@
+name: Record the queue
+
+# Makes the voice clips of lessons that are not live yet (course/speech_queue.json), slowly, in rounds of about 90 minutes.
+# Starts when the list changes (or by hand); each round starts the next one until nothing is left. Only adds files to docs/audio/.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['course/speech_queue.json']
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: record-queue
+  cancel-in-progress: false
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: scripts/requirements-tts.txt
+      - name: Install tools
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+          pip install -q -r scripts/requirements-tts.txt
+      - uses: actions/cache@v4
+        with:
+          path: tts-model
+          key: vits-zh-hf-fanchen-C-v1
+      - name: Download voice model (open source, Apache-2.0)
+        run: '[ -f tts-model/lexicon.txt ] || python -c "from huggingface_hub import snapshot_download; snapshot_download(''csukuangfj/vits-zh-hf-fanchen-C'', local_dir=''tts-model'')"'
+      - name: Make clips
+        run: python scripts/make_tts.py tts-model --texts course/speech_queue.json --takes 4 --minutes 90
+      - name: Save, and start the next round if clips are left
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/audio
+          git commit -q -m "Voice clips for the coming levels" || { echo "Nothing new; stop"; exit 0; }
+          ok=0
+          for i in 1 2 3 4 5; do git pull --rebase -X theirs -q && git push -q && ok=1 && break; echo "push raced with another commit, retry $i"; sleep $((i * 5)); done
+          [ $ok = 1 ] || exit 1
+          left=$(python -c "import json,os;print(sum(not os.path.exists('docs/audio/'+i['file']) for i in json.load(open('course/speech_queue.json'))))")
+          echo "left: $left"
+          [ "$left" = 0 ] || gh workflow run record-queue.yml --ref main

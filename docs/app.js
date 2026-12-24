@@ -154,7 +154,7 @@ const AVATAR = {
     <path d="M15 64c2-8 8.5-11 17-11s15 3 17 11z" fill="#4a4a68"/></svg>`,
 };
 const speakerByName = Object.fromEntries(Object.entries(C.speakers).map(([k, v]) => [v.name, k]));
-const who = (k, cls = '') => `<span class="who ${cls}">${AVATAR[k] || ''}<small>${esc(C.speakers[k]?.name || k)}</small></span>`;
+const who = (k, cls = '') => k === 'narrator' ? '' : `<span class="who ${cls}">${AVATAR[k] || ''}<small>${esc(C.speakers[k]?.name || k)}</small></span>`;
 
 /* ---------- sound: speech (placeholder until real recordings) + effects ---------- */
 let actx = null;

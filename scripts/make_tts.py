@@ -20,13 +20,16 @@ ap.add_argument('--takes', type=int, default=3)
 ap.add_argument('--missing', action='store_true', help='only clips that have no file yet')
 ap.add_argument('--report', default='', help='write the list of generated clips to this JSON file')
 ap.add_argument('--include-fixed', action='store_true', help='also redo clips fixed by hand in admin mode')
+ap.add_argument('--texts', default='', help='another list of clips (course/speech_queue.json: levels not live yet); app data and voice.json stay as they are')
+ap.add_argument('--minutes', type=float, default=0, help='stop after this many minutes')
 a = ap.parse_args()
+if a.texts: a.missing = True
 T.A.takes = a.takes
 voices = T.parse_voices(a.voices, T.saved_voices())
 print('voices:', voices, 'lesson:', a.lesson or 'all', flush=True)
 T.init(a.model_dir)
 ROOT = T.ROOT
-all_items = json.load(open(ROOT + 'course/speech_texts.json', encoding='utf-8'))
+all_items = json.load(open(ROOT + (a.texts or 'course/speech_texts.json'), encoding='utf-8'))
 import os
 fixed = {}
 if os.path.exists(ROOT + 'docs/data/audio-overrides.json'):
@@ -49,7 +52,9 @@ if not items:
     if a.report: json.dump([], open(a.report, 'w'))
     raise SystemExit(0)
 errs, fallbacks = [], []
-for it in items:
+T0 = time.time()
+for n, it in enumerate(items):
+    if a.minutes and time.time() - T0 > a.minutes * 60: print('time is up, left', len(items) - n, flush=True); break
     sid = voices[it['role']]
     got = T.synth(it['text'], sid)
     if got is None or (got[0] >= 1.0 and sid != T.FALLBACK_VOICE):
@@ -63,6 +68,7 @@ for it in items:
     print(f"{e:.2f} {it['role']}:{sid} {it['text']}", flush=True)
 
 if a.report: json.dump([{'key': i['key'], 'text': i['text'], 'role': i['role'], 'file': i['file']} for i in items], open(a.report, 'w', encoding='utf-8'), ensure_ascii=False)
+if a.texts: print('queue: made', len(errs), 'fallbacks', fallbacks or 'none'); raise SystemExit(0)
 version = 'v' + str(int(time.time()))
 avg = round(sum(errs) / max(1, len(errs)), 3)
 json.dump({'model': 'vits-zh-hf-fanchen-C', 'voices': voices, 'version': version, 'avgSoundError': avg, 'fallbacks': fallbacks,
