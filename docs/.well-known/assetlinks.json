@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.changertu.shadowreading",
+    "sha256_cert_fingerprints": ["CA:E4:F2:D0:01:5C:40:68:70:90:8B:C4:E7:7B:63:2F:C6:A8:11:75:99:38:28:E2:23:E5:AD:E7:6A:86:9D:11"]
+  }
+}]
