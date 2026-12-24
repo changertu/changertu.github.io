@@ -2315,7 +2315,7 @@ async function adminPage(replace = false) {
    of several devices. Firebase is loaded only on a device that has an account, or when this page is opened. */
 const CLOUD_KEY = 'shadowchinese.cloud';
 const CLOUD_LINKED = () => { try { return !!JSON.parse(localStorage.getItem(CLOUD_KEY) || 'null')?.uid; } catch (e) { return false; } };
-const KEEP_DEVICE = ['mic', 'homeTipShown', 'homeInstalled', 'onb'];
+const KEEP_DEVICE = ['mic', 'homeTipShown', 'homeInstalled', 'onb', 'obResume'];
 const CLOUD_APP = {
   getS: () => S,
   markStats(f) { f(S.stats ||= {}); save(); },                  // what this account has added to the usage totals (cloud.js report)
@@ -2499,12 +2499,28 @@ function setup(k) {
   const nextTo = i + 1 < steps.length ? `#setup/${steps[i + 1]}` : '#home';
   const head = (title, sub) => `<p class="kicker">Set-up · step ${i + 1} of ${steps.length}</p><h1>${title}</h1>${sub ? `<p class="sub ob-sub">${sub}</p>` : ''}`;
   const bar = (label, skip) => `<div class="ob-bar${skip ? ' ob-skip' : ''}"><button class="${skip ? 'linkbtn' : 'btn'}" id="obGo">${label}</button></div>`;
-  const leave = to => { S.onb = true; save(); go(to); };
+  const leave = to => { S.onb = true; delete S.obResume; save(); go(to); };
   if (k === 'home') {
     S.homeTipShown = true; save();                       // the parents' page won't pop the same steps up again
-    view.innerHTML = head('Add it to the Home Screen', IS_IOS ? 'Do this before your child starts.' : '')
-      + '<section class="card"><div class="field" id="homeRow"></div></section>' + bar('Next');
-    homeRow($('#homeRow'));
+    // Once added, the set-up goes on in the app from the icon (2026-12-25). Android: the icon shares this browser's storage, so
+    // it picks up at the next step (S.obResume, see route). iPhone: the icon has storage of its own; Safari can't tell it was added.
+    const draw = () => {
+      if (!view.contains($('#obHome'))) return document.removeEventListener('sc-installed', draw);
+      if (S.homeInstalled) {
+        S.obResume = steps[i + 1]; save();
+        $('#obHome').innerHTML = `<section class="card acc-done"><span class="acc-tick">${TICK}</span><div><b>Added to the home screen</b>
+          <p class="sub">Now close the browser and open <b>长耳兔跟读</b> from the home screen. The set-up carries on there.</p></div></section>`
+          + bar('Or carry on in the browser', true);
+      } else {
+        $('#obHome').innerHTML = '<section class="card"><div class="field" id="homeRow"></div></section>'
+          + (IS_IOS ? '<p class="ob-note"><b>Then close Safari and open 长耳兔跟读 from the home screen.</b> The set-up starts again there.</p>' : '')
+          + bar(IS_IOS ? 'Not now: carry on in Safari' : 'Skip: use it in the browser', true);
+        homeRow($('#homeRow'));
+      }
+      $('#obGo').onclick = () => leave(nextTo);
+    };
+    view.innerHTML = head('Add it to the Home Screen', IS_IOS ? 'Do this before your child starts.' : '') + '<div id="obHome"></div>';
+    draw(); document.addEventListener('sc-installed', draw);
   } else if (k === 'account') {
     view.innerHTML = head('Parent account', 'Keeps your child’s progress safe, and lets you use the app on more than one device. Free.') + '<div id="obAcc"></div>' + (CLOUD_LINKED() ? bar('Next') : bar('Skip: save on this device only', true));
     accountPage($('#obAcc'), { setup: true, done: () => { const b = $('#obGo'); if (b) { b.className = 'btn'; b.parentNode.classList.remove('ob-skip'); b.textContent = 'Next'; nudge(b); } } });
@@ -2536,7 +2552,7 @@ function route() {
   if (recording) recording.stop();
   stopSound();
   const h = location.hash.slice(1) || 'home';
-  if (!S.onb && !/^(welcome|setup\/|admin|record|plan|family|badges)/.test(h)) { history.replaceState(history.state, '', '#welcome'); return route(); }
+  if (!S.onb && !/^(welcome|setup\/|admin|record|plan|family|badges)/.test(h)) { history.replaceState(history.state, '', S.obResume && FROM_ICON() ? '#setup/' + S.obResume : '#welcome'); return route(); }
   $('#backBtn').hidden = h === 'home' || h.startsWith('welcome'); fitSoon();
   $('#famBtn').hidden = h !== 'home';
   if (h.startsWith('lesson-') && needReview()) { history.replaceState(history.state, '', '#review/' + h.split('/')[0]); review(h.split('/')[0]); }   // today's review comes first

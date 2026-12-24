@@ -4,7 +4,7 @@
 // A part changed on one side only takes that side; a part changed on both sides is merged by the rules below.
 
 // About this device, never sent to the account.
-export const DEVICE_KEYS = ['mic', 'homeInstalled', 'homeTipShown', 'onb'];
+export const DEVICE_KEYS = ['mic', 'homeInstalled', 'homeTipShown', 'onb', 'obResume'];
 
 const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
 const same = (a, b) => a === b || JSON.stringify(a) === JSON.stringify(b);
