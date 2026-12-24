@@ -153,6 +153,1000 @@
    "by": "claude",
    "made": "2026-12-24T21:22:52.297Z",
    "was": ""
+  },
+  {
+   "id": "c6b2da64e-1",
+   "at": {
+    "k": "sound",
+    "clip": "扎，扎头发的扎",
+    "text": "扎，扎头发的扎",
+    "role": "narrator"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-2",
+   "at": {
+    "k": "sound",
+    "clip": "粒，一粒米的粒",
+    "text": "粒，一粒米的粒",
+    "role": "narrator"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-3",
+   "at": {
+    "k": "sound",
+    "clip": "秒，一秒的秒",
+    "text": "秒，一秒的秒",
+    "role": "narrator"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-4",
+   "at": {
+    "k": "sound",
+    "clip": "膜，薄膜的膜",
+    "text": "膜，薄膜的膜",
+    "role": "narrator"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-5",
+   "at": {
+    "k": "sound",
+    "clip": "挨，挨饿的挨",
+    "text": "挨，挨饿的挨",
+    "role": "narrator"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-6",
+   "at": {
+    "k": "sound",
+    "clip": "伯，伯伯的伯",
+    "text": "伯，伯伯的伯",
+    "role": "narrator"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-7",
+   "at": {
+    "k": "sound",
+    "clip": "篷，帐篷的篷",
+    "text": "篷，帐篷的篷",
+    "role": "narrator"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-8",
+   "at": {
+    "k": "sound",
+    "clip": "铺，铺子的铺",
+    "text": "铺，铺子的铺",
+    "role": "narrator"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-9",
+   "at": {
+    "k": "sound",
+    "clip": "恨不得",
+    "text": "恨不得",
+    "role": "narrator"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-10",
+   "at": {
+    "k": "sound",
+    "clip": "mia|吃鱼！",
+    "text": "吃鱼！",
+    "role": "mia"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-11",
+   "at": {
+    "k": "sound",
+    "clip": "mia|冲啊，杀啊！",
+    "text": "冲啊，杀啊！",
+    "role": "mia"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-12",
+   "at": {
+    "k": "sound",
+    "clip": "派，派人的派",
+    "text": "派，派人的派",
+    "role": "narrator"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-13",
+   "at": {
+    "k": "sound",
+    "clip": "持，保持的持",
+    "text": "持，保持的持",
+    "role": "narrator"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-14",
+   "at": {
+    "k": "sound",
+    "clip": "意义",
+    "text": "意义",
+    "role": "narrator"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-15",
+   "at": {
+    "k": "sound",
+    "clip": "守则",
+    "text": "守则",
+    "role": "narrator"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-16",
+   "at": {
+    "k": "sound",
+    "clip": "嘿嘿",
+    "text": "嘿嘿",
+    "role": "narrator"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-17",
+   "at": {
+    "k": "sound",
+    "clip": "尺，尺子的尺",
+    "text": "尺，尺子的尺",
+    "role": "narrator"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-18",
+   "at": {
+    "k": "sound",
+    "clip": "迟，迟到的迟",
+    "text": "迟，迟到的迟",
+    "role": "narrator"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-19",
+   "at": {
+    "k": "sound",
+    "clip": "池，水池的池",
+    "text": "池，水池的池",
+    "role": "narrator"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-20",
+   "at": {
+    "k": "sound",
+    "clip": "压扁",
+    "text": "压扁",
+    "role": "narrator"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-21",
+   "at": {
+    "k": "sound",
+    "clip": "搭积木",
+    "text": "搭积木",
+    "role": "narrator"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-22",
+   "at": {
+    "k": "sound",
+    "clip": "发烧",
+    "text": "发烧",
+    "role": "narrator"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-23",
+   "at": {
+    "k": "sound",
+    "clip": "刺，鱼刺的刺",
+    "text": "刺，鱼刺的刺",
+    "role": "narrator"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-24",
+   "at": {
+    "k": "sound",
+    "clip": "leo|啊，啊，啊！",
+    "text": "啊，啊，啊！",
+    "role": "leo"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-25",
+   "at": {
+    "k": "sound",
+    "clip": "dad|对啊。",
+    "text": "对啊。",
+    "role": "dad"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-26",
+   "at": {
+    "k": "sound",
+    "clip": "卜，萝卜的卜",
+    "text": "卜，萝卜的卜",
+    "role": "narrator"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-27",
+   "at": {
+    "k": "sound",
+    "clip": "萝卜",
+    "text": "萝卜",
+    "role": "narrator"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-28",
+   "at": {
+    "k": "sound",
+    "clip": "萝卜丝",
+    "text": "萝卜丝",
+    "role": "narrator"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-29",
+   "at": {
+    "k": "sound",
+    "clip": "尿，尿床的尿",
+    "text": "尿，尿床的尿",
+    "role": "narrator"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-30",
+   "at": {
+    "k": "sound",
+    "clip": "尿床",
+    "text": "尿床",
+    "role": "narrator"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-31",
+   "at": {
+    "k": "sound",
+    "clip": "毕，完毕的毕",
+    "text": "毕，完毕的毕",
+    "role": "narrator"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-32",
+   "at": {
+    "k": "sound",
+    "clip": "绕，绕圈的绕",
+    "text": "绕，绕圈的绕",
+    "role": "narrator"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-33",
+   "at": {
+    "k": "sound",
+    "clip": "绕圈",
+    "text": "绕圈",
+    "role": "narrator"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-34",
+   "at": {
+    "k": "sound",
+    "clip": "翅，翅膀的翅",
+    "text": "翅，翅膀的翅",
+    "role": "narrator"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-35",
+   "at": {
+    "k": "sound",
+    "clip": "膀，翅膀的膀",
+    "text": "膀，翅膀的膀",
+    "role": "narrator"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-36",
+   "at": {
+    "k": "sound",
+    "clip": "批，批评的批",
+    "text": "批，批评的批",
+    "role": "narrator"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-37",
+   "at": {
+    "k": "sound",
+    "clip": "鳄，鳄鱼的鳄",
+    "text": "鳄，鳄鱼的鳄",
+    "role": "narrator"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-38",
+   "at": {
+    "k": "sound",
+    "clip": "鳄鱼",
+    "text": "鳄鱼",
+    "role": "narrator"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-39",
+   "at": {
+    "k": "sound",
+    "clip": "偶，偶尔的偶",
+    "text": "偶，偶尔的偶",
+    "role": "narrator"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-40",
+   "at": {
+    "k": "sound",
+    "clip": "尔，偶尔的尔",
+    "text": "尔，偶尔的尔",
+    "role": "narrator"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-41",
+   "at": {
+    "k": "sound",
+    "clip": "偶尔",
+    "text": "偶尔",
+    "role": "narrator"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-42",
+   "at": {
+    "k": "sound",
+    "clip": "偏，偏偏的偏",
+    "text": "偏，偏偏的偏",
+    "role": "narrator"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-43",
+   "at": {
+    "k": "sound",
+    "clip": "暗，黑暗的暗",
+    "text": "暗，黑暗的暗",
+    "role": "narrator"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-44",
+   "at": {
+    "k": "sound",
+    "clip": "席，席子的席",
+    "text": "席，席子的席",
+    "role": "narrator"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-45",
+   "at": {
+    "k": "sound",
+    "clip": "扰，打扰的扰",
+    "text": "扰，打扰的扰",
+    "role": "narrator"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-46",
+   "at": {
+    "k": "sound",
+    "clip": "稀奇",
+    "text": "稀奇",
+    "role": "narrator"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-47",
+   "at": {
+    "k": "sound",
+    "clip": "扑向",
+    "text": "扑向",
+    "role": "narrator"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-48",
+   "at": {
+    "k": "sound",
+    "clip": "菜苗",
+    "text": "菜苗",
+    "role": "narrator"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-49",
+   "at": {
+    "k": "sound",
+    "clip": "奔，奔跑的奔",
+    "text": "奔，奔跑的奔",
+    "role": "narrator"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-50",
+   "at": {
+    "k": "sound",
+    "clip": "奔跑",
+    "text": "奔跑",
+    "role": "narrator"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-51",
+   "at": {
+    "k": "sound",
+    "clip": "帆，帆船的帆",
+    "text": "帆，帆船的帆",
+    "role": "narrator"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-52",
+   "at": {
+    "k": "sound",
+    "clip": "溜，溜冰的溜",
+    "text": "溜，溜冰的溜",
+    "role": "narrator"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-53",
+   "at": {
+    "k": "sound",
+    "clip": "拨，拨打的拨",
+    "text": "拨，拨打的拨",
+    "role": "narrator"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-54",
+   "at": {
+    "k": "sound",
+    "clip": "饶了我",
+    "text": "饶了我",
+    "role": "narrator"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-55",
+   "at": {
+    "k": "sound",
+    "clip": "避，躲避的避",
+    "text": "避，躲避的避",
+    "role": "narrator"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-56",
+   "at": {
+    "k": "sound",
+    "clip": "傲，骄傲的傲",
+    "text": "傲，骄傲的傲",
+    "role": "narrator"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-57",
+   "at": {
+    "k": "sound",
+    "clip": "逼问",
+    "text": "逼问",
+    "role": "narrator"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-58",
+   "at": {
+    "k": "sound",
+    "clip": "歪，歪歪的",
+    "text": "歪，歪歪的",
+    "role": "narrator"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-59",
+   "at": {
+    "k": "sound",
+    "clip": "歪歪的",
+    "text": "歪歪的",
+    "role": "narrator"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-60",
+   "at": {
+    "k": "sound",
+    "clip": "枯叶",
+    "text": "枯叶",
+    "role": "narrator"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-61",
+   "at": {
+    "k": "sound",
+    "clip": "山脉",
+    "text": "山脉",
+    "role": "narrator"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-62",
+   "at": {
+    "k": "sound",
+    "clip": "瀑，瀑布的瀑",
+    "text": "瀑，瀑布的瀑",
+    "role": "narrator"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-63",
+   "at": {
+    "k": "sound",
+    "clip": "很陡",
+    "text": "很陡",
+    "role": "narrator"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-64",
+   "at": {
+    "k": "sound",
+    "clip": "巫婆",
+    "text": "巫婆",
+    "role": "narrator"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-65",
+   "at": {
+    "k": "sound",
+    "clip": "催人",
+    "text": "催人",
+    "role": "narrator"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-66",
+   "at": {
+    "k": "sound",
+    "clip": "盼，盼望的盼",
+    "text": "盼，盼望的盼",
+    "role": "narrator"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-67",
+   "at": {
+    "k": "sound",
+    "clip": "臂，手臂的臂",
+    "text": "臂，手臂的臂",
+    "role": "narrator"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-68",
+   "at": {
+    "k": "sound",
+    "clip": "恩，恩情的恩",
+    "text": "恩，恩情的恩",
+    "role": "narrator"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-69",
+   "at": {
+    "k": "sound",
+    "clip": "挨饿",
+    "text": "挨饿",
+    "role": "narrator"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-70",
+   "at": {
+    "k": "sound",
+    "clip": "喝粥",
+    "text": "喝粥",
+    "role": "narrator"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2da64e-71",
+   "at": {
+    "k": "sound",
+    "clip": "顽皮",
+    "text": "顽皮",
+    "role": "narrator"
+   },
+   "what": "合成录音可能听不清楚（自动识别听错了）",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-24T23:10:06.538Z",
+   "was": ""
   }
  ]
 }
