@@ -1969,7 +1969,7 @@ const IN_APK = () => { try { return sessionStorage.getItem('sc.inApk') === '1'; 
 const USE_APK = () => IS_ANDROID && APK_READY;
 const APK_STEPS = () => `<ol class="apk-steps">
   <li><a class="btn apk-dl" id="apkDl" href="${APK_URL}" download>Download the Android app</a></li>
-  <li>When the phone asks, allow <b>Chrome</b> to install apps (<b>Install unknown apps → Allow</b>), then tap <b>Install</b>. If it warns that the app comes from outside the store, choose to install anyway.</li>
+  <li>When the phone asks, allow <b>Chrome</b> to install apps (<b>Install unknown apps → Allow</b>), then tap <b>Install</b>. If it warns that the app comes from outside the store, or (phones bought in China) that <b>ICP registration info</b> can’t be found, tap <b>Install</b> anyway.</li>
   <li>Open <b>长耳兔跟读</b> from the app list or the home screen.</li></ol>`;
 const FROM_ICON = () => IN_APK() || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
 let installEvt = null;
