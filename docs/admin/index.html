@@ -155,7 +155,7 @@ ul{margin:6px 0 0;padding-left:22px}
   // same as the app's header (docs/app.js renderStats): Admin menu when signed in, worn badge, streak, stars
   (async () => {
     let st = {}, tok = null, badges = [];
-    try { st = JSON.parse(localStorage.getItem('shadowchinese.v1') || '{}'); tok = localStorage.getItem('shadowchinese.admin.token'); } catch (e) { /* storage blocked */ }
+    try { st = JSON.parse(localStorage.getItem('shadowchinese.v2') || '{}'); tok = localStorage.getItem('shadowchinese.admin.token'); } catch (e) { /* storage blocked */ }
     try { badges = (await (await fetch('../data/badges.json', { cache: 'no-cache' })).json()).badges || []; } catch (e) { /* none */ }
     const FLAME = '<svg viewBox="0 0 24 24"><path d="M12 22c4 0 7-2.8 7-6.8 0-4.4-3.6-6.7-4.4-11.2-2.6 1.6-4.1 4.2-3.9 7-1.3-.6-2.2-1.9-2.4-3.4C6.6 9.4 5 12 5 15.2 5 19.2 8 22 12 22z"/></svg>';
     const STAR0 = '<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>';

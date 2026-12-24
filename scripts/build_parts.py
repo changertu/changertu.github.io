@@ -15,6 +15,7 @@ for line in open(sys.argv[1], encoding='utf-8'):
     d = json.loads(line); D[d['character']] = d
 plan = json.load(open(f'{R}/course/plan.json', encoding='utf-8'))
 chars = [g['c'] for L in plan['lessons'] for g in L['chars']]
+chars = list(dict.fromkeys(chars + [c for L in json.load(open(f'{R}/course/L0-L6_proposal.json', encoding='utf-8'))['lessons'] for c in L['chars']]))   # and the levels still being written
 short = lambda s: re.split(r'[;,(]', s or '')[0].strip()
 # radical forms: what they mean as a part (the dictionary's own words are wrong or adult for some, e.g. 覀 "west")
 RAD = {'亻': 'person', '氵': 'water', '讠': 'words', '饣': 'food', '扌': 'hand', '忄': 'heart', '艹': 'grass', '纟': 'silk', '钅': 'metal',

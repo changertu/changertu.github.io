@@ -107,7 +107,7 @@ async function run(view, parent) {
   }
   app.stopSound();
   const E = P.estimate(A, levels, top, parent.m), asked = Math.max(...A.map(a => a.level));
-  S.placement = { v: 2, level: E.level, top, sure: +E.sure.toFixed(2), n: A.length, right: A.filter(a => a.ok).length, known: E.known.slice(0, asked + 1).map(x => Math.round(x * 100)), ts: Date.now(),
+  S.placement = { v: 2, level: E.level, top, max: D.levels.length - 1, sure: +E.sure.toFixed(2), n: A.length, right: A.filter(a => a.ok).length, known: E.known.slice(0, asked + 1).map(x => Math.round(x * 100)), ts: Date.now(),
     parent: parent.k, far: P.far(A, levels, top, parent.m) ? (P.estimate(A, levels, top).level > parent.m ? 'above' : 'below') : '' };
   // characters answered wrong below the start level are known gaps already: checking the levels skipped starts with them
   S.gapRun = E.level > 0 ? { wrong: A.filter(a => !a.ok && a.mode === 'pick' && a.level < E.level).map(a => a.x), lv: Math.min(E.level - 1, D.pick), page: 0, counts: [], miss: 0, from: Math.min(E.level - 1, D.pick), unknown: [], checked: 0 } : null;
@@ -119,7 +119,7 @@ function resultHtml(R) {
   const { S, C, esc } = app, top = R.top ?? 6, over = R.level > top, first = C.lessons.find(L => L.level === R.level), G = S.gapRun;
   const at = (S.startAt || 0) === R.level;
   const title = over ? `Level L${top} or above` : `Start at level L${R.level}`;
-  const note = over && top < 6 ? 'Set up the microphone (Mic check) and test again to find the exact level.'
+  const note = over && top < 6 && !S.mic?.ok && top < (R.max ?? 6) ? 'Set up the microphone (Mic check) and test again to find the exact level.'
     : !first ? `The app has lessons up to L${appTop()} today, so this level’s lessons are not ready yet.` : '';
   return `<section class="card lt" id="ltRes"><p class="lt-res"><b>${title}</b> <span class="sub">${new Date(R.ts).toLocaleDateString()} · ${R.n ? `${R.right} of ${R.n} right` : 'no test needed'}</span></p>
     ${R.lowered != null ? `<p class="lt-warn">The test said L${R.lowered}, but too many characters of L${R.level} turned out to be unknown, so L${R.level} is the better start.</p>`

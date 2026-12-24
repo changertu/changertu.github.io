@@ -11,6 +11,13 @@ const PEOPLE = {
   leo: { hair: '#6b3b1e', cap: '#ffc21a', brim: '#e39400', top: '#17946a', bottom: '#2f6fe4', legs: SKIN, sock: '#ffffff', shoe: '#e8503a', h: 1 },
   mom: { hair: '#5a2e1a', top: '#8a4fd8', bottom: '#8a4fd8', dress: true, long: true, legs: SKIN, shoe: '#5a2e1a', ear: '#ffc21a', h: 1.22, adult: true },
   dad: { hair: INK, top: '#3d6fb6', bottom: '#4a4a68', legs: '#4a4a68', shoe: INK, h: 1.3, adult: true, glasses: true },
+  // more people of the new course (2026-12-24); as = whose hair shape they have
+  hong: { as: 'teacher', hair: INK, top: '#ff9ab0', bottom: '#ff9ab0', dress: true, legs: SKIN, sock: '#ffffff', shoe: '#8a4fd8', h: 1 },
+  boy: { as: 'dad', hair: '#3b2a20', top: '#ffb020', bottom: '#5d6878', legs: SKIN, sock: '#ffffff', shoe: INK, h: .96 },
+  uncle: { as: 'dad', hair: '#6b3b1e', top: '#4cb866', bottom: '#3b4a63', legs: '#3b4a63', shoe: INK, h: 1.3, adult: true },
+  man: { as: 'dad', hair: INK, top: '#5d6878', bottom: INK, legs: INK, shoe: INK, h: 1.42, adult: true },
+  grandma: { as: 'mom', hair: '#b9bec6', top: '#c9543f', bottom: '#c9543f', dress: true, long: true, legs: SKIN, shoe: INK, ear: '#ffc21a', h: 1.15, adult: true, glasses: true },
+  grandpa: { as: 'dad', hair: '#c9cdd3', top: '#7a6a55', bottom: '#4a4a5a', legs: '#4a4a5a', shoe: INK, h: 1.22, adult: true, glasses: true },
   teacher: { hair: '#3b2a20', top: '#2fa6a0', bottom: '#2fa6a0', dress: true, long: true, legs: SKIN, shoe: '#3b2a20', h: 1.22, adult: true },
 };
 
@@ -28,6 +35,8 @@ const POSES = {
   head:  { front: [[42, -30], [-6, -86]], back: [[-6, 34], [-10, 70]], over: true },     // hand on the head (ouch)
   bai:   { front: [[22, 58], [-19, 12]],  back: [[-22, 58], [19, 12]] },                   // hands together in front of the chest (New Year greeting)
   show:  { front: [[28, 20], [54, 6]],    back: [[40, 24], [44, 12]] },
+  low:   { front: [[30, 40], [56, 82]],   back: [[-6, 34], [-10, 70]] },                 // one hand down in front (to something on the ground)
+  up:    { front: [[26, -34], [40, -92]], back: [[-26, -34], [-40, -92]] },               // both arms straight up
   spread: { front: [[36, 6], [74, 2]],     back: [[-36, 6], [-74, 2]] },                 // both arms out to the sides (mother hen)                 // both hands held out in front                  // both hands held out, palms up
 };
 
@@ -219,8 +228,9 @@ function table(P, { x, y, size = 1 }) {
     P.shape('rect', `x="${x - 80 * size}" y="${y - 56 * size}" width="${12 * size}" height="${56 * size}"`, '#8a5a3c') +
     P.shape('rect', `x="${x + 68 * size}" y="${y - 56 * size}" width="${12 * size}" height="${56 * size}"`, '#8a5a3c');
 }
-function cat(P, { x, y, size = 1 }) {
+function cat(P, { x, y, size = 1, white = false }) {
   const k = size;
+  if (white) return cat(P, { x, y, size }).replace(/#f3a65a/g, '#ffffff');
   return P.shape('ellipse', `cx="${x}" cy="${y - 18 * k}" rx="${30 * k}" ry="${18 * k}"`, '#f3a65a') +
     P.shape('circle', `cx="${x + 26 * k}" cy="${y - 38 * k}" r="${15 * k}"`, '#f3a65a') +
     P.shape('path', `d="M${x + 15 * k} ${y - 48 * k}l3 -14 9 9zM${x + 29 * k} ${y - 50 * k}l8 -12 4 13z"`, '#f3a65a') +
@@ -696,6 +706,182 @@ function fu(P, { x, y, size = 1 }) {            // the red 福 paper on a door (
 }
 
 /* ---------- people ---------- */
+/* ---------- the new course (2026-12-24): backgrounds and props for L0–L1 ---------- */
+// el: a detail in plain SVG drawn at (x, y) and scaled: write it around 0,0
+const at = (x, y, k, s, f = 1) => `<g transform="translate(${x} ${y}) scale(${k * f} ${k})">${s}</g>`;
+const R_ = (P, x, y, w, h, c, rx = 0) => P.shape('rect', `x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}"`, c);
+const C_ = (P, x, y, r, c) => P.shape('circle', `cx="${x}" cy="${y}" r="${r}"`, c);
+const E_ = (P, x, y, rx, ry, c) => P.shape('ellipse', `cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"`, c);
+const S_ = (P, d, c) => P.shape('path', `d="${d}"`, c);
+const L_ = (d, c, w, more = '') => `<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round" ${more}/>`;
+
+function bgHouse(P, spec) {                 // in front of the house: front door, window, a drive to the street
+  return sky(P, spec, '#bfe7ff') + R_(P, 0, GROUND - 90, 800, 200, '#a8d98a') +
+    R_(P, 0, 70, 450, GROUND - 90, '#f6dfb4') + S_(P, 'M0 84V20L40 0H400L490 84z', '#c9543f') +
+    R_(P, 62, 112, 148, 308, '#8a5a3c', 6) + R_(P, 72, 122, 128, 298, '#b8733f', 4) + R_(P, 90, 142, 92, 90, '#cdeeff', 4) + C_(P, 184, 282, 8, '#ffd34d') +
+    R_(P, 300, 130, 120, 110, '#8fd3ff', 6) + L_('M360 130V240M300 185H420', '#fff', 7) +
+    S_(P, `M520 ${GROUND - 90}H800V500H440z`, '#c7c7d1') + R_(P, 0, GROUND - 20, 450, 14, '#cfc7bd');
+}
+function bgBath(P) {                         // left: the hall with a closed door; right: the bathroom
+  return R_(P, 0, 0, 800, 500, '#d5eef2') + L_('M360 80H800M360 160H800M360 240H800M360 320H800M460 0V400M560 0V400M660 0V400M760 0V400', '#bcdfe6', 3) +
+    R_(P, 360, GROUND - 40, 440, 100, '#b9d3da') + R_(P, 0, 0, 360, 500, '#f3e3c2') + R_(P, 0, GROUND - 40, 360, 100, '#c98d5c') +
+    R_(P, 350, 0, 22, 500, '#fff') +
+    R_(P, 590, 70, 130, 130, '#ffffff', 14) + R_(P, 600, 80, 110, 110, '#bfe7ff', 10) + L_('M620 170L690 100M645 175L695 125', '#fff', 7, 'opacity=".8"');
+}
+function bgPool(P, spec) {                   // a swimming pool: the edge in front of the water
+  return sky(P, spec, '#bfe7ff', '#e3f6ff') + C_(P, 700, 66, 34, '#ffd34d') + R_(P, 0, 190, 800, 50, '#8fd16a') + R_(P, 0, 228, 800, 180, '#f1e6d2') +
+    R_(P, 0, 262, 800, 130, '#4fc0ea') + L_('M30 300q20 -10 40 0t40 0M220 340q20 -10 40 0t40 0M430 296q20 -10 40 0t40 0M620 345q20 -10 40 0t40 0', '#fff', 5, 'opacity=".7"') +
+    R_(P, 0, 384, 800, 120, '#e8d9bd') + L_('M0 440H800M120 392V500M320 392V500M520 392V500M720 392V500', '#d3c19f', 3);
+}
+function bgAirport(P) {                      // the arrivals hall: big windows, a plane outside
+  return R_(P, 0, 0, 800, 500, '#e9eef4') + R_(P, 30, 90, 740, 200, '#bfe7ff', 8) + E_(P, 180, 270, 170, 26, '#a8d98a') +
+    `<g transform="translate(210 170) scale(2.3)">${plane(P, { x: 0, y: 0 })}</g>` +
+    L_('M215 90V290M400 90V290M585 90V290', '#fff', 12) + R_(P, 0, 24, 800, 44, '#2b3f66') +
+    at(400, 46, .5, plane(P, { x: 0, y: 0 })) + R_(P, 0, GROUND - 60, 800, 130, '#cdd5df') + L_(`M0 ${GROUND + 10}H800`, '#dfe5ec', 6);
+}
+function bgShop(P) {                         // a toy shop: shelves with things on them
+  return R_(P, 0, 0, 800, 500, '#fdeecb') + R_(P, 0, GROUND - 40, 800, 100, '#c98d5c') + R_(P, 60, 60, 680, 250, '#fff7e6', 10) +
+    [140, 225, 310].map(y => R_(P, 50, y - 8, 700, 14, '#b8733f', 4)).join('') +
+    toycar(P, { x: 140, y: 131, size: .8 }) + ball(P, { x: 250, y: 131, size: .9 }) + doll(P, { x: 330, y: 131, size: .9 }) + pig(P, { x: 640, y: 131 }) +
+    book(P, { x: 130, y: 216, size: .9 }) + book(P, { x: 190, y: 216, size: .9 }) + toycar(P, { x: 620, y: 216, size: .8, color: '#2f6fe4' }) + rabbit(P, { x: 690, y: 216, size: .7 }) +
+    ball(P, { x: 110, y: 301, size: .9 }) + doll(P, { x: 690, y: 301, size: .9, color: '#8a4fd8' });
+}
+function bgBedroom(P, spec) {                // a bedroom; night: dark window with moon and stars
+  const n = spec?.weather === 'night';
+  return R_(P, 0, 0, 800, 500, n ? '#7f8dc0' : '#e2e7f8') + R_(P, 0, GROUND - 40, 800, 100, n ? '#7d5f57' : '#c98d5c') +
+    R_(P, 310, 60, 170, 130, n ? '#1c2350' : '#8fd3ff', 8) + (n ? C_(P, 435, 100, 20, '#fff3b0') + `<circle cx="345" cy="95" r="3" fill="#fff"/><circle cx="380" cy="150" r="3" fill="#fff"/>` : C_(P, 435, 100, 18, '#ffd34d')) +
+    L_('M395 60V190M310 125H480', '#fff', 7) + S_(P, 'M296 50h36q-4 80 -26 150h-10zM494 50h-36q4 80 26 150h10z', '#ff9ab0');
+}
+function bgTrain(P, spec) {                  // inside a train: a wide window with fields, a hill, cows far away
+  return R_(P, 0, 0, 800, 500, '#eef1f6') + R_(P, 60, 60, 680, 250, '#bfe7ff', 26) +
+    `<svg x="60" y="60" width="680" height="250" viewBox="60 60 680 250">${S_(P, 'M60 240L250 110L420 240z', '#86c48c') + S_(P, 'M330 240L520 90L740 240z', '#6fb07a') + R_(P, 60, 225, 680, 90, '#a9dc78') +
+      cow(P, { x: 230, y: 285, size: .42 }) + cow(P, { x: 350, y: 268, size: .3, facing: -1 }) + cow(P, { x: 520, y: 290, size: .42, facing: -1 }) + L_('M470 262h40M90 296h60M600 250h70', '#8cc55e', 5)}</svg>` +
+    `<rect x="60" y="60" width="680" height="250" rx="26" fill="none" stroke="#9aa5b1" stroke-width="10"/>` + R_(P, 0, GROUND - 40, 800, 100, '#8d99a8') + R_(P, 0, 335, 800, 14, '#c9d1da');
+}
+function bgStation(P, spec) {                // beside the railway: the track runs across the picture
+  return sky(P, spec, '#bfe7ff', '#e3f6ff') + R_(P, 0, 230, 800, 120, '#a9dc78') + R_(P, 0, 296, 800, 40, '#b7a893') +
+    L_(Array.from({ length: 21 }, (_, i) => `M${i * 40} 300v30`).join(''), '#7d6a55', 9) + L_('M0 306H800M0 324H800', '#6b7786', 5) + R_(P, 0, 350, 800, 160, '#d8cfc0') + L_('M0 362H800', '#ffc21a', 8);
+}
+function bgRiver(P, spec) {                  // a river across the picture, a bank in front
+  return sky(P, spec, '#bfe7ff', '#e3f6ff') + S_(P, 'M0 220C200 180 500 230 800 190V320H0z', '#86c48c') + R_(P, 0, 250, 800, 170, '#5dbbe6') +
+    L_('M40 290q20 -10 40 0t40 0M300 275q20 -10 40 0t40 0M560 300q20 -10 40 0t40 0M180 350q20 -10 40 0t40 0', '#fff', 5, 'opacity=".7"') + S_(P, 'M0 408Q400 378 800 408V500H0z', '#9ad66b');
+}
+function bgZoo(P, spec) {                    // a zoo: a low wall, trees, a path
+  return sky(P, spec, '#bfe7ff', '#e3f6ff') + [60, 200, 640, 760].map((x, i) => R_(P, x - 9, 200, 18, 110, '#8a5a3c') + C_(P, x, 180, 58, i % 2 ? '#4cb866' : '#3fa45a')).join('') +
+    R_(P, 0, 285, 800, 130, '#c5e39d') + R_(P, 0, GROUND - 50, 800, 120, '#e7d6b5');
+}
+function bgCross(P, spec) {                  // a street with a zebra crossing
+  return bgStreet(P, spec) + S_(P, `M0 ${GROUND - 60}H800V500H0z`, '#7d8590') + Array.from({ length: 7 }, (_, i) => S_(P, `M${130 + i * 82} ${GROUND - 60}h42l14 120h-56z`, '#f4f4f4')).join('');
+}
+function bgFair(P, spec) {                   // a small fun fair: tents and flags
+  return sky(P, spec, '#bfe7ff', '#e3f6ff') + [[130, '#e8503a'], [640, '#8a4fd8']].map(([x, c]) => S_(P, `M${x - 130} 220L${x} 90L${x + 130} 220z`, c) + S_(P, `M${x - 44} 220L${x} 90L${x + 44} 220z`, '#fff') + R_(P, x - 110, 220, 220, 120, '#fff4dc') + S_(P, `M${x} 90V56l34 12l-34 12`, '#ffc21a')).join('') +
+    L_('M0 40Q200 90 400 40T800 40', '#fff', 4) + [40, 130, 230, 330, 430, 530, 630, 740].map((x, i) => S_(P, `M${x - 12} 54h24l-12 26z`, ['#ffc21a', '#ff6b8b', '#4cb866'][i % 3])).join('') + R_(P, 0, GROUND - 110, 800, 180, '#cfe3a8') + R_(P, 0, GROUND - 60, 800, 130, '#e7d6b5');
+}
+Object.assign(BACKGROUNDS, { house: bgHouse, bathroom: bgBath, pool: bgPool, airport: bgAirport, shop: bgShop, bedroom: bgBedroom, train: bgTrain, station: bgStation, river: bgRiver, zoo: bgZoo, crossing: bgCross, fair: bgFair });
+
+// a child's drawing: drawn around 0,0 in a box of 100 x 76
+const DOODLE = {
+  blank: () => '',
+  horse: () => L_('M-26 6q24 -14 44 0M-22 6l-4 22M-12 4l0 24M8 4l2 24M18 6l6 22M18 4l12 -22l12 6M-26 6q-10 2 -10 16', '#8a5530', 5) + '<circle cx="34" cy="-15" r="2" fill="#2b1b3d"/>' + L_('M20 -6l8 -14', '#5a3518', 5),
+  mom: () => '<circle cy="-4" r="17" fill="#ffd9c2"/>' + L_('M-9 -20l-4 -12M-2 -22l-2 -13M5 -22l4 -13M11 -18l8 -10', '#e8302a', 6) + '<circle cx="-6" cy="-6" r="2" fill="#2b1b3d"/><circle cx="6" cy="-6" r="2" fill="#2b1b3d"/>' + L_('M-6 6q6 -6 12 0M-10 -12l6 3M10 -12l-6 3', '#2b1b3d', 2.5) + '<path d="M-16 34L-8 14H8L16 34z" fill="#8a4fd8"/>',
+  family: () => [[-26, '#3d6fb6'], [0, '#8a4fd8'], [24, '#e8503a']].map(([x, c]) => `<circle cx="${x}" cy="-8" r="10" fill="#ffd9c2"/><path d="M${x - 10} 24L${x - 5} 3H${x + 5}L${x + 10} 24z" fill="${c}"/>`).join(''),
+  elephant: () => '<ellipse cx="-14" cy="12" rx="15" ry="10" fill="#8a9bb0"/><circle cx="2" cy="8" r="7" fill="#8a9bb0"/>' + L_('M8 10q6 4 3 12M-22 20v8M-8 20v8', '#8a9bb0', 4) + '<circle cx="4" cy="6" r="1.4" fill="#2b1b3d"/><circle cx="33" cy="-20" r="6" fill="#ffd34d" stroke="#e39400"/>' + L_('M-44 28h88', '#4cb866', 3),
+  ball: () => '<ellipse cx="0" cy="2" rx="17" ry="22" fill="#ffc21a"/>' + L_('M-15 -6q15 8 30 0M-15 10q15 8 30 0', '#e8503a', 3),
+  dogface: () => '<circle r="16" fill="#c98d5c"/>' + L_('M-14 -10q-10 0 -8 14M14 -10q10 0 8 14', '#8a5530', 7) + '<circle cx="-6" cy="-3" r="2" fill="#2b1b3d"/><circle cx="6" cy="-3" r="2" fill="#2b1b3d"/><ellipse cy="5" rx="4" ry="3" fill="#2b1b3d"/>',
+};
+const NEW = {
+  gift: (P, k) => R_(P, -26, -40, 52, 40, '#ff6b8b', 4) + R_(P, -30, -50, 60, 14, '#ff8fab', 4) + R_(P, -5, -50, 10, 50, '#ffc21a') + L_('M0 -50q-22 -20 -16 0M0 -50q22 -20 16 0', '#ffc21a', 6),
+  pancake: P => E_(P, 0, 0, 34, 12, '#e3a24b') + E_(P, 0, -4, 34, 12, '#f5c878') + '<g fill="#fff3d6"><circle cx="-14" cy="-6" r="2"/><circle cx="2" cy="-3" r="2"/><circle cx="14" cy="-7" r="2"/><circle cx="-3" cy="-10" r="2"/></g>',
+  cookies: P => E_(P, 0, 0, 60, 13, '#ffffff') + [[-28, -8], [0, -6], [28, -8], [-14, -20], [14, -20]].map(([x, y]) => E_(P, x, y, 17, 9, '#d99a4e') + `<circle cx="${x - 5}" cy="${y - 2}" r="2.4" fill="#5a2e1a"/><circle cx="${x + 6}" cy="${y + 1}" r="2.4" fill="#5a2e1a"/>`).join(''),
+  door: P => R_(P, -74, -300, 148, 300, '#8a5a3c', 4) + R_(P, -64, -290, 128, 290, '#c9814a', 3) + R_(P, -46, -270, 92, 100, '#b8733f', 4) + R_(P, -46, -140, 92, 110, '#b8733f', 4) + C_(P, 50, -150, 8, '#ffd34d'),
+  opendoor: P => R_(P, -74, -300, 148, 300, '#8a5a3c', 4) + R_(P, -62, -290, 124, 290, '#cdeeff') + R_(P, -62, -40, 124, 40, '#a8d98a') + S_(P, 'M-62 -290L-110 -270V18L-62 0z', '#c9814a'),
+  sink: P => R_(P, -12, -100, 24, 100, '#dfe8ee') + S_(P, 'M-66 -132H66Q60 -92 0 -92Q-60 -92 -66 -132z', '#ffffff') + L_('M40 -132v-34h-36v14', '#9aa5b1', 9) + L_('M4 -148v24', '#5ab6e8', 7),
+  paper: (P, k, o) => `<g transform="rotate(${o.tilt || 0})">` + R_(P, -54, -42, 108, 84, '#ffffff', 3) + `<rect x="-54" y="-42" width="108" height="84" rx="3" fill="none" stroke="#d6dde5" stroke-width="2.5"/>` + (DOODLE[o.pic] || DOODLE.blank)() + '</g>',
+  slide: P => L_('M-200 0V-190M-40 0V-190', '#2f6fe4', 13) + L_('M-200 -40H-40M-200 -80H-40M-200 -120H-40M-200 -160H-40', '#8fb7ff', 9) + R_(P, -214, -200, 198, 18, '#ffc21a', 6) + S_(P, 'M-30 -200Q70 -170 110 -60Q130 -14 200 -14V4H190Q100 4 78 -50Q40 -150 -30 -176z', '#e8503a') + L_('M-214 -200v-60M-16 -200v-60M-214 -258H-16', '#2f6fe4', 9),
+  swing: P => L_('M-150 0L-100 -330L-50 0M150 0L100 -330L50 0M-104 -326H104', '#e8503a', 14),
+  swingseat: P => L_('M-44 -330V-96M44 -330V-96', '#9aa5b1', 6) + R_(P, -56, -100, 112, 14, '#b8733f', 5),
+  icecream: P => S_(P, 'M-15 -30L0 4L15 -30z', '#e3a24b') + C_(P, 0, -40, 18, '#ffb3c7') + C_(P, -2, -58, 13, '#fff4e0'),
+  kart: (P, k, o) => R_(P, -90, -78, 180, 56, o.color || '#e8503a', 24) + R_(P, -100, -40, 200, 22, INK, 10) + C_(P, -56, -16, 16, INK) + C_(P, 56, -16, 16, INK) + C_(P, 70, -58, 9, '#ffd34d') + L_('M30 -78l-14 -30', '#4a4a68', 7) + E_(P, 14, -110, 22, 6, '#4a4a68'),
+  bigtree: P => S_(P, 'M-26 0Q-14 -120 -30 -260H30Q14 -120 26 0z', '#8a5a3c') + L_('M0 -190Q70 -200 130 -206', '#8a5a3c', 20) + [[-90, -280, 70], [0, -330, 88], [90, -300, 74], [-50, -250, 56], [60, -260, 50]].map(([x, y, r], i) => C_(P, x, y, r, i % 2 ? '#3fa45a' : '#4cb866')).join(''),
+  leaves: P => [[-34, 0, 30], [0, -8, 34], [36, 0, 28]].map(([x, y, r], i) => C_(P, x, y, r, i % 2 ? '#4cb866' : '#3fa45a')).join(''),
+  suitcase: P => L_('M-14 -88v-42h28v42', '#6b7786', 6) + R_(P, -32, -90, 64, 82, '#8a4fd8', 9) + L_('M-14 -80v62M14 -80v62', '#7340b8', 5) + C_(P, -20, -4, 6, INK) + C_(P, 20, -4, 6, INK),
+  calendar: P => R_(P, -52, -50, 104, 104, '#ffffff', 6) + R_(P, -52, -50, 104, 28, '#e8503a', 6) + '<text y="36" text-anchor="middle" font-size="46" font-weight="800" fill="#2b1b3d" font-family="sans-serif">5·3</text>',
+  carousel: P => L_('M0 -260V0', '#ffc21a', 12) + horse(P, { x: 0, y: -14, size: .82 }) + E_(P, 0, -118, 26, 9, '#e8503a'),
+  train: P => R_(P, -250, -100, 500, 78, '#e8503a', 14) + S_(P, 'M250 -100Q310 -90 320 -22H250z', '#e8503a') + R_(P, -250, -48, 566, 10, '#ffc21a') + [-220, -150, -80, -10, 60, 130, 200].map(x => R_(P, x, -86, 46, 28, '#cfeaff', 5)).join('') + [-200, -130, 0, 70, 180, 260].map(x => C_(P, x, -14, 13, INK)).join(''),
+  bottle: P => R_(P, -13, -78, 26, 18, '#e8503a', 4) + S_(P, 'M-10 -62H10Q12 -48 22 -40V-6Q22 0 16 0H-16Q-22 0 -22 -6V-40Q-12 -48 -10 -62z', '#ffd27a') + R_(P, -22, -32, 44, 18, '#ffffff'),
+  bucket: P => S_(P, 'M-26 -46H26L20 0H-20z', '#2fa6a0') + L_('M-24 -46q24 -34 48 0', '#6b7786', 5),
+  puddle: P => E_(P, 0, 0, 90, 16, '#7cc8f2') + E_(P, 8, -3, 50, 7, '#a9dcf7'),
+  splash: P => L_('M-30 0q-14 -20 -26 -22M-14 -6q-6 -24 -14 -34M14 -6q6 -24 14 -34M30 0q14 -20 26 -22', '#5ab6e8', 7),
+  rainfall: P => L_(Array.from({ length: 46 }, (_, i) => `M${(i * 173) % 800} ${(i * 97) % 420}l-8 26`).join(''), '#e8f6ff', 4, 'opacity=".9"'),
+  sofa: P => R_(P, -130, -120, 260, 70, '#3b7df0', 24) + R_(P, -120, -70, 240, 52, '#5a94f5', 12) + R_(P, -146, -92, 40, 80, '#2f6fe4', 16) + R_(P, 106, -92, 40, 80, '#2f6fe4', 16),
+  bed: P => R_(P, -180, -150, 18, 150, '#8a5a3c', 6) + R_(P, 162, -100, 18, 100, '#8a5a3c', 6) + R_(P, -170, -62, 340, 40, '#c98d5c', 6) + R_(P, -164, -86, 328, 34, '#ffffff', 12) + R_(P, -160, -104, 84, 32, '#e7eef6', 14),
+  quilt: (P, k, o) => S_(P, 'M-70 -58Q-60 -130 20 -124Q110 -130 168 -84V-30H-70z', o.color || '#ff9ab0') + '<g fill="#fff" opacity=".85"><circle cx="-20" cy="-82" r="6"/><circle cx="40" cy="-98" r="6"/><circle cx="90" cy="-70" r="6"/><circle cx="20" cy="-54" r="6"/><circle cx="140" cy="-54" r="6"/></g>',
+  bump: P => S_(P, 'M-150 -58Q-130 -190 0 -186Q130 -190 164 -58V-28H-150z', '#ff9ab0') + '<g fill="#fff" opacity=".85"><circle cx="-80" cy="-90" r="6"/><circle cx="-20" cy="-140" r="6"/><circle cx="50" cy="-90" r="6"/><circle cx="110" cy="-70" r="6"/></g>',
+  zzz: () => '<g fill="#fff" stroke="#2f6fe4" stroke-width="2" font-family="sans-serif" font-weight="800"><text x="0" y="0" font-size="34">Z</text><text x="28" y="-26" font-size="46">Z</text><text x="64" y="-60" font-size="60">Z</text></g>',
+  sound: () => L_('M0 -14q12 14 0 28M16 -26q22 26 0 52M32 -38q32 38 0 76', '#ffc21a', 7),
+  light: (P, k, o) => R_(P, -7, -170, 14, 170, '#5d6878') + R_(P, -24, -270, 48, 112, '#2b3340', 10) + C_(P, 0, -250, 13, o.green ? '#5a3030' : '#ff3b30') + C_(P, 0, -214, 13, '#5a4d28') + C_(P, 0, -178, 13, o.green ? '#35d05a' : '#2c4a33'),
+  scissors: P => L_('M-16 10L22 -34M16 10L-22 -34', '#9aa5b1', 7) + '<circle cx="-19" cy="18" r="9" fill="none" stroke="#e8503a" stroke-width="6"/><circle cx="19" cy="18" r="9" fill="none" stroke="#e8503a" stroke-width="6"/>',
+  chair: P => L_('M-34 0V-70M34 0V-70M-34 -70H34M-34 -70V-150', '#8a5a3c', 11) + R_(P, -40, -80, 80, 14, '#b8733f', 4),
+  score: (P, k, o) => R_(P, -90, -58, 180, 100, '#2b3f66', 10) + `<text x="-46" y="22" text-anchor="middle" font-size="58" font-weight="800" fill="#fff" font-family="sans-serif">${o.a ?? 3}</text><text y="14" text-anchor="middle" font-size="44" font-weight="800" fill="#ffc21a" font-family="sans-serif">:</text><text x="46" y="22" text-anchor="middle" font-size="58" font-weight="800" fill="#fff" font-family="sans-serif">${o.b ?? 10}</text>`,
+  clothes: P => [[-34, '#ff9ab0'], [18, '#7cc8f2'], [-8, '#ffc21a']].map(([x, c], i) => S_(P, `M${x - 34} ${-i * 12}q8 -26 34 -24q30 2 36 24z`, c)).join('') + L_('M-50 -8q14 -6 22 0M24 -8q10 -8 18 -2', '#fff', 3),
+  shirt: (P, k, o) => S_(P, 'M-20 -34L-46 -16L-36 4L-24 -4V36H24V-4L36 4L46 -16L20 -34Q0 -18 -20 -34z', o.color || '#ffffff') + '<path d="M-20 -34L-46 -16L-36 4L-24 -4V36H24V-4L36 4L46 -16L20 -34Q0 -18 -20 -34z" fill="none" stroke="#c9d6e3" stroke-width="2.5"/>' + '<circle r="8" fill="#e8503a"/>',
+  brokenegg: P => E_(P, 0, 0, 34, 9, '#fffdf4') + C_(P, 0, -5, 10, '#ffb020') + S_(P, 'M38 0q-2 -20 14 -20q14 0 14 18l-8 -6l-6 8l-6 -8z', '#fff4e0') ,
+  statue: (P, k, o) => { const c = o.color || '#a9b2bd', d = shade(c, -.12);
+    return [-62, -26, 30, 62].map((x, i) => R_(P, x - 15, -80, 30, 80, i % 2 ? c : d, 8)).join('') + E_(P, 0, -116, 98, 62, c) + C_(P, 96, -150, 46, c) + E_(P, 74, -146, 26, 36, d) + L_('M130 -140Q168 -110 150 -50Q148 -34 162 -36', c, 20) + S_(P, 'M118 -122q20 14 34 6l-28 -18z', '#fff8e4') + L_('M-96 -128q-18 14 -14 44', d, 7) + `<circle cx="112" cy="-162" r="5" fill="${INK}"/>`; },
+  plinth: P => R_(P, -130, -26, 260, 26, '#c9b6a0', 4) + R_(P, -114, -42, 228, 18, '#d9c8b2', 4),
+  piggy: P => at(0, 0, 1.6, pig(P, { x: 0, y: 0 })) + R_(P, -12, -66, 22, 5, '#b04a66', 2),
+  note: P => R_(P, -34, -18, 68, 36, '#8fd1a0', 4) + '<rect x="-29" y="-13" width="58" height="26" rx="2" fill="none" stroke="#3f8a55" stroke-width="2"/><text y="8" text-anchor="middle" font-size="22" font-weight="800" fill="#2c6b40" font-family="sans-serif">50</text>',
+  boat: (P, k, o) => S_(P, 'M-130 -46H130L96 0H-92z', '#e8503a') + R_(P, -124, -46, 248, 11, '#ffffff') + (o.cabin ? R_(P, -60, -104, 110, 58, '#ffffff', 8) + [-46, -10, 24].map(x => C_(P, x + 6, -76, 11, '#8fd3ff')).join('') + R_(P, -10, -134, 24, 32, '#ffc21a') : ''),
+  shopdoor: P => R_(P, -120, -320, 240, 320, '#6b7786', 4) + R_(P, -108, -308, 102, 300, '#cdeeff') + R_(P, 6, -308, 102, 300, '#cdeeff') + L_('M-22 -190v70M22 -190v70', '#ffc21a', 9) + R_(P, 34, -260, 52, 52, '#ffffff', 6) + '<text x="60" y="-219" text-anchor="middle" font-size="42" font-weight="700" fill="#e8302a" font-family="KaiTi,STKaiti,Noto Serif SC,serif">拉</text>',
+  camera: P => R_(P, -28, -34, 56, 38, INK, 7) + R_(P, -10, -42, 20, 10, INK, 3) + C_(P, 0, -15, 13, '#8fd3ff') + C_(P, 0, -15, 7, '#2f6fe4'),
+  tripod: P => L_('M0 -120L-34 0M0 -120V0M0 -120L34 0', '#6b7786', 7) + at(0, -122, 1.1, NEW.camera(P)),
+  knife: P => S_(P, 'M-6 -4L48 -14Q56 0 40 4H-6z', '#c9d6e3') + R_(P, -36, -6, 32, 11, '#5a2e1a', 4),
+  board: P => R_(P, -70, -10, 140, 12, '#d9a066', 5),
+  greens: P => E_(P, 0, 0, 46, 11, '#ffffff') + [[-18, -10], [0, -16], [18, -10], [-6, -6], [10, -4]].map(([x, y], i) => E_(P, x, y, 15, 9, i % 2 ? '#3fa45a' : '#6cc45a')).join(''),
+  steak: P => E_(P, 0, 0, 46, 11, '#ffffff') + [[-16, -8], [14, -8], [0, -18]].map(([x, y]) => E_(P, x, y, 19, 11, '#a8553a') + L_(`M${x - 9} ${y - 2}l16 -3`, '#7d3a25', 3)).join(''),
+  notebook: P => R_(P, -30, -40, 60, 78, '#ffe08a', 4) + L_('M-20 -20H20M-20 -4H20M-20 12H8', '#c9a13a', 4),
+  tornbook: P => S_(P, 'M-30 -40H14l4 14l12 2l-4 16l6 10l-10 8l4 14l-14 4v10H-30z', '#ffe08a') + L_('M-20 -20H6M-20 -4H10M-20 12H4', '#c9a13a', 4),
+  desk: P => R_(P, -90, -104, 180, 14, '#d9a066', 5) + L_('M-76 -90V0M76 -90V0', '#8a5a3c', 11),
+  luggage: P => NEW.suitcase(P),
+  flowerbed: P => R_(P, -90, -12, 180, 16, '#8a5a3c', 8),
+  weeds: P => [-60, -20, 24, 62].map((x, i) => at(x, 0, .9, grass(P, { x: 0, y: 0 }))).join(''),
+  dirt: () => '<g fill="#7a4b2a"><circle cx="-12" cy="0" r="5"/><circle cx="6" cy="-6" r="4"/><circle cx="14" cy="5" r="5"/></g>',
+  tooth: P => S_(P, 'M-9 -12Q0 -6 9 -12Q16 -2 8 14Q4 6 0 6Q-4 6 -8 14Q-16 -2 -9 -12z', '#ffffff') + '<path d="M-9 -12Q0 -6 9 -12Q16 -2 8 14Q4 6 0 6Q-4 6 -8 14Q-16 -2 -9 -12z" fill="none" stroke="#9aa5b1" stroke-width="2"/>',
+  bitten: P => at(0, 0, 1.6, apple(P, { x: 0, y: 0 })) + C_(P, 21, -4, 10, '#fff4dc'),
+  cloudpic: (P, k, o) => { const w = '#ffffff';
+    if (o.pic === 'cow') return E_(P, 0, 0, 62, 32, w) + C_(P, 60, -18, 24, w) + L_('M50 -40l-8 -14M72 -40l8 -14M-34 24v24M-14 28v22M20 28v22M40 24v24', w, 14);
+    if (o.pic === 'bird') return E_(P, 0, 0, 34, 16, w) + C_(P, 32, -12, 13, w) + S_(P, 'M-8 -4Q-30 -50 -64 -40Q-30 -20 10 4z', w) + S_(P, 'M44 -14l16 4l-16 5z', w);
+    return E_(P, 0, 0, 56, 26, w) + S_(P, 'M-46 0L-88 -26V26z', w); },
+  volcano: P => S_(P, 'M-100 0L-28 -120H28L100 0z', '#8a6a55') + S_(P, 'M-28 -120H28L20 -92L8 -104L-4 -80L-14 -106z', '#ff6a2a') + S_(P, 'M-18 -124Q-30 -160 -8 -176Q-4 -160 6 -190Q30 -160 18 -124z', '#ffb020'),
+  rug: P => E_(P, 0, 0, 150, 22, '#ffd9a0') + E_(P, 0, 0, 110, 14, '#ffe9c4'),
+  watertrail: P => E_(P, 0, 0, 170, 18, '#9bd6f5') + E_(P, -100, 22, 60, 8, '#9bd6f5') + E_(P, 60, -4, 60, 6, '#c9ebfb'),
+  toytub: P => S_(P, 'M-60 -36H60L48 0H-48z', '#ffc21a') + E_(P, 0, -36, 60, 10, '#7cc8f2') + '<g fill="#fff"><circle cx="-26" cy="-42" r="9"/><circle cx="-10" cy="-46" r="7"/><circle cx="22" cy="-43" r="9"/></g>',
+  plates: P => [-60, 0, 60].map(x => at(x, 0, .8, bowl(P, { x: 0, y: 0 }))).join(''),
+  sign: (P, k, o) => R_(P, -5, -60, 10, 60, '#8a5a3c') + R_(P, -44, -100, 88, 46, '#ffffff', 5) + `<text y="-68" text-anchor="middle" font-size="26" font-weight="700" fill="#2b1b3d" font-family="KaiTi,STKaiti,Noto Serif SC,serif">${o.text || ''}</text>`,
+  trophy: P => S_(P, 'M-20 -58H20Q20 -22 0 -20Q-20 -22 -20 -58z', '#ffc21a') + L_('M-20 -52q-16 2 -8 18M20 -52q16 2 8 18', '#ffc21a', 5) + R_(P, -4, -22, 8, 12, '#e39400') + R_(P, -16, -10, 32, 10, '#8a5a3c', 3),
+  broom: P => L_('M0 -150V-30', '#b8733f', 7) + S_(P, 'M-14 -34H14L22 0H-22z', '#ffc21a'),
+  noteletter: P => R_(P, -34, -22, 68, 44, '#ffffff', 3) + '<rect x="-34" y="-22" width="68" height="44" rx="3" fill="none" stroke="#ff9ab0" stroke-width="3"/>' + L_('M-20 -2H20', '#8a4fd8', 5),
+  moon: P => C_(P, 0, 0, 52, '#fff3b0') + '<circle cx="-16" cy="-12" r="9" fill="#efe09a"/><circle cx="16" cy="16" r="7" fill="#efe09a"/>',
+  chalk: (P, k, o) => `<text text-anchor="middle" font-size="40" fill="#f4f4e8" font-family="KaiTi,STKaiti,serif">${o.text || ''}</text>`,
+  coins: P => [[-14, 0], [14, 0], [0, -6], [-4, 6]].map(([x, y]) => E_(P, x, y, 13, 7, '#ffc21a')).join(''),
+  leash: () => L_('M-10 0Q60 50 128 62M-150 12Q-60 60 40 34', '#2f6fe4', 5),
+  dogface: () => '<circle r="46" fill="#fff" stroke="#c9d6e3" stroke-width="4"/>' + `<g transform="scale(1.5)">${DOODLE.dogface()}</g>`,
+  sum: () => '<text text-anchor="middle" y="9" font-size="26" font-weight="700" fill="#2b1b3d" font-family="sans-serif">? + ? =</text>',
+  clock: P => C_(P, 0, 0, 44, '#ffffff') + '<circle r="44" fill="none" stroke="#2f6fe4" stroke-width="8"/>' + L_('M0 0V-30', INK, 5) + L_('M0 0L20 12', '#e8503a', 6),
+  openbook: (P, k, o) => `<g transform="rotate(${o.turn ? 180 : 0})">` + S_(P, 'M0 -26Q-24 -40 -52 -30V28Q-24 18 0 32Q24 18 52 28V-30Q24 -40 0 -26z', '#ffffff') + '<path d="M0 -26Q-24 -40 -52 -30V28Q-24 18 0 32Q24 18 52 28V-30Q24 -40 0 -26zM0 -26V32" fill="none" stroke="#2f6fe4" stroke-width="4"/><text x="-26" y="10" text-anchor="middle" font-size="30" fill="#2b1b3d" font-family="KaiTi,STKaiti,Noto Serif SC,serif">大</text><text x="26" y="10" text-anchor="middle" font-size="30" fill="#2b1b3d" font-family="KaiTi,STKaiti,Noto Serif SC,serif">小</text></g>',
+  redhat: P => E_(P, 0, 0, 46, 9, INK) + R_(P, -28, -52, 56, 52, INK, 5) + R_(P, -28, -18, 56, 9, '#e8302a'),
+  map: P => R_(P, -90, -60, 180, 120, '#bfe3f7', 8) + S_(P, 'M-70 -10Q-50 -46 -16 -36Q10 -54 30 -30Q50 -10 26 8Q20 34 -6 26Q-26 34 -36 14Q-66 16 -70 -10z', '#ffd27a') + '<circle cx="4" cy="-8" r="6" fill="#e8302a"/>',
+};
+const NEWP = Object.fromEntries(Object.entries(NEW).map(([k, f]) => [k, (P, o) => at(o.x ?? 0, o.y ?? 0, o.size || 1, f(P, o.size || 1, o), o.facing === -1 && !['score', 'zzz', 'note', 'calendar', 'sign', 'shopdoor', 'chalk'].includes(k) ? -1 : 1)]));
+// someone on the other end of a phone call, or a photo: a round window with a person's head and shoulders
+NEWP.call = (P, { x, y, size = 1, who = 'dad', facing = 1, pose = 'idle', mood = 'happy', color = '#fff3dc', square = false }) => {
+  const id = `cl${Math.round(x)}_${Math.round(y)}`, c = PEOPLE[who] || PEOPLE.dad, r = 78 * size, k = c.adult ? 1 : 1.1;
+  const shape = square ? `<rect x="${x - r}" y="${y - r}" width="${2 * r}" height="${2 * r}" rx="8"` : `<circle cx="${x}" cy="${y}" r="${r}"`;
+  return `<clipPath id="${id}">${shape}/></clipPath>${shape} fill="${color}"/><g clip-path="url(#${id})"><g transform="translate(${x} ${y}) scale(${size * k / (c.h * KID) * 1.12}) translate(${-x} ${-y})">` +
+    person(P, { who, x, y: y + 214 * c.h * KID, facing, pose, mood }) + `</g></g>${shape} fill="none" stroke="${square ? '#b8733f' : '#ffffff'}" stroke-width="${square ? 9 : 8}"/>`;
+};
+Object.assign(PROPS, NEWP);
+
 function mouth(mood, cx, cy, f) {
   const mx = cx + f * 4;
   if (mood === 'pout') return `<path d="M${mx - 8} ${cy + 4}q8 -7 16 0" stroke="${INK}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
@@ -706,6 +892,7 @@ function mouth(mood, cx, cy, f) {
 }
 function eyes(mood, cx, cy, f) {
   const ex = cx + f * 4;
+  if (mood === 'sleep') return `<path d="M${ex - 20} ${cy}q6 5 12 0M${ex + 8} ${cy}q6 5 12 0" stroke="${INK}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
   if (mood === 'grin') return `<path d="M${ex - 20} ${cy + 1}q6 -7 12 0M${ex + 8} ${cy + 1}q6 -7 12 0" stroke="${INK}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
   const brow = mood === 'pout' ? `<path d="M${ex - 22} ${cy - 12}l12 4M${ex + 22} ${cy - 12}l-12 4" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>` : '';
   return brow + `<circle cx="${ex - 14}" cy="${cy}" r="4.6" fill="${INK}"/><circle cx="${ex + 14}" cy="${cy}" r="4.6" fill="${INK}"/>` +
@@ -713,16 +900,21 @@ function eyes(mood, cx, cy, f) {
 }
 
 function person(P, spec) {
+  if (spec.lie) {                          // lying down: head at x, feet towards facing (y = the height of the back)
+    const f = spec.facing >= 0 ? 1 : -1, { lie, ...o } = spec;
+    return `<g transform="rotate(${-90 * f} ${spec.x} ${spec.y})">${person(P, { ...o, y: spec.y + (PEOPLE[o.who]?.adult ? 222 : 206) * (PEOPLE[o.who]?.h || 1) * KID * (o.size || 1), facing: f }).replace(/<ellipse[^>]*opacity=".12"\/>/, '')}</g>`;
+  }
   if (spec.view === 'side') return personSide(P, spec);
   return personFront(P, spec);
 }
 // Side view (2026-12-23): the same people in profile, looking the way they face; for a line of people (eagle and chicks),
 // walking, running. walk = legs apart. The near arm is drawn over the body, the far one behind it (a little darker).
-function personSide(P, { who, x, y = GROUND, facing = 1, pose = 'idle', mood = 'happy', walk = false }) {
+function personSide(P, { who, x, y = GROUND, facing = 1, pose = 'idle', mood = 'happy', walk = false, size = 1 }) {
   const c = PEOPLE[who]; if (!c) return '';
+  const as = c.as || who, Z = c.h * KID * size;
   const f = facing >= 0 ? 1 : -1, X = d => x + d * f;
-  let s = `<ellipse cx="${x}" cy="${y + 2}" rx="${40 * c.h * KID}" ry="9" fill="${INK}" opacity=".12"/>`;
-  s += `<g transform="translate(${x} ${y}) scale(${c.h * KID}) translate(${-x} ${-y})">`;
+  let s = `<ellipse cx="${x}" cy="${y + 2}" rx="${40 * Z}" ry="9" fill="${INK}" opacity=".12"/>`;
+  s += `<g transform="translate(${x} ${y}) scale(${Z}) translate(${-x} ${-y})">`;
   const hy = c.adult ? y - 222 : y - 206, R = c.adult ? 38 : 44, shY = y - 160;
   const DARK = shade(SKIN, -0.12);
   // legs: from the hip to the foot; walking puts one forward and one back
@@ -750,13 +942,13 @@ function personSide(P, { who, x, y = GROUND, facing = 1, pose = 'idle', mood = '
   }
   s += P.shape('rect', `x="${X(-2) - 8}" y="${hy + R - 8}" width="16" height="16" rx="5"`, SKIN);           // neck
   // hair behind the head
-  if (who === 'mia') {
+  if (as === 'mia') {
     s += P.shape('circle', `cx="${X(-38)}" cy="${hy - 30}" r="20"`, c.hair) + P.limb(`M${X(-52)} ${hy - 46}l${12 * f} 10`, c.tie, 6);
     s += P.shape('circle', `cx="${X(-4)}" cy="${hy - 4}" r="${R + 3}"`, c.hair);
-  } else if (who === 'mom') {
+  } else if (as === 'mom') {
     s += P.shape('circle', `cx="${X(-14)}" cy="${hy - R - 4}" r="16"`, c.hair);
     s += P.shape('path', `d="M${X(-R - 6)} ${hy + 46}V${hy - 6}A${R + 6} ${R + 6} 0 0 ${f > 0 ? 1 : 0} ${X(R - 4)} ${hy - 12}L${X(-4)} ${hy + 46}z"`, c.hair);
-  } else if (who === 'teacher') {
+  } else if (as === 'teacher') {
     s += P.shape('path', `d="M${X(-R - 6)} ${hy + 26}V${hy - 6}A${R + 6} ${R + 6} 0 0 ${f > 0 ? 1 : 0} ${X(R - 2)} ${hy - 14}L${X(-2)} ${hy + 26}z"`, c.hair);
   } else {
     s += P.shape('circle', `cx="${X(-4)}" cy="${hy - 2}" r="${R + 2}"`, c.hair);
@@ -765,14 +957,14 @@ function personSide(P, { who, x, y = GROUND, facing = 1, pose = 'idle', mood = '
   s += P.shape('circle', `cx="${X(6)}" cy="${hy + 4}" r="${R - 2}"`, SKIN);
   s += P.shape('circle', `cx="${X(R + 2)}" cy="${hy + 12}" r="6"`, SKIN);
   // hair over the back and top of the face, cap for Leo
-  if (who === 'leo') {
+  if (as === 'leo') {
     s += P.shape('path', `d="M${X(-R - 4)} ${hy + 2}A${R + 4} ${R + 6} 0 0 ${f > 0 ? 1 : 0} ${X(R + 2)} ${hy - 6}z"`, c.cap);
     s += P.shape('path', `d="M${X(R - 8)} ${hy - 12}h${f * 40}a6 6 0 0 1 0 12h${-f * 40}z"`, c.brim);
     s += P.shape('circle', `cx="${X(-2)}" cy="${hy - R - 3}" r="5"`, c.brim);
   } else {
-    const fr = who === 'dad' ? 6 : 10;                 // how far the hair comes down at the front
+    const fr = as === 'dad' ? 6 : 10;                 // how far the hair comes down at the front
     s += P.shape('path', `d="M${X(-R)} ${hy + 14}C${X(-R - 2)} ${hy - 30} ${X(-10)} ${hy - R - 8} ${X(14)} ${hy - R + 2}C${X(30)} ${hy - R + 8} ${X(R - 2)} ${hy - 22} ${X(R - 4)} ${hy - fr}C${X(20)} ${hy - 16} ${X(0)} ${hy - 14} ${X(-6)} ${hy + 6}z"`, c.hair);
-    if (who === 'mom') s += P.shape('circle', `cx="${X(-6)}" cy="${hy + 24}" r="4.5"`, c.ear);
+    if (as === 'mom') s += P.shape('circle', `cx="${X(-6)}" cy="${hy + 24}" r="4.5"`, c.ear);
   }
   // ear, cheek, one eye, mouth near the front
   s += P.shape('ellipse', `cx="${X(-6)}" cy="${hy + 10}" rx="7" ry="9"`, SKIN) + P.detail(`<path d="M${X(-8)} ${hy + 6}q${4 * f} 4 0 8" stroke="${shade(SKIN, -0.25)}" stroke-width="2" fill="none"/>`);
@@ -786,13 +978,14 @@ function personSide(P, { who, x, y = GROUND, facing = 1, pose = 'idle', mood = '
   s += arm(true) + P.shape('circle', `cx="${X(2)}" cy="${shY}" r="12"`, c.top);    // near arm and its sleeve over the body
   return s + '</g>';
 }
-function personFront(P, { who, x, y = GROUND, facing = 1, pose = 'idle', mood = 'happy', dirty = false }) {
+function personFront(P, { who, x, y = GROUND, facing = 1, pose = 'idle', mood = 'happy', dirty = false, size = 1 }) {
   const c = PEOPLE[who]; if (!c) return '';
+  const as = c.as || who, Z = c.h * KID * size;
   const f = facing >= 0 ? 1 : -1;
   let s = '';
   // ground shadow
-  s += `<ellipse cx="${x}" cy="${y + 2}" rx="${46 * c.h * KID}" ry="9" fill="${INK}" opacity=".12"/>`;
-  s += `<g transform="translate(${x} ${y}) scale(${c.h * KID}) translate(${-x} ${-y})">`;
+  s += `<ellipse cx="${x}" cy="${y + 2}" rx="${46 * Z}" ry="9" fill="${INK}" opacity=".12"/>`;
+  s += `<g transform="translate(${x} ${y}) scale(${Z}) translate(${-x} ${-y})">`;
   const hy = c.adult ? y - 222 : y - 206;     // head centre
   const R = c.adult ? 38 : 44;
   // legs + shoes
@@ -829,29 +1022,30 @@ function personFront(P, { who, x, y = GROUND, facing = 1, pose = 'idle', mood = 
   // neck
   s += P.shape('rect', `x="${x - 8}" y="${hy + R - 8}" width="16" height="16" rx="5"`, SKIN);
   // hair behind
-  if (who === 'mia') {
+  if (as === 'mia') {
     s += P.shape('circle', `cx="${x - 40}" cy="${hy - 34}" r="20"`, c.hair) + P.shape('circle', `cx="${x + 40}" cy="${hy - 34}" r="20"`, c.hair);
     s += P.limb(`M${x - 50} ${hy - 50}l12 10`, c.tie, 6) + P.limb(`M${x + 50} ${hy - 50}l-12 10`, c.tie, 6);
     s += P.shape('circle', `cx="${x}" cy="${hy - 4}" r="${R + 3}"`, c.hair);
-  } else if (who === 'teacher') {             // a short bob
+  } else if (as === 'teacher') {             // a short bob
     s += P.shape('path', `d="M${x - R - 6} ${hy + 26}V${hy - 6}a${R + 6} ${R + 6} 0 0 1 ${2 * R + 12} 0V${hy + 26}z"`, c.hair);
-  } else if (who === 'mom') {
+  } else if (as === 'mom') {
     s += P.shape('circle', `cx="${x}" cy="${hy - R - 6}" r="16"`, c.hair);
     s += P.shape('path', `d="M${x - R - 6} ${hy + 46}V${hy - 6}a${R + 6} ${R + 6} 0 0 1 ${2 * R + 12} 0V${hy + 46}z"`, c.hair);
   } else {
     s += P.shape('circle', `cx="${x}" cy="${hy - 2}" r="${R + 2}"`, c.hair);
   }
+  if (as === 'mom') s += P.shape('rect', `x="${x - 8}" y="${y - 182}" width="16" height="18" rx="5"`, SKIN);
   // face
   s += P.shape('circle', `cx="${x}" cy="${hy + 4}" r="${R - 2}"`, SKIN);
   // front hair / cap
-  if (who === 'mia') {
+  if (as === 'mia') {
     s += P.shape('path', `d="M${x - R + 4} ${hy}c3-22 18-34 ${R - 4} -34s${R - 7} 12 ${R - 4} 34c-14-2-24-9-28-18-6 10-20 16-36 18z"`, c.hair);
-  } else if (who === 'mom') {
+  } else if (as === 'mom') {
     s += P.shape('path', `d="M${x - R + 2} ${hy + 2}c4-22 18-32 ${R} -32 18 0 30 8 ${R - 6} 26-14-1-28-6-36-14-5 9-14 16-${R - 18} 20z"`, c.hair);
     s += P.shape('circle', `cx="${x - R + 3}" cy="${hy + 22}" r="4.5"`, c.ear) + P.shape('circle', `cx="${x + R - 3}" cy="${hy + 22}" r="4.5"`, c.ear);
-  } else if (who === 'teacher') {
+  } else if (as === 'teacher') {
     s += P.shape('path', `d="M${x - R + 2} ${hy + 4}c2-24 18-34 ${R} -34s${R - 4} 10 ${R - 2} 34c-12-10-24-14-${R - 2}-14s-${R - 14} 4-${R} 14z"`, c.hair);
-  } else if (who === 'dad') {
+  } else if (as === 'dad') {
     s += P.shape('path', `d="M${x - R + 1} ${hy - 2}c2-20 16-30 ${R - 1} -30s${R - 3} 10 ${R - 1} 30c-10-8-22-12-${R - 1}-12s-${R - 11} 4-${R - 1} 12z"`, c.hair);
   } else {
     s += P.shape('path', `d="M${x - R - 2} ${hy - 6}a${R + 2} ${R + 4} 0 0 1 ${2 * R + 4} 0z"`, c.cap);
@@ -904,4 +1098,4 @@ export function renderWordPic(name, style = 'flat') {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" aria-hidden="true"><defs>${P.defs()}</defs><circle cx="100" cy="100" r="98" fill="#fff3dc"/>${body}</svg>`;
 }
 export const WORD_PIC_NAMES = Object.keys(WORD_PICS);
-export const KIT = { people: Object.keys(PEOPLE), poses: Object.keys(POSES), moods: ['happy', 'grin', 'pout', 'surprise', 'think'], backgrounds: Object.keys(BACKGROUNDS), props: Object.keys(PROPS) };
+export const KIT = { people: Object.keys(PEOPLE), poses: Object.keys(POSES), moods: ['happy', 'grin', 'pout', 'surprise', 'think', 'sleep'], backgrounds: Object.keys(BACKGROUNDS), props: Object.keys(PROPS) };

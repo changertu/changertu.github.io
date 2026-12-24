@@ -1152,7 +1152,6 @@ main:has(.wb){max-width:1560px}
 .wb-rail,.wb-ops{position:sticky;top:70px;max-height:calc(100dvh - 84px);overflow:auto;scrollbar-width:none}
 .wb-rail::-webkit-scrollbar,.wb-ops::-webkit-scrollbar{display:none}
 .wb-rail input[type=search]{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:10px;font:inherit;margin:6px 0}
-.wb-which{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.wb-which button{border:0;background:none;color:inherit;font:inherit;font-size:14px;padding:6px 12px;min-height:36px;cursor:pointer}.wb-which button[aria-pressed=true]{background:var(--red2);color:#fff}
 .wb-levels{display:flex;gap:3px;margin:4px 0 8px}.wb-levels button{flex:1 1 0;min-width:0;padding:4px 0;border-radius:8px;background:var(--paper);font-size:13px;font-weight:700}
 .wb-levels button.on{background:var(--red);color:#fff}
 .wb-stats{font-size:12px;margin:6px 0}
@@ -1604,3 +1603,11 @@ main:has(.rd-hint){padding-bottom:206px}
 .uid code{font-size:15px;word-break:break-all;background:var(--line);padding:4px 8px;border-radius:6px}
 
 .adm-in{display:grid;gap:10px}.adm-in input{font:inherit;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--paper);color:var(--ink)}
+
+/* planet: units before / after (2026-12-24) */
+.planet-nav { display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: 8px; font-weight: 700; line-height: 1.2; }
+.planet-nav button { width: 48px; height: 48px; border: 0; border-radius: 50%; background: #ffc21a; color: #2b1b3d; display: grid; place-items: center; cursor: pointer; }
+.planet-nav button[disabled] { opacity: .3; cursor: default; }
+.planet-nav svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 3; }
+.planet-nav button:first-child svg { transform: rotate(90deg); }
+.planet-nav button:last-child svg { transform: rotate(-90deg); }

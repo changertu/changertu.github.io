@@ -63,7 +63,7 @@ if os.path.exists(f'{R}/course/plan.json'):
         plan_mode = True
         HZ = re.compile(r'[一-鿿]')
         # warm-up (course/DESIGN.md 复现规则): characters whose recurrence window closes and no part of the lesson brings back
-        WIN, WARM = [(1, 2), (3, 5), (6, 10)], 6
+        WIN, WARM = [(1, 2), (3, 5), (6, 10)], 3      # 3 at most: the new course has 4–5 new characters a lesson (2026-12-24; was 6)
         at_ = {}
         for i, L in enumerate(pub):
             for g in L['chars']: at_.setdefault(g['c'], i)
@@ -74,6 +74,7 @@ if os.path.exists(f'{R}/course/plan.json'):
             for c in set(HZ.findall(part)): back.setdefault(c, []).append(i)
         warm = [[] for _ in pub]
         for i in range(len(pub)):
+            if not pub[i]['chars']: continue                 # a review story: no warm-up, the story itself brings characters back
             cand = []
             for c, f in at_.items():
                 if f >= i: continue
@@ -103,6 +104,7 @@ if os.path.exists(f'{R}/course/plan.json'):
                 if y == 'r': y = g['py'].split('/')[0]
                 own, flat = g['py'].split('/')[0], lambda p: ''.join(ch for ch in unicodedata.normalize('NFD', p) if unicodedata.category(ch) != 'Mn' or ch == '\u0308')
                 if own != y and flat(own) == flat(y) == unicodedata.normalize('NFD', y): y = own       # light only inside a word (喜欢 xǐ huan): alone it keeps its tone, huān
+                if g['c'] in '一不': y = {'一': 'yī', '不': 'bù'}[g['c']]         # alone they keep their own tone (一天 yì tiān, 不要 bú yào)
                 units.setdefault(u, []).append(g['c']); chars.append({'c': g['c'], 'u': u, 'py': y})
             def cue_word(c):
                 ws = [w['w'] for w in L['words'] if c in w['w'] and len(w['w']) > 1]
@@ -245,8 +247,9 @@ for L in src['lessons']:
     for n in L['newChars']:
         if len(n) > 3 and n[3] != default_py.get(n[0]):
             record.append({'key': rec_key(n[0], n[3]), 'c': n[0], 'py': n[3], 'unit': L['unit'], 'lesson': L['id']})
+own_word = {n[0]: n[1] for L in src['lessons'] for n in L['newChars'] if len(n) < 5 and n[1] != n[0]}     # the hint of a quiz uses the lesson's own word
 for r in record:
-    r['neutral'] = neutral(r['py']); r['word'] = word_for(r['c'], r['py']); r['cue'] = cue(r['c'], r['word'], r['py'])
+    r['neutral'] = neutral(r['py']); r['word'] = word_for(r['c'], r['py'], own_word.get(r['c']) if r['key'] == r['c'] else None); r['cue'] = cue(r['c'], r['word'], r['py'])
 alone = [r['c'] for r in record if r['word'] == r['c']]      # a character said alone is hardly understood: every one needs an example word
 if alone: print('WARNING no example word (add to course/cue_words.json):', ' '.join(alone))
 for ch in chars: ch['cue'] = next(r['cue'] for r in record if r['key'] == ch['c']); ch['neutral'] = neutral(ch['py'])

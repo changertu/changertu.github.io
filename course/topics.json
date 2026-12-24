@@ -8,7 +8,7 @@
    "lessons": [
     {
      "id": "spring-1",
-     "after": 0,
+     "after": 1,
      "title": "包饺子",
      "titlePinyin": "bāo jiǎo zi",
      "en": "Making dumplings",
@@ -242,7 +242,7 @@
       "by": "owner",
       "issues": [],
       "snap": {
-       "after": 0,
+       "after": 1,
        "title": "包饺子",
        "titlePinyin": "bāo jiǎo zi",
        "en": "Making dumplings",
@@ -392,7 +392,7 @@
     },
     {
      "id": "spring-2",
-     "after": 1,
+     "after": 2,
      "title": "去拜年",
      "titlePinyin": "qù bài nián",
      "en": "New Year visit",
@@ -618,7 +618,7 @@
       "by": "owner",
       "issues": [],
       "snap": {
-       "after": 1,
+       "after": 2,
        "title": "去拜年",
        "titlePinyin": "qù bài nián",
        "en": "New Year visit",
@@ -1123,7 +1123,7 @@
    "lessons": [
     {
      "id": "games-1",
-     "after": 0,
+     "after": 1,
      "title": "捉迷藏",
      "titlePinyin": "zhuō mí cáng",
      "en": "Hide and seek",
@@ -1373,7 +1373,7 @@
       "by": "owner",
       "issues": [],
       "snap": {
-       "after": 0,
+       "after": 1,
        "title": "捉迷藏",
        "titlePinyin": "zhuō mí cáng",
        "en": "Hide and seek",

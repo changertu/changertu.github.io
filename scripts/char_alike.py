@@ -18,6 +18,9 @@ base = {}
 for line in open(ROOT / 'course/char_common_base.json', encoding='utf-8'):
     line = line.strip().rstrip(',')
     if line.startswith('{'): d = json.loads(line); base[d['char']] = d
+# the characters of the levels still being written (not in the plan yet) count too
+have = {c for c, _ in chars}
+chars += [(c, base[c]['pinyin'][0]) for L in load('course/L0-L6_proposal.json')['lessons'] for c in L['chars'] if c in base and c not in have]
 bare = lambda p: ''.join(x for x in unicodedata.normalize('NFD', p) if unicodedata.category(x) != 'Mn').replace('ü', 'v')
 app = {x['c']: x['py'] for x in load('docs/data/course.json')['chars']}
 py = {c: app.get(c, p) for c, p in chars}

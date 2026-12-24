@@ -104,7 +104,7 @@ def fits(c, cue):                                       # may x stand next to c 
     return bad, lambda x: x not in bad and (w2 := word.replace(c, x)) not in phrases_dict and w2 not in plan_words
 def wrong(c, cue, lv):
     bad, ok = fits(c, cue)
-    near = lambda xs: [x for x in xs if LV[x] <= lv + 2] + [x for x in xs if LV[x] > lv + 2]   # characters of about this level first
+    near = lambda xs: [x for x in xs if LV.get(x, 9) <= lv + 2] + [x for x in xs if LV.get(x, 9) > lv + 2]   # characters of about this level first
     h = [x for x in near(ALIKE[c]['h']) if ok(x)][:4]
     return ''.join([x for x in near(ALIKE[c]['s']) if x not in bad and (x not in ALIKE[c]['h'] or ok(x))][:6]), ''.join(h)
 levels = []

@@ -30,9 +30,12 @@ const starRow = (n, max = 3) => `<span class="stars" aria-label="${n} of ${max} 
 const tzg = (c, cls = '') => `<span class="tzg ${cls}"><span>${esc(c)}</span></span>`;
 
 /* ---------- state ---------- */
-const KEY = 'shadowchinese.v1';
+// 2026-12-24: the new course (614 lessons planned) replaced the old one and every record starts again from zero
+// (course/DESIGN.md 新课程上线). COURSE marks which course a record belongs to; cloud.js ignores records of an older one.
+const COURSE = 2, KEY = 'shadowchinese.v2';
+try { localStorage.removeItem('shadowchinese.v1'); } catch (e) { /* storage blocked */ }
 const today = () => new Date().toLocaleDateString('en-CA');
-const blank = () => ({ mic: { ok: false }, settings: { pinyin: true, goal: 1, rate: 0.8, meaning: true, review: true, strokes: true, skipRecording: false }, sv: 2, srs: {}, reviewDay: '', done: {}, days: {}, learned: [], learnedOn: {}, misses: {}, streak: { n: 0, last: '', best: 0 },
+const blank = () => ({ course: COURSE, mic: { ok: false }, settings: { pinyin: true, goal: 1, rate: 0.8, meaning: true, review: true, strokes: true, skipRecording: false }, sv: 2, srs: {}, reviewDay: '', done: {}, days: {}, learned: [], learnedOn: {}, misses: {}, streak: { n: 0, last: '', best: 0 },
   gems: { balance: 0, total: 0 }, badges: { owned: [], worn: null } });
 let S, S0 = {};                         // S0: what was stored on this device
 try { S0 = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { /* none */ }
@@ -954,10 +957,13 @@ function charQuestion(host, c, dir, pool, { star = true } = {}) {
 // a segment of its own); elsewhere the first unfinished task is "now".
 // steps of a lesson: Warm-up (only when it has warm-up characters), Characters, Listen, Shadow, Character check, Question
 const warmOf = L => (L?.warm || []).filter(c => charPy[c]);
-const lessonSteps = L => 5 + (warmOf(L).length ? 1 : 0);
+// a review story at the end of a unit has no new characters: Listen, Shadow, Question only
+const isStory = L => !L.isTopic && !L.newChars.length;
+const baseSteps = L => isStory(L) ? 3 : 5;
+const lessonSteps = L => baseSteps(L) + (warmOf(L).length ? 1 : 0);
 // the blocks of lesson L at step s (0–4; 5 = finished); onWarm: on a warm-up page of step 0
 function lessonBlocks(L, s, onWarm) {
-  const w = warmOf(L).length ? 1 : 0, n = 5 + w, at = s >= 5 ? n : s === 0 && onWarm ? 0 : s + w;
+  const w = warmOf(L).length ? 1 : 0, n = baseSteps(L) + w, at = s >= baseSteps(L) ? n : s === 0 && onWarm ? 0 : s + w;
   return Array.from({ length: n }, (_, i) => i < at ? 'done' : i === at ? 'now' : '');
 }
 // items in today's review (the same count review() builds: due characters + 1 or 2 sentences)
@@ -1092,6 +1098,7 @@ function lessonsPage() {
         </button>`).join('') : `<p class="sub soon-line">${ICON.lock}</p>`}
     </section>`;
   }).join('');
+  requestAnimationFrame(() => setTimeout(() => view.querySelector('.lesson.is-next')?.scrollIntoView({ block: 'center' }), 0));   // hundreds of lessons: start at the next one
 }
 
 /* ---------- topics: the topic lessons a child can read now ---------- */
@@ -1130,7 +1137,7 @@ async function playParts(card, c) {
 function lesson(id, stepArg, subArg, topic = false) {
   const L = (topic ? topicById : lessonById)[id]; if (!L) return go('#home');
   const slot = topic ? 'tcur' : 'cur', base = `#${topic ? 'topic' : 'lesson'}-${id}`;
-  const STEPS = topic ? ['words', 'listen', 'shadow', 'question', 'done'] : ['meet', 'listen', 'shadow', 'check', 'question', 'done'];
+  const STEPS = topic ? ['words', 'listen', 'shadow', 'question', 'done'] : isStory(L) ? ['listen', 'shadow', 'question', 'done'] : ['meet', 'listen', 'shadow', 'check', 'question', 'done'];
   if (topic) { const f = new Set(L.faint); [...L.lines, ...L.words].forEach(x => x.tokens.forEach(t => { t.pv = f.has(t.c) && !S.learned.includes(t.c); })); }
   // Every lesson keeps its own place (2026-12-22): the one open now is S[slot]; one left in the middle waits in S.runs.
   let cur = S[slot]?.id === id ? S[slot] : S.runs?.[slot + id] || null;
@@ -1617,10 +1624,10 @@ function lesson(id, stepArg, subArg, topic = false) {
       const lines = st.best.map(b => b?.pct ?? 0);
       const shadowPct = Math.round(lines.reduce((a, b) => a + b, 0) / lines.length);
       const quizPct = st.quizTotal ? Math.round(st.quizPts / st.quizTotal * 100) : 0;
-      const total = Math.round(shadowPct * 0.6 + quizPct * 0.3 + (st.qRight ? 10 : 0));
+      const total = Math.round((st.quizTotal ? shadowPct * 0.6 + quizPct * 0.3 : shadowPct * 0.9) + (st.qRight ? 10 : 0));   // a review story has no quiz
       const stars = total >= 85 ? 3 : total >= 60 ? 2 : 1;
       const prev = S.done[L.id];
-      S.done[L.id] = { stars: Math.max(stars, prev?.stars || 0), best: Math.max(total, prev?.best || 0), last: total, ts: Date.now(), shadow: shadowPct, check: quizPct };
+      S.done[L.id] = { stars: Math.max(stars, prev?.stars || 0), best: Math.max(total, prev?.best || 0), last: total, ts: Date.now(), shadow: shadowPct, check: st.quizTotal ? quizPct : null };
       const newOnes = L.newChars.map(([c]) => c).filter(c => !S.learned.includes(c));
       newOnes.forEach(learn); L.newChars.forEach(([c]) => srsAdd(c));
       const d = dayRec(); d.lessons++; (d.ids ||= []).push(L.id); d.secs += Math.round((Date.now() - cur.started) / 1000); d.scores.push(shadowPct);
@@ -1646,7 +1653,7 @@ function lesson(id, stepArg, subArg, topic = false) {
       <div class="done-ops"><p class="done-mark">${ICON.check}<b>Lesson done!</b></p>
         ${cur.result.goalJustMet ? `<p class="goal-done pop">${ICON.star}<b>All of today's tasks are done!</b></p>` : ''}
         <ul class="achv">
-          ${row(ICON.book, `+${newOnes.length}`, `new characters · ${S.learned.length} in all`)}
+          ${isStory(L) ? row(ICON.book, S.learned.length, 'characters in all') : row(ICON.book, `+${newOnes.length}`, `new characters · ${S.learned.length} in all`)}
           ${row(ICON.star, `+${earned}`, 'stars')}
           ${row(ICON.flame, S.streak.n, S.streak.n === 1 ? 'day in a row' : 'days in a row')}
         </ul>
@@ -2033,13 +2040,20 @@ function adminSettings() {
 
 /* ---------- progress planet + badge shop ---------- */
 const ISLES = [[110, 318], [196, 352], [286, 322], [322, 246], [292, 168], [214, 124], [128, 146], [84, 222], [156, 215], [230, 208], [238, 266], [172, 280]];   // one per unit (12)
-let shopTheme = 'all';
+let shopTheme = 'all', planetPg = null;                     // planetPg: which 12 units the planet shows (null = where the child is)
+const planetPages = () => Math.ceil(C.units.length / ISLES.length);
+const planetPage = next => planetPg ?? Math.max(0, Math.floor((next ? C.units.findIndex(u => u.n === next.unit) : C.units.length - 1) / ISLES.length));
+function planetNav(next) {                 // more than 12 units: arrows to the units before and after
+  const n = planetPages(), pg = planetPage(next); if (n < 2) return '';
+  const us = C.units.slice(pg * ISLES.length, (pg + 1) * ISLES.length);
+  return `<div class="planet-nav"><button data-pg="${pg - 1}" ${pg ? '' : 'disabled'} aria-label="Units before">${ICON.chev}</button><span>Units ${us[0].n}–${us.at(-1).n}</span><button data-pg="${pg + 1}" ${pg < n - 1 ? '' : 'disabled'} aria-label="Next units">${ICON.chev}</button></div>`;
+}
 function planetSvg(next) {
   const done = L => !!S.done[L.id];
   const stars = Array.from({ length: 28 }, (_, i) => `<circle cx="${(i * 137) % 400}" cy="${(i * 71) % 70 + 6}" r="${i % 3 ? 1 : 1.8}" fill="#fff" opacity="${.4 + (i % 4) * .15}"/>`).join('');
-  const path = 'M' + ISLES.map(([x, y]) => `${x} ${y}`).join(' L');
-  const isles = C.units.map((u, k) => {
-    const [x, y] = ISLES[k] || [200, 220];
+  const path = 'M' + ISLES.slice(0, C.units.length - planetPage(next) * ISLES.length).map(([x, y]) => `${x} ${y}`).join(' L');
+  const pg = planetPage(next), isles = C.units.slice(pg * ISLES.length, (pg + 1) * ISLES.length).map((u, k) => {
+    const [x, y] = ISLES[k];
     const ls = C.lessons.filter(L => L.unit === u.n);
     const allDone = ls.length && ls.every(done), isCur = next && next.unit === u.n;
     // Units not reached yet are grey and can't be tapped. Units skipped after the Level test stay open.
@@ -2058,7 +2072,7 @@ function planetSvg(next) {
       ${open ? '' : `<path d="M${x + 18} ${y - 12}h10v8h-10zM${x + 20} ${y - 12}v-3a3 3 0 0 1 6 0v3" fill="none" stroke="#6b5d7a" stroke-width="2"/>`}
       <title>Unit ${u.n}: ${u.chars.filter(c => S.learned.includes(c)).length}/${u.chars.length} characters</title></g>${dots}`;
   }).join('');
-  const cur = next ? ISLES[next.unit - 1] : null;
+  const at = next ? C.units.findIndex(u => u.n === next.unit) : -1, cur = at >= 0 && Math.floor(at / ISLES.length) === pg ? ISLES[at % ISLES.length] : null;
   const rocket = cur ? `<g transform="translate(${cur[0] + 24} ${cur[1] - 58})"><g class="rocket"><path d="M14 2c6 5 8 13 5 24h-10C6 15 8 7 14 2z" fill="#fff"/><circle cx="14" cy="12" r="3.5" fill="#8fd3ff"/><path d="M9 22l-5 5 2-9zM19 22l5 5-2-9z" fill="#e8503a"/><path d="M10 26h8l-4 7z" fill="#ffc21a"/></g></g>` : '';
   return `<svg viewBox="0 0 400 420" role="img" aria-label="Your learning planet">
     <defs><radialGradient id="pl" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#8fd3ff"/><stop offset=".6" stop-color="#4aa3df"/><stop offset="1" stop-color="#2f6fb0"/></radialGradient></defs>
@@ -2073,7 +2087,7 @@ function progress() {
   const next = todoLessons()[0];
   const themes = { all: 'All', ...BADGES.themes };
   const list = BADGES.badges.filter(b => shopTheme === 'all' || b.theme === shopTheme).sort((a, b) => a.price - b.price);
-  view.innerHTML = `<div class="duo prog-duo"><div class="planet">${planetSvg(next)}</div>
+  view.innerHTML = `<div class="duo prog-duo"><div class="planet">${planetSvg(next)}${planetNav(next)}</div>
     <div class="prog-r"><div class="pstats">
       <div><b>${ICON.flame}${S.streak.n}</b><small>days</small></div>
       <div><b class="gemnum">${ICON.gem}${S.gems.balance}</b><small>stars</small></div>
@@ -2086,6 +2100,7 @@ function progress() {
         ${own ? `<button class="mini-btn ${worn ? 'on' : ''}" data-wear="${esc(b.id)}">${worn ? 'Wearing' : 'Wear'}</button>`
               : `<button class="mini-btn buy" data-buy="${esc(b.id)}" ${can ? '' : 'disabled'}>${ICON.gem}${b.price}</button>`}</div>`;
     }).join('')}</div></div></div>`;
+  view.querySelectorAll('[data-pg]').forEach(b => b.onclick = () => { planetPg = +b.dataset.pg; progress(); });
   view.querySelectorAll('[data-th]').forEach(t => t.onclick = () => { shopTheme = t.dataset.th; progress(); });
   view.querySelectorAll('[data-wear]').forEach(btn => btn.onclick = () => {
     S.badges.worn = S.badges.worn === btn.dataset.wear ? null : btn.dataset.wear; save(); renderStats(); progress();

@@ -17,11 +17,13 @@ const CONFIG = {                       // public settings of the web app (not se
   appId: '1:201421675616:web:afe8b1b3fdd748536b3705'
 };
 const SDK = './vendor/firebase/firebase-13.5.1.js';
+const COURSE = 2;                       // records of an older course (or without a number) are ignored and replaced (2026-12-24)
 const CK = 'shadowchinese.cloud';      // this device's link to an account: { uid, email, name, rev, base, synced }
 const WAIT = 20000;                     // after a change, send it this long after the last one (and at once when the app is put away)
 const TIMEOUT = 15000;
 
-const readCK = () => { try { return JSON.parse(localStorage.getItem(CK) || 'null'); } catch (e) { return null; } };
+const readCK = () => { try { const v = JSON.parse(localStorage.getItem(CK) || 'null');
+  return v && v.base && v.base.course !== COURSE ? { ...v, base: null, rev: -1 } : v; } catch (e) { return null; } };
 const writeCK = v => { try { if (v) localStorage.setItem(CK, JSON.stringify(v)); else localStorage.removeItem(CK); } catch (e) { /* storage blocked */ } };
 
 /** Does this device keep its record in an account? (Read without loading Firebase.) */
@@ -95,7 +97,8 @@ export function sync() {
     await withTimeout(fb.runTransaction(db, async tx => {
       const snap = await tx.get(ref());
       const d = snap.exists() ? snap.data() : null;
-      const remote = d?.state ? JSON.parse(d.state) : null;
+      let remote = d?.state ? JSON.parse(d.state) : null;
+      if (remote && remote.course !== COURSE) remote = null;                       // the old course's record: start again from zero
       rev = d?.rev || 0;
       merged = !remote ? local : rev === ck.rev && ck.base ? local : mergeState(ck.base, local, remote);
       name = ck.nameSet || !d ? ck.name || '' : d.name || ck.name || '';           // the child's name: changed here, or the account's
@@ -116,6 +119,7 @@ export function sync() {
   return busy;
 }
 
+// c2-: counted again from zero for the new course (2026-12-24); the documents without it are the old course's.
 // Usage totals for the admin (course/DESIGN.md 使用统计, 2026-12-23): anonymous counters only, never who.
 // stats/accounts {n}: parent accounts; stats/lesson-<id> {n}: accounts that finished the lesson at least once;
 // stats/topic-<id> {n}: the same for topic lessons; stats/day-<date> {active}: accounts that learned that day.
@@ -124,11 +128,11 @@ export function sync() {
 async function report(s) {
   const st = s.stats || {}, done = new Set(st.lessons || []), tdone = new Set(st.topics || []), t = new Date().toLocaleDateString('en-CA');
   const ops = [], add = { lessons: [], topics: [] };
-  if (!st.acct) ops.push(['accounts', 'n']);
-  for (const id of Object.keys(s.done || {})) if (!done.has(id)) { ops.push([`lesson-${id}`, 'n']); add.lessons.push(id); }
-  for (const id of Object.keys(s.tdone || {})) if (!tdone.has(id)) { ops.push([`topic-${id}`, 'n']); add.topics.push(id); }
+  if (!st.acct) ops.push(['c2-accounts', 'n']);
+  for (const id of Object.keys(s.done || {})) if (!done.has(id)) { ops.push([`c2-lesson-${id}`, 'n']); add.lessons.push(id); }
+  for (const id of Object.keys(s.tdone || {})) if (!tdone.has(id)) { ops.push([`c2-topic-${id}`, 'n']); add.topics.push(id); }
   const active = s.reviewDay === t || (s.days?.[t]?.lessons || 0) > 0 || (s.days?.[t]?.secs || 0) > 0;
-  if (active && !st.days?.[t]) ops.push([`day-${t}`, 'active']);
+  if (active && !st.days?.[t]) ops.push([`c2-day-${t}`, 'active']);
   if (!ops.length) return;
   for (let i = 0; i < ops.length; i += 200) {
     const b = fb.writeBatch(db);
@@ -171,7 +175,7 @@ export async function usage() {
   const { auth: a2, db: d2 } = await admin();
   if (!a2.currentUser) throw Object.assign(new Error('admin signed out'), { code: 'admin-signed-out' });
   const snap = await withTimeout(fb.getDocs(fb.collection(d2, 'stats')));
-  return { docs: Object.fromEntries(snap.docs.map(d => [d.id, d.data()])) };
+  return { docs: Object.fromEntries(snap.docs.filter(d => d.id.startsWith('c2-')).map(d => [d.id.slice(3), d.data()])) };
 }
 
 // After signing in or creating the account: remember the link, then merge (no common copy yet, so the two records add up).
