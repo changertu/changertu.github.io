@@ -15,6 +15,7 @@ const PEOPLE = {
   hong: { as: 'teacher', hair: INK, top: '#ff9ab0', bottom: '#ff9ab0', dress: true, legs: SKIN, sock: '#ffffff', shoe: '#8a4fd8', h: 1 },
   boy: { as: 'dad', hair: '#3b2a20', top: '#ffb020', bottom: '#5d6878', legs: SKIN, sock: '#ffffff', shoe: INK, h: .96 },
   uncle: { as: 'dad', hair: '#6b3b1e', top: '#4cb866', bottom: '#3b4a63', legs: '#3b4a63', shoe: INK, h: 1.3, adult: true },
+  aunt: { as: 'teacher', hair: '#7a4b2a', top: '#e39400', bottom: '#e39400', dress: true, long: true, legs: SKIN, shoe: INK, h: 1.2, adult: true },
   man: { as: 'dad', hair: INK, top: '#5d6878', bottom: INK, legs: INK, shoe: INK, h: 1.42, adult: true },
   grandma: { as: 'mom', hair: '#b9bec6', top: '#c9543f', bottom: '#c9543f', dress: true, long: true, legs: SKIN, shoe: INK, ear: '#ffc21a', h: 1.15, adult: true, glasses: true },
   grandpa: { as: 'dad', hair: '#c9cdd3', top: '#7a6a55', bottom: '#4a4a5a', legs: '#4a4a5a', shoe: INK, h: 1.22, adult: true, glasses: true },
@@ -143,6 +144,7 @@ function bgStreet(P) {
 }
 function sky(P, spec, top, bottom) {        // spec.weather: 'grey' turns any outdoor sky dull before rain
   const g = spec?.weather === 'grey';
+  if (spec?.weather === 'night') return P.shape('rect', 'width="800" height="500"', '#232c58') + P.shape('circle', 'cx="700" cy="80" r="34"', '#fff3b0') + P.detail('<circle cx="520" cy="60" r="3" fill="#fff"/><circle cx="600" cy="150" r="2.5" fill="#fff"/><circle cx="760" cy="190" r="2.5" fill="#fff"/>');
   return P.shape('rect', 'width="800" height="500"', g ? '#b9c3cf' : top) +
     (bottom ? P.detail(`<rect y="200" width="800" height="300" fill="${g ? '#c9d1da' : bottom}" opacity=".6"/>`) : '');
 }
@@ -866,8 +868,8 @@ const NEW = {
   coins: P => [[-14, 0], [14, 0], [0, -6], [-4, 6]].map(([x, y]) => E_(P, x, y, 13, 7, '#ffc21a')).join(''),
   leash: () => L_('M-10 0Q60 50 128 62M-150 12Q-60 60 40 34', '#2f6fe4', 5),
   dogface: () => '<circle r="46" fill="#fff" stroke="#c9d6e3" stroke-width="4"/>' + `<g transform="scale(1.5)">${DOODLE.dogface()}</g>`,
-  sum: () => '<text text-anchor="middle" y="9" font-size="26" font-weight="700" fill="#2b1b3d" font-family="sans-serif">? + ? =</text>',
-  clock: P => C_(P, 0, 0, 44, '#ffffff') + '<circle r="44" fill="none" stroke="#2f6fe4" stroke-width="8"/>' + L_('M0 0V-30', INK, 5) + L_('M0 0L20 12', '#e8503a', 6),
+  sum: (P, k, o) => o.text ? `<text text-anchor="middle" y="9" font-size="26" font-weight="700" fill="#2b1b3d" font-family="KaiTi,STKaiti,Noto Serif SC,sans-serif">${o.text}</text>` : '<text text-anchor="middle" y="9" font-size="26" font-weight="700" fill="#2b1b3d" font-family="sans-serif">? + ? =</text>',
+  clock: (P, k, o) => C_(P, 0, 0, 44, '#ffffff') + '<circle r="44" fill="none" stroke="#2f6fe4" stroke-width="8"/>' + `<g transform="rotate(${(o.m ?? 0) * 6})">${L_('M0 0V-30', INK, 5)}</g><g transform="rotate(${((o.h ?? 4) + (o.m ?? 0) / 60) * 30})">${L_('M0 0V-20', '#e8503a', 6)}</g>`,
   openbook: (P, k, o) => `<g transform="rotate(${o.turn ? 180 : 0})">` + S_(P, 'M0 -26Q-24 -40 -52 -30V28Q-24 18 0 32Q24 18 52 28V-30Q24 -40 0 -26z', '#ffffff') + '<path d="M0 -26Q-24 -40 -52 -30V28Q-24 18 0 32Q24 18 52 28V-30Q24 -40 0 -26zM0 -26V32" fill="none" stroke="#2f6fe4" stroke-width="4"/><text x="-26" y="10" text-anchor="middle" font-size="30" fill="#2b1b3d" font-family="KaiTi,STKaiti,Noto Serif SC,serif">大</text><text x="26" y="10" text-anchor="middle" font-size="30" fill="#2b1b3d" font-family="KaiTi,STKaiti,Noto Serif SC,serif">小</text></g>',
   redhat: P => E_(P, 0, 0, 46, 9, INK) + R_(P, -28, -52, 56, 52, INK, 5) + R_(P, -28, -18, 56, 9, '#e8302a'),
   map: P => R_(P, -90, -60, 180, 120, '#bfe3f7', 8) + S_(P, 'M-70 -10Q-50 -46 -16 -36Q10 -54 30 -30Q50 -10 26 8Q20 34 -6 26Q-26 34 -36 14Q-66 16 -70 -10z', '#ffd27a') + '<circle cx="4" cy="-8" r="6" fill="#e8302a"/>',
@@ -881,6 +883,234 @@ NEWP.call = (P, { x, y, size = 1, who = 'dad', facing = 1, pose = 'idle', mood =
     person(P, { who, x, y: y + 214 * c.h * KID, facing, pose, mood }) + `</g></g>${shape} fill="none" stroke="${square ? '#b8733f' : '#ffffff'}" stroke-width="${square ? 9 : 8}"/>`;
 };
 Object.assign(PROPS, NEWP);
+
+/* ---------- the new course, L2 (2026-12-24) ---------- */
+function bgMuseum(P) {                       // a museum hall
+  return R_(P, 0, 0, 800, 500, '#efe6d8') + R_(P, 0, GROUND - 40, 800, 100, '#cbbba4') + [40, 700].map(x => R_(P, x, 40, 60, 360, '#fff8ec') + R_(P, x - 10, 30, 80, 22, '#e2d5bf') + R_(P, x - 10, 384, 80, 20, '#e2d5bf')).join('') + R_(P, 0, 0, 800, 24, '#e2d5bf');
+}
+function bgStage(P) {                        // a stage with red curtains
+  return R_(P, 0, 0, 800, 500, '#f7e2b8') + R_(P, 0, 376, 800, 130, '#b8733f') + L_('M0 396H800M0 430H800M0 468H800', '#9c5f33', 3) +
+    S_(P, 'M0 0H170Q150 220 60 380H0z', '#c9302c') + S_(P, 'M800 0H630Q650 220 740 380H800z', '#c9302c') + S_(P, 'M0 0H800V44Q750 80 700 44Q650 80 600 44Q550 80 500 44Q450 80 400 44Q350 80 300 44Q250 80 200 44Q150 80 100 44Q50 80 0 44z', '#e8503a') + L_('M50 60V370M100 60Q90 230 50 330M750 60V370M700 60Q710 230 750 330', '#a92420', 5);
+}
+function bgCinema(P) {                       // a cinema: screen and rows of seats
+  return R_(P, 0, 0, 800, 500, '#3a3358') + R_(P, 150, 40, 500, 200, '#eaf4ff', 6) + S_(P, 'M150 200Q300 130 400 190T650 160V240H150z', '#a9dc78') + C_(P, 570, 90, 26, '#ffd34d') +
+    Array.from({ length: 8 }, (_, i) => R_(P, 12 + i * 98, 268, 86, 84, '#c9302c', 16) + `<text x="${55 + i * 98}" y="318" text-anchor="middle" font-size="26" font-weight="700" fill="#ffd9c2" font-family="sans-serif">${i + 4}</text>`).join('') + R_(P, 0, 340, 800, 170, '#2a2444');
+}
+function bgForest(P, spec) {                 // tall trees; season 'autumn': yellow leaves
+  const a = spec?.weather === 'autumn', g = a ? ['#f2b134', '#e8903a'] : ['#3fa45a', '#4cb866'];
+  return sky(P, spec, '#bfe7ff', '#e3f6ff') + [40, 170, 320, 500, 640, 770].map((x, i) => R_(P, x - 13, 150, 26, 260, '#8a5a3c') + C_(P, x, 130, 74, g[i % 2]) + C_(P, x - 42, 170, 46, g[(i + 1) % 2]) + C_(P, x + 44, 168, 46, g[i % 2])).join('') +
+    R_(P, 0, GROUND - 90, 800, 170, a ? '#e3c178' : '#8fd16a') + (a ? Array.from({ length: 26 }, (_, i) => E_(P, (i * 149) % 800, 365 + (i * 53) % 125, 10, 5, g[i % 2])).join('') : '');
+}
+function bgSubway(P) {                       // inside an underground train
+  return R_(P, 0, 0, 800, 500, '#eef1f6') + [40, 300, 560].map(x => R_(P, x, 80, 200, 130, '#3b4358', 14)).join('') + R_(P, 0, 300, 800, 70, '#2fa6a0') + R_(P, 0, GROUND - 60, 800, 130, '#aeb7c3') +
+    L_('M0 44H800', '#9aa5b1', 8) + [90, 210, 330, 450, 570, 690].map(x => L_(`M${x} 44v26`, '#9aa5b1', 5) + `<circle cx="${x}" cy="82" r="13" fill="none" stroke="#e8503a" stroke-width="6"/>`).join('') + R_(P, 262, 36, 10, 350, '#c9d1da') + R_(P, 522, 36, 10, 350, '#c9d1da');
+}
+function bgMarket(P) {                       // a supermarket: shelves of food
+  return R_(P, 0, 0, 800, 500, '#e9f3ea') + R_(P, 0, GROUND - 40, 800, 100, '#d8cfc0') + R_(P, 40, 50, 720, 300, '#ffffff', 8) + [140, 240, 340].map((y, r) => R_(P, 40, y, 720, 12, '#2fa6a0') +
+    Array.from({ length: 13 }, (_, i) => r === 0 ? bread(P, { x: 80 + i * 54, y: 140, size: .95 }) : r === 1 ? at(80 + i * 54, 240, .72, NEW.milk(P)) : apple(P, { x: 80 + i * 54, y: 328, size: 1.1 })).join('')).join('');
+}
+function bgSquare(P, spec) {                 // a town square with a fountain
+  return sky(P, spec, '#bfe7ff', '#e3f6ff') + R_(P, 20, 110, 170, 230, '#f6dfb4') + R_(P, 210, 150, 130, 190, '#ffc9a8') + R_(P, 520, 130, 120, 210, '#cfe3f7') + R_(P, 655, 90, 130, 250, '#f6dfb4') + [50, 120, 235, 290, 545, 595, 680, 735].map(x => R_(P, x, 180, 30, 44, '#8fd3ff', 4)).join('') + R_(P, 0, 335, 800, 170, '#e2d8c6') +
+    L_('M430 300q-30 -70 -50 -10M430 300q30 -70 50 -10M430 300v-60', '#7cc8f2', 7) + E_(P, 430, 350, 110, 26, '#c9b6a0') + E_(P, 430, 344, 94, 18, '#7cc8f2');
+}
+function bgWash(P) {                         // a bathroom all across the picture
+  return R_(P, 0, 0, 800, 500, '#d5eef2') + L_('M0 80H800M0 160H800M0 240H800M0 320H800M80 0V400M180 0V400M280 0V400M380 0V400M480 0V400M580 0V400M680 0V400M780 0V400', '#bcdfe6', 3) + R_(P, 0, GROUND - 40, 800, 100, '#b9d3da') +
+    R_(P, 600, 60, 140, 140, '#ffffff', 14) + R_(P, 611, 71, 118, 118, '#bfe7ff', 10) + L_('M630 160L700 90M655 168L712 112', '#fff', 7, 'opacity=".8"') + R_(P, 60, 120, 110, 16, '#ffffff', 6) + S_(P, 'M76 136h78v90h-78z', '#ff9ab0');
+}
+Object.assign(BACKGROUNDS, { washroom: bgWash, museum: bgMuseum, stage: bgStage, cinema: bgCinema, forest: bgForest, subway: bgSubway, market: bgMarket, square: bgSquare });
+Object.assign(NEW, {
+  milk: P => R_(P, -18, -56, 36, 56, '#ffffff', 3) + S_(P, 'M-18 -56L-10 -72H10L18 -56z', '#cfe3f7') + R_(P, -18, -38, 36, 18, '#2f6fe4'),
+  dino: P => S_(P, 'M-150 -10Q-120 -70 -60 -80Q-50 -160 20 -170L30 -250Q36 -290 86 -286Q126 -284 124 -258Q120 -240 70 -240L74 -170Q80 -90 30 -66L34 0H4L-6 -56L-34 -54L-36 0H-66L-70 -50Q-110 -40 -150 -10z', '#5fb878') + L_('M52 -150l28 10M52 -136l24 14', '#4a9a63', 8) + [[-96, -76], [-58, -110], [-30, -150], [0, -186], [14, -224]].map(([x, y]) => S_(P, `M${x - 10} ${y + 10}L${x - 8} ${y - 12}L${x + 12} ${y}z`, '#e8903a')).join('') + `<circle cx="82" cy="-266" r="5" fill="${INK}"/>` + L_('M84 -250l4 7l5 -7l5 7l5 -7', '#fff', 3),
+  tiger: P => [-56, -34, 34, 56].map(x => R_(P, x - 9, -54, 18, 54, '#f0932b', 7)).join('') + L_('M-74 -84q-44 -10 -34 -60', '#f0932b', 12) + E_(P, 0, -80, 82, 38, '#f5a03c') + E_(P, 0, -60, 56, 16, '#fff1dc') + L_('M-44 -114q8 18 0 34M-20 -117q8 18 0 36M6 -118q8 18 0 34M30 -114q6 14 0 26', INK, 7) + C_(P, 62, -138, 11, '#f0932b') + C_(P, 112, -138, 11, '#f0932b') + C_(P, 87, -112, 36, '#f5a03c') + E_(P, 90, -98, 20, 14, '#fff1dc') + L_('M87 -146v14M76 -144l3 11M98 -144l-3 11M53 -112h12M121 -112h-12', INK, 5) + `<circle cx="76" cy="-116" r="4.5" fill="${INK}"/><circle cx="100" cy="-116" r="4.5" fill="${INK}"/><path d="M83 -105h13l-6 7z" fill="#e8503a"/>` + L_('M90 -98v5q-6 6 -11 1M90 -93q6 6 11 1', INK, 2.5),
+  monkey: P => L_('M-26 -36q-46 10 -40 -40q6 -20 -10 -24', '#8a5530', 8) + E_(P, 0, -38, 28, 36, '#9b6238') + E_(P, 2, -34, 17, 24, '#e9c39a') + L_('M-20 -58q-20 10 4 34M20 -58q20 10 -2 32', '#8a5530', 10) + R_(P, -22, -10, 18, 12, '#8a5530', 5) + R_(P, 6, -10, 18, 12, '#8a5530', 5) + C_(P, -28, -92, 11, '#e9c39a') + C_(P, 28, -92, 11, '#e9c39a') + C_(P, 0, -92, 27, '#9b6238') + E_(P, -8, -94, 12, 13, '#e9c39a') + E_(P, 8, -94, 12, 13, '#e9c39a') + E_(P, 0, -82, 17, 11, '#e9c39a') + `<circle cx="-8" cy="-95" r="3.4" fill="${INK}"/><circle cx="8" cy="-95" r="3.4" fill="${INK}"/>` + L_('M-7 -80q7 7 14 0', INK, 2.6),
+  panda: P => E_(P, 0, -52, 52, 52, '#ffffff') + L_('M-44 -78q-20 30 14 44M44 -78q20 30 -8 40', INK, 24) + E_(P, -30, -8, 24, 16, INK) + E_(P, 30, -8, 24, 16, INK) + C_(P, -32, -142, 14, INK) + C_(P, 32, -142, 14, INK) + C_(P, 0, -116, 40, '#ffffff') + E_(P, -15, -118, 10, 13, INK) + E_(P, 15, -118, 10, 13, INK) + '<circle cx="-13" cy="-120" r="3.5" fill="#fff"/><circle cx="13" cy="-120" r="3.5" fill="#fff"/>' + E_(P, 0, -102, 6, 4, INK) + L_('M-7 -94q7 6 14 0', INK, 3) + L_('M10 -58L46 -96', '#58b04a', 9),
+  robot: P => R_(P, -34, -104, 68, 66, '#9fb4c9', 10) + R_(P, -30, -160, 60, 48, '#b9cbdb', 10) + L_('M0 -160v-20', '#6b7786', 5) + C_(P, 0, -184, 7, '#e8503a') + `<circle cx="-13" cy="-138" r="7" fill="#2f6fe4"/><circle cx="13" cy="-138" r="7" fill="#2f6fe4"/>` + L_('M-12 -122h24', INK, 4) + L_('M-34 -92L-60 -60M34 -92L60 -60M-16 -38V-4M16 -38V-4', '#6b7786', 11) + R_(P, -16, -90, 32, 22, '#ffc21a', 4),
+  helm: P => R_(P, -52, -84, 104, 90, '#b9cbdb', 14) + R_(P, -36, -54, 72, 46, '#ffd9c2', 10) + L_('M0 -84v-20', '#6b7786', 5) + C_(P, 0, -108, 8, '#e8503a'),
+  snowman: (P, k, o) => C_(P, 0, -46, 52, '#ffffff') + C_(P, 0, -126, 38, '#ffffff') + `<circle cx="0" cy="-46" r="52" fill="none" stroke="#cfdbe8" stroke-width="3"/><circle cx="0" cy="-126" r="38" fill="none" stroke="#cfdbe8" stroke-width="3"/><circle cx="-12" cy="-134" r="4.5" fill="${INK}"/><circle cx="12" cy="-134" r="4.5" fill="${INK}"/><path d="M0 -126l34 7l-34 5z" fill="#f08a3c"/><circle cy="-62" r="4" fill="${INK}"/><circle cy="-42" r="4" fill="${INK}"/>` + L_('M-46 -64l-38 -30M46 -64l38 -30', '#8a5530', 6) + L_('M-10 -108q10 8 20 0', INK, 3) + (o.hat === 0 ? '' : S_(P, 'M-32 -152Q-28 -192 0 -192Q28 -192 32 -152z', '#e8503a') + R_(P, -36, -158, 72, 12, '#fff', 6) + C_(P, 0, -194, 8, '#fff')) + (o.ears >= 1 ? at(-40, -128, .55, NEW.cookie(P)) : '') + (o.ears >= 2 ? at(40, -128, .55, NEW.cookie(P)) : ''),
+  cookie: P => C_(P, 0, 0, 22, '#d99a4e') + '<g fill="#5a2e1a"><circle cx="-8" cy="-6" r="3.4"/><circle cx="7" cy="-8" r="3.4"/><circle cx="-3" cy="8" r="3.4"/><circle cx="11" cy="6" r="3"/></g>',
+  xmas: P => R_(P, -11, -36, 22, 36, '#8a5a3c') + S_(P, 'M-86 -30L0 -130L86 -30z', '#2f8a45') + S_(P, 'M-68 -92L0 -186L68 -92z', '#379a50') + S_(P, 'M-48 -150L0 -236L48 -150z', '#3fa45a') + [[-40, -48, '#e8503a'], [0, -62, '#ffc21a'], [40, -46, '#8fd3ff'], [-22, -108, '#ffc21a'], [24, -112, '#e8503a'], [0, -168, '#8fd3ff']].map(([x, y, c]) => C_(P, x, y, 7, c)).join('') + S_(P, 'M0 -262l6 15l16 1l-12 10l4 16l-14 -9l-14 9l4 -16l-12 -10l16 -1z', '#ffc21a'),
+  hat: (P, k, o) => S_(P, 'M-44 0Q-40 -52 0 -52Q40 -52 44 0z', o.color || '#2f6fe4') + R_(P, -50, -8, 100, 16, '#ffffff', 8) + C_(P, 0, -56, 11, '#ffffff'),
+  policecap: P => S_(P, 'M-50 -10Q-56 -46 0 -50Q56 -46 50 -10z', '#2b3f66') + R_(P, -44, -16, 88, 16, INK, 5) + S_(P, 'M0 -44l5 9l10 1l-7 7l2 10l-10 -5l-10 5l2 -10l-7 -7l10 -1z', '#ffc21a'),
+  stache: () => L_('M0 0q-8 -8 -20 2M0 0q8 -8 20 2', INK, 7),
+  umbrella: (P, k, o) => L_('M0 -86V0q0 12 12 10', '#5a2e1a', 6) + S_(P, 'M-86 -80Q-80 -168 0 -168Q80 -168 86 -80Q64 -96 43 -80Q22 -96 0 -80Q-22 -96 -43 -80Q-64 -96 -86 -80z', o.color || '#e8503a'),
+  umbclosed: P => S_(P, 'M-9 -80H9L3 -8H-3z', '#e8503a') + L_('M0 -80v-22q0 -12 12 -10', '#5a2e1a', 5),
+  bike: P => [-52, 52].map(x => `<circle cx="${x}" cy="-34" r="34" fill="none" stroke="${INK}" stroke-width="7"/><circle cx="${x}" cy="-34" r="4" fill="${INK}"/>`).join('') + L_('M-52 -34L-20 -84L30 -84L4 -34H-52M4 -34L-20 -84M52 -34L34 -100L52 -108', '#e8503a', 8) + R_(P, -36, -98, 32, 10, INK, 5),
+  scale: P => R_(P, -56, -18, 112, 18, '#ffffff', 6) + R_(P, -56, -8, 112, 8, '#9aa5b1', 3) + E_(P, 0, -14, 18, 5, '#e8503a'),
+  mirror: (P, k, o) => E_(P, 0, -150, 66, 96, '#c98d5c') + E_(P, 0, -150, 54, 84, '#d9efff') + L_('M-24 -180l34 -40M-14 -150l44 -54', '#fff', 6, 'opacity=".9"') + (o.dog ? at(-4, -92, .95, dog(P, { x: 0, y: 0, facing: -1 })) : '') + L_('M-30 -60L-46 0M30 -60L46 0', '#8a5a3c', 11),
+  telly: P => R_(P, -110, -40, 220, 40, '#8a5a3c', 5) + R_(P, -100, -176, 200, 130, INK, 8) + R_(P, -90, -166, 180, 110, '#6cc45a') + L_('M0 -166v110', '#fff', 4) + '<circle cx="0" cy="-111" r="20" fill="none" stroke="#fff" stroke-width="4"/>' + [[-50, -120, '#e8503a'], [36, -100, '#2f6fe4'], [60, -136, '#e8503a']].map(([x, y, c]) => C_(P, x, y - 16, 6, SKIN) + R_(P, x - 6, y - 10, 12, 18, c, 3)).join('') + C_(P, 14, -84, 5, '#fff'),
+  ticket: (P, k, o) => R_(P, -40, -20, 80, 40, '#ffd34d', 4) + '<path d="M18 -20V20" stroke="#e39400" stroke-width="3" stroke-dasharray="4 4"/>' + `<text x="-12" y="9" text-anchor="middle" font-size="24" font-weight="800" fill="${INK}" font-family="sans-serif">${o.text || '7'}</text>`,
+  mapsheet: P => R_(P, -56, -40, 112, 80, '#fff3d0', 3) + L_('M-44 24Q-20 -30 6 4T44 -20', '#2f6fe4', 5, 'stroke-dasharray="2 9"') + C_(P, -40, 22, 6, '#4cb866') + L_('M34 -30l18 18M52 -30l-18 18', '#e8302a', 6) + L_('M-18 -40V40M18 -40V40', '#e6d6a6', 2),
+  bench: P => R_(P, -90, -58, 180, 12, '#b8733f', 4) + R_(P, -90, -104, 180, 14, '#b8733f', 4) + R_(P, -90, -84, 180, 12, '#b8733f', 4) + L_('M-70 -104V0M70 -104V0', '#6b7786', 9),
+  laptop: P => R_(P, -52, -72, 104, 66, INK, 6) + R_(P, -45, -65, 90, 52, '#8fd3ff', 2) + S_(P, 'M-64 0H64L54 -8H-54z', '#9aa5b1'),
+  pc: (P, k, o) => R_(P, -64, -104, 128, 82, INK, 8) + R_(P, -56, -96, 112, 64, o.off ? '#3b4358' : '#8fd3ff', 3) + R_(P, -10, -22, 20, 16, '#6b7786') + R_(P, -36, -8, 72, 8, '#6b7786', 3),
+  cable: () => L_('M0 0q40 30 0 50t30 60', INK, 5) + '<rect x="18" y="104" width="24" height="18" rx="4" fill="#2b1b3d"/>',
+  chopsticks: P => L_('M-36 14L44 -20M-32 22L46 -10', '#8a5a3c', 6),
+  plate: P => E_(P, 0, 0, 40, 11, '#ffffff') + '<ellipse rx="40" ry="11" fill="none" stroke="#c9d6e3" stroke-width="3"/><ellipse rx="24" ry="6" fill="none" stroke="#c9d6e3" stroke-width="2"/>',
+  platestack: P => [0, 1, 2, 3, 4].map(i => at(0, -i * 9, 1, NEW.plate(P))).join(''),
+  shards: P => S_(P, 'M-46 0l12 -20l16 6l-4 14z', '#ffffff') + S_(P, 'M-6 0l4 -18l20 4l2 14z', '#ffffff') + S_(P, 'M28 0l6 -14l14 10l-4 6z', '#ffffff') + L_('M-46 0l12 -20l16 6M-6 0l4 -18l20 4M28 0l6 -14l14 10', '#8fb4d6', 3),
+  mouse: P => L_('M-26 -8q-30 4 -34 -14', '#e3a0a8', 4) + E_(P, 0, -13, 28, 15, '#9aa5b1') + C_(P, 24, -26, 8, '#8a95a1') + E_(P, 28, -14, 14, 10, '#9aa5b1') + `<circle cx="32" cy="-17" r="2.4" fill="${INK}"/><circle cx="42" cy="-13" r="3" fill="#e3808c"/>`,
+  bubbles: () => [[0, 0, 40, '#8fd3ff'], [70, -44, 22, '#ff9ab0'], [-56, -40, 16, '#ffc21a'], [30, -84, 14, '#4cb866']].map(([x, y, r, c]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" fill-opacity=".28" stroke="${c}" stroke-width="4"/><path d="M${x - r * .5} ${y - r * .3}q${r * .1} -${r * .4} ${r * .5} -${r * .4}" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>`).join(''),
+  chest: P => R_(P, -48, -44, 96, 44, '#b8733f', 4) + S_(P, 'M-48 -44Q-48 -78 0 -78Q48 -78 48 -44z', '#a0602f') + R_(P, -52, -48, 104, 9, '#ffc21a') + R_(P, -9, -54, 18, 22, '#ffc21a', 3),
+  box: P => R_(P, -52, -58, 104, 58, '#d9a066', 3) + S_(P, 'M-52 -58L-70 -80H-14L0 -58z', '#e6b57d') + S_(P, 'M52 -58L70 -80H14L0 -58z', '#e6b57d') + R_(P, -8, -58, 16, 58, '#c98d5c'),
+  bin: P => S_(P, 'M-32 -70H32L26 0H-26z', '#7d8b99') + R_(P, -38, -82, 76, 13, '#5d6878', 5) + L_('M-14 -58l3 46M14 -58l-3 46M0 -58v46', '#5d6878', 5),
+  waterball: (P, k, o) => C_(P, 0, 0, 17, o.color || '#5ab6e8') + S_(P, 'M-5 -15h10l-3 -9h-4z', o.color || '#5ab6e8') + L_('M-8 -5q2 -5 7 -6', '#fff', 3),
+  award: P => R_(P, -50, -36, 100, 72, '#fff8e0', 3) + '<rect x="-44" y="-30" width="88" height="60" fill="none" stroke="#e39400" stroke-width="3"/><text y="8" text-anchor="middle" font-size="26" font-weight="700" fill="#e8302a" font-family="KaiTi,STKaiti,Noto Serif SC,serif">奖状</text>',
+  jeans: P => S_(P, 'M-34 -100H34L38 0H8L0 -62L-8 0H-38z', '#4a7cc9') + E_(P, -20, -34, 9, 11, '#ffffff') + E_(P, 20, -44, 9, 11, '#ffffff') + R_(P, -34, -100, 68, 11, '#3a66ab'),
+  sandcastle: P => S_(P, 'M-84 0L-66 -34H66L84 0z', '#e6bd6e') + [[-50, 74], [0, 104], [50, 74]].map(([x, h]) => R_(P, x - 20, -h, 40, h - 20, '#eecb85') + [-16, -4, 8].map(d => R_(P, x + d, -h - 9, 9, 11, '#eecb85')).join('')).join('') + S_(P, 'M-9 -34V-52Q0 -66 9 -52V-34z', '#b98f45') + L_('M0 -112v-28', '#8a5530', 4) + S_(P, 'M0 -140l24 9l-24 9z', '#e8503a'),
+  skirt: (P, k, o) => R_(P, -22, -44, 44, 12, shade(o.color || '#ff6b8b', -.15), 3) + S_(P, 'M-22 -34H22L44 34H-44z', o.color || '#ff6b8b') + '<g fill="#fff"><circle cx="-14" cy="0" r="4"/><circle cx="14" cy="4" r="4"/><circle cx="0" cy="20" r="4"/><circle cx="-26" cy="22" r="4"/><circle cx="26" cy="24" r="4"/></g>',
+  mud: () => '<g fill="#7a4b2a"><ellipse cx="-14" cy="0" rx="12" ry="9"/><circle cx="8" cy="-8" r="7"/><ellipse cx="16" cy="10" rx="10" ry="7"/><circle cx="-4" cy="16" r="5"/></g>',
+  shoe: (P, k, o) => S_(P, 'M-26 0V-24H-6L4 -14Q28 -12 28 0z', o.color || '#e8503a') + R_(P, -28, -4, 58, 7, '#ffffff', 3) + L_('M-6 -20l8 5M-10 -14l8 5', '#fff', 3),
+  goal: P => L_('M-120 0V-190H120V0', '#ffffff', 11) + L_('M-80 -190V0M-40 -190V0M0 -190V0M40 -190V0M80 -190V0M-120 -150H120M-120 -110H120M-120 -70H120M-120 -30H120', '#ffffff', 2.5, 'opacity=".8"'),
+  medicine: P => R_(P, -20, -48, 40, 48, '#ffffff', 5) + R_(P, -16, -62, 32, 16, '#e8503a', 3) + R_(P, -4, -38, 8, 26, '#e8503a') + R_(P, -13, -29, 26, 8, '#e8503a'),
+  steth: P => L_('M-16 -30Q-18 0 0 4Q18 0 16 -30M0 4q4 30 26 20', '#4a4a68', 5) + C_(P, 28, 22, 8, '#9aa5b1'),
+  bandage: P => R_(P, -30, -8, 60, 16, '#ffffff', 7) + R_(P, -7, -7, 14, 14, '#e8503a', 2),
+  tray: P => R_(P, -40, -3, 80, 6, '#9aa5b1', 3),
+  teapot: P => E_(P, 0, -24, 30, 24, '#e8503a') + L_('M28 -30q22 -4 26 -22', '#e8503a', 9) + L_('M-28 -34q-22 0 -18 22', '#e8503a', 6) + R_(P, -12, -54, 24, 8, '#c9302c', 3) + C_(P, 0, -58, 5, '#ffc21a') + E_(P, 74, -8, 16, 9, '#ffffff'),
+  beans: P => [[-16, 0], [0, -5], [16, 0], [-8, 7], [9, 8]].map(([x, y]) => E_(P, x, y, 6.5, 5, '#a8553a')).join(''),
+  ants: P => [0, 1, 2, 3, 4, 5].map(i => at(i * 34, (i % 2) * 5, 1.1, bug(P, { x: 0, y: 0 }))).join(''),
+  donut: P => C_(P, 0, 0, 22, '#d99a4e') + C_(P, 0, -1, 19, '#ff9ab0') + '<circle r="7" fill="#fff3dc"/>' + L_('M-12 -8l5 2M8 -13l3 4M12 6l-4 3M-9 10l4 2', '#ffc21a', 3),
+  donuts: P => E_(P, 0, 6, 62, 12, '#ffffff') + [-30, 0, 30].map((x, i) => at(x, -8 - (i === 1 ? 8 : 0), .95, NEW.donut(P))).join(''),
+  picnic: P => S_(P, 'M-130 0L-100 -34H100L130 0z', '#ff8f7a') + L_('M-60 -34L-78 0M0 -34V0M60 -34L78 0', '#fff', 5, 'opacity=".6"') + at(-50, -14, 1, bread(P, { x: 0, y: 0 })) + at(0, -14, 1.2, apple(P, { x: 0, y: -4 })) + at(54, -12, .7, watermelon(P, { x: 0, y: -20 })),
+  sugar: P => E_(P, 0, 0, 34, 9, '#ffffff') + candy(P, { x: -12, y: -8, size: .9 }) + candy(P, { x: 12, y: -10, size: .9, color: '#ffc21a' }),
+  sprouts: P => R_(P, -70, -12, 140, 14, '#7a4b2a', 7) + [-44, -14, 16, 46].map((x, i) => candy(P, { x, y: -18, size: .85, color: ['#ff6b8b', '#ffc21a', '#4cb866', '#8a4fd8'][i] })).join(''),
+  notes: () => '<g fill="#2b1b3d" font-family="sans-serif" font-size="54"><text x="0" y="0">♪</text><text x="44" y="-30" font-size="70" fill="#e8503a">♫</text><text x="104" y="6" fill="#2f6fe4">♪</text></g>',
+  words: () => '<g font-family="KaiTi,STKaiti,Noto Serif SC,serif" font-weight="700" fill="#2b1b3d"><text x="0" y="0" font-size="58" transform="rotate(-10)">读</text><text x="80" y="-34" font-size="50" fill="#e8503a">书</text><text x="140" y="24" font-size="64" transform="rotate(8 140 24)">字</text><text x="40" y="66" font-size="48" fill="#2f6fe4">我</text></g>',
+  bigfish: P => E_(P, 0, 0, 96, 54, '#5a8fd6') + S_(P, 'M-86 0L-150 -44V44z', '#4a7cc0') + S_(P, 'M-10 -50L20 -92L40 -44z', '#4a7cc0') + C_(P, 52, -14, 12, '#fff') + C_(P, 55, -13, 6, INK) + S_(P, 'M96 6Q62 40 34 18L96 2z', '#c9302c') + S_(P, 'M44 20l6 -10l8 8l8 -12l8 9l8 -11z', '#fff'),
+  sunset: P => S_(P, 'M-70 0A70 70 0 0 1 70 0z', '#ff8f4a') + L_('M-96 -10l-26 -8M96 -10l26 -8M-66 -66l-18 -20M66 -66l18 -20M0 -92v-26', '#ff8f4a', 8),
+  lamp: P => R_(P, -5, -190, 10, 190, '#6b7786') + R_(P, -30, -8, 60, 8, '#6b7786', 4) + S_(P, 'M-40 -190L-22 -244H22L40 -190z', '#ffd34d') + '<circle cy="-190" r="90" fill="#fff3b0" opacity=".35"/>',
+  reunion: P => R_(P, -44, -60, 88, 120, '#e8302a', 4) + '<text y="18" text-anchor="middle" font-size="60" font-weight="700" fill="#ffc21a" font-family="KaiTi,STKaiti,Noto Serif SC,serif">春</text>',
+  truck: P => R_(P, -150, -130, 190, 112, '#ffffff', 6) + R_(P, 44, -96, 86, 78, '#e8503a', 10) + R_(P, 74, -84, 44, 32, '#cfeaff', 5) + R_(P, -150, -62, 190, 14, '#ffc21a') + [-104, -20, 88].map(x => C_(P, x, -14, 17, INK) + C_(P, x, -14, 7, '#c9d1da')).join(''),
+  sweat: () => L_('M0 0q-7 12 0 16q7 -4 0 -16', '#5ab6e8', 5) + L_('M24 -8q-7 12 0 16q7 -4 0 -16', '#5ab6e8', 5),
+  leafpile: P => Array.from({ length: 22 }, (_, i) => E_(P, -70 + (i * 41) % 140, -((i * 17) % 34) * (1 - Math.abs(-70 + (i * 41) % 140) / 90), 13, 7, ['#f2b134', '#e8903a', '#d9702a'][i % 3])).join(''),
+  sleepdog: P => E_(P, 0, -17, 46, 18, '#f0b35e') + C_(P, 44, -18, 17, '#f0b35e') + E_(P, 34, -22, 7, 13, '#a8683b') + L_('M44 -20q4 4 9 0', INK, 2.6) + C_(P, 60, -14, 3.6, INK) + L_('M-44 -16q-22 -4 -14 12', '#f0b35e', 8),
+  wetdrops: () => L_('M-26 -20v12M0 -34v12M24 -16v12M-14 8v12M16 14v12', '#5ab6e8', 6),
+  thermo: P => R_(P, -5, -40, 10, 40, '#fff', 5) + C_(P, 0, 2, 8, '#e8503a') + R_(P, -2, -22, 4, 22, '#e8503a'),
+  tooth2: P => at(0, 0, 1.6, NEW.tooth(P)) + L_('M-26 -14l-9 -7M26 -14l9 -7M0 -30v-10', '#ffc21a', 4),
+  floorheart: P => heart(P, { x: 0, y: 0, size: 1 }),
+  cage: P => L_(Array.from({ length: 15 }, (_, i) => `M${-210 + i * 30} -170V0`).join('') + 'M-214 -170H214M-214 -16H214', '#6b7786', 8),
+  cape: (P, k, o) => S_(P, 'M-26 -176Q-70 -90 -78 -20Q0 -44 78 -20Q70 -90 26 -176z', o.color || '#e8302a'),
+  emblem: P => S_(P, 'M-18 -12L0 -20L18 -12L0 18z', '#ffc21a') + `<text y="5" text-anchor="middle" font-size="17" font-weight="800" fill="#e8302a" font-family="sans-serif">S</text>`,
+  shadow: () => '<ellipse rx="120" ry="16" fill="#2b1b3d" opacity=".35"/>',
+  sleepcap: P => S_(P, 'M-40 0Q-20 -60 60 -30Q20 -36 40 0z', '#8fb7ff') + C_(P, 62, -28, 9, '#fff'),
+  pj: P => R_(P, -36, -44, 72, 40, '#8fb7ff', 9) + R_(P, -28, -10, 22, 66, '#8fb7ff', 7) + R_(P, 6, -10, 22, 66, '#8fb7ff', 7) + '<g fill="#fff"><circle cx="-20" cy="-28" r="4"/><circle cx="4" cy="-22" r="4"/><circle cx="24" cy="-32" r="4"/><circle cx="-18" cy="10" r="4"/><circle cx="18" cy="20" r="4"/></g>',
+  greycat: P => cat(P, { x: 0, y: 0 }).replace(/#f3a65a/g, '#9a9aa3'),
+  ghost: () => '<path d="M-92 0Q-86 -110 -60 -190Q-46 -268 0 -268Q46 -268 60 -190Q86 -110 92 0L62 -16L31 0L0 -16L-31 0L-62 -16z" fill="#ffffff" stroke="#cfdbe8" stroke-width="4"/><circle cx="-14" cy="-200" r="8" fill="#2b1b3d"/><circle cx="18" cy="-200" r="8" fill="#2b1b3d"/><ellipse cx="2" cy="-172" rx="9" ry="12" fill="#2b1b3d"/>',
+  sandpile: P => S_(P, 'M-70 0Q-30 -44 0 -42Q36 -40 70 0z', '#eecb85') + '<g fill="#cfa455"><circle cx="-20" cy="-14" r="3"/><circle cx="10" cy="-24" r="3"/><circle cx="26" cy="-10" r="3"/></g>',
+  pens: P => [['#2f6fe4', -16], ['#4cb866', -5], ['#e8503a', 6], ['#ffc21a', 17]].map(([c, x], i) => `<g transform="rotate(${-14 + i * 9} ${x} 0)">` + R_(P, x - 4, -38, 8, 44, c, 3) + S_(P, `M${x - 4} -38l4 -10l4 10z`, '#ffe6c9') + '</g>').join(''),
+  sign2: (P, k, o) => R_(P, -90, -34, 180, 68, '#2b3f66', 10) + `<text x="-24" y="16" text-anchor="middle" font-size="44" font-weight="700" fill="#fff" font-family="KaiTi,STKaiti,Noto Serif SC,serif">${o.text || ''}</text>` + L_('M22 0H66M50 -14L66 0L50 14', '#ffc21a', 7),
+  cream: () => '<g fill="#fff" stroke="#e3ddd2" stroke-width="1.5"><circle cx="-14" cy="0" r="6"/><circle cx="14" cy="2" r="7"/><circle cx="4" cy="10" r="5"/></g>',
+  waterb: P => R_(P, -7, -66, 14, 10, '#2f6fe4', 2) + S_(P, 'M-6 -57H6Q8 -48 14 -42V-4Q14 0 10 0H-10Q-14 0 -14 -4V-42Q-8 -48 -6 -57z', '#bfe7ff') + R_(P, -14, -32, 28, 14, '#5ab6e8'),
+  robothead: P => R_(P, -62, -96, 124, 26, '#b9cbdb', 10) + R_(P, -62, -96, 18, 92, '#b9cbdb', 6) + R_(P, 44, -96, 18, 92, '#b9cbdb', 6) + R_(P, -62, -14, 124, 14, '#b9cbdb', 6) + L_('M0 -96v-20', '#6b7786', 5) + C_(P, 0, -120, 8, '#e8503a') + R_(P, -44, 14, 88, 66, '#9fb4c9', 8) + R_(P, -24, 28, 48, 28, '#ffc21a', 4) + L_('M4 30l-10 14h10l-8 12', INK, 3) + L_('M-80 -110l-16 -14M80 -110l16 -14M-86 -84h-20M86 -84h20', '#ffc21a', 6),
+  nightwin: () => '<rect x="-85" y="-65" width="170" height="130" rx="10" fill="#1c2350"/><circle cx="-40" cy="-30" r="2.5" fill="#fff"/><circle cx="30" cy="-36" r="2.5" fill="#fff"/><circle cx="50" cy="24" r="2.5" fill="#fff"/>' + L_('M0 -65V65M-85 0H85', '#fff', 8),
+  toothbrush: P => R_(P, -34, -4, 68, 8, '#2f6fe4', 4) + R_(P, 14, -14, 20, 11, '#ffffff', 2),
+});
+Object.assign(NEWP, Object.fromEntries(Object.entries(NEW).filter(([k]) => !NEWP[k]).map(([k, f]) => [k, (P, o) => at(o.x ?? 0, o.y ?? 0, o.size || 1, f(P, o.size || 1, o), o.facing === -1 && !['ticket', 'sign2', 'award', 'words', 'reunion', 'emblem', 'notes'].includes(k) ? -1 : 1)])));
+Object.assign(PROPS, NEWP);
+
+// ---- pictures for Level 3 (2026-12-24) ----
+const TXT = (s, x, y, size, fill = INK, f = 'sans-serif') => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" font-weight="700" fill="${fill}" font-family="${f}">${s}</text>`;
+const KAI = 'KaiTi,STKaiti,Noto Serif SC,serif';
+const NEW3 = {
+  claw: P => R_(P, -90, -250, 180, 250, '#e8503a', 10) + R_(P, -76, -210, 152, 130, '#dff1ff', 4) + L_('M0 -210v26', '#6b7786', 5) + L_('M0 -184l-16 18l6 14M0 -184l16 18l-6 14', '#6b7786', 5) + at(-42, -82, .7, teddy(P, { x: 0, y: 0 })) + at(38, -82, .7, rabbit(P, { x: 0, y: 0 })) + R_(P, -60, -62, 70, 44, '#2b1b3d', 5) + C_(P, 44, -46, 12, '#ffc21a') + TXT('★', 0, -222, 26, '#ffd34d'),
+  handtree: P => R_(P, -90, -130, 180, 130, '#ffffff', 3) + R_(P, -8, -48, 16, 42, '#8a5a3c', 3) + [[-44, -66], [-20, -92], [12, -102], [42, -80], [0, -66], [28, -56], [-30, -46]].map(([x, y], i) => at(x, y, .95, `<g transform="rotate(${i * 23 - 60})">` + C_(P, 0, 0, 9, ['#4cb866', '#7cc95a', '#2f8a45'][i % 3]) + [-36, -14, 8, 30].map(a => `<path d="M0 0L${(20 * Math.sin(a * Math.PI / 180)).toFixed(1)} ${(-20 * Math.cos(a * Math.PI / 180)).toFixed(1)}" stroke="${['#4cb866', '#7cc95a', '#2f8a45'][i % 3]}" stroke-width="6" stroke-linecap="round"/>`).join('') + '</g>')).join(''),
+  lightning: P => S_(P, 'M10 -110L-34 0H-6L-22 80L38 -30H8L30 -110z', '#ffd34d'),
+  choco: P => R_(P, -38, -26, 76, 52, '#6b3a22', 4) + L_('M-13 -26V26M13 -26V26M-38 0H38', '#4d2614', 3) + S_(P, 'M-38 -26H-8L-20 26H-38z', '#e8503a'),
+  tinysnow: P => at(0, 0, .45, NEW.snowman(P, 1, {})),
+  fridge: P => R_(P, -62, -230, 124, 230, '#e8eef5', 10) + R_(P, -54, -222, 108, 214, '#bfe4ff', 5) + L_('M-54 -150H54M-54 -80H54', '#ffffff', 6) + S_(P, 'M62 -230L128 -214V-10L62 0z', '#cfd9e6') + at(-26, -84, .7, NEW.milk(P)) + at(26, -84, .8, egg(P, { x: 0, y: 0 })),
+  binbag: P => S_(P, 'M-34 0Q-50 -50 -12 -62H12Q50 -50 34 0z', '#4a5563') + L_('M-14 -62q14 10 28 0M-10 -62l-10 -14M10 -62l10 -14', '#2b3340', 5),
+  rope: P => L_('M-230 0H230', '#c98d5c', 9) + R_(P, -6, -12, 12, 34, '#e8302a', 3),
+  duck: P => E_(P, 0, -22, 34, 20, '#ffffff') + S_(P, 'M-30 -26L-50 -40L-26 -12z', '#ffffff') + L_('M22 -30V-52', '#ffffff', 15) + C_(P, 24, -60, 13, '#ffffff') + S_(P, 'M34 -62L54 -56L34 -52z', '#f08a3c') + `<circle cx="28" cy="-63" r="3" fill="${INK}"/>` + L_('M-8 -4v8h8M10 -4v8h8', '#f08a3c', 4) + L_('M-12 -24q12 12 24 0', '#c9d6e3', 3),
+  corn: P => S_(P, 'M-14 0Q-18 -52 0 -66Q18 -52 14 0z', '#ffc21a') + L_('M-7 -48V-6M0 -56V-4M7 -48V-6', '#e39400', 2.5) + S_(P, 'M-16 4Q-30 -24 -10 -36Q-8 -10 2 6z', '#4cb866') + S_(P, 'M16 4Q30 -24 10 -36Q8 -10 -2 6z', '#3fa45a'),
+  cornplant: P => L_('M0 0V-150', '#3fa45a', 8) + L_('M0 -40q-34 -6 -46 -40M0 -70q34 -6 46 -40M0 -104q-28 -8 -34 -36', '#4cb866', 9) + at(14, -56, .8, NEW3.corn(P)),
+  bigmelon: P => E_(P, 0, -76, 108, 78, '#3fa45a') + L_('M-60 -138Q-92 -76 -60 -14M-20 -152Q-36 -76 -20 0M20 -152Q36 -76 20 0M60 -138Q92 -76 60 -14', '#23703a', 8) + L_('M0 -154q4 -18 18 -18', '#8a5a3c', 6),
+  melon: P => E_(P, 0, -26, 36, 27, '#3fa45a') + L_('M-18 -48Q-28 -26 -18 -4M0 -52V0M18 -48Q28 -26 18 -4', '#23703a', 4),
+  buddha: P => E_(P, 0, -26, 120, 34, '#d9a72e') + S_(P, 'M-78 -30Q-92 -130 0 -140Q92 -130 78 -30z', '#f2c44a') + E_(P, 0, -70, 42, 36, '#ffd97a') + C_(P, 0, -172, 44, '#f2c44a') + C_(P, 0, -220, 15, '#d9a72e') + E_(P, -44, -164, 9, 20, '#f2c44a') + E_(P, 44, -164, 9, 20, '#f2c44a') + L_('M-24 -176q8 -9 16 0M8 -176q8 -9 16 0M-20 -156q20 20 40 0', INK, 4.5),
+  whiteshirt: P => S_(P, 'M-46 -96L-86 -66L-70 -44L-46 -60V20H46V-60L70 -44L86 -66L46 -96Q0 -78 -46 -96z', '#ffffff') + L_('M-46 -96L-86 -66L-70 -44L-46 -60V20H46V-60L70 -44L86 -66L46 -96Q0 -78 -46 -96', '#c9d6e3', 3) + L_('M-120 -100H120', '#6b7786', 3),
+  oldhouse: P => R_(P, -90, -100, 180, 100, '#e6bd8e') + S_(P, 'M-112 -96L0 -164L112 -96z', '#8a4a2e') + R_(P, -20, -62, 40, 62, '#8a5a3c', 3) + R_(P, -72, -72, 34, 30, '#bfe4ff', 2) + R_(P, 38, -72, 34, 30, '#bfe4ff', 2) + at(0, -112, 1, C_(P, 0, 0, 15, '#d99a4e') + '<g fill="#5a2e1a"><circle cx="-5" cy="-4" r="2.4"/><circle cx="5" cy="-5" r="2.4"/><circle cx="1" cy="6" r="2.4"/></g>'),
+  blackbread: P => S_(P, 'M-40 0Q-48 -40 0 -42Q48 -40 40 0z', '#3b2a22') + L_('M-20 -30l8 12M0 -34l8 12M20 -32l6 11', '#5d4334', 4),
+  bow: P => L_('M-10 -70Q46 0 -10 70', '#8a5a3c', 8) + L_('M-10 -70L-10 70', '#6b7786', 2.5) + L_('M-34 0H52', '#c98d5c', 5) + S_(P, 'M66 0L48 -10V10z', '#e8503a'),
+  arrow: P => L_('M-46 0H40', '#c98d5c', 5) + S_(P, 'M56 0L38 -10V10z', '#e8503a') + L_('M-46 0l-12 -10M-46 0l-12 10', '#2f6fe4', 4),
+  battery: P => R_(P, -34, -18, 68, 36, '#ffffff', 5) + L_('M-34 -18H34V18H-34z', INK, 5) + R_(P, 36, -8, 8, 16, INK, 2) + R_(P, -28, -12, 12, 24, '#e8302a', 2),
+  oldphoto: P => R_(P, -66, -50, 132, 100, '#f0e2c4', 3) + R_(P, -56, -40, 112, 80, '#d8c39a') + at(0, 34, .5, L_('M0 0V-80', '#7a6242', 14) + C_(P, 0, -96, 40, '#a08a5e')) + C_(P, 24, -14, 8, '#8a7350') + R_(P, 18, -6, 12, 18, '#7a6242', 4),
+  alarm: P => L_('M-20 0l-8 10M20 0l8 10', '#6b7786', 6) + C_(P, -22, -58, 12, '#e8503a') + C_(P, 22, -58, 12, '#e8503a') + C_(P, 0, -26, 32, '#e8503a') + C_(P, 0, -26, 25, '#ffffff') + L_('M0 -26V-8M0 -26V-44', INK, 4),
+  ruler: P => R_(P, -60, -9, 120, 18, '#ffd34d', 3) + L_('M-48 -9v8M-36 -9v6M-24 -9v8M-12 -9v6M0 -9v8M12 -9v6M24 -9v8M36 -9v6M48 -9v8', '#8a6a10', 2.5),
+  seaweed: P => L_('M-34 0q-8 14 0 26q8 12 0 24M-14 0q-8 16 0 30q8 14 0 28M8 0q-8 16 0 30q6 14 0 26M30 0q-8 14 0 26q8 12 0 22', '#2f8a45', 9) + E_(P, 0, 0, 46, 14, '#3fa45a'),
+  bigwave: P => S_(P, 'M-190 60Q-150 -90 -20 -96Q70 -92 66 -30Q50 -62 10 -48Q-20 -30 10 60z', '#3f9bd9') + L_('M-20 -96Q70 -92 66 -30M-40 -70Q20 -80 40 -56', '#ffffff', 8),
+  bellyhill: P => S_(P, 'M-170 0Q-150 -120 0 -124Q150 -120 170 0z', '#5a8fd6'),
+  drawing: P => R_(P, -48, -34, 96, 68, '#ffffff', 2) + at(-22, 24, .28, C_(P, 0, -120, 30, SKIN) + S_(P, 'M-30 -10L0 -90L30 -10z', '#ff6b8b')) + at(18, 24, .34, C_(P, 0, -120, 30, SKIN) + S_(P, 'M-30 -10L0 -90L30 -10z', '#2f6fe4')) + C_(P, 34, -22, 7, '#ffc21a'),
+  cabbage: P => E_(P, 0, -30, 24, 36, '#f4f8e8') + S_(P, 'M-24 -20Q-44 -66 -8 -70Q-20 -40 -6 0z', '#7cc95a') + S_(P, 'M24 -20Q44 -66 8 -70Q20 -40 6 0z', '#8fd46a') + L_('M0 -60V0', '#d7e6bc', 4),
+  glasses: P => '<circle cx="-14" cy="0" r="11" fill="#ffffff" fill-opacity=".35" stroke="#2b1b3d" stroke-width="4"/><circle cx="14" cy="0" r="11" fill="#ffffff" fill-opacity=".35" stroke="#2b1b3d" stroke-width="4"/>' + L_('M-3 0h6', INK, 4),
+  fort: P => S_(P, 'M-150 0L-120 -150H120L150 0z', '#ff9ab0') + S_(P, 'M-34 0V-70Q0 -100 34 -70V0z', '#7a3a52') + R_(P, -104, -112, 50, 40, '#fff3dc', 4) + R_(P, 54, -112, 50, 40, '#fff3dc', 4) + L_('M0 -150v-46', '#8a5a3c', 5) + S_(P, 'M0 -196l40 14l-40 14z', '#ffc21a'),
+  pinknail: P => E_(P, 0, -14, 9, 16, SKIN) + E_(P, 0, -22, 6, 7, '#ff5c93'),
+  signpost: (P, k, o) => R_(P, -6, -100, 12, 100, '#8a5a3c') + S_(P, 'M-70 -150H50L80 -124L50 -98H-70z', '#ffffff') + L_('M-70 -150H50L80 -124L50 -98H-70z', '#8a5a3c', 4) + TXT(o.text || '新年', -8, -113, 32, '#e8302a', KAI),
+  schoolsign: P => R_(P, -5, -90, 10, 90, '#6b7786') + S_(P, 'M0 -190L62 -90H-62z', '#ffd34d') + L_('M0 -190L62 -90H-62z', '#e8302a', 7) + at(-14, -98, .28, C_(P, 0, -120, 26, INK) + S_(P, 'M-26 -10L0 -92L26 -10z', INK)) + at(14, -98, .32, C_(P, 0, -120, 26, INK) + S_(P, 'M-26 -10L0 -92L26 -10z', INK)),
+  bridge: P => S_(P, 'M-260 0Q0 -110 260 0V22Q0 -84 -260 22z', '#9aa5b1') + L_('M-200 -4V60M-100 -40V80M0 -52V90M100 -40V80M200 -4V60', '#7d8b99', 12) + L_('M-230 -30Q0 -140 230 -30', '#e8503a', 5),
+  island: P => S_(P, 'M-130 0Q-90 -46 0 -48Q90 -46 130 0z', '#e6c98a') + S_(P, 'M-100 -20Q-40 -76 30 -56Q80 -44 96 -16z', '#5fb85a') + L_('M20 -50q-6 -40 10 -66', '#8a5a3c', 8) + L_('M30 -116q-34 -10 -44 16M30 -116q34 -10 44 14M30 -116q0 -26 26 -30M30 -116q-20 -26 -40 -16', '#2f8a45', 8),
+  goggles: (P, k, o) => R_(P, -28, -10, 24, 20, o.color || '#ff8fb3', 7) + R_(P, 4, -10, 24, 20, o.color || '#ff8fb3', 7) + L_('M-4 0h8M-28 0h-8M28 0h8', o.color || '#ff8fb3', 4),
+  blood: P => S_(P, 'M0 -12Q12 6 0 12Q-12 6 0 -12z', '#e8302a'),
+  pianoprop: P => R_(P, -90, -120, 180, 86, '#3b2a4a', 6) + R_(P, -96, -62, 192, 18, '#ffffff') + L_('M-72 -62v10M-52 -62v10M-32 -62v10M-12 -62v10M8 -62v10M28 -62v10M48 -62v10M68 -62v10', INK, 6) + R_(P, -96, -46, 192, 12, '#2b1b3d') + L_('M-84 -34V0M84 -34V0', '#2b1b3d', 10) + R_(P, -30, -112, 60, 38, '#ffffff', 2),
+  flatbook: P => R_(P, -44, -8, 88, 10, '#ffffff', 2) + R_(P, -46, 0, 92, 5, '#2f6fe4', 2),
+  planewin: P => R_(P, -40, -54, 80, 108, '#ffffff', 34) + R_(P, -30, -44, 60, 88, '#8fd3ff', 26) + E_(P, 6, 14, 26, 12, '#ffffff'),
+  hamster: P => E_(P, 0, -18, 26, 19, '#e8b06a') + C_(P, -14, -34, 7, '#d99a4e') + C_(P, 14, -34, 7, '#d99a4e') + E_(P, 0, -13, 15, 12, '#fff3dc') + `<circle cx="-9" cy="-23" r="3" fill="${INK}"/><circle cx="9" cy="-23" r="3" fill="${INK}"/>` + C_(P, 0, -17, 2.6, '#e3808c'),
+  bulb: P => L_('M0 -90V-34', '#6b7786', 4) + S_(P, 'M-46 0Q-40 -36 0 -36Q40 -36 46 0z', '#2f6fe4') + C_(P, 0, 4, 15, '#ffe98a') + '<circle cy="20" r="80" fill="#fff3b0" opacity=".35"/>',
+  blocks: P => [[-40, 0, '#e8503a'], [0, 0, '#2f6fe4'], [40, 0, '#ffc21a'], [-20, 1, '#4cb866'], [20, 1, '#8a4fd8'], [0, 2, '#ff8f4a']].map(([x, r, c]) => R_(P, x - 19, -38 - r * 38, 38, 37, c, 4)).join(''),
+  tower: P => ['#e8503a', '#2f6fe4', '#ffc21a', '#4cb866', '#8a4fd8', '#ff8f4a', '#e8503a'].map((c, i) => R_(P, -24 + (i % 2) * 4, -36 - i * 36, 48, 35, c, 4)).join('') + S_(P, 'M-26 -252L2 -288L30 -252z', '#2f6fe4'),
+  fallenblocks: P => [[-70, 0, 12, '#e8503a'], [-30, 0, -20, '#2f6fe4'], [14, 0, 30, '#ffc21a'], [54, 0, -8, '#4cb866'], [-8, -30, 45, '#8a4fd8']].map(([x, y, a, c]) => `<g transform="translate(${x} ${y - 18}) rotate(${a})">` + R_(P, -17, -17, 34, 34, c, 4) + '</g>').join(''),
+  soda: P => R_(P, -15, -58, 30, 58, '#e8503a', 7) + R_(P, -8, -76, 16, 20, '#e8503a', 3) + R_(P, -10, -82, 20, 9, '#ffffff', 2) + R_(P, -15, -42, 30, 18, '#ffffff'),
+  spray: P => L_('M0 0q-20 -40 -44 -44M0 0q-4 -46 -12 -66M0 0q10 -46 26 -62M0 0q24 -34 50 -40', '#8fd3ff', 7) + C_(P, -48, -52, 6, '#8fd3ff') + C_(P, 34, -72, 6, '#8fd3ff') + C_(P, 58, -46, 6, '#8fd3ff') + C_(P, -14, -78, 6, '#8fd3ff'),
+  cactus: P => S_(P, 'M-34 0L-28 -34H28L34 0z', '#c9703a') + C_(P, 0, -76, 48, '#3fa45a') + L_('M-30 -96l-8 -10M-10 -110l-4 -12M14 -110l6 -12M34 -94l10 -8M-36 -70h-14M38 -66h14M-14 -80l-6 -8M14 -82l6 -8M0 -56v-10M-20 -52l-8 -4M22 -52l8 -4', '#ffffff', 3.5) + at(0, -122, .7, flower(P, { x: 0, y: 14 })),
+  coaster: P => L_('M-330 70Q-240 -170 -120 -60Q-20 70 80 -80Q170 -200 330 40', '#e8503a', 9) + L_('M-240 -40V200M-120 -56V200M0 0V200M120 -120V200M240 -60V200', '#c9d1da', 7),
+  coastercar: P => R_(P, -96, -44, 192, 46, '#2f6fe4', 14) + C_(P, -60, 4, 12, INK) + C_(P, 60, 4, 12, INK),
+  pplane: P => S_(P, 'M-46 8L50 -26L-6 24z', '#ffffff') + S_(P, 'M50 -26L-6 24L-2 36z', '#c9d6e3') + L_('M-46 8L50 -26L-6 24z', '#9fb4c9', 2.5),
+  testpaper: (P, k, o) => R_(P, -34, -44, 68, 88, '#ffffff', 3) + L_('M-24 -8H24M-24 6H24M-24 20H10', '#b9c4d0', 4) + TXT(o.text || '10', 8, -18, 26, '#e8302a'),
+  strawb: P => S_(P, 'M-14 -16Q0 -24 14 -16Q14 4 0 14Q-14 4 -14 -16z', '#e8302a') + L_('M-10 -18l10 4l10 -4', '#3fa45a', 5) + '<g fill="#ffe08a"><circle cx="-5" cy="-8" r="1.8"/><circle cx="5" cy="-8" r="1.8"/><circle cx="0" cy="0" r="1.8"/></g>',
+  basket: (P, k, o) => L_('M-38 -40Q0 -100 38 -40', '#a8683b', 7) + (o.n ?? 6 ? Array.from({ length: o.n ?? 6 }, (_, i) => at(-24 + (i % 4) * 16, -38 - (i > 3 ? 14 : 0), .85, NEW3.strawb(P))).join('') : '') + S_(P, 'M-46 -40H46L36 0H-36z', '#d99a4e') + L_('M-42 -26H42M-39 -13H39', '#a8683b', 3),
+  strawplant: P => at(0, 0, 1, leavesmall(P)) + at(-16, -10, .9, NEW3.strawb(P)) + at(18, -8, .9, NEW3.strawb(P)),
+  soap: P => R_(P, -26, -18, 52, 26, '#ffffff', 10) + L_('M-14 -6h28', '#c9d6e3', 3),
+  stairs: P => [0, 1, 2, 3, 4, 5].map(i => R_(P, -150 + i * 50, -40 - i * 40, 300 - i * 50, 41, i % 2 ? '#c9d1da' : '#d9e0e8')).join(''),
+  floorsign: (P, k, o) => R_(P, -40, -34, 80, 68, '#2f6fe4', 8) + TXT(o.text || '9', 0, 18, 50, '#ffffff'),
+  bone: P => R_(P, -26, -7, 52, 14, '#fff8e8', 5) + C_(P, -28, -8, 9, '#fff8e8') + C_(P, -28, 8, 9, '#fff8e8') + C_(P, 28, -8, 9, '#fff8e8') + C_(P, 28, 8, 9, '#fff8e8') + L_('M-20 9h40', '#e0d3b4', 2.5),
+  photogrid: P => [[-1, -1], [0, -1], [1, -1], [-1, 0], [0, 0], [1, 0]].map(([c, r], i) => R_(P, c * 92 - 42, r * 76 - 34, 84, 68, '#ffffff', 2) + R_(P, c * 92 - 36, r * 76 - 28, 72, 56, ['#bfe4ff', '#8fd3ff', '#bfe4ff', '#ffe0b8', '#bfe4ff', '#8fd3ff'][i]) + at(c * 92, r * 76 + 26, 1, [S_(P, 'M-34 0L-8 -36L10 -14L20 -28L34 0z', '#5fa85a'), R_(P, -36, -14, 72, 16, '#3f9bd9'), at(0, 0, .5, sheep(P, { x: 0, y: 0 })), R_(P, -9, -46, 18, 46, SKIN, 9), E_(P, 0, -24, 24, 11, '#ffffff'), S_(P, 'M-34 0L0 -40L34 0z', '#7cc95a')][i])).join(''),
+  picture: (P, k, o) => R_(P, -56, -44, 112, 88, '#c98d5c', 3) + R_(P, -47, -35, 94, 70, '#fff8e8') + (o.flip ? '<g transform="rotate(180)">' : '<g>') + S_(P, 'M-28 24V-2L0 -24L28 -2V24z', '#ff8f7a') + R_(P, -8, 4, 16, 20, '#8a5a3c') + C_(P, 34, -24, 7, '#ffc21a') + '</g>',
+  heropic: P => R_(P, -84, -60, 168, 120, '#c98d5c', 3) + R_(P, -74, -50, 148, 100, '#fff8e8') + at(-30, 40, .42, C_(P, 0, -150, 34, SKIN) + S_(P, 'M-36 -110Q0 -200 36 -110q-10 -34 -36 -40q-26 6 -36 40z', '#5a2e1a') + S_(P, 'M-40 0L0 -116L40 0z', '#e8503a') + L_('M20 -90L62 -110', SKIN, 14)) + at(26, 40, .3, C_(P, 0, -150, 36, '#8a5a3c') + S_(P, 'M-40 0L0 -116L40 0z', '#7a4b2a')) + at(56, 40, .24, C_(P, 0, -150, 36, '#8a5a3c') + S_(P, 'M-40 0L0 -116L40 0z', '#7a4b2a')),
+  sugartiger: P => L_('M0 60V0', '#e6c98a', 6) + at(0, 0, .42, NEW.tiger(P)),
+  smoke: P => C_(P, -20, 0, 26, '#8a95a1') + C_(P, 14, -22, 32, '#9aa5b1') + C_(P, -14, -58, 28, '#b3bdc8') + C_(P, 20, -88, 22, '#c9d1da'),
+  pan: P => S_(P, 'M-44 -14H44Q38 8 0 8Q-38 8 -44 -14z', INK) + L_('M44 -10H92', '#6b7786', 9),
+  banana: P => S_(P, 'M-30 -14Q0 30 34 -20Q40 -26 42 -18Q20 46 -26 12Q-36 0 -30 -14z', '#ffd34d') + L_('M-30 -14l-4 -7', '#8a5a3c', 5),
+  ballcloud: P => C_(P, 0, 0, 52, '#ffffff') + S_(P, 'M0 -18L17 -5L11 15H-11L-17 -5z', '#c9d6e3') + L_('M0 -18V-50M17 -5L47 -16M11 15L28 42M-11 15L-28 42M-17 -5L-47 -16', '#c9d6e3', 5),
+  witchhat: P => E_(P, 0, 0, 56, 12, '#2b1b3d') + S_(P, 'M-34 0L4 -96L34 0z', '#2b1b3d') + R_(P, -33, -14, 66, 11, '#8a4fd8') + L_('M30 -10Q70 -60 62 -110', '#8fd3ff', 7),
+  pumpkin: P => E_(P, -18, -28, 26, 28, '#e8803a') + E_(P, 18, -28, 26, 28, '#e8803a') + E_(P, 0, -28, 24, 30, '#f2944a') + R_(P, -5, -68, 10, 14, '#3fa45a', 3) + S_(P, 'M-22 -34l8 -12l8 12zM6 -34l8 -12l8 12z', INK) + S_(P, 'M-24 -20Q0 -2 24 -20Q0 -10 -24 -20z', INK),
+  peach: P => S_(P, 'M0 -34Q-34 -46 -32 -14Q-30 12 0 14Q30 12 32 -14Q34 -46 0 -34z', '#ff9aa8') + L_('M0 -34Q8 -12 0 10', '#e8707f', 3) + S_(P, 'M0 -34Q18 -56 34 -42Q20 -28 0 -34z', '#4cb866'),
+  peachtree: P => R_(P, -13, -110, 26, 110, '#8a5a3c', 5) + C_(P, -44, -140, 48, '#4cb866') + C_(P, 44, -140, 48, '#4cb866') + C_(P, 0, -180, 56, '#5cc476') + at(26, -118, .9, NEW3.peach(P)),
+  pinkline: P => L_('M-260 -10Q0 14 260 -10', '#6b7786', 4) + [-190, -70, 60, 180].map((x, i) => at(x, 6, .62, S_(P, 'M-46 -10L-86 20L-70 42L-46 26V106H46V26L70 42L86 20L46 -10Q0 8 -46 -10z', ['#ff9ab0', '#ffb3c4', '#ff8fa8', '#ffc0cf'][i]))).join(''),
+  potatobowl: P => S_(P, 'M-46 -30H46Q42 6 0 6Q-42 6 -46 -30z', '#2f6fe4') + [[-24, -36], [0, -42], [24, -36], [-10, -52], [13, -54]].map(([x, y]) => E_(P, x, y, 15, 12, '#d9a55a')).join(''),
+  dewgrass: P => L_('M-60 0Q-54 -50 -74 -84M-30 0Q-30 -60 -18 -100M0 0Q4 -56 -6 -90M30 0Q34 -60 52 -96M60 0Q58 -40 76 -70', '#3fa45a', 9) + [[-74, -78], [-18, -92], [52, -88], [-6, -60], [70, -60]].map(([x, y]) => C_(P, x, y, 9, '#bfe9ff') + '<circle cx="' + (x - 3) + '" cy="' + (y - 3) + '" r="3" fill="#fff"/>').join(''),
+  oar: P => L_('M0 -60L30 40', '#a8683b', 8) + E_(P, 34, 54, 10, 22, '#c98d5c'),
+  spin: () => L_('M-150 0A150 34 0 1 1 60 31M60 31l-6 -18M60 31l-20 8', '#ffffff', 7, 'opacity=".85"'),
+  tag: P => C_(P, 0, 0, 10, '#ffc21a'),
+  drum: P => E_(P, 0, -8, 46, 14, '#c9302c') + R_(P, -46, -58, 92, 50, '#e8503a') + E_(P, 0, -58, 46, 14, '#fff3dc') + L_('M-46 -44l16 30l15 -30l15 30l15 -30l15 30l16 -30', '#ffc21a', 4),
+  sticks: P => L_('M-26 -30L6 6M34 -34L8 6', '#8a5a3c', 6),
+  flatcake: P => E_(P, 0, 0, 66, 13, '#ffffff') + R_(P, -52, -16, 104, 16, '#ffd9e0', 6) + S_(P, 'M-52 -14q12 14 24 2q14 14 28 0q14 14 28 0q12 10 24 -2v-6h-104z', '#ffffff') + C_(P, -20, -20, 6, '#e8302a') + C_(P, 24, -20, 6, '#e8302a'),
+  octstone: P => E_(P, 0, -26, 28, 26, '#9aa5b1') + L_('M-22 -10q-10 12 -18 6M-8 -4q-4 14 -14 12M8 -4q4 14 14 12M22 -10q10 12 18 6', '#9aa5b1', 9) + `<circle cx="-9" cy="-30" r="3.5" fill="${INK}"/><circle cx="9" cy="-30" r="3.5" fill="${INK}"/>`,
+  breadstone: P => S_(P, 'M-36 0Q-42 -32 0 -34Q42 -32 36 0z', '#b0a48f') + L_('M-16 -26l6 10M2 -28l6 10M18 -25l5 9', '#8f8470', 4),
+  mike: P => L_('M0 0V-150', '#6b7786', 6) + R_(P, -26, -6, 52, 8, '#6b7786', 4) + E_(P, 0, -162, 10, 15, INK),
+  moonwater: P => E_(P, 0, 0, 56, 20, '#fff3b0') + L_('M-90 20H-40M30 26H96M-66 -18H-30M44 -16H80', '#ffffff', 4, 'opacity=".6"'),
+  moonbroken: P => [[-50, -4, 30, 6], [6, 6, 26, 6], [54, -6, 24, 5], [-14, -14, 20, 5], [26, 18, 24, 5]].map(([x, y, a, b]) => E_(P, x, y, a, b, '#fff3b0')).join(''),
+  wavehand: () => L_('M-10 -16q10 -8 6 -20M4 -10q16 -8 12 -26', '#ffffff', 4),
+  bell: P => S_(P, 'M-20 0Q-18 -40 0 -42Q18 -40 20 0z', '#ffc21a') + C_(P, 0, 4, 6, '#a8683b'),
+  footsticks: P => R_(P, -26, -14, 22, 14, SKIN, 7) + R_(P, 6, -14, 22, 14, SKIN, 7),
+};
+const leavesmall = P => E_(P, -18, -12, 20, 11, '#4cb866') + E_(P, 18, -14, 20, 11, '#3fa45a') + E_(P, 0, -22, 18, 11, '#5cc476');
+const NOFLIP3 = ['signpost', 'testpaper', 'floorsign', 'battery', 'alarm', 'ruler', 'schoolsign'];
+const addProps = o => Object.assign(PROPS, Object.fromEntries(Object.entries(o).map(([k, f]) => [k, (P, q) => at(q.x ?? 0, q.y ?? 0, q.size || 1, f(P, q.size || 1, q), q.facing === -1 && !NOFLIP3.includes(k) ? -1 : 1)])));
+addProps(NEW3);
+// backgrounds for Level 3
+function bgTemple(P) { return R_(P, 0, 0, 800, 500, '#f3dfbf') + R_(P, 0, 400, 800, 100, '#b98a5e') + [90, 270, 530, 710].map(x => R_(P, x - 20, 40, 40, 370, '#c0392b')).join('') + R_(P, 0, 20, 800, 34, '#8a2f22') + R_(P, 0, 54, 800, 10, '#ffc21a') + [180, 620].map(x => lantern(P, { x, y: 62, size: .9 })).join(''); }
+function bgFactory(P) { return R_(P, 0, 0, 800, 500, '#dfeaf3') + R_(P, 0, 400, 800, 100, '#aeb9c4') + R_(P, 60, 60, 150, 170, '#ff9ab0', 14) + R_(P, 330, 40, 150, 190, '#8fd3ff', 14) + R_(P, 600, 60, 150, 170, '#ffd34d', 14) + L_('M135 230V300M405 230V300M675 230V300', '#7d8b99', 22) + C_(P, 135, 130, 34, '#ffffff') + C_(P, 405, 120, 34, '#ffffff') + C_(P, 675, 130, 34, '#ffffff') + L_('M135 130l16 -18M405 120l-14 -20M675 130l20 8', '#e8503a', 6) + R_(P, 0, 300, 800, 26, '#5d6878', 8) + Array.from({ length: 13 }, (_, i) => candy(P, { x: 30 + i * 62, y: 288, size: 1.05, color: ['#ff6b8b', '#ffc21a', '#4cb866', '#8a4fd8', '#2f6fe4'][i % 5] })).join(''); }
+function bgLake(P, spec) { const n = spec.weather === 'night'; return R_(P, 0, 0, 800, 500, n ? '#1c2350' : '#bfe4ff') + (n ? '<g fill="#fff"><circle cx="90" cy="60" r="2.5"/><circle cx="240" cy="110" r="2"/><circle cx="400" cy="50" r="2.5"/><circle cx="700" cy="40" r="2"/><circle cx="560" cy="130" r="2"/></g>' : C_(P, 700, 80, 38, '#ffc93a')) + S_(P, 'M0 240Q120 150 260 230Q420 130 560 226Q690 160 800 236V270H0z', n ? '#2d3a5e' : '#8fc7a0') + R_(P, 0, 250, 800, 180, n ? '#3b4c86' : '#5ab6e8') + L_('M60 300h90M300 330h110M560 296h90M640 372h100M120 380h90', '#ffffff', 5, 'opacity=".45"') + S_(P, 'M0 420Q400 390 800 424V500H0z', n ? '#3f5a4a' : '#7cc95a'); }
+function bgOffice(P) { return R_(P, 0, 0, 800, 500, '#eef3f7') + R_(P, 0, 400, 800, 100, '#c9b79c') + R_(P, 60, 50, 680, 150, '#bfe4ff', 4) + L_('M230 50V200M400 50V200M570 50V200', '#ffffff', 8) + [110, 180, 280, 350, 470, 620, 690].map((x, i) => R_(P, x, 200 - 50 - (i * 29) % 70, 44, 50 + (i * 29) % 70, ['#9fb4c9', '#8aa3bb'][i % 2])).join('') + R_(P, 60, 196, 680, 10, '#d5dde6'); }
+function bgCabin(P) { return R_(P, 0, 0, 800, 500, '#e8eef5') + S_(P, 'M0 0H800V60Q400 96 0 60z', '#cfd9e6') + R_(P, 0, 430, 800, 70, '#8a95a8') + [130, 330, 530, 730].map(x => R_(P, x - 44, 120, 88, 116, '#ffffff', 38) + R_(P, x - 33, 131, 66, 94, '#8fd3ff', 28) + E_(P, x + 6, 194, 22, 10, '#ffffff')).join(''); }
+Object.assign(BACKGROUNDS, { temple: bgTemple, factory: bgFactory, lake: bgLake, office: bgOffice, cabin: bgCabin });
 
 function mouth(mood, cx, cy, f) {
   const mx = cx + f * 4;
@@ -1065,7 +1295,7 @@ export function renderScene(spec, style = 'flat') {
   const P = makePainter(style);
   const bg = (BACKGROUNDS[spec.bg] || bgPark)(P, spec);
   const props = (spec.props || []).map(p => (PROPS[p.type] || (() => ''))(P, p)).join('');
-  const people = [...(spec.people || [])].sort((a, b) => (a.y || GROUND) - (b.y || GROUND)).map(p => person(P, p)).join('');
+  const people = [...(spec.people || [])].sort((a, b) => (a.z ?? a.y ?? GROUND) - (b.z ?? b.y ?? GROUND)).map(p => person(P, p)).join('');
   const front = (spec.front || []).map(p => (PROPS[p.type] || (() => ''))(P, p)).join('');
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="${spec.alt || 'Lesson picture'}">` +
     `<defs>${P.defs()}</defs>${bg}${props}${people}${front}</svg>`;
