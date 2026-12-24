@@ -35,7 +35,7 @@ const tzg = (c, cls = '') => `<span class="tzg ${cls}"><span>${esc(c)}</span></s
 const COURSE = 2, KEY = 'shadowchinese.v2';
 try { localStorage.removeItem('shadowchinese.v1'); } catch (e) { /* storage blocked */ }
 const today = () => new Date().toLocaleDateString('en-CA');
-const blank = () => ({ course: COURSE, mic: { ok: false }, settings: { pinyin: true, goal: 1, rate: 0.8, meaning: true, review: true, strokes: true, skipRecording: false }, sv: 2, srs: {}, reviewDay: '', done: {}, days: {}, learned: [], learnedOn: {}, misses: {}, streak: { n: 0, last: '', best: 0 },
+const blank = () => ({ course: COURSE, mic: { ok: false }, settings: { pinyin: true, goal: 2, rate: 0.8, meaning: true, review: true, strokes: true, skipRecording: false }, sv: 3, srs: {}, reviewDay: '', done: {}, days: {}, learned: [], learnedOn: {}, misses: {}, streak: { n: 0, last: '', best: 0 },
   gems: { balance: 0, total: 0 }, badges: { owned: [], worn: null } });
 let S, S0 = {};                         // S0: what was stored on this device
 try { S0 = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { /* none */ }
@@ -44,6 +44,8 @@ S = Object.assign(blank(), S0);
 // Skip recording moved to the admin Settings page and starts off. Applied once to devices that were used before.
 if (S.settings && S.settings.pyFade == null) S.settings.pyFade = true;
 if (S0.settings && !S0.sv) S.settings = { ...blank().settings, goal: S0.settings.goal ?? 2, rate: S0.settings.rate ?? 0.8, review: S0.settings.review !== 0 };
+// 2026-12-24 (sv 3): two lessons a day by default again (the new course has 4–5 new characters a lesson). Whoever still has the 1 of that morning gets 2.
+if (S0.settings && (S0.sv || 0) < 3) { if (S.settings.goal === 1) S.settings.goal = 2; S.sv = 3; }
 S.srs ||= {};
 // A device with a parent account sends each change to it a little later (cloud.js; course/DESIGN.md 账号与同步).
 let cloudDirty = null;
@@ -1952,7 +1954,7 @@ function bindSwitches() {
 function settings() {
   view.innerHTML = `<h1>Settings</h1>
     <section class="card">
-      ${field('Daily goal', 'Lessons per day. 1 is best: new characters stick only with review, and the review grows with every lesson.', `<select id="goal">${[1, 2, 3, 4].map(n => `<option ${n === S.settings.goal ? 'selected' : ''}>${n}</option>`).join('')}</select>`)}
+      ${field('Daily goal', 'Lessons per day. 2 is best: lessons are short, with 4–5 new characters each. More lessons also mean a longer review.', `<select id="goal">${[1, 2, 3, 4].map(n => `<option ${n === S.settings.goal ? 'selected' : ''}>${n}</option>`).join('')}</select>`)}
       ${on('review') ? switchRow('review', 'Daily review', 'Turn off to skip reviewing old characters') : ''}
       ${switchRow('pinyin', 'Show pinyin')}
       ${!on('pyFade') ? '' : switchRow('pyFade', 'Hide pinyin of known characters', 'Characters your child has got right in two reviews show no pinyin in the lesson text: tap the text to see it')}
