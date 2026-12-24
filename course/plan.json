@@ -26443,7 +26443,7 @@
     {
      "type": "newSound",
      "targets": [
-      "只 zhǐ 只吃"
+      "只 zhǐ 只有"
      ],
      "built": true,
      "qs": []
@@ -26585,7 +26585,7 @@
     "published": {
      "hash": "b5f04cd6",
      "qhash": "b59b7d70",
-     "at": "2026-12-24T05:08:51.525Z",
+     "at": "2026-12-24T05:56:31.199Z",
      "by": "owner (asked in chat 2026-12-24 to replace the old course)",
      "issues": [],
      "forced": false,
@@ -26673,7 +26673,7 @@
        {
         "type": "newSound",
         "targets": [
-         "只 zhǐ 只吃"
+         "只 zhǐ 只有"
         ],
         "built": true,
         "qs": []
@@ -172232,7 +172232,7 @@
   }
  ],
  "grammarLeft": 0,
- "savedAt": "2026-12-24T05:08:51.525Z",
+ "savedAt": "2026-12-24T05:56:31.199Z",
  "stats": {
   "0": {
    "lessons": 41,
