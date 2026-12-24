@@ -57069,6 +57069,582 @@
 },
 {
 "role": "narrator",
+"key": "地，慢慢地的地",
+"text": "地，慢慢地的地",
+"py": "de màn màn de de de",
+"file": "48190267d6ba.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "长，很长的长",
+"text": "长，很长的长",
+"py": "cháng hěn cháng de cháng",
+"file": "61db077f2c61.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "答，回答的答",
+"text": "答，回答的答",
+"py": "dá huí dá de dá",
+"file": "0203f5579b48.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "教，教室的教",
+"text": "教，教室的教",
+"py": "jiào jiào shì de jiào",
+"file": "17c2500cc0b9.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "几，几乎的几",
+"text": "几，几乎的几",
+"py": "jī jī hū de jī",
+"file": "3ecaeb805212.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "漂，漂走的漂",
+"text": "漂，漂走的漂",
+"py": "piāo piāo zǒu de piāo",
+"file": "954627a0be7c.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "行，银行的行",
+"text": "行，银行的行",
+"py": "háng yín háng de háng",
+"file": "dff1d0854214.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "乐，音乐的乐",
+"text": "乐，音乐的乐",
+"py": "yuè yīn yuè de yuè",
+"file": "16446ea769a0.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "降，投降的降",
+"text": "降，投降的降",
+"py": "xiáng tóu xiáng de xiáng",
+"file": "50761950c0b6.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "空，空出来的空",
+"text": "空，空出来的空",
+"py": "kòng kòng chū lái de kòng",
+"file": "a63d173264fd.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "模，模型的模",
+"text": "模，模型的模",
+"py": "mó mó xíng de mó",
+"file": "1d348daf43d0.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "倒，倒水的倒",
+"text": "倒，倒水的倒",
+"py": "dào dào shuǐ de dào",
+"file": "76a9560331ea.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "划，计划的划",
+"text": "划，计划的划",
+"py": "huà jì huà de huà",
+"file": "b47f8c0a8270.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "兴，兴奋的兴",
+"text": "兴，兴奋的兴",
+"py": "xīng xīng fèn de xīng",
+"file": "375efa75d320.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "重，重新的重",
+"text": "重，重新的重",
+"py": "chóng chóng xīn de chóng",
+"file": "67410bd17bfc.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "便，便宜的便",
+"text": "便，便宜的便",
+"py": "pián pián yi de pián",
+"file": "6e3c0f9548dd.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "假，暑假的假",
+"text": "假，暑假的假",
+"py": "jià shǔ jià de jià",
+"file": "90183b635c8f.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "相，相册的相",
+"text": "相，相册的相",
+"py": "xiàng xiàng cè de xiàng",
+"file": "107eecf707b8.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "中，打中的中",
+"text": "中，打中的中",
+"py": "zhòng dǎ zhòng de zhòng",
+"file": "ba001e1e0d0d.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "冠，皇冠的冠",
+"text": "冠，皇冠的冠",
+"py": "guān huáng guān de guān",
+"file": "4665689fa5cd.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "系，系好的系",
+"text": "系，系好的系",
+"py": "jì jì hǎo de jì",
+"file": "f7cc3b93b06d.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "结，结葫芦的结",
+"text": "结，结葫芦的结",
+"py": "jiē jiē hú lu de jiē",
+"file": "e26b0b12f5a0.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "藏，宝藏的藏",
+"text": "藏，宝藏的藏",
+"py": "zàng bǎo zàng de zàng",
+"file": "8e512d13d425.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "应，供应的应",
+"text": "应，供应的应",
+"py": "yìng gōng yìng de yìng",
+"file": "d95e2f136ce4.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "折，折腾的折",
+"text": "折，折腾的折",
+"py": "zhē zhē teng de zhē",
+"file": "e32d1afed70f.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "斗，筋斗的斗",
+"text": "斗，筋斗的斗",
+"py": "dǒu jīn dǒu de dǒu",
+"file": "66ac40e14094.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "场，一场雪的场",
+"text": "场，一场雪的场",
+"py": "cháng yì cháng xuě de cháng",
+"file": "e6e357e96d15.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "调，调查的调",
+"text": "调，调查的调",
+"py": "diào diào chá de diào",
+"file": "750eff929482.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "钉，钉歪的钉",
+"text": "钉，钉歪的钉",
+"py": "dìng dìng wāi de dìng",
+"file": "40a135e257a2.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "卷，卷走的卷",
+"text": "卷，卷走的卷",
+"py": "juǎn juǎn zǒu de juǎn",
+"file": "2d79773ed9db.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "铺，铺满的铺",
+"text": "铺，铺满的铺",
+"py": "pū pū mǎn de pū",
+"file": "1e5113949c6e.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "撒，撒在地上的撒",
+"text": "撒，撒在地上的撒",
+"py": "sǎ sǎ zài dì shàng de sǎ",
+"file": "16611186fffe.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "与，龙与凤的与",
+"text": "与，龙与凤的与",
+"py": "yǔ lóng yǔ fèng de yǔ",
+"file": "6243eaaaab7d.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "薄，薄膜的薄",
+"text": "薄，薄膜的薄",
+"py": "bó bó mó de bó",
+"file": "5e51b9056641.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "得，得走了的得",
+"text": "得，得走了的得",
+"py": "děi děi zǒu le de děi",
+"file": "39f9cce0fdde.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "挨，挨着的挨",
+"text": "挨，挨着的挨",
+"py": "āi āi zhe de āi",
+"file": "ee6a868d71fd.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "地|de",
+"text": "地",
+"py": "de",
+"file": "a147dcc53f89.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "长|cháng",
+"text": "长",
+"py": "cháng",
+"file": "d7d906586342.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "答|dá",
+"text": "答",
+"py": "dá",
+"file": "0cd6a337a2d0.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "教|jiào",
+"text": "教",
+"py": "jiào",
+"file": "f9774d21b5eb.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "几|jī",
+"text": "几",
+"py": "jī",
+"file": "9647438f367b.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "漂|piāo",
+"text": "漂",
+"py": "piāo",
+"file": "51554406d91d.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "行|háng",
+"text": "行",
+"py": "háng",
+"file": "da76757a9026.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "乐|yuè",
+"text": "乐",
+"py": "yuè",
+"file": "ef52d189f3d0.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "降|xiáng",
+"text": "降",
+"py": "xiáng",
+"file": "621be1201b7a.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "空|kòng",
+"text": "空",
+"py": "kòng",
+"file": "34be427ee472.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "模|mó",
+"text": "模",
+"py": "mó",
+"file": "81e2316131e6.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "倒|dào",
+"text": "倒",
+"py": "dào",
+"file": "6e3a251259f0.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "划|huà",
+"text": "划",
+"py": "huà",
+"file": "1c77f7f8dcbd.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "兴|xīng",
+"text": "兴",
+"py": "xīng",
+"file": "69d6b445328b.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "重|chóng",
+"text": "重",
+"py": "chóng",
+"file": "21b63acbde45.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "便|pián",
+"text": "便",
+"py": "pián",
+"file": "40cb52c2356b.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "假|jià",
+"text": "假",
+"py": "jià",
+"file": "c40e504454f6.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "相|xiàng",
+"text": "相",
+"py": "xiàng",
+"file": "263645576273.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "中|zhòng",
+"text": "中",
+"py": "zhòng",
+"file": "09ce6ad59e04.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "冠|guān",
+"text": "冠",
+"py": "guān",
+"file": "94a73a0927e2.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "系|jì",
+"text": "系",
+"py": "jì",
+"file": "c05a2b50916f.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "结|jiē",
+"text": "结",
+"py": "jiē",
+"file": "a2c3a5d3c4ac.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "藏|zàng",
+"text": "藏",
+"py": "zàng",
+"file": "171c571b0fc3.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "应|yìng",
+"text": "应",
+"py": "yìng",
+"file": "a5f398ef75dc.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "折|zhē",
+"text": "折",
+"py": "zhē",
+"file": "d465e08db1f0.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "斗|dǒu",
+"text": "斗",
+"py": "dǒu",
+"file": "0d2ef544b49d.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "场|cháng",
+"text": "场",
+"py": "cháng",
+"file": "6239f7f05a72.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "调|diào",
+"text": "调",
+"py": "diào",
+"file": "3c4fc5619524.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "钉|dìng",
+"text": "钉",
+"py": "dìng",
+"file": "fd5181a315ea.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "卷|juǎn",
+"text": "卷",
+"py": "juǎn",
+"file": "cf1f6bcf3d89.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "铺|pū",
+"text": "铺",
+"py": "pū",
+"file": "b230675de887.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "撒|sǎ",
+"text": "撒",
+"py": "sǎ",
+"file": "6dd4e7c5c274.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "与|yǔ",
+"text": "与",
+"py": "yǔ",
+"file": "08e236b6d978.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "薄|bó",
+"text": "薄",
+"py": "bó",
+"file": "53053910c8c4.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "得|děi",
+"text": "得",
+"py": "děi",
+"file": "4c0f3f595e76.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "挨|āi",
+"text": "挨",
+"py": "āi",
+"file": "e364700f26d2.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
 "key": "入",
 "text": "入",
 "py": "rù",

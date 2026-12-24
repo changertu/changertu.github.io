@@ -189,6 +189,7 @@ const CHAR = Object.fromEntries((C.chars || []).map(x => [x.c, x]));
 // cue, file -w), or a word / long hint recorded on its own { of: character, v }, under its text
 const humanFile = (key, kind) => 'human/h' + [...key].map(ch => ch.codePointAt(0).toString(16)).join('_') + (kind === 'w' ? '-w' : '') + '.mp3';
 const HUMAN_TEXTS = new Set();
+let AHEAD = new Set();                 // clips of lessons not published yet (admin pages only: loadAhead)
 function applyHuman(key, h) {
   HUMAN_TEXTS.add(key); if (h.cue) HUMAN_TEXTS.add(h.cue);
   if (h.cue && !HUMAN[h.cue]) { AUDIO[h.cue] = humanFile(key, 'w'); OVR[h.cue] = h.v; }
@@ -1172,7 +1173,7 @@ function lesson(id, stepArg, subArg, topic = false) {
   cur.step = stepArg; save();
   const st = cur.st;
   // each new character: the character alone, its example word and the long hint (Meet plays the first two)
-  preloadClips([...new Set([...L.newChars.flatMap(n => [n[0], n[1], n[2]]), ...(topic ? L.words : wordCards(L)).flatMap(w => [w.old?.w, w.w]), ...L.lines.map(l => `${l.s}|${l.zh}`)])].filter(k => AUDIO[k]).map(clipUrl));
+  preloadClips([...new Set([...L.newChars.flatMap(n => [n[0], n[1], n[2]]), ...(topic ? L.words : wordCards(L)).flatMap(w => [w.old?.w, w.key, w.w]), ...L.lines.map(l => `${l.s}|${l.zh}`)])].filter(k => AUDIO[k]).map(clipUrl));
   const [un, ln] = L.id.split('-');
   const head = (title, sub, onWarm) => topic ? stepHead(null, esc(L.title), title, sub, topicBar(L, cur.step)) : stepHead(lessonBlocks(L, cur.step, onWarm), `<small>Unit ${un} · Lesson ${ln}</small>${esc(L.title)}`, title, sub, 'lesson');
   const bar = (label, why) => `<div class="actionbar"><button class="btn wide big ${why ? 'locked' : ''}" id="nx" ${why ? `aria-disabled="true" data-why="${esc(why)}"` : ''}>${label}</button></div>`;
@@ -1228,6 +1229,8 @@ function lesson(id, stepArg, subArg, topic = false) {
     const card = $('#mc'), lit = async (sel, text) => { const el = card.querySelector(sel); el?.classList.add('hl'); await speak(text); el?.classList.remove('hl'); };
     let run = 0;
     const say = async both => { const my = ++run; stopSound(); if (sound && both) { await lit('.ns-old .tw-chars', w.old.w); if (my !== run || !card.isConnected) return; await new Promise(r => setTimeout(r, 300)); if (my !== run || !card.isConnected) return; }
+      // the character alone in its new sound (its own clip, 只|zhǐ), then the word
+      if (sound && both && AUDIO[w.key]) { await lit('.ns-new .tw-chars span:not(.dim)', w.key); if (my !== run || !card.isConnected) return; await new Promise(r => setTimeout(r, 300)); if (my !== run || !card.isConnected) return; }
       await lit(sound ? '.ns-new .tw-chars' : '.tw-chars', w.w); };
     const forward = () => { stopSound(); if (k + 1 < W.length) { m.pos = k + 1; m.maxP = Math.max(m.maxP, k + 1); save(); goSub(k + 1); } else next(); };
     $('#say').onclick = () => say(true); $('#nx').onclick = () => { if (recording) recording.stop(); forward(); };
@@ -2247,10 +2250,12 @@ const ADMIN_APP = {
     return R;
   },
   // play a clip: the one in the app (newest version), one made ahead for a draft (Redo sound), or the browser voice when there is none
-  playKey: async (k, text) => AUDIO[k] ? playFile(clipUrl(k), 1) : OVR[k] ? playFile(LOCAL[k] || `audio/${await clipFile(k)}?v=${OVR[k]}`, 1) : speak(text || k), cueFor,
+  playKey: async (k, text) => AUDIO[k] ? playFile(clipUrl(k), 1) : OVR[k] || AHEAD.has(k) ? playFile(LOCAL[k] || `audio/${await clipFile(k)}?v=${OVR[k] || C.audioVersion}`, 1) : speak(text || k), cueFor,
   // 'human' (a person's recording), 'fixed' (redone with Redo sound), 'made' (voice made by the build),
   // 'new' (made ahead with Redo sound for a draft; children hear it after publishing) or null (no clip yet)
-  clipState: k => AUDIO[k] ? (HUMAN_TEXTS.has(k) ? 'human' : OVR[k] ? 'fixed' : 'made') : OVR[k] ? 'new' : null,
+  soundVersion: k => OVR[k] || '',          // which version of a clip plays: changes when it is redone or recorded
+  clipState: k => AUDIO[k] ? (HUMAN_TEXTS.has(k) ? 'human' : OVR[k] ? 'fixed' : 'made') : OVR[k] ? 'new' : AHEAD.has(k) ? 'ahead' : null,
+  loadAhead: async () => { if (!AHEAD.size) try { AHEAD = new Set(await (await fetch('data/ahead.json', { cache: 'no-cache' })).json()); } catch (e) { /* none */ } },
   clipFile: k => clipFile(k), inApp: c => !!CHAR[c], sayCharWord: (c, w, h) => sayCharWord(c, w, h),
   setHuman: (key, h, bytes) => { HUMAN[key] = h; applyHuman(key, h); LOCAL[key] = URL.createObjectURL(new Blob([bytes], { type: 'audio/mpeg' })); },
   // ASR check of a recorded cue: share of its characters heard (homophones count) and whether the character itself was heard

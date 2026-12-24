@@ -18,6 +18,9 @@ ap.add_argument('--nonce', default='')
 a = ap.parse_args()
 items = {i['key']: i for i in json.load(open(T.ROOT + 'course/speech_texts.json', encoding='utf-8'))}
 it = items.get(a.key)
+if not it:   # a clip of a coming level: its text and pinyin are in the queue
+    try: it = next((i for i in json.load(open(T.ROOT + 'course/speech_queue.json', encoding='utf-8')) if i['key'] == a.key), None)
+    except FileNotFoundError: pass
 if not it:   # not in the app yet (a draft in the course plan): the same role and file name the build will use
     import hashlib
     role, text = a.key.split('|', 1) if '|' in a.key else ('narrator', a.key)

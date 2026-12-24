@@ -232,6 +232,12 @@ def py_of(w, c=None, py=None):
         i = hz.index(c)
         if not neutral(p[i]) or bare(p[i]) != bare(py): p[i] = {'一': p[i], '不': p[i]}.get(c, py)
     return p
+said = {}
+def put_py(k, py, where):          # one clip = one reading: the same text with two readings would play the wrong one somewhere
+    full = lambda p: [y for y in p.split()]
+    for a, b in zip(full(said.get(k, (py,))[0]), full(py)):
+        if a != b and not (bare(a) == bare(b) and (neutral(a) or neutral(b))): errors.append(f'{where}: {k} is read {py} here and {said[k][0]} in {said[k][1]}; one clip cannot be both')
+    said.setdefault(k, (py, where)); clip_py[k] = said[k][0]
 def cue_py(cue_text, c, py):                        # 转，转一转的转
     head, _, tail = cue_text.partition('，')
     if head != c or not tail: return ' '.join(py_of(cue_text, c, py))
@@ -247,12 +253,14 @@ for L in src['lessons']:
     exWords = [('narrator', n[1], n[1]) for n in L['newChars'] if n[1] != n[0]]
     for k in [(ln['s'], f"{ln['s']}|{ln['zh']}", ln['zh']) for ln in L['lines']] + [('narrator', n[2], n[2]) for n in L['newChars']] + exWords + wordItems:
         items.append(k); used_in.setdefault(k[1], []).append(L['id'])
-    for ln in L['lines']: clip_py[f"{ln['s']}|{ln['zh']}"] = ln['py']
+    for ln in L['lines']: put_py(f"{ln['s']}|{ln['zh']}", ln['py'], L['id'])
     for n in L['newChars']:
         y = n[3] if len(n) > 3 else default_py.get(n[0], '')
         clip_py.setdefault(n[2], cue_py(n[2], n[0], y)); clip_py.setdefault(n[1], ' '.join(py_of(n[1], n[0], y)))
-    for w in L.get('words') or []: clip_py[w['w']] = w['py']
-    for x in L.get('sounds') or []: clip_py[x['w']] = x['wpy']; clip_py[x['old']['w']] = x['old']['wpy']
+    for w in L.get('words') or []: put_py(w['w'], w['py'], L['id'])
+    for x in L.get('sounds') or []:
+        x['key'] = rec_key(x['c'], x['py'])          # the character alone in this sound: its own clip (只|zhǐ), never the one of 只 zhī
+        put_py(x['w'], x['wpy'], L['id']); put_py(x['old']['w'], x['old']['wpy'], L['id'])
 # Match the words (course/DESIGN.md 每课流程 4b, from L2): 3–4 new words of the lesson with their English; a review story takes
 # 5 words from the lessons of its unit. Words whose English looks alike (记忆 / 回忆 memory) never meet in one round.
 import re as _re
@@ -307,15 +315,19 @@ for L in src['lessons']:
     for n in L['newChars']:
         if len(n) > 3 and n[3] != default_py.get(n[0]):
             record.append({'key': rec_key(n[0], n[3]), 'c': n[0], 'py': n[3], 'unit': L['unit'], 'lesson': L['id']})
+for L in src['lessons']:                                      # the second sounds: only for the lesson that teaches them (and later ones)
+    for x in L.get('sounds') or []: record.append({'key': x['key'], 'c': x['c'], 'py': x['py'], 'unit': L['unit'], 'lesson': L['id'], 'own': x['w']})
 own_word = {n[0]: n[1] for L in src['lessons'] for n in L['newChars'] if len(n) < 5 and n[1] != n[0]}     # the hint of a quiz uses the lesson's own word
 for r in record:
-    r['neutral'] = neutral(r['py']); r['word'] = word_for(r['c'], r['py'], own_word.get(r['c']) if r['key'] == r['c'] else None); r['cue'] = cue(r['c'], r['word'], r['py'])
+    r['neutral'] = neutral(r['py']); r['word'] = word_for(r['c'], r['py'], own_word.get(r['c']) if r['key'] == r['c'] else r.pop('own', None)); r['cue'] = cue(r['c'], r['word'], r['py'])
 alone = [r['c'] for r in record if r['word'] == r['c']]      # a character said alone is hardly understood: every one needs an example word
 if alone: print('WARNING no example word (add to course/cue_words.json):', ' '.join(alone))
 for ch in chars: ch['cue'] = next(r['cue'] for r in record if r['key'] == ch['c']); ch['neutral'] = neutral(ch['py'])
 items += [('narrator', r['cue'], r['cue']) for r in record]
 for r in record: clip_py.setdefault(r['cue'], cue_py(r['cue'], r['c'], r['py']))
 for ch in chars: clip_py.setdefault(ch['c'], ch['py'])
+for r in record: clip_py.setdefault(r['key'], r['py'])
+items += [('narrator', r['key'], r['c']) for r in record if '|' in r['key']]
 clip_py.setdefault('你好', 'nǐ hǎo'); clip_py.setdefault('mia|中文', 'zhōng wén')
 items += [('narrator', ch['c'], ch['c']) for ch in chars] + [('narrator', '你好', '你好')]
 # Meet the family / new-character cards: each character says its own introduction (course/characters.json)
@@ -331,6 +343,10 @@ clip = lambda k: hashlib.sha1(k.encode('utf-8')).hexdigest()[:12] + '.mp3'
 json.dump([{'role': r, 'key': k, 'text': t, **({'py': clip_py[k]} if k in clip_py else {}), 'file': clip(k), 'lessons': sorted(set(used_in.get(k, [])))} for r, k, t in items],
           open(f'{R}/course/speech_texts.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
 texts = [k for _, k, _ in items]
+# clips of coming levels already made (course/speech_queue.json): the Course plan plays them before their lesson is published
+_q = f'{R}/course/speech_queue.json'
+if os.path.exists(_q):
+    json.dump([i['key'] for i in json.load(open(_q, encoding='utf-8')) if os.path.exists(f"{R}/docs/audio/{i['file']}")], open(f'{R}/docs/data/ahead.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 audio = {t: clip(t) for t in texts if os.path.exists(f'{R}/docs/audio/{clip(t)}')}
 
 out = {

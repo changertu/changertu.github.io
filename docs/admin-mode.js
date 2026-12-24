@@ -151,6 +151,17 @@ export async function savePlan(plan, message, baseSha) {
 
 /* ---------- topic lessons (course/topics.json, Course plan → Topics) ---------- */
 const TOPIC_PATH = 'course/topics.json';
+// The to-do items (course/todos.json). Every save starts from the file as it is on GitHub now, so items added meanwhile stay.
+const TODO_PATH = 'course/todos.json';
+const readTodos = f => f ? JSON.parse(new TextDecoder().decode(f.bytes)) : { items: [] };
+export async function loadTodos() { return readTodos(await getFile(TODO_PATH)); }
+export async function saveTodos(change, message) {
+  for (let attempt = 0; ; attempt++) {
+    const cur = await getFile(TODO_PATH), data = readTodos(cur); change(data.items);
+    try { await gh(`/contents/${TODO_PATH}`, { method: 'PUT', body: JSON.stringify({ message, content: b64(new TextEncoder().encode(JSON.stringify(data, null, 1))), branch: 'main', ...(cur ? { sha: cur.sha } : {}) }) }); return data; }
+    catch (e) { if (![409, 422].includes(e.status) || attempt === 3) throw e; await new Promise(r => setTimeout(r, 400 * (attempt + 1))); }
+  }
+}
 export async function loadTopics() {
   const meta = await gh(`/contents/${TOPIC_PATH}?ref=main`, { accept: 'application/vnd.github.object' });
   return { data: await gh(`/contents/${TOPIC_PATH}?ref=main`, { accept: 'application/vnd.github.raw' }), sha: meta.sha };

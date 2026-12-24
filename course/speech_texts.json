@@ -9163,7 +9163,7 @@
 "role": "narrator",
 "key": "头发",
 "text": "头发",
-"py": "tóu fà",
+"py": "tóu fa",
 "file": "14705f319283.mp3",
 "lessons": [
 "17-2",
@@ -14098,7 +14098,7 @@
 "role": "narrator",
 "key": "量，量一量的量",
 "text": "量，量一量的量",
-"py": "liáng liáng yì liáng de liáng",
+"py": "liáng liáng yi liáng de liáng",
 "file": "3da798859d3e.mp3",
 "lessons": [
 "25-4"
@@ -14158,7 +14158,7 @@
 "role": "narrator",
 "key": "量一量",
 "text": "量一量",
-"py": "liáng yì liáng",
+"py": "liáng yi liáng",
 "file": "8d03fdb6ee71.mp3",
 "lessons": [
 "25-4",
@@ -27102,6 +27102,246 @@
 "lessons": [
 "games-1"
 ]
+},
+{
+"role": "narrator",
+"key": "着，写着的着",
+"text": "着，写着的着",
+"py": "zhe xiě zhe de zhe",
+"file": "9f89e780d835.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "只，只有的只",
+"text": "只，只有的只",
+"py": "zhǐ zhǐ yǒu de zhǐ",
+"file": "541366cfc33f.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "数，数一数的数",
+"text": "数，数一数的数",
+"py": "shǔ shǔ yì shǔ de shǔ",
+"file": "deeb0f32db52.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "干，干净的干",
+"text": "干，干净的干",
+"py": "gān gān jìng de gān",
+"file": "cd3fbd32f9f5.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "为，以为的为",
+"text": "为，以为的为",
+"py": "wéi yǐ wéi de wéi",
+"file": "1e1f731a2f26.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "了，穿不了的了",
+"text": "了，穿不了的了",
+"py": "liǎo chuān bu liǎo de liǎo",
+"file": "ee9df8dfffc9.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "背，背后的背",
+"text": "背，背后的背",
+"py": "bèi bèi hòu de bèi",
+"file": "a45103b3b657.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "和，暖和的和",
+"text": "和，暖和的和",
+"py": "huo nuǎn huo de huo",
+"file": "022f49a46b96.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "发，发来的发",
+"text": "发，发来的发",
+"py": "fā fā lái de fā",
+"file": "7681b338f650.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "当，当成的当",
+"text": "当，当成的当",
+"py": "dàng dàng chéng de dàng",
+"file": "ea5fafd3762a.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "转，转车的转",
+"text": "转，转车的转",
+"py": "zhuǎn zhuǎn chē de zhuǎn",
+"file": "ba2b4870d15c.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "得，得奖的得",
+"text": "得，得奖的得",
+"py": "dé dé jiǎng de dé",
+"file": "065028be6bc7.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "量，力量的量",
+"text": "量，力量的量",
+"py": "liàng lì liàng de liàng",
+"file": "0c6bcaae5c42.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "觉，觉得的觉",
+"text": "觉，觉得的觉",
+"py": "jué jué de de jué",
+"file": "94fb64b815e2.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "种，各种的种",
+"text": "种，各种的种",
+"py": "zhǒng gè zhǒng de zhǒng",
+"file": "8f7b67b045eb.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "着|zhe",
+"text": "着",
+"py": "zhe",
+"file": "7da5b855c010.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "只|zhǐ",
+"text": "只",
+"py": "zhǐ",
+"file": "d44a0165b902.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "数|shǔ",
+"text": "数",
+"py": "shǔ",
+"file": "ee9c6e717612.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "干|gān",
+"text": "干",
+"py": "gān",
+"file": "21ca48210d20.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "为|wéi",
+"text": "为",
+"py": "wéi",
+"file": "be6034de0797.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "了|liǎo",
+"text": "了",
+"py": "liǎo",
+"file": "015424f51ad2.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "背|bèi",
+"text": "背",
+"py": "bèi",
+"file": "2588ed625390.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "和|huo",
+"text": "和",
+"py": "huo",
+"file": "ede6b90ef591.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "发|fā",
+"text": "发",
+"py": "fā",
+"file": "009732cdaffa.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "当|dàng",
+"text": "当",
+"py": "dàng",
+"file": "f0e3e554cbed.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "转|zhuǎn",
+"text": "转",
+"py": "zhuǎn",
+"file": "b45816531e97.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "得|dé",
+"text": "得",
+"py": "dé",
+"file": "0874cda87db4.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "量|liàng",
+"text": "量",
+"py": "liàng",
+"file": "497cbc992d35.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "觉|jué",
+"text": "觉",
+"py": "jué",
+"file": "f1954a954d2d.mp3",
+"lessons": []
+},
+{
+"role": "narrator",
+"key": "种|zhǒng",
+"text": "种",
+"py": "zhǒng",
+"file": "fd3ee0765030.mp3",
+"lessons": []
 },
 {
 "role": "narrator",

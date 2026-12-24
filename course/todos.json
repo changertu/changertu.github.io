@@ -1,0 +1,158 @@
+{
+ "items": [
+  {
+   "id": "c1225-1",
+   "at": {
+    "k": "sound",
+    "clip": "leo|嗯，好看。",
+    "text": "嗯，好看。",
+    "role": "leo"
+   },
+   "what": "合成录音听不清楚",
+   "fix": "点这里打开 Redo sound：选一条新的，或自己录",
+   "by": "claude",
+   "made": "2026-12-25T00:00:00.000Z",
+   "was": ""
+  },
+  {
+   "id": "c1225-2",
+   "at": {
+    "k": "sound",
+    "clip": "嗯，嗯嗯的嗯",
+    "text": "嗯，嗯嗯的嗯",
+    "role": "narrator"
+   },
+   "what": "合成录音听不清楚",
+   "fix": "点这里打开 Redo sound：选一条新的，或自己录",
+   "by": "claude",
+   "made": "2026-12-25T00:00:00.000Z",
+   "was": ""
+  },
+  {
+   "id": "c1225-3",
+   "at": {
+    "k": "sound",
+    "clip": "嗯嗯",
+    "text": "嗯嗯",
+    "role": "narrator"
+   },
+   "what": "合成录音听不清楚",
+   "fix": "点这里打开 Redo sound：选一条新的，或自己录",
+   "by": "claude",
+   "made": "2026-12-25T00:00:00.000Z",
+   "was": ""
+  },
+  {
+   "id": "c1225-4",
+   "at": {
+    "k": "sound",
+    "clip": "一瓶",
+    "text": "一瓶",
+    "role": "narrator"
+   },
+   "what": "合成录音听不清楚",
+   "fix": "点这里打开 Redo sound：选一条新的，或自己录",
+   "by": "claude",
+   "made": "2026-12-25T00:00:00.000Z",
+   "was": ""
+  },
+  {
+   "id": "c1225-5",
+   "at": {
+    "k": "sound",
+    "clip": "mom|谁啊？",
+    "text": "谁啊？",
+    "role": "mom"
+   },
+   "what": "合成录音听不清楚",
+   "fix": "点这里打开 Redo sound：选一条新的，或自己录",
+   "by": "claude",
+   "made": "2026-12-25T00:00:00.000Z",
+   "was": ""
+  },
+  {
+   "id": "c1225-6",
+   "at": {
+    "k": "sound",
+    "clip": "哦，哦哦的哦",
+    "text": "哦，哦哦的哦",
+    "role": "narrator"
+   },
+   "what": "合成录音听不清楚",
+   "fix": "点这里打开 Redo sound：选一条新的，或自己录",
+   "by": "claude",
+   "made": "2026-12-25T00:00:00.000Z",
+   "was": ""
+  },
+  {
+   "id": "c1225-7",
+   "at": {
+    "k": "sound",
+    "clip": "哦哦",
+    "text": "哦哦",
+    "role": "narrator"
+   },
+   "what": "合成录音听不清楚",
+   "fix": "点这里打开 Redo sound：选一条新的，或自己录",
+   "by": "claude",
+   "made": "2026-12-25T00:00:00.000Z",
+   "was": ""
+  },
+  {
+   "id": "c1225-8",
+   "at": {
+    "k": "sound",
+    "clip": "抱抱",
+    "text": "抱抱",
+    "role": "narrator"
+   },
+   "what": "合成录音听不清楚",
+   "fix": "点这里打开 Redo sound：选一条新的，或自己录",
+   "by": "claude",
+   "made": "2026-12-25T00:00:00.000Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2d8d2c-1",
+   "at": {
+    "k": "sound",
+    "clip": "漂，漂走的漂",
+    "text": "漂，漂走的漂",
+    "role": "narrator"
+   },
+   "what": "合成录音听不清楚",
+   "fix": "点这里打开 Redo sound：选一条新的，或自己录",
+   "by": "claude",
+   "made": "2026-12-24T21:22:52.297Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2d8d2c-2",
+   "at": {
+    "k": "sound",
+    "clip": "铺，铺满的铺",
+    "text": "铺，铺满的铺",
+    "role": "narrator"
+   },
+   "what": "合成录音听不清楚",
+   "fix": "点这里打开 Redo sound：选一条新的，或自己录",
+   "by": "claude",
+   "made": "2026-12-24T21:22:52.297Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2d8d2c-3",
+   "at": {
+    "k": "sound",
+    "clip": "薄，薄膜的薄",
+    "text": "薄，薄膜的薄",
+    "role": "narrator"
+   },
+   "what": "合成录音听不清楚",
+   "fix": "点这里打开 Redo sound：选一条新的，或自己录",
+   "by": "claude",
+   "made": "2026-12-24T21:22:52.297Z",
+   "was": ""
+  }
+ ]
+}

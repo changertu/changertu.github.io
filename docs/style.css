@@ -1642,3 +1642,23 @@ main:has(.rd-hint){padding-bottom:206px}
 .noicon ul{margin:6px 0 0;padding-left:18px}
 .noicon li{margin:4px 0}
 .acc-done:has(.noicon){align-items:flex-start}
+
+/* ---------- course plan: to-do list of a lesson (2026-12-25) ---------- */
+.td-card{border:1px solid var(--line);border-radius:14px;padding:4px 14px 10px;margin:8px 0 14px}
+.td-card.has{border:2px solid var(--star);background:color-mix(in srgb,var(--star) 12%,transparent)}
+.td-card .wb-sec{margin:6px 0}
+.td-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.td-list li{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card,#fff);border-radius:10px;padding:6px 8px}
+.td-st{font-size:12px;font-weight:700;text-align:center;border-radius:9px;padding:2px 4px;background:var(--miss);color:#fff}
+.td-draft .td-st{background:#fff1d6;color:#7a4e00}.td-reviewed .td-st{background:#e6f0ff;color:#2a5bb8}.td-done .td-st{background:#1f7a35;color:#fff}.td-skipped .td-st{background:#eee;color:#555}
+.td-go{text-align:left;font-size:15px;line-height:1.45;padding:4px 6px;border-radius:8px}.td-go:hover:not(:disabled){background:color-mix(in srgb,var(--star) 22%,transparent)}
+.td-go small{display:block;color:var(--sub)}.td-go .zh{font-size:16px}.td-go:disabled{cursor:default;color:var(--sub)}
+.td-btns{display:flex;gap:6px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+.td-form{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr) auto;gap:8px;margin:0 0 8px}.td-form select,.td-form input{min-width:0;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.td-card details{margin-top:8px}.td-card summary{cursor:pointer;color:var(--sub);font-size:14px}
+.pr-flag .td{background:var(--star);color:#2b1b3d}
+@keyframes tdflash{0%,60%{box-shadow:0 0 0 4px var(--star)}100%{box-shadow:0 0 0 4px transparent}}
+.td-flash{animation:tdflash 2.6s ease-out;border-radius:12px}
+.wb-ns>div{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;padding:4px 0}.wb-nsc{display:inline-flex;gap:5px;align-items:center}.wb-nsc small{color:var(--sub)}
+@media (max-width:700px){.td-list li{grid-template-columns:minmax(0,1fr)}.td-st{justify-self:start;padding:2px 10px}.td-form{grid-template-columns:1fr}}
+.wb-main h3:has(+.wb-ns){margin-top:14px}

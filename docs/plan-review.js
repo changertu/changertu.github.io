@@ -47,6 +47,8 @@ const qText = (T, q) => (T.fields || []).map(([k, , kind]) => { const v = q[k]; 
   return kind === 'list' ? v.join(' / ') : kind === 'pairs' ? v.map(p => p.join(' = ')).join(' · ') : kind === 'num' ? `✓ ${v}` : v; }).filter(Boolean).join(' — ');
 // PLAN = the plan as last saved to GitHub (PLANSHA = its file fingerprint); DRAFT = what the page shows, with CHANGES not saved yet.
 // editSec = the part of the open lesson being edited ('text' | 'targets' | 'exercises'); panel = 'review' while reviewing.
+import { makeTodos, newSounds, usesClip, WHERE, TODO_ST } from './plan-todo.js';
+let TODOS = null, todoBusy = 0, todoSave = Promise.resolve(), todoAdd = false, todoDone = false, onlyTodos = false, jumpTo = null;
 let PLAN = null, PLANSHA = null, DRAFT = null, CHANGES = [], filter = 'all', query = '', todo = false, railOpen = true,
   editSec = null, sel = null, qform = null, panel = null, reviewAns = null, ADM = null, APP = null;   // qform = { ei, qi } (qi = -1: new)
 let saving = null, saveErr = null, saveTimer = null, savedAt = '', job = null;
@@ -136,7 +138,7 @@ export const CHECKLIST = [
 // Returns [kind, message]: 'bad' / 'warn' are problems; 'hint' is only a hint (pinyin differs from the dictionary).
 async function textChecks(L, i, D) {
   const out = [...D.checks[i].filter(([k, t]) => (k === 'bad' || k === 'warn') && !t.startsWith('Not brought back')),
-    ...D.checks[i].filter(([k, t]) => k === 'info' && t.startsWith('New characters only once')).map(([, t]) => ['hint', t])];
+    ...D.checks[i].filter(([k, t]) => k === 'info' && (t.startsWith('New characters only once') || t.startsWith('New words not'))).map(([, t]) => ['hint', t])];
   const T = L.text, bare = s => s.replace(/[^\u4e00-\u9fff]/g, '');
   // mechanical repetition: the same line twice, or a line that only echoes the line before
   const seenL = new Map();
@@ -303,7 +305,7 @@ function derive(P, written, people = {}) {
       if (L.text.lines.some(ln => !ln.zh || !ln.py || !ln.en)) out.push(['warn', 'A line is missing its Chinese, pinyin or English.']);
       const allText = L.text.lines.map(ln => ln.zh).join('');
       const wUnused = L.words.map(w => w.w).filter(w => !allText.includes(w));
-      if (wUnused.length) out.push(['warn', `New words not in the text: ${wUnused.join(' ')}`]);
+      if (wUnused.length) out.push(['info', `New words not in the text: ${wUnused.join(' ')}`]);
     }
     const T = L.text ? null : written[L.id];
     if (T) {
@@ -322,8 +324,8 @@ const SIDEBAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" w
 // what children hear for a clip key: 'human' (a person's recording), 'fixed' (changed with Fix this sound), 'made', or null (no clip yet)
 export const clipMark = (app, key) => { const cs = app.clipState ? app.clipState(key) : null;
   return { cs, mark: MARK[cs] ?? MARK.none, title: TITLE[cs] ?? TITLE.none }; };
-const MARK = { human: '<i class="wb-mod human">rec</i>', fixed: '<i class="wb-mod">fixed</i>', new: '<i class="wb-mod new">new</i>', made: '', none: '<i class="wb-mod none">no clip</i>' };
-const TITLE = { human: 'a person’s recording', fixed: 'redone with Redo sound (the newest version plays)', made: 'voice made by the build',
+const MARK = { human: '<i class="wb-mod human">rec</i>', fixed: '<i class="wb-mod">fixed</i>', new: '<i class="wb-mod new">new</i>', made: '', ahead: '', none: '<i class="wb-mod none">no clip</i>' };
+const TITLE = { human: 'a person’s recording', fixed: 'redone with Redo sound (the newest version plays)', made: 'voice made by the build', ahead: 'voice made ahead: children hear it after this lesson is published',
   new: 'made ahead with Redo sound: children hear it after this lesson is published', none: 'no clip yet: the browser voice plays; a voice is made when the lesson is published' };
 export const redoBtn = (key, text, role, tag = 'button') => `<${tag} class="wb-redo" ${tag === 'span' ? 'role="button" tabindex="0"' : ''} data-redo="${esc(key)}" data-text="${esc(text)}" data-role="${esc(role)}" title="Redo sound">Redo</${tag}>`;
 // one after another; any other tap stops the rest
@@ -343,15 +345,16 @@ function exampleOf(L, c) {
 }
 const rePub = L => textState(L) === 'published' && reviewedNow(L) && L.text.reviewed.at > L.text.published.at;
 const canPub = L => !!L.text && (textState(L) === 'reviewed' || rePub(L));
-const isTodo = L => !!L.text && (['draft', 'changed', 'reviewed'].includes(textState(L)) || rePub(L));
+const isUnpub = L => !!L.text && (['draft', 'changed', 'reviewed'].includes(textState(L)) || rePub(L));
 
 // The Course plan workbench: lesson list (left), the open lesson's content (middle), its status and actions (right).
 export async function planPage(view, app, sub, adm) {
   ADM = adm; APP = app;
+  const TD = makeTodos({ fnv, qHash, textState, reviewedNow, soundVersion: app.soundVersion });
   if (!PLAN) {
     view.innerHTML = '<p class="sub" id="prLoad">Loading the course plan from GitHub…</p>';
     const t0 = Date.now(), tick = setInterval(() => { const el = document.getElementById('prLoad'); if (el) el.textContent = `Loading the course plan from GitHub… ${Math.round((Date.now() - t0) / 1000)} s`; }, 1000);
-    try { const r = await adm.loadPlan(); PLAN = r.plan; PLANSHA = r.sha; }
+    try { const r = await adm.loadPlan(); PLAN = r.plan; PLANSHA = r.sha; TODOS = (await adm.loadTodos()).items; await app.loadAhead(); }
     catch (e) { view.innerHTML = `<p class="sub">Could not load the course plan from GitHub. Send this to Claude:</p><pre class="wb-err">${esc(e.message)}</pre><button class="btn" onclick="location.reload()">Try again</button>`; return; }
     finally { clearInterval(tick); }
     try {                                                   // edits from before that were not saved yet, made on this same version
@@ -369,25 +372,38 @@ export async function planPage(view, app, sub, adm) {
   // draw again for whatever lesson is open now (a publish can finish after the person moved on); nothing if they left the page
   const redraw = async () => { if (!location.hash.startsWith('#plan')) return; return planPage(view, app, decodeURIComponent(location.hash.split('/')[1] || ''), adm); };
   const ed = k => editSec === k;
+  // ----- to-do items (docs/plan-todo.js) -----
+  // where each clip plays: worked out once per page, only for the clips that have an item
+  const clipIn = {}; for (const it of TODOS) if (it.at.k === 'sound' && !it.done) clipIn[it.at.clip] ??= Ls.filter(X => usesClip(X, it.at.clip, (A, c) => exampleOf(A, c).w)).map(X => X.id);
+  const lessonOf = it => Ls[idx(it.lesson)];
+  const stOf = it => it.at.k === 'check' ? (it.skip ? 'skipped' : 'open') : it.at.k !== 'sound' && !lessonOf(it)?.text ? 'done' : TD.state(it, lessonOf(it));
+  // a failed automatic check is an item by itself, open until the check passes; TODOS keeps only that it was called "not needed"
+  const byLesson = {}; for (const it of TODOS) if (it.at.k !== 'check') for (const id of it.lesson ? [it.lesson] : clipIn[it.at.clip] || []) (byLesson[id] ||= []).push(it);
+  const todosOf = X => [...D.checks[idx(X.id)].filter(c => c[0] === 'bad').map(([, t]) => { const id = `check:${X.id}:${fnv(t)}`; return TODOS.find(x => x.id === id) || { id, lesson: X.id, at: { k: 'check' }, what: t, by: 'check' }; }), ...byLesson[X.id] || []];
+  const waiting = X => todosOf(X).filter(it => ['open', 'draft', 'reviewed'].includes(stOf(it)));
+  // change items here at once, then in the file; items whose fix reached the children get their date
+  const saveTodo = (fn, msg) => { const stamp = items => { fn(items); for (const it of items) if (!it.done && it.at.k !== 'check' && stOf(it) === 'done') it.done = new Date().toISOString(); };
+    stamp(TODOS); todoBusy++; todoSave = todoSave.catch(() => {}).then(() => adm.saveTodos(stamp, msg)).then(d => { if (todoBusy === 1) TODOS = d.items; }, e => app.toast('To-do not saved: ' + e.message)).finally(() => { todoBusy--; }); redraw(); };
   const i0 = idx(sub), L = Ls[i0];
   const auto = L?.text && panel === 'review' ? await textChecks(L, i0, D) : null;
 
   // ----- left: lesson list -----
-  const flags = (L, i) => { const ck = D.checks[i], bad = ck.filter(c => c[0] === 'bad').length, warn = ck.filter(c => c[0] === 'warn').length, pi = pubIssues(L).length;
-    return `${pi ? `<i class="pub" title="Published with ${pi} open problem(s)">⚠${pi}</i>` : ''}${bad ? `<i class="bad">${bad}</i>` : ''}${warn ? `<i class="warn">${warn}</i>` : ''}`; };
+  const flags = (L, i) => { const ck = D.checks[i], warn = ck.filter(c => c[0] === 'warn').length, pi = pubIssues(L).length;
+    const nt = waiting(L).length;
+    return `${nt ? `<i class="td" title="${nt} to-do${nt > 1 ? 's' : ''}">${nt}</i>` : ''}${pi ? `<i class="pub" title="Published with ${pi} open problem(s)">⚠${pi}</i>` : ''}${warn ? `<i class="warn">${warn}</i>` : ''}`; };
   const stLabel = L => { if (!L.text) return '<span class="pr-st">no text</span>'; const st = textState(L), rp = rePub(L);
     return `<span class="pr-st st-${rp ? 'reviewed' : st}">${rp ? 'Reviewed' : ST[st].split(' ')[0]}</span>`; };
   const q = query.trim();
   const matches = L => L.id === q || L.chars.some(g => q.includes(g.c)) || L.words.some(w => w.w.includes(q)) || [...L.patterns, ...L.grammar].some(g => (g.name + g.ex).includes(q));
-  const shown = Ls.map((L, i) => [L, i]).filter(([L]) => (q ? matches(L) : filter === 'all' || String(L.level) === filter) && (!todo || isTodo(L)));
+  const shown = Ls.map((L, i) => [L, i]).filter(([L]) => (q ? matches(L) : filter === 'all' || String(L.level) === filter) && (!todo || isUnpub(L)) && (!onlyTodos || waiting(L).length));
   let lastGroup = '';
   const listHtml = shown.map(([L, i]) => { const g = filter === 'all' || q ? `L${L.level} · Unit ${L.unit}` : `Unit ${L.unit}`;
     const head = g !== lastGroup ? `<div class="wb-unit">${esc(g)}</div>` : ''; lastGroup = g;
     return `${head}<button class="wb-row ${sub === L.id ? 'on' : ''}" data-id="${esc(L.id)}"><b>${esc(L.id)}</b><span class="zh">${esc(L.chars.map(g => g.c).join('') || '复习 ' + (L.text?.title || ''))}</span>${stLabel(L)}<span class="pr-flag">${flags(L, i)}</span></button>`; }).join('')
-    || `<p class="sub">${todo ? 'Nothing waiting here.' : 'Nothing found.'}</p>`;
+    || `<p class="sub">${todo || onlyTodos ? 'Nothing waiting here.' : 'Nothing found.'}</p>`;
   const sumStats = Object.values(D.stats).reduce((a, v) => { for (const k in v) a[k] = (a[k] || 0) + v[k]; return a; }, {});
   const tip = (name, v = {}) => `${name}: ${v.lessons || 0} lessons · ${v.chars || 0} 字 · ${v.words || 0} 词 · ${(v.patterns || 0) + (v.grammar || 0)} 句/语法`;
-  const nTodo = Ls.filter(isTodo).length, ready = Ls.filter(canPub);
+  const nTodo = Ls.filter(isUnpub).length, nItems = new Set(Ls.flatMap(waiting).map(it => it.id)).size, ready = Ls.filter(canPub);
   const findInfo = () => {
     if (!q) return '';
     const parts = [];
@@ -400,7 +416,8 @@ export async function planPage(view, app, sub, adm) {
   };
   const rail = `<aside class="wb-rail"><div class="wb-railbody">
       <div class="wb-levels"><button class="${filter === 'all' ? 'on' : ''}" data-lv="all" title="${esc(tip('All levels', sumStats))}">All</button>${levels.map(l => `<button class="${filter === String(l) ? 'on' : ''}" data-lv="${l}" title="${esc(tip('L' + l, D.stats[l]))}">L${l}</button>`).join('')}<a class="wb-topics" href="#plan/topics" title="Topic lessons (主题课)">Topics</a></div>
-      <div class="wb-todo"><label><input type="checkbox" id="prTodo" ${todo ? 'checked' : ''}> To do only (${nTodo})</label>
+      <div class="wb-todo"><label title="Lessons with something to fix"><input type="checkbox" id="prItems" ${onlyTodos ? 'checked' : ''}> Has to-dos (${nItems})</label>
+        <label title="Drafts, reviewed lessons and lessons changed since publishing"><input type="checkbox" id="prTodo" ${todo ? 'checked' : ''}> Not published (${nTodo})</label>
         ${ready.length && !job ? `<button class="pill sm" id="prPubAll">Publish all reviewed (${ready.length})</button>` : ''}</div>
       ${findInfo()}
       <div class="wb-list" id="prL">${listHtml}</div></div></aside>`;
@@ -417,6 +434,25 @@ export async function planPage(view, app, sub, adm) {
       <label>Move to lesson <select id="eM">${lessonOpts}</select></label>
       <div class="row"><button class="btn ghost" id="eDel">Remove</button><button class="btn ghost" id="eX">Close</button><button class="btn" id="eOk">Apply</button></div></div>`;
   };
+  // The lesson's own to-do list, above the text. A tap on an item opens the place to change (jump); buttons move its state on.
+  const todoCard = L => {
+    const all = todosOf(L), live = all.filter(it => ['open', 'draft', 'reviewed'].includes(stOf(it))), old = all.filter(it => ['done', 'skipped'].includes(stOf(it)));
+    const row = it => { const s = stOf(it), a = it.at, others = a.k === 'sound' ? (clipIn[a.clip] || []).filter(x => x !== L.id) : [];
+      const over = s === 'done' || s === 'skipped';
+      return `<li class="td-${s}"><span class="td-st">${TODO_ST[s]}</span>
+        <button class="td-go" data-tdgo="${esc(it.id)}" ${over ? 'disabled' : ''}><b>${WHERE(a)}${a.text || a.zh || a.c || a.w ? ` · <span class="zh">${esc(a.text || a.zh || a.c || a.w)}</span>` : ''}</b> ${esc(it.what)}${it.fix ? `<small>${esc(it.fix)}</small>` : ''}${others.length ? `<small>Also heard in ${others.slice(0, 6).map(esc).join(', ')}${others.length > 6 ? ' …' : ''}: one fix counts for all.</small>` : ''}</button>
+        <span class="td-btns">${a.k === 'sound' ? `<button class="pr-say" data-clip="${esc(a.clip)}" data-text="${esc(a.text)}" aria-label="Hear">▶</button>` : ''}
+        ${a.k === 'whole' && s === 'open' ? `<button class="pill sm" data-tdset="fixed" data-id="${esc(it.id)}">Fixed</button>` : ''}
+        ${s === 'draft' ? `<button class="pill sm" data-tdset="ok" data-id="${esc(it.id)}">${a.k === 'sound' ? 'Sounds right' : 'Looks right'}</button>` : ''}
+        ${s === 'open' ? `<button class="pill sm" data-tdset="skip" data-id="${esc(it.id)}">Not needed</button>` : ''}
+        ${s === 'skipped' ? `<button class="link" data-tdset="back" data-id="${esc(it.id)}">Put back</button>` : ''}</span></li>`; };
+    const opt = (v, t) => `<option value="${esc(v)}">${esc(t)}</option>`;
+    return `<section class="td-card ${live.length ? 'has' : ''}"><div class="wb-sec"><h3>To-do ${live.length ? `<small>${live.length}</small>` : '<small>nothing to fix</small>'}</h3><button class="pill sm" id="tdNew">${todoAdd ? 'Close' : '+ Add'}</button></div>
+      ${todoAdd ? `<div class="td-form"><select id="tdAt" aria-label="Where">${opt('whole', 'Whole lesson')}${opt('picture', 'Picture')}${opt('title', 'Title')}${L.text.lines.map((l, i) => opt('line:' + i, `Line ${i + 1}: ${l.zh}`)).join('')}${L.text.lines.map((l, i) => opt('sline:' + i, `Sound of line ${i + 1}: ${l.zh}`)).join('')}${L.chars.map(g => opt('char:' + g.c, `Character ${g.c}`)).join('')}${L.words.map(w => opt('word:' + w.w, `Word ${w.w}`)).join('')}${L.words.map(w => opt('sword:' + w.w, `Sound of ${w.w}`)).join('')}${opt('questions', 'Question')}</select>
+        <input id="tdWhat" placeholder="What is wrong"><button class="btn" id="tdOk">Add</button></div>` : ''}
+      ${live.length ? `<ul class="td-list">${live.map(row).join('')}</ul>` : ''}
+      ${old.length ? `<details ${todoDone ? 'open' : ''} id="tdOld"><summary>Finished <small>${old.length}</small></summary><ul class="td-list">${old.map(row).join('')}</ul></details>` : ''}</section>`;
+  };
   const main = () => {
     if (!L) return '<p class="sub">Choose a lesson on the left.</p>';
     const i = i0, T = L.text, old = T ? null : written[L.id], prev = Ls[i - 1], next = Ls[i + 1];
@@ -431,16 +467,18 @@ export async function planPage(view, app, sub, adm) {
       : '<p class="sub">Not written yet.</p>';
     return `<div class="pr-dh"><h2 class="wb-title"><small>L${L.level} · Unit ${L.unit} ·</small><b class="wb-id">${esc(L.id)}</b>${T ? `<span class="zh">${esc(T.title)}</span>` : ''}</h2>
         <span class="pr-nav">${prev ? `<a href="#plan/${prev.id}" aria-label="Previous lesson">‹</a>` : ''}${next ? `<a href="#plan/${next.id}" aria-label="Next lesson">›</a>` : ''}</span></div>
+      ${T ? todoCard(L) : ''}
       ${secHead('Text', T ? 'text' : null)}${textHtml}
       ${secHead(`${L.review ? "Review story, no new characters" : `New characters <small>${L.chars.length}</small>`} · words <small>${L.words.length}</small>`, 'targets')}
       ${editorFor(L)}
       <div class="pr-chargrid">${L.chars.map((g, k) => { const { w, h } = exampleOf(L, g.c), st = k => app.clipState ? app.clipState(k) : null;
         // three sounds: the character alone and its example word (played when meeting it), and the long hint for quizzes
-        const all = [st(g.c), w !== g.c ? st(w) : 'made', st(h)], cs = ['human', 'fixed', 'new', 'made'].find(x => all.includes(x)) || null;
+        const all = [st(g.c), w !== g.c ? st(w) : 'made', st(h)], cs = ['human', 'fixed', 'new', 'made', 'ahead'].find(x => all.includes(x)) || null;
         return `<button class="pr-c ${on('chars', k)}" data-char="${esc(g.c)}" data-w="${esc(w)}" data-h="${esc(h)}" data-pick="chars" data-k="${k}" title="Plays ${[...new Set([g.c, w, h])].map(esc).join(' … ')}. ${esc(TITLE[cs] ?? TITLE.none)}">${MARK[cs] ?? MARK.none}<span class="zh">${esc(g.c)}</span><small>${esc(g.py)}</small>${g.en ? `<span class="pr-en">${esc(g.en)}</span>` : ''}${g.family ? `<em>${esc(g.family)}</em>` : ''}<span class="pr-tags">${tag(g)}</span><span class="wb-redo" role="button" tabindex="0" data-redochar="${esc(g.c)}" data-w="${esc(w)}" data-h="${esc(h)}" title="Redo sound">Redo</span></button>`; }).join('')}</div>
       ${add('chars', 'Characters to add or move here, e.g. 青清')}
       <div class="pr-words">${L.words.map((w, k) => { const m = clipMark(app, w.w); return `<button class="wb-wordc ${on('words', k)}" data-clip="${esc(w.w)}" data-text="${esc(w.w)}" data-pick="words" data-k="${k}" title="${esc(m.title)}">${m.mark}<span class="zh">${esc(w.w)}</span><small>${esc(w.py)}</small>${w.en ? `<span class="pr-en">${esc(w.en)}</span>` : ''}<span class="pr-tags">${tag(w)}</span>${redoBtn(w.w, w.w, 'narrator', 'span')}</button>`; }).join('') || '<span class="sub">No new words.</span>'}</div>
       ${add('words', 'Words to add or move here, separated by spaces')}
+      ${newSounds(L).length ? `<h3>New sounds of known characters <small>each sound has its own clips, used only for this sound</small></h3><div class="wb-ns">${newSounds(L).map(n => `<div><b class="zh">${esc(n.c)}</b> <b>${esc(n.py)}</b> ${[[n.key, n.c, 'alone'], [n.w, n.w, 'word'], [n.hint, n.hint, 'hint']].map(([k, t, l]) => `<span class="wb-nsc"><small>${l}</small> <span class="zh">${esc(t)}</span>${clipMark(app, k).mark}<button class="pr-say" data-clip="${esc(k)}" data-text="${esc(t)}" aria-label="Hear">▶</button>${redoBtn(k, t, 'narrator')}</span>`).join('')}</div>`).join('')}</div>` : ''}
       ${T ? `<p class="sub wb-pre">Preview characters: ${(T.preview || []).length ? `<span class="zh pr-pre">${esc(T.preview.join(''))}</span>` : 'none'}${ed('targets') ? ' <span class="wb-small">(change them under Text → Edit)</span>' : ''}</p>` : ''}
       <h3>Sentence patterns <small>${L.patterns.length}</small></h3><ul class="pr-g">${items(L.patterns, 'patterns') || '<li class="sub">None</li>'}</ul>
       <h3>Grammar points <small>${L.grammar.length}</small></h3><ul class="pr-g">${items(L.grammar, 'grammar') || '<li class="sub">None</li>'}</ul>
@@ -484,7 +522,7 @@ export async function planPage(view, app, sub, adm) {
     else body = `<p class="sub">✓ This is the version children see.</p><p class="sub">To change it, tap <b>Edit</b> in the middle (Text, New characters, Exercises) or Edit picture. Then Review and Publish appear here. Children keep this version until you publish again.</p><button class="link" id="txReview">Review again</button>`;
     return `<div class="card wb-card"><ol class="wb-steps">${steps.map((k, j) => `<li class="${j < at ? 'done' : j === at ? 'now' : ''}">${ST[k]}</li>`).join('')}</ol>
       ${Pb?.issues?.length ? `<div class="pr-pubwarn"><b>⚠ Published with ${Pb.issues.length} open problem${Pb.issues.length > 1 ? 's' : ''}</b><ul>${Pb.issues.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
-      ${body}${T.aiReviewed ? `<p class="sub wb-small">AI review in chat: ${esc((T.aiReviewed.at || '').slice(0, 10))}${T.aiReviewed.hash === textHash(T) ? '' : ' (of an earlier version)'}</p>` : ''}</div>`;
+      ${(n => n && !mine ? `<p class="sub"><b>${n} to-do${n > 1 ? 's' : ''}</b> of this lesson still open or not checked (list above the text).</p>` : '')(todosOf(L).filter(it => ['open', 'draft'].includes(stOf(it))).length)}${body}${T.aiReviewed ? `<p class="sub wb-small">AI review in chat: ${esc((T.aiReviewed.at || '').slice(0, 10))}${T.aiReviewed.hash === textHash(T) ? '' : ' (of an earlier version)'}</p>` : ''}</div>`;
   };
   const reviewPanel = L => {
     const probs = auto.filter(c => c[0] !== 'hint'), hints = auto.filter(c => c[0] === 'hint');
@@ -515,6 +553,7 @@ export async function planPage(view, app, sub, adm) {
   // ----- wiring: list -----
   view.querySelectorAll('.wb-row').forEach(b => b.onclick = () => { location.hash = '#plan/' + b.dataset.id; });
   view.querySelectorAll('[data-lv]').forEach(b => b.onclick = () => { filter = b.dataset.lv; redraw(); });
+  view.querySelector('#prItems').onchange = e => { onlyTodos = e.target.checked; redraw(); };
   view.querySelector('#prTodo').onchange = e => { todo = e.target.checked; redraw(); };
   view.querySelector('#wbRail').onclick = () => { railOpen = !railOpen; redraw(); };
   const qi = view.querySelector('#prQ');
@@ -529,7 +568,40 @@ export async function planPage(view, app, sub, adm) {
   view.querySelectorAll('[data-clip]').forEach(b => b.addEventListener('click', () => { if (ed('targets') && b.dataset.pick) return; app.playKey(b.dataset.clip, b.dataset.text); }));
   // a new character plays its three sounds, as children hear them now: the character, its example word, the long hint (大，大小的大)
   view.querySelectorAll('[data-char]').forEach(b => b.addEventListener('click', () => { if (!ed('targets')) playThree(app, b.dataset.char, b.dataset.w, b.dataset.h); }));
+  const recKey = k => app.recordItems().some(r => r.key === k) || /^[\u4e00-\u9fff]\|[a-zü\u00c0-\u024f]+$/.test(k);
   const redo = (key, text, role) => adm.openFix({ key, text, role, onSaved: () => redraw() });
+  // ----- wiring: to-do -----
+  const edit = (id, fn, msg) => saveTodo(items => { const it = items.find(x => x.id === id); if (it) fn(it); }, `To-do ${L.id}: ${msg}`);
+  view.querySelector('#tdNew')?.addEventListener('click', () => { todoAdd = !todoAdd; redraw(); });
+  view.querySelector('#tdOld')?.addEventListener('toggle', e => { todoDone = e.target.open; });
+  view.querySelector('#tdOk')?.addEventListener('click', () => {
+    const what = view.querySelector('#tdWhat').value.trim(); if (!what) { view.querySelector('#tdWhat').focus(); return; }
+    const [k, ...r] = view.querySelector('#tdAt').value.split(':'), v = r.join(':'), ln = L.text.lines[+v];
+    const at = k === 'line' ? { k, i: +v, zh: ln.zh } : k === 'char' ? { k, c: v } : k === 'word' ? { k, w: v }
+      : k === 'sline' ? { k: 'sound', clip: `${ln.s}|${ln.zh}`, text: ln.zh, role: ln.s } : k === 'sword' ? { k: 'sound', clip: v, text: v, role: 'narrator' } : { k };
+    const made = new Date().toISOString(), it = { id: 'o' + Date.now().toString(36), ...(at.k === 'sound' ? {} : { lesson: L.id }), at, what, by: 'owner', made, was: TD.now(at, L) };
+    todoAdd = false; saveTodo(items => { items.push(clone(it)); }, `To-do ${L.id}: ${what}`);
+  });
+  view.querySelectorAll('[data-tdset]').forEach(b => b.onclick = () => {
+    const id = b.dataset.id, how = b.dataset.tdset, it0 = todosOf(L).find(x => x.id === id), t = new Date().toISOString();
+    if (it0.at.k === 'check') return saveTodo(items => { const i = items.findIndex(x => x.id === id); if (how === 'back') { if (i >= 0) items.splice(i, 1); } else if (i < 0) items.push({ ...it0, skip: t }); }, `To-do ${L.id}: check ${how === 'back' ? 'put back' : 'not needed'}`);
+    const cur = TD.fp(it0, lessonOf(it0));
+    edit(id, it => { if (how === 'skip') it.skip = cur; else if (how === 'back') delete it.skip; else if (how === 'fixed') it.fixed = t; else it.ok = cur; }, { skip: 'not needed', back: 'put back', fixed: 'fixed', ok: 'looks right' }[how]);
+  });
+  const flash = el => { if (!el) return; el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.classList.add('td-flash'); setTimeout(() => el.classList.remove('td-flash'), 2600); el.querySelector('input:not([type=checkbox]),textarea')?.focus({ preventScroll: true }); };
+  view.querySelectorAll('[data-tdgo]').forEach(b => b.onclick = async () => {
+    const a = todosOf(L).find(x => x.id === b.dataset.tdgo).at, T = L.text;
+    if (a.k === 'sound') { if (recKey(a.clip)) location.hash = '#record/' + encodeURIComponent(a.clip); else redo(a.clip, a.text, a.role); return; }
+    qform = null; sel = null; panel = null;
+    if (a.k === 'line') { const i = T.lines.findIndex(l => l.zh === a.zh); editSec = 'text'; jumpTo = `.pr-tl[data-ln="${i >= 0 ? i : Math.min(a.i, T.lines.length - 1)}"]`; }
+    else if (a.k === 'title') { editSec = 'text'; jumpTo = '.pr-tedh'; }
+    else if (a.k === 'char' || a.k === 'word') { const kind = a.k + 's', k = L[kind].findIndex(x => (x.c || x.w) === (a.c || a.w)); editSec = 'targets'; sel = k >= 0 ? { kind, k } : null; jumpTo = k >= 0 ? '.pr-edit' : '.pr-words'; }
+    else if (a.k === 'questions') { editSec = 'exercises'; jumpTo = '.pr-ex-list li:has(.pr-qs)'; }
+    else if (a.k === 'picture') { editSec = null; jumpTo = '.pr-scene'; }
+    else { editSec = 'text'; jumpTo = '.pr-tl'; }
+    redraw();
+  });
+  if (jumpTo) { const s = jumpTo; jumpTo = null; flash(view.querySelector(s)); }
   const onAct = (el, fn) => { el.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); fn(); });
     el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.stopPropagation(); e.preventDefault(); fn(); } }); };
   view.querySelectorAll('[data-redo]').forEach(b => onAct(b, () => redo(b.dataset.redo, b.dataset.text, b.dataset.role)));
@@ -669,7 +741,17 @@ export async function planPage(view, app, sub, adm) {
       T.reviewed = { hash: textHash(T), qhash: qHash(L), at: new Date().toISOString(), by: 'owner', checks: { ...ans }, issues };
       if (ans.picture === true) T.picture = { at: T.reviewed.at, scene: clone(T.scene) };
       change(`${L.id}: reviewed${issues.length ? ` (${issues.length} open problem${issues.length > 1 ? 's' : ''})` : ''}`);
-      panel = null; reviewAns = null; app.toast('Review saved.'); redraw();
+      // Problems of the checklist become to-do items; one answered OK now is settled
+      const K = { picture: { k: 'picture' }, question: { k: 'questions' } }, t = T.reviewed.at, mine = x => x.lesson === L.id && x.cl && !x.done;
+      const bad = CHECKLIST.filter(([id]) => typeof ans[id] === 'string'), was = Object.fromEntries(bad.map(([id]) => [id, TD.now(K[id] || { k: 'whole' }, L)]));
+      panel = null; reviewAns = null; app.toast('Review saved.');
+      if (bad.length || TODOS.some(mine)) saveTodo(items => {
+        for (const [id, zh] of bad) { const old = items.find(x => mine(x) && x.cl === id);
+          if (old) Object.assign(old, { what: ans[id], was: was[id], fixed: undefined, ok: undefined, skip: undefined });
+          else items.push({ id: `r${Date.parse(t).toString(36)}${id}`, lesson: L.id, at: K[id] || { k: 'whole' }, what: `${zh}：${ans[id]}`, by: 'owner', made: t, was: was[id], cl: id }); }
+        for (const x of items) if (mine(x) && ans[x.cl] === true) x.fixed ||= t;
+      }, `To-do ${L.id}: from the review`);
+      else redraw();
     };
   }
   view.querySelector('#txPub')?.addEventListener('click', () => {
@@ -699,7 +781,7 @@ export async function planPage(view, app, sub, adm) {
         undo(`${ids.join(' ')}: publish undone (the app could not be rebuilt)`); await flush('Publish undone').catch(() => {});
         job = null; redraw(); errorSheet(`Not published: the app could not be rebuilt, so children still see what they saw before. Send this to Claude:`, r.error); return;
       }
-      job = null; redraw(); app.toast(`Published ${ids.join(' ')}${r.newClips.length ? ` · ${r.newClips.length} new voice clip${r.newClips.length > 1 ? 's' : ''}` : ''}. The site updates in about a minute.`);
+      job = null; if (TODOS.some(it => !it.done && it.at.k !== 'check' && stOf(it) === 'done')) saveTodo(() => {}, `To-do: finished with ${ids.join(' ')}`); redraw(); app.toast(`Published ${ids.join(' ')}${r.newClips.length ? ` · ${r.newClips.length} new voice clip${r.newClips.length > 1 ? 's' : ''}` : ''}. The site updates in about a minute.`);
     } catch (e) { job = null; redraw(); errorSheet('Something went wrong while publishing. Reload the page and check the lesson status; ask Claude if it looks wrong.', e.message || String(e)); }
   }
   function errorSheet(text, detail) {
