@@ -1073,6 +1073,7 @@ function levelTest(base = '#family/test') {
   import('./level-test.js' + q).then(m => m.levelTestPage(box, TEST_APP, q));
 }
 function family(tab = 'report') {
+  if (LOCKED()) { about(); return; }                                       // without an account only About, no tabs (route())
   if (tab === 'lessons' || tab === 'chars') { history.replaceState(history.state, '', '#' + tab); return tab === 'lessons' ? lessonsPage() : chars(); }   // old links
   const T = FTABS.find(t => t[0] === tab) || FTABS[0];
   T[3]();                                                                 // the tab's own content, then the tab bar on top
@@ -2498,6 +2499,10 @@ async function adminPage(replace = false) {
 const CLOUD_KEY = 'shadowchinese.cloud' + TM.suffix;
 const CLOUD_LINKED = () => { try { return !!JSON.parse(localStorage.getItem(CLOUD_KEY) || 'null')?.uid; } catch (e) { return false; } };
 const kidName = () => { try { return JSON.parse(localStorage.getItem(CLOUD_KEY) || 'null')?.name || ''; } catch (e) { return ''; } };   // the nickname in the parent account
+// A parent account is needed to use the app (the owner, 2026-12-25; course/DESIGN.md 账号与同步): without one every child's page
+// leads to the account page (route()). Asked of the link kept on this device, so it works offline. Test mode is free of it.
+const LOCKED = () => !TEST && !CLOUD_LINKED();
+const HAD_ACC = 'shadowchinese.hadAccount';                         // signed out here before: the account page opens on Sign in
 const KEEP_DEVICE = ['mic', 'homeTipShown', 'homeInstalled', 'onb', 'obResume'];
 const CLOUD_APP = {
   getS: () => S,
@@ -2545,7 +2550,7 @@ function accountPage(box, opts = {}) {
   });
 
   function signedOut(m, i) {
-    const mode = host.dataset.mode || (i.linked ? 'in' : 'new');
+    const mode = host.dataset.mode || (i.linked || localStorage.getItem(HAD_ACC) ? 'in' : 'new');
     host.innerHTML = `${i.state === 'signedOut' ? `<p class="acc-note warn">${esc(i.msg)}</p>` : inSetup ? '' : `<p class="acc-note">${ONLY_HERE_SHORT}</p>`}
       <form class="card gate acc-form" id="accForm" novalidate>
       <div class="acc-seg" role="tablist"><button type="button" role="tab" class="${mode === 'new' ? 'on' : ''}" aria-selected="${mode === 'new'}" data-m="new">Create account</button><button type="button" role="tab" class="${mode === 'in' ? 'on' : ''}" aria-selected="${mode === 'in'}" data-m="in">Sign in</button></div>
@@ -2618,11 +2623,11 @@ function accountPage(box, opts = {}) {
       try { await m.resetPassword(i.email); toast('Email sent. Check the spam folder too.'); return true; } catch (err) { st.textContent = m.message(err); return false; }
     });
     $('#accOut').onclick = () => accSheet('Sign out on this device?', 'Your child’s progress stays in the account. On this device the app starts empty; sign in again to get it back.', 'Sign out', null, async (st, again) => {
-      try { await m.signOut(again); toast('Signed out'); return true; }
+      try { await m.signOut(again); if (!TEST) localStorage.setItem(HAD_ACC, '1'); toast('Signed out'); return true; }
       catch (err) { st.textContent = m.message(err); return err.code === 'unsynced' ? 'Sign out anyway' : false; }
     });
     $('#accDel').onclick = () => accSheet('Delete the account?', 'This deletes the account and the online copy of your child’s progress. It can’t be undone. The progress on this device stays here. Enter the password to go on.', 'Delete', { type: 'password', label: 'Password' }, async (st, again, pw) => {
-      try { await m.deleteAccount(pw); toast('Account deleted'); return true; }
+      try { await m.deleteAccount(pw); localStorage.removeItem(HAD_ACC); toast('Account deleted'); return true; }
       catch (err) { st.textContent = m.message(err); return false; }
     });
   }
@@ -2663,7 +2668,7 @@ function accSheet(title, text, label, input, act) {
     if (input && !pw.trim()) return w.querySelector('#asIn').focus();
     const b = w.querySelector('#asGo'); b.disabled = true;
     const r = await act(w.querySelector('#asS'), again, pw);
-    if (r === true) { w.remove(); if (location.hash.startsWith('#family')) family('account'); return; }
+    if (r === true) { w.remove(); if (location.hash.startsWith('#family')) route(); return; }
     b.disabled = false; if (typeof r === 'string') { again = true; b.textContent = r; }
   };
 }
@@ -2720,9 +2725,9 @@ function setup(k) {
     view.innerHTML = head(USE_APK() ? 'Install the Android app' : 'Add it to the Home Screen', IS_IOS ? 'Do this before your child starts: progress in Safari doesn’t move to the app.' : USE_APK() ? 'It opens full screen with its own icon. Free.' : '') + '<div id="obHome"></div>';
     draw(); document.addEventListener('sc-installed', draw);
   } else if (k === 'account') {
-    view.innerHTML = head('Parent account', 'Keeps your child’s progress safe, and lets you use the app on more than one device. Free.') + '<div id="obAcc"></div>' + (CLOUD_LINKED() ? bar('Next') : bar('Skip: save on this device only', true));
-    if (!CLOUD_LINKED() && !TEST) $('.ob-bar').hidden = true;             // an account is needed; only test mode may skip (2026-12-25)
-    accountPage($('#obAcc'), { setup: true, done: () => { const b = $('#obGo'); if (b) { b.parentNode.hidden = false; b.className = 'btn'; b.parentNode.classList.remove('ob-skip'); b.textContent = 'Next'; nudge(b); } } });
+    view.innerHTML = head('Parent account', 'Keeps your child’s progress safe, and lets you use the app on more than one device. Free.') + '<div id="obAcc"></div>' + (LOCKED() ? ABOUT_LINK : '') + (CLOUD_LINKED() ? bar('Next') : bar('Skip: save on this device only', true));
+    if (LOCKED()) $('.ob-bar').hidden = true;             // an account is needed; only test mode may skip (2026-12-25)
+    accountPage($('#obAcc'), { setup: true, done: () => { const b = $('#obGo'); view.querySelector('.ab-link')?.remove(); if (b) { b.parentNode.hidden = false; b.className = 'btn'; b.parentNode.classList.remove('ob-skip'); b.textContent = 'Next'; nudge(b); } } });
   } else if (k === 'mic') {
     view.innerHTML = head('Check the microphone', 'Your child reads out loud and the app listens. Check it once on this device: listen to a short sentence, then say it back.')
       + '<div id="obMic"></div>' + bar(S.mic?.ok ? 'Next' : 'Skip for now', !S.mic?.ok);
@@ -2745,15 +2750,29 @@ function setup(k) {
   $('#obGo').onclick = k === 'home' ? goOn : () => leave(nextTo);
 }
 
+// A device that was set up before but has no account now: used before accounts were needed, signed out, or the account was deleted.
+// The learning record on it is added to the account by the first sync (cloud.js link).
+const ABOUT_LINK = '<p class="acc-foot ab-link"><a href="#family/about">About this app</a></p>';
+function accountGate() {
+  view.innerHTML = `<h1>Parent account</h1><p class="sub ob-sub">A free parent account is needed to use the app. It keeps your child’s progress safe on every device.${hasLearning() ? ' <b>The progress on this device will be added to it.</b>' : ''}</p>
+    <div id="obAcc"></div>${ABOUT_LINK}`;
+  accountPage($('#obAcc'), { setup: true, done: () => { if (location.hash === '#account') go('#home'); } });   // (a sync may have opened home already)
+}
+
 /* ---------- router ---------- */
 function route() {
   route.ran = true;
   if (recording) recording.stop();
   stopSound();
   const h = location.hash.slice(1) || 'home';
-  if (!S.onb && !/^(welcome|setup\/|admin|record|plan|family|badges)/.test(h)) { history.replaceState(history.state, '', S.obResume && FROM_ICON() ? '#setup/' + S.obResume : '#welcome'); return route(); }
+  if (LOCKED()) {                                                         // no account: only the way to one, About, and the admin's pages
+    const open = /^(admin($|\/key$|-out$)|family\/about$|try)/.test(h) || (ADM.isAdmin() && /^(admin-|record|plan|badges-admin|lessons$|chars$)/.test(h));
+    const to = open ? h : S.onb ? 'account' : /^(welcome|setup\/(home|account)$)/.test(h) ? h : h.startsWith('setup/') ? 'setup/account' : S.obResume && FROM_ICON() ? 'setup/account' : 'welcome';
+    if (to !== h) { history.replaceState(history.state, '', '#' + to); return route(); }
+  } else if (h === 'account') { history.replaceState(history.state, '', '#home'); return route(); }
+  else if (!S.onb && !/^(welcome|setup\/|admin|record|plan|family|badges)/.test(h)) { history.replaceState(history.state, '', S.obResume && FROM_ICON() ? '#setup/' + S.obResume : '#welcome'); return route(); }
   if (h === 'admin-out') { history.replaceState(history.state, '', '#home'); adminOut(); return route(); }              // Sign out on the Choose Voices page comes here
-  $('#backBtn').hidden = h === 'home' || h.startsWith('welcome'); fitSoon();
+  $('#backBtn').hidden = h === 'home' || h === 'account' || h.startsWith('welcome'); fitSoon();
   $('#famBtn').hidden = h !== 'home';
   if (h.startsWith('lesson-') && needReview()) { history.replaceState(history.state, '', '#review/' + h.split('/')[0]); review(h.split('/')[0]); }   // today's review comes first
   else if (h.startsWith('lesson-') && !S.met && !Object.keys(S.done).length && !S.cur && C.people) { history.replaceState(history.state, '', '#people/' + h); people(h); }
@@ -2763,6 +2782,7 @@ function route() {
   else if (h.startsWith('meet/')) { const t = h.slice(5), L = lessonById[t.slice(7).split('/')[0]]; people(t, L?.newPeople || []); }
   else if (h.startsWith('people')) people(h.split('/').slice(1).join('/') || '');
   else if (h.startsWith('lesson-')) { const [id, step, sub] = h.slice(7).split('/'); lesson(id, step == null ? null : +step, sub == null ? null : +sub); }
+  else if (h === 'account') accountGate();
   else if (h.startsWith('welcome')) welcome(h.split('/')[1]);
   else if (h.startsWith('setup/')) setup(h.split('/')[1]);
   else if (h === 'topics') { history.replaceState(history.state, '', '#home'); return route(); }
@@ -2813,4 +2833,4 @@ $('#backBtn').onclick = () => {
 window.addEventListener('hashchange', () => { markNav(); route(); });
 history.replaceState({ n: 0 }, '');
 setPy(); renderStats(); route();
-if (S.onb && !S.mic?.ok && !/^#(admin|record|edit-|scene-|badges|setup)/.test(location.hash)) micCheck({ first: true });
+if (S.onb && !LOCKED() && !S.mic?.ok && !/^#(admin|record|edit-|scene-|badges|setup)/.test(location.hash)) micCheck({ first: true });
