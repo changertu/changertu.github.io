@@ -1006,6 +1006,7 @@ main:has(.pr){max-width:1280px}
 .ppl-t{display:grid;gap:2px}.ppl-t b{font-size:1.15rem}
 .ppl-zh{font-size:1.15rem;margin-top:4px}.ppl-py,.ppl-en{color:#6a5f75}
 .ppl-play svg{width:24px;height:24px}
+.ppl-h{margin:26px 0 0}.ppl-h+.ppl{margin-bottom:24px}
 .ppl-link svg{width:28px;height:28px;margin-right:-6px}
 /* preview characters (taught later): faded, read the same way */
 .c.pv b{opacity:.45}

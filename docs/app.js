@@ -697,18 +697,28 @@ const MODEL_MB = 26.8;                                            // same number
 const ASR_ENGINE = 'app';
 /* ---------- Meet the family (course/DESIGN.md 人物设定): before the very first lesson, and any time from All lessons.
    Each character introduces itself; the child listens (the lines are not for reading yet). ---------- */
+// The cards of the story people: a tap plays the hello. Used by the page before a lesson and under the learning planet.
+const pplCards = P => `<div class="ppl">${P.map(([k, v], i) => `<button class="card ppl-card" data-i="${i}">
+      <span class="ppl-av">${AVATAR[k]}</span><span class="ppl-t"><b>${esc(v.name)}</b><small>${esc(v.role)}${v.age ? ' · ' + v.age : ''}</small>
+      <span class="zh ppl-zh">${esc(v.intro.zh)}</span>${S.settings.pinyin ? `<small class="ppl-py">${esc(v.intro.py)}</small>` : ''}<small class="ppl-en">${esc(v.intro.en)}</small></span>
+      <span class="ppl-play">${ICON.play || '▶'}</span></button>`).join('')}</div>`;
+function pplBind(P) {
+  const cards = [...view.querySelectorAll('.ppl-card')];
+  const say = async i => { const [k, v] = P[i]; cards.forEach(c => c.classList.toggle('now', c === cards[i])); await speakKey(`${k}|${v.intro.zh}`, v.intro.zh); cards[i]?.classList.remove('now'); };
+  return { cards, say };
+}
+// Everybody met so far: the first family card was seen, or a finished (or skipped) lesson brought them in.
+const metPeople = () => { const seen = new Set(Object.keys(S.metP || {}));
+  for (const L of C.lessons) if (S.done[L.id] || L.level < (S.startAt || 0)) (L.newPeople || []).forEach(k => seen.add(k));
+  return Object.entries(C.people || {}).filter(([k, v]) => AVATAR[k] && (v.later ? seen.has(k) : S.met || Object.keys(S.done).length > 0)); };
 function people(then, only) {
   const P = Object.entries(C.people || {}).filter(([k, v]) => AVATAR[k] && (only ? only.includes(k) : !v.later));
   let run = 0;
   view.innerHTML = (only ? `<h1>Meet ${esc(P.map(([, v]) => v.name).join(' and '))}</h1><p class="sub">${esc(P.map(([, v]) => v.name).join(' and '))} ${P.length > 1 ? 'are' : 'is'} in today's story. Listen to the hello.</p>`
     : `<h1>Meet the family</h1><p class="sub">Leo, Mia and Mom are in every story. Listen to them say hello.</p>`) + `
-    <div class="ppl">${P.map(([k, v], i) => `<button class="card ppl-card" data-i="${i}">
-      <span class="ppl-av">${AVATAR[k]}</span><span class="ppl-t"><b>${esc(v.name)}</b><small>${esc(v.role)}${v.age ? ' · ' + v.age : ''}</small>
-      <span class="zh ppl-zh">${esc(v.intro.zh)}</span>${S.settings.pinyin ? `<small class="ppl-py">${esc(v.intro.py)}</small>` : ''}<small class="ppl-en">${esc(v.intro.en)}</small></span>
-      <span class="ppl-play">${ICON.play || '▶'}</span></button>`).join('')}</div>
+    ${pplCards(P)}
     <div class="actionbar"><button class="btn wide big" id="pplGo">${then ? 'Start the lesson' : 'Done'}</button></div>`;
-  const cards = [...view.querySelectorAll('.ppl-card')];
-  const say = async i => { const [k, v] = P[i]; cards.forEach(c => c.classList.toggle('now', c === cards[i])); await speakKey(`${k}|${v.intro.zh}`, v.intro.zh); cards[i]?.classList.remove('now'); };
+  const { cards, say } = pplBind(P);
   cards.forEach((c, i) => c.onclick = () => { run++; stopSound(); say(i); });
   (async () => { const my = ++run; for (let i = 0; i < P.length && run === my && view.contains(cards[i]); i++) { await say(i); await new Promise(r => setTimeout(r, 350)); } })();
   $('#pplGo').onclick = () => { run++; stopSound(); if (only) { S.metP ||= {}; only.forEach(k => S.metP[k] = true); } else S.met = true; save(); then ? location.replace('#' + then) : go('#home'); };
@@ -2451,6 +2461,7 @@ function progress() {
   const next = todoLessons()[0];
   const themes = { all: 'All', ...BADGES.themes };
   const list = BADGES.badges.filter(b => shopTheme === 'all' || b.theme === shopTheme).sort((a, b) => a.price - b.price);
+  const met = metPeople();
   view.innerHTML = `<div class="duo prog-duo"><div class="planet">${planetSvg(next)}${planetNav(next)}</div>
     <div class="prog-r"><div class="pstats">
       <div><b>${ICON.flame}${S.streak.n}</b><small>days</small></div>
@@ -2463,7 +2474,9 @@ function progress() {
       return `<div class="bcard ${own ? 'own' : ''}" data-b="${esc(b.id)}"><img src="${esc(b.img)}" alt=""><b>${esc(b.name)}</b>
         ${own ? `<button class="mini-btn ${worn ? 'on' : ''}" data-wear="${esc(b.id)}">${worn ? 'Wearing' : 'Wear'}</button>`
               : `<button class="mini-btn buy" data-buy="${esc(b.id)}" ${can ? '' : 'disabled'}>${ICON.gem}${b.price}</button>`}</div>`;
-    }).join('')}</div></div></div>`;
+    }).join('')}</div></div></div>
+    ${met.length ? `<h2 class="ppl-h">People you’ve met</h2>${pplCards(met)}` : ''}`;
+  if (met.length) { const { cards, say } = pplBind(met); cards.forEach((c, i) => c.onclick = () => { stopSound(); say(i); }); }
   view.querySelectorAll('[data-pg]').forEach(b => b.onclick = () => { planetPg = +b.dataset.pg; progress(); });
   view.querySelectorAll('[data-th]').forEach(t => t.onclick = () => { shopTheme = t.dataset.th; progress(); });
   view.querySelectorAll('[data-wear]').forEach(btn => btn.onclick = () => {
