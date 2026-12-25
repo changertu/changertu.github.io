@@ -20,13 +20,13 @@
 <!-- The first picture must not wait for anything (2026-12-25, course/DESIGN.md 启动): the Android app keeps its rabbit icon up until the
      page paints. So the fonts load in the background, and style.css comes after the start picture in the body. -->
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Noto+Serif+SC:wght@600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<link rel="modulepreload" href="test-mode.js?v=e664a669">
-<link rel="modulepreload" href="scene-kit.js?v=e664a669">
-<link rel="modulepreload" href="install-guide.js?v=e664a669">
-<link rel="modulepreload" href="admin-mode.js?v=e664a669">
-<link rel="modulepreload" href="practice.js?v=e664a669">
-<link rel="modulepreload" href="review-mix.js?v=e664a669">
-<link rel="modulepreload" href="admin-menu.js?v=e664a669">
+<link rel="modulepreload" href="test-mode.js?v=08fcd357">
+<link rel="modulepreload" href="scene-kit.js?v=08fcd357">
+<link rel="modulepreload" href="install-guide.js?v=08fcd357">
+<link rel="modulepreload" href="admin-mode.js?v=08fcd357">
+<link rel="modulepreload" href="practice.js?v=08fcd357">
+<link rel="modulepreload" href="review-mix.js?v=08fcd357">
+<link rel="modulepreload" href="admin-menu.js?v=08fcd357">
 <style>#boot{position:fixed;inset:0;z-index:99;display:grid;place-content:center;justify-items:center;gap:18px;background:#fff4f1;color:#2b1b3d;font:600 18px system-ui,sans-serif;text-align:center;padding:24px}
 #boot svg{height:150px;width:auto;filter:drop-shadow(0 2px 3px rgba(43,27,61,.18))}#boot p{margin:0;max-width:300px;line-height:1.4}#boot button{font:inherit;padding:14px 30px;border:0;border-radius:16px;background:#e8503a;color:#fff}</style>
 <script>
@@ -42,7 +42,7 @@ addEventListener('unhandledrejection', bootFail); addEventListener('error', boot
 </head>
 <body>
 <div id="boot"><svg viewBox="26 -3 174 267" fill="none"><path d="M64 160C34 116 26 48 44 0C74 24 90 96 86 154L64 160Z" fill="#FFF8EE"/><path d="M66 146C48 112 42 66 48 32C64 66 74 110 74 146H66Z" fill="#FFB3A7"/><path d="M126 160C164 134 196 82 196 32C158 44 116 100 104 152L126 160Z" fill="#FFF8EE"/><path d="M124 148C152 124 174 90 180 58C152 78 126 114 116 146L124 148Z" fill="#FFB3A7"/><path d="M97.1156 141C143.116 141 167.116 167 165.116 203C163.116 237 133.116 261 97.1156 261C61.1156 261 31.1156 237 29.1156 203C27.1156 167 51.1156 141 97.1156 141Z" fill="#FFF8EE"/><path opacity="0.5" d="M53.1156 223C58.6385 223 63.1156 219.866 63.1156 216C63.1156 212.134 58.6385 209 53.1156 209C47.5928 209 43.1156 212.134 43.1156 216C43.1156 219.866 47.5928 223 53.1156 223Z" fill="#FF9A8A"/><path opacity="0.5" d="M141.116 223C146.638 223 151.116 219.866 151.116 216C151.116 212.134 146.638 209 141.116 209C135.593 209 131.116 212.134 131.116 216C131.116 219.866 135.593 223 141.116 223Z" fill="#FF9A8A"/><path d="M69.1156 201C73.81 201 77.6156 196.075 77.6156 190C77.6156 183.925 73.81 179 69.1156 179C64.4212 179 60.6156 183.925 60.6156 190C60.6156 196.075 64.4212 201 69.1156 201Z" fill="#2B1B3D"/><path d="M125.116 201C129.81 201 133.616 196.075 133.616 190C133.616 183.925 129.81 179 125.116 179C120.421 179 116.616 183.925 116.616 190C116.616 196.075 120.421 201 125.116 201Z" fill="#2B1B3D"/><path d="M72.1156 188.8C73.662 188.8 74.9156 187.546 74.9156 186C74.9156 184.454 73.662 183.2 72.1156 183.2C70.5692 183.2 69.3156 184.454 69.3156 186C69.3156 187.546 70.5692 188.8 72.1156 188.8Z" fill="white"/><path d="M128.116 188.8C129.662 188.8 130.916 187.546 130.916 186C130.916 184.454 129.662 183.2 128.116 183.2C126.569 183.2 125.316 184.454 125.316 186C125.316 187.546 126.569 188.8 128.116 188.8Z" fill="white"/><path d="M55.1156 182C64.4489 176.667 73.7823 176.667 83.1156 182M111.116 182C120.449 176.667 129.782 176.667 139.116 182" stroke-width="3.6" stroke-linecap="round" stroke="#2B1B3D"/><path d="M88.1156 208H106.116C107.449 208 107.782 209 107.116 211L99.1156 219C97.7823 220.333 96.449 220.333 95.1156 219L87.1156 211C86.449 209 86.7823 208 88.1156 208Z" fill="#2B1B3D"/><path d="M79 225C91 229 103 229 115 225C113.667 241 107.667 249 97 249C86.3333 249 80.3333 241 79 225Z" fill="#2B1B3D"/><path d="M86 241C93.3333 235.667 100.667 235.667 108 241C104.667 246.333 101 249 97 249C92.3333 249 88.6667 246.333 86 241Z" fill="#FF7B7B"/></svg><p id="bootT" role="status">Loading…</p><button id="bootB" onclick="location.reload()" hidden>Try again</button></div>
-<link rel="stylesheet" href="style.css?v=e664a669">
+<link rel="stylesheet" href="style.css?v=08fcd357">
 <header class="top">
   <button class="iconbtn" id="backBtn" aria-label="Back" hidden><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
   <a class="brand" href="#home"><img class="logo" src="logo-head.svg" alt="" width="26" height="40"><span>长耳兔跟读</span></a>
@@ -52,6 +52,6 @@ addEventListener('unhandledrejection', bootFail); addEventListener('error', boot
 <main id="view" tabindex="-1"></main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <noscript>Please turn on JavaScript to use 长耳兔跟读 (LongEars Shadow Reading).</noscript>
-<script type="module" onerror="bootFail()" src="app.js?v=e664a669"></script>
+<script type="module" onerror="bootFail()" src="app.js?v=08fcd357"></script>
 </body>
 </html>

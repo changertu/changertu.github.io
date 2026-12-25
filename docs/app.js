@@ -957,6 +957,8 @@ function charQuestion(host, c, dir, pool, { star = true } = {}) {
 /* ---------- home ---------- */
 // active: 'review' / 'lesson' while doing one — its segment is the "now" one (an extra lesson beyond the goal gets
 // a segment of its own); elsewhere the first unfinished task is "now".
+// where a lesson is in the course: on today's card and at the top right in the lesson
+const placeOf = L => { const [u, n] = L.id.split('-'); return `L${L.level} · Unit ${u} · Lesson ${n}`; };
 // steps of a lesson: Warm-up (only when it has warm-up characters), Characters, Listen, Shadow, Character check, Question
 const warmOf = L => (L?.warm || []).filter(c => charPy[c]);
 // a review story at the end of a unit has no new characters: Listen, Shadow, Question only
@@ -1047,6 +1049,7 @@ function home() {
     <article class="hero-card">
       <div class="scene" data-go="${to}">${sceneSvg(next).replace('<svg ', '<svg preserveAspectRatio="xMidYMid slice" ')}</div>
       <div class="hc-body">
+        <p class="hc-place">${placeOf(next)}</p>
         <h1 class="hz-title"><small>${esc(next.titlePinyin || '')}</small>${esc(next.title)}</h1>
         <p class="en-title">${esc(next.en)}</p>
         ${prev ? `<p class="prev">${starRow(prev.stars)}</p>` : ''}
@@ -1169,8 +1172,7 @@ function lesson(id, stepArg, subArg, topic = false) {
   const st = cur.st;
   // each new character: the character alone, its example word and the long hint (Meet plays the first two)
   preloadClips([...new Set([...L.newChars.flatMap(n => [n[0], n[1], n[2]]), ...(topic ? L.words : wordCards(L)).flatMap(w => [w.old?.w, w.key, w.w]), ...L.lines.map(l => `${l.s}|${l.zh}`)])].filter(k => AUDIO[k]).map(clipUrl));
-  const [un, ln] = L.id.split('-');
-  const head = (title, sub, onWarm) => topic ? stepHead(null, esc(L.title), title, sub, topicBar(L, cur.step)) : stepHead(lessonBlocks(L, cur.step, onWarm), `<small>Unit ${un} · Lesson ${ln}</small>${esc(L.title)}`, title, sub, 'lesson');
+  const head = (title, sub, onWarm) => topic ? stepHead(null, esc(L.title), title, sub, topicBar(L, cur.step)) : stepHead(lessonBlocks(L, cur.step, onWarm), `<small>${placeOf(L)}</small>${esc(L.title)}`, title, sub, 'lesson');
   const bar = (label, why) => `<div class="actionbar"><button class="btn wide big ${why ? 'locked' : ''}" id="nx" ${why ? `aria-disabled="true" data-why="${esc(why)}"` : ''}>${label}</button></div>`;
   const qHead = () => head('').replace(/<h1 class="step-title">.*?<\/h1>/s, '');
   const got = new Set(st.got); const gotAdd = k => { got.add(k); st.got = [...got]; save(); };
