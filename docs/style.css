@@ -1016,7 +1016,7 @@ main:has(.pr){max-width:1280px}
 .minfo dt{color:var(--sub);font-weight:700}.minfo dd{margin:0;min-width:0;overflow-wrap:anywhere}
 .minfo .progress{margin:4px 0 0}
 .minfo:has(#mAsk){align-items:center}
-.mfix{margin-top:8px;font-size:15px}.mfix ol{margin:0 0 8px;padding-left:20px;display:grid;gap:4px}.mfix p{margin:0 0 8px;color:var(--sub);font-size:14px}
+.mfix{margin-top:8px;font-size:15px}.mfix ol{margin:0 0 8px;padding-left:20px;display:grid;gap:4px}.mfix-url{user-select:text;-webkit-user-select:text;overflow-wrap:anywhere}#mCopy{min-height:36px;padding:4px 14px;margin-left:4px}
 .mstep #mPerm.ok{color:var(--good);font-weight:700}.mstep #mPerm.bad{color:var(--miss);font-weight:700}
 @media (orientation:landscape) and (min-width:900px){ .mc-wrap .mcheck #mStep1{grid-area:2/1} .mc-wrap .mcheck #mStep2{grid-area:3/1} .mc-wrap .mcheck #mStep3{grid-area:2/2/4/3} }
 @media (orientation:landscape) and (max-height:600px){ .mc-wrap .mcheck #mStep1{grid-area:2/1} .mc-wrap .mcheck #mStep2{grid-area:3/1} .mc-wrap .mcheck #mStep3{grid-area:2/2/4/3} .minfo{font-size:12.5px;gap:1px 8px} }

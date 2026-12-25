@@ -664,11 +664,10 @@ function people(then, only) {
 function unblockHtml() {
   const li = a => `<ol>${a.map(x => `<li>${x}</li>`).join('')}</ol>`, site = `<b>${esc(location.hostname)}</b>`;
   if (IS_IOS) return li(['Close this app or page completely and open it again.', 'Tap <b>Allow microphone</b>, then <b>Allow</b>.', 'Still blocked? Open the iPhone or iPad <b>Settings</b> → <b>Apps</b> → <b>Safari</b> → <b>Microphone</b>, and choose <b>Ask</b> or <b>Allow</b>.']);
-  if (IS_PHONE && FROM_ICON()) return li(['Open <b>Chrome</b> and tap <b>⋮</b> → <b>Settings</b> → <b>Site settings</b> → <b>Microphone</b>.', `Under “Blocked”, tap ${site} and choose <b>Allow</b>.`, 'Come back here.'])
-    + '<p>Not in the list? Open the phone’s <b>Settings</b> → <b>Apps</b> → <b>Chrome</b> → <b>Permissions</b> and allow the microphone.</p>';
-  if (IS_PHONE) return li(['Tap the icon on the left of the web address.', 'Tap <b>Permissions</b> → <b>Microphone</b> and allow it.', 'Come back here.'])
-    + '<p>Not there? Open the phone’s <b>Settings</b> → <b>Apps</b> → your browser → <b>Permissions</b> and allow the microphone.</p>';
-  return li(['Click the icon on the left of the web address.', 'Turn on <b>Microphone</b>.', 'Come back here.']);
+  const icon = [`${IS_PHONE ? 'Tap' : 'Click'} the icon on the left of the web address.`, 'Turn on <b>Microphone</b>.'];
+  // The app has no address bar: the same steps in Chrome, which shares the permission (the owner tried it on a phone, 2026-12-26).
+  if (IS_PHONE && FROM_ICON()) return li([`Copy the web address: <b class="mfix-url">${esc(location.host)}</b> <button class="pill" id="mCopy">Copy</button>`, 'Open <b>Chrome</b>, paste it in the address bar and open it.', ...icon, 'Close this app and open it again.']);
+  return li([...icon, 'Come back here.']);
 }
 function micCheck({ first = false, into = null } = {}) {
   if (!into && $('.mc-wrap')) return;
@@ -708,6 +707,9 @@ function micCheck({ first = false, into = null } = {}) {
     fix.innerHTML = !bad ? '' : (at === 'denied' ? unblockHtml() : '') + '<button class="pill" id="mAgain">Try again</button>';
     if (q('#mAsk')) q('#mAsk').onclick = askMic;
     if (q('#mAgain')) q('#mAgain').onclick = askMic;
+    if (q('#mCopy')) q('#mCopy').onclick = e => { const b = e.currentTarget;
+      navigator.clipboard.writeText(location.origin + '/').then(() => { b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Copy'; }, 2000); })
+        .catch(() => getSelection().selectAllChildren(q('.mfix-url'))); };                                    // can't copy: select it, to copy by hand
     step1();
   };
   const askMic = async () => {
