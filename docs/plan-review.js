@@ -17,14 +17,13 @@ export const TYPES = {
   newSound:     { zh: '新读音', en: 'A new sound of a known character', built: true, auto: 'course/new_sounds.json, in the first lesson that uses the sound' },
   question:     { zh: '理解题（单选）', en: 'Comprehension: pick one', built: true, fields: [['q', 'Question (English)'], ['options', 'Options, one per line', 'list'], ['answer', 'Right option (number)', 'num']] },
   match:        { zh: '理解题（配对）', en: 'Comprehension: match pairs', built: true, fields: [['q', 'Question (English)'], ['pairs', 'Pairs, one per line: left = right', 'pairs']] },
-  wordMatch:    { zh: '词语配对 / 连线', en: 'Match the words', built: true, auto: 'the new words and their English (a review story: words of the whole unit)' },
   wordBuild:    { zh: '看字说词（组词）', en: 'See a character, say a word with it', fields: [['c', 'Character'], ['answers', 'Accepted words, one per line', 'list']] },
-  fillWord:     { zh: '选词填空', en: 'Pick the word for the gap', fields: [['s', 'Sentence, gap as ＿'], ['options', 'Options, one per line', 'list'], ['answer', 'Right option (number)', 'num']] },
-  reorder:      { zh: '连词成句', en: 'Put the words in order', fields: [['pieces', 'Words in the right order, one per line', 'list']] },
-  connector:    { zh: '选关联词', en: 'Pick the linking words', fields: [['s', 'Sentence, gaps as ＿'], ['options', 'Options, one per line', 'list'], ['answer', 'Right option (number)', 'num']] },
+  fillWord:     { zh: '选词填空', en: 'Pick the word for the gap', built: true, fields: [['s', 'Sentence, gap as ＿'], ['options', 'Options, one per line', 'list'], ['answer', 'Right option (number)', 'num']] },
+  reorder:      { zh: '连词成句', en: 'Put the words in order', built: true, fields: [['pieces', 'Words in the right order, one per line', 'list'], ['end', 'End mark, e.g. 。'], ['also', 'Other right orders, whole sentences, one per line', 'list']] },
+  connector:    { zh: '选关联词', en: 'Pick the linking words', built: true, fields: [['s', 'Sentence, two gaps as ＿'], ['options', 'Options like 因为……所以, one per line', 'list'], ['answer', 'Right option (number)', 'num']] },
   makeSentence: { zh: '造句', en: 'Make a sentence with the pattern', fields: [['pattern', 'Pattern, e.g. 因为……所以……'], ['prompt', 'Prompt for the child'], ['sample', 'A good answer']] },
-  fixError:     { zh: '改错', en: 'Find and fix the mistake', fields: [['wrong', 'Sentence with a mistake'], ['right', 'Corrected sentence'], ['why', 'Why (short)']] },
-  sentenceOrder:{ zh: '句子排序', en: 'Put the sentences in order', fields: [['sentences', 'Sentences in the right order, one per line', 'list']] },
+  fixError:     { zh: '改错', en: 'Find and fix the mistake', built: true, fields: [['pieces', 'The wrong sentence in pieces, one per line', 'list'], ['bad', 'Wrong piece (number)', 'num'], ['options', 'Words to put there, one per line', 'list'], ['answer', 'Right option (number)', 'num']] },
+  sentenceOrder:{ zh: '句子排序', en: 'Put the sentences in order', built: true, fields: [['sentences', 'Sentences in the right order, one per line', 'list']] },
   reading:      { zh: '段落阅读理解', en: 'Reading comprehension', fields: [['q', 'Question'], ['options', 'Options, one per line', 'list'], ['answer', 'Right option (number)', 'num']] },
   freeTalk:     { zh: '根据主题自由表达', en: 'Talk freely about the topic', fields: [['topic', 'Topic / prompt'], ['hints', 'Helpful words, one per line', 'list']] },
 };
@@ -257,7 +256,7 @@ function derive(P, written, people = {}) {
   Ls.forEach((L, i) => (L.text?.lines || []).forEach(l => { firstSeen[l.s] ??= i; }));
   // Work put off until a level gets its first text (course/BACKLOG.md): shown on that level's first lesson with a text
   const DUE = {
-    3: 'BACKLOG 4, 6 are due: L3–L4 exercise types, reviews with words', 5: 'BACKLOG 5 is due: L5–L6 exercise types' };
+    3: 'BACKLOG 6 is due: reviews with words' };
   const firstText = {}; Ls.forEach(L => { if (L.text) firstText[L.level] ??= L.id; });
   const checks = Ls.map((L, i) => {
     const out = [];
@@ -456,10 +455,11 @@ export async function planPage(view, app, sub, adm) {
       <h3>Grammar points <small>${L.grammar.length}</small></h3><ul class="pr-g">${items(L.grammar, 'grammar') || '<li class="sub">None</li>'}</ul>
       ${add('patterns', 'Find a pattern or grammar point to move here (name or example)')}
       ${secHead(`Exercises <small>${(L.exercises || []).length}</small>`, 'exercises')}
+      ${(L.exercises || []).some(e => ['fillWord', 'connector', 'reorder', 'fixError', 'sentenceOrder'].includes(e.type) && e.qs?.length) ? `<p><a class="pill" href="#try/${L.id}/0">▶ Try the practice as a child</a> <small class="sub">as saved</small></p>` : ''}
       <ol class="pr-ex-list">${(L.exercises || []).map((e, ei) => { const Ty = typeOf(e), qs = e.qs || []; let tg;
         return `<li class="${Ty.built ? '' : 'todo'}"><b>${esc(Ty.zh)}</b> <small>${esc(Ty.en)}</small>${Ty.built ? '' : '<i class="pr-todo">not in the app yet</i>'}
           ${ed('exercises') ? `<span class="pr-exbtn"><button data-exmv="${ei}:-1" aria-label="Up">↑</button><button data-exmv="${ei}:1" aria-label="Down">↓</button><button data-exdel="${ei}" aria-label="Remove">✕</button></span>` : ''}
-          ${(tg = ['meet', 'check', 'wordBuild'].includes(e.type) ? L.chars.map(g => g.c) : ['wordRead', 'wordMatch', 'fillWord'].includes(e.type) ? L.words.map(w => w.w) : (e.targets || e.items || [])).length ? `<div class="pr-ex-items">${tg.map(x => `<span class="${HANRE.test(x) && x.length < 6 ? 'zh' : ''}">${esc(x)}</span>`).join('')}</div>` : ''}
+          ${(tg = ['meet', 'check', 'wordBuild'].includes(e.type) ? L.chars.map(g => g.c) : ['wordRead', 'fillWord'].includes(e.type) ? L.words.map(w => w.w) : (e.targets || e.items || [])).length ? `<div class="pr-ex-items">${tg.map(x => `<span class="${HANRE.test(x) && x.length < 6 ? 'zh' : ''}">${esc(x)}</span>`).join('')}</div>` : ''}
           ${Ty.auto ? `<div class="pr-auto">Made by the app from ${esc(Ty.auto)}.</div>` : `<ol class="pr-qs">${qs.map((q, qi) => `<li><span class="zh">${esc(qText(Ty, q))}</span>${ed('exercises') ? ` <button class="pr-qbtn" data-qed="${ei}:${qi}">Edit</button><button class="pr-qbtn" data-qdel="${ei}:${qi}">✕</button>` : ''}</li>`).join('')}</ol>
             ${qs.length ? '' : '<div class="pr-auto">No questions written yet.</div>'}${ed('exercises') ? `<button class="pill pr-qadd" data-qadd="${ei}">+ Question</button>` : ''}`}
           ${qform && qform.ei === ei ? qformHtml(Ty, qform) : ''}</li>`; }).join('')}</ol>

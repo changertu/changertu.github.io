@@ -63,12 +63,12 @@ def exercises(L):
     if lv <= 2:
         out += [E('meet', '认识生字 + 找字', 'Meet the characters + Find it', ch, True),
                 E('check', '听音选字 / 看字选读音', 'Character check (hear → pick / see → pick sound)', ch, True)]
-        if lv == 2 and wd: out += [E('wordRead', '词语认读', 'Read the new words', wd), E('wordMatch', '词语配对（词 ↔ 图 / 意思）', 'Match words to pictures or meanings', wd)]
+        if lv == 2 and wd: out += [E('wordRead', '词语认读', 'Read the new words', wd)]
         out += [E('shadow', '影子跟读（逐句）', 'Shadow every line', ['课文'], True), E('question', '理解题（配对 / 单选）', 'Comprehension (match / pick)', ['课文'], True)]
     elif lv <= 4:
         out += [E('meet', '认识生字 + 找字', 'Meet the characters + Find it', ch, True),
                 E('wordBuild', '看字说词（组词）', 'See a character, say a word with it', ch),
-                E('fillWord', '选词填空', 'Pick the word for the gap', wd), E('wordMatch', '词语连线', 'Match words', wd),
+                E('fillWord', '选词填空', 'Pick the word for the gap', wd),
                 E('shadow', '短段落跟读', 'Shadow a short passage', ['课文'], True), E('question', '理解题', 'Comprehension', ['课文'], True)]
         if pt: out.append(E('reorder', '连词成句', 'Put the words in order', pt))
     else:

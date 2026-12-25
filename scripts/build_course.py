@@ -83,6 +83,8 @@ if os.path.exists(f'{R}/course/plan.json'):
             for end, c in sorted(cand, key=lambda x: x[0])[:WARM]:
                 warm[i].append(c); back.setdefault(c, []).append(i)
         seen_sp = set(); lessons = []
+        import practice_check
+        taught_so_far, practice_errors = set(), []
         def er_split(zh, py):
             # erhua: 哪儿 is written nǎr over two characters; the app needs one syllable per character, so nǎ + r
             hz, sy, out, i = HZ.findall(zh), re.sub(r'[,.!?;:，。！？]', ' ', py).split(), [], 0   # the app shows one syllable per character, no punctuation
@@ -112,12 +114,15 @@ if os.path.exists(f'{R}/course/plan.json'):
             q = next((e for e in L.get('exercises') or [] if e['type'] == 'question' and e.get('qs')), None)
             sp = [ln['s'] for ln in T['lines'] if ln['s'] not in seen_sp and ln['s'] not in ('leo', 'mia', 'mom', 'narrator')]
             seen_sp.update(ln['s'] for ln in T['lines'])
+            taught_so_far |= {g['c'] for g in L['chars']}
+            practice_errors += practice_check.check(L, taught_so_far)            # the practice step (docs/practice.js)
             lessons.append({'id': L['id'], 'unit': u, 'level': L['level'], 'title': T['title'], 'titlePinyin': T['titlePinyin'], 'en': T['en'],
                             'lines': [{**{k: ln[k] for k in ('s', 'zh', 'py', 'en')}, 'py': er_split(ln['zh'], ln['py']), **({'w': tiles(ln['zh'])} if tiles(ln['zh']) else {})} for ln in T['lines']],
                             'newChars': [[g['c'], cue_word(g['c'])] for g in L['chars']],
                             'question': {'type': 'choice', 'q': q['qs'][0]['q'], 'options': q['qs'][0]['options'], 'answer': q['qs'][0]['answer'] - 1} if q else None,
                             'scene': T.get('scene'), 'preview': T.get('preview') or [], 'warm': warm[i], 'newPeople': list(dict.fromkeys(sp)),
-                            'words': [{'w': w['w'], 'py': er_split(w['w'], w['py']), 'en': w['en']} for w in L['words']]})
+                            'words': [{'w': w['w'], 'py': er_split(w['w'], w['py']), 'en': w['en']} for w in L['words']],
+                            **({'practice': pr} if (pr := practice_check.items(L)) else {})})
         src = {**src, 'lessons': lessons}
 default_py = {ch['c']: ch['py'] for ch in chars}
 TONED = set('āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ')
@@ -134,7 +139,7 @@ human = json.load(open(f'{R}/docs/data/human-audio.json', encoding='utf-8')) if 
 cue_words = json.load(open(f'{R}/course/cue_words.json', encoding='utf-8')) if os.path.exists(f'{R}/course/cue_words.json') else {}
 taught = {}            # char -> readings taught so far (in lesson order)
 new_readings = []      # readings met in a lesson before they were taught
-errors = []
+errors = list(practice_errors) if plan_mode else []
 # The second reading of a character (只 zhī → zhǐ) gets a "new sound" card before the text of the lesson that uses it first
 # (course/DESIGN.md 每课流程 1b); the words come from course/new_sounds.json.
 NEW_SOUNDS = {(x['c'], x['py']): x for x in json.load(open(f'{R}/course/new_sounds.json', encoding='utf-8'))}
@@ -261,26 +266,6 @@ for L in src['lessons']:
     for x in L.get('sounds') or []:
         x['key'] = rec_key(x['c'], x['py'])          # the character alone in this sound: its own clip (只|zhǐ), never the one of 只 zhī
         put_py(x['w'], x['wpy'], L['id']); put_py(x['old']['w'], x['old']['wpy'], L['id'])
-# Match the words (course/DESIGN.md 每课流程 4b, from L2): 3–4 new words of the lesson with their English; a review story takes
-# 5 words from the lessons of its unit. Words whose English looks alike (记忆 / 回忆 memory) never meet in one round.
-import re as _re
-def gloss(e): return _re.split(r'[;；]', e)[0].strip()
-def gist(e): return set(_re.sub(r"\(.*?\)|\b(to|a|an|the|be|is|of|in|on|at|up|your|very|one|it|out)\b|[^a-z ]", ' ', gloss(e).lower()).split())
-SAME = [{x for x in l.split()} for l in open(f'{R}/course/same_meaning.txt', encoding='utf-8') if l.strip() and not l.startswith('#')] if os.path.exists(f'{R}/course/same_meaning.txt') else []
-def clash(a, b): return bool(gist(a['en']) & gist(b['en'])) or gloss(a['en']).lower() == gloss(b['en']).lower() or any(a['w'] in g and b['w'] in g for g in SAME)
-def pick_words(ws, n):
-    out = []
-    for w in ws:
-        if len(out) < n and len(w['w']) > 1 and gloss(w['en']) and not any(clash(w, x) or w['w'] == x['w'] for x in out): out.append(w)
-    return out
-unit_words = {}
-for L in src['lessons']:
-    if L.get('level', 0) < 2 or not plan_mode: continue
-    if L['words']: unit_words.setdefault(L['unit'], []).append(L['words']); m = pick_words(L['words'], 4)
-    else:                                    # one word of each lesson in turn, so every lesson of the unit comes back
-        ls = unit_words.get(L['unit'], [])
-        m = pick_words([l[i] for i in range(max(map(len, ls), default=0)) for l in ls if i < len(l)], 5)
-    if len(m) >= 3: L['match'] = [[w['w'], gloss(w['en'])] for w in m]
 # Topic lessons (course/topics.json, course/DESIGN.md 主题课): only published ones, from their snapshots.
 # faint = characters of the topic words the course has not taught by the end of the lesson's level: never tested, shown in a faded colour.
 topics = []

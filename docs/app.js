@@ -73,7 +73,7 @@ const FEATURES = [
   ['review', 'Daily review', 'Old characters come back on a schedule (spaced review). Off: no review at all.'],
   ['catchUp', 'Review days', 'When too many characters are due, the day is a review day and a new lesson is optional.'],
   ['wordRead', 'Read the new words', 'From Level 2: each new word on a card, with its sentence, before the story.'],
-  ['wordMatch', 'Match the words', 'From Level 2: new words and their English; at the end of a unit, words of the whole unit.'],
+  ['practice', 'Practice', 'From Level 3: pick the word, put words or sentences in order, find the mistake.'],
   ['pyFade', 'Hide pinyin of known characters', 'Characters right in two reviews show no pinyin in the lesson text.'],
   ['order', 'Put it in order', 'One sentence a day in the review: tap the word tiles in order.'],
   ['friends', 'Find the friends', 'One round a day in the review: tap the characters that share a part.'],
@@ -91,6 +91,7 @@ let PARTS = {};                         // how a character splits into two parts
 fetch('data/parts.json').then(r => r.json()).then(j => { PARTS = j; }).catch(() => {});
 const { stepsHtml } = await import('./install-guide.js' + new URL(import.meta.url).search);
 const ADM = await import('./admin-mode.js' + new URL(import.meta.url).search);
+const PX = await import('./practice.js' + new URL(import.meta.url).search);
 const { menuHtml, bindMenu } = await import('./admin-menu.js' + new URL(import.meta.url).search);
 const sceneSvg = L => L.scene ? renderScene(L.scene, C.artStyle || 'flat') : '';
 const lessonById = Object.fromEntries(C.lessons.map(L => [L.id, L]));
@@ -960,7 +961,7 @@ const isStory = L => !L.isTopic && !L.newChars.length;
 // level; then, from Level 2, each new word (one just said as a new sound is not repeated).
 const wordCards = L => [...(L.sounds || []), ...(L.level >= 2 && on('wordRead') ? (L.words || []).filter(w => !(L.sounds || []).some(x => x.w === w.w)) : [])];
 const lessonParts = L => [...(isStory(L) ? [] : ['meet']), ...(wordCards(L).length ? ['newWords'] : []), 'listen', 'shadow',
-  ...(isStory(L) ? [] : ['check']), ...(L.match && on('wordMatch') ? ['pairs'] : []), 'question', 'done'];
+  ...(isStory(L) ? [] : ['check']), ...(L.practice?.length && on('practice') ? ['practice'] : []), 'question', 'done'];
 const baseSteps = L => lessonParts(L).length - 1;
 const lessonSteps = L => baseSteps(L) + (warmOf(L).length ? 1 : 0);
 // the blocks of lesson L at step s (0–4; 5 = finished); onWarm: on a warm-up page of step 0
@@ -1137,6 +1138,7 @@ async function playParts(card, c) {
   const back = () => { if (!box.isConnected) return; box.classList.remove('apart'); setTimeout(() => { box.remove(); big.hidden = false; }, 600); };
   const t = setTimeout(back, 6000); box.onclick = () => { clearTimeout(t); back(); };
 }
+const pxHelp = { esc, starRow, loseStar, chime, shuffle, nudge };
 function lesson(id, stepArg, subArg, topic = false) {
   const L = (topic ? topicById : lessonById)[id]; if (!L) return go('#home');
   const slot = topic ? 'tcur' : 'cur', base = `#${topic ? 'topic' : 'lesson'}-${id}`;
@@ -1178,7 +1180,7 @@ function lesson(id, stepArg, subArg, topic = false) {
     return k;
   };
   const goSub = k => { stopSound(); go(`${base}/${cur.step}/${k}`); };
-  ({ words, meet, newWords, listen, shadow, check, pairs, question, done: topic ? topicDone : done })[STEPS[cur.step]](); view.focus();
+  ({ words, meet, newWords, listen, shadow, check, practice, question, done: topic ? topicDone : done })[STEPS[cur.step]](); view.focus();
 
   // Topic words: one word at a time, with its picture — hear it, say it (no score, not tested, not reviewed later).
   function words() {
@@ -1240,9 +1242,12 @@ function lesson(id, stepArg, subArg, topic = false) {
     };
     say(true).then(() => { if (card.isConnected && !recording) { nudge($('#mic')); tip('say', $('#mic'), 'Tap the red button and say it!'); } });
   }
-  // Match the words (course/DESIGN.md 每课流程 4b): new words and their English; a right pair says the word.
-  function pairs() {
-    matchBoard({ q: 'Match the words', pairs: L.match }, { key: 'm', miss: () => {}, right: k => speak(L.match[k][0]) });
+  // Practice (course/DESIGN.md 每课流程 4b, docs/practice.js): from Level 3, one question a page.
+  function practice() {
+    const Q = L.practice, m = st.px ||= { max: 0, lost: {} }, k = subPage(m.max < Q.length ? m.max : 0, m.max);
+    PX.practicePage(view, Q[k], { ...pxHelp, win: on => { if (got.has('x' + k)) return 0; gotAdd('x' + k); award(on); return FLY_MS; } },
+      { head: head('Practice', Q.length > 1 ? `${k + 1}/${Q.length}` : ''), lost: !!m.lost[k], miss: () => { m.lost[k] = 1; save(); },
+        next: () => { stopSound(); m.max = Math.max(m.max, k + 1); save(); if (k + 1 < Q.length) goSub(k + 1); else { m.max = Q.length - 1; next(); } } });
   }
 
   // The end of a topic lesson: stars, then home or another topic lesson. Not a lesson of the day; the minutes count in the Learning report.
@@ -2130,6 +2135,27 @@ async function adminAccounts() {
   };
   draw();
 }
+// #try (admin): play the practice questions of any lesson as a child would, drafts too, straight from the saved plan. Nothing is
+// recorded and no stars are earned. Course plan → Exercises → Try them opens one lesson.
+let tryPlan = null;
+async function tryPage(id, k) {
+  if (!id) tryPlan = null;                                                  // the list always shows the newest
+  if (!tryPlan) {
+    view.innerHTML = '<p class="sub">Loading…</p>'; const h0 = location.hash;
+    tryPlan = await ADM.loadPlan().then(r => r.plan).catch(() => fetch('data/plan.json', { cache: 'no-cache' }).then(r => r.json()));
+    if (location.hash !== h0) return;
+  }
+  const L = id && tryPlan.lessons.find(x => x.id === id), Q = L ? PX.itemsOf(L.exercises) : [];
+  if (!Q.length) {
+    const Ls = tryPlan.lessons.map(x => [x, PX.itemsOf(x.exercises).length, PX.itemsOf(x.text?.published?.snap?.exercises).length]).filter(r => r[1]);
+    view.innerHTML = `<p class="kicker">Admin</p><h1>Try the practice</h1><p class="sub">The questions as a child sees them. Nothing is recorded.</p>
+      ${[...new Set(Ls.map(r => r[0].level))].map(lv => `<h2>L${lv}</h2><section class="card acc-list">${Ls.filter(r => r[0].level === lv).map(([x, n, live]) => `<button class="acc-item" data-go="#try/${x.id}/0"><span>${x.id} <span class="zh">${esc(x.text.title)}</span></span><small>${n} question${n > 1 ? 's' : ''}${live ? '' : ' · draft'}</small>${ICON.chev}</button>`).join('')}</section>`).join('') || '<p>No questions yet.</p>'}`;
+    return;
+  }
+  k = Math.min(+k || 0, Q.length - 1);
+  PX.practicePage(view, Q[k], { ...pxHelp, win: () => 0 }, { head: `<p class="kicker px-try">Try · ${esc(L.id)} <span>${esc(L.text.title)}</span> · ${k + 1}/${Q.length}</p>`,
+    miss: () => {}, next: () => go(k + 1 < Q.length ? `#try/${L.id}/${k + 1}` : '#try') });
+}
 function adminSettings() {
   const v = { rate: S.settings.rate, features: Object.fromEntries(FEATURES.map(([k]) => [k, on(k)])) };
   view.innerHTML = `<p class="kicker">Admin</p><h1>Settings</h1><p class="sub" style="margin-bottom:12px">For everyone who uses the app.</p>
@@ -2689,6 +2715,7 @@ function route() {
   else if (h === 'admin-settings' && ADM.isAdmin()) adminSettings();
   else if (h === 'admin-usage' && ADM.isAdmin()) adminUsage();
   else if (h === 'admin-accounts' && ADM.isAdmin()) adminAccounts();
+  else if (h === 'try' || h.startsWith('try/')) { if (ADM.isAdmin()) tryPage(...h.split('/').slice(1)); else go('#admin'); }
   else if (h === 'progress') progress();
   else if (h === 'badges-admin' && ADM.isAdmin()) badgesAdmin();
   else if (h.startsWith('plan/topic') && ADM.isAdmin()) import('./topic-review.js' + new URL(import.meta.url).search).then(m => m.topicPage(view, ADMIN_APP, h.split('/')[1].replace(/^topics?-?/, ''), ADM))
