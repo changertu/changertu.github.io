@@ -697,7 +697,6 @@ h1.step-title .sub{font-size:15px;font-weight:500;color:var(--sub);margin:0;line
 .pring circle{fill:none;stroke:var(--line)}
 .pring circle.on{stroke:var(--good);transition:stroke-dasharray .4s}
 .meet-card>.pring{position:absolute;top:8px;right:8px;width:32px;height:32px}
-.meet-card.find{display:flex;align-items:center;justify-content:center;min-height:200px}
 .mc-all{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:10px 0}
 .mc-all .tzg{width:64px;font-size:42px}
 /* Shadow: line dots, legend, skip in the corner */
@@ -756,7 +755,6 @@ table.rep .stars svg{width:16px;height:16px}
 @media (orientation:landscape) and (max-height:600px){
   .round.huge svg{width:84px;height:84px;padding:20px}
   .qstar .stars svg{width:26px;height:26px}
-  .meet-card.find{min-height:0}
   .mc-all .tzg{width:48px;font-size:30px}
   .big-stars .stars svg{width:44px;height:44px}
   .done-duo{min-height:calc(100dvh - 90px)}
@@ -1113,7 +1111,6 @@ main:has(.rec-dock){padding-bottom:184px}
 /* ---------- Find it / Character check (2026-12-20): smaller speaker, room for the pinyin that appears under the
    right tile (bottom:-22px) after a wrong pick, all four tiles on one portrait screen ---------- */
 .round.huge svg{width:76px;height:76px;padding:19px}
-.meet-card.find{min-height:0;padding-top:10px;padding-bottom:12px}
 .quiz.tiles{row-gap:30px;column-gap:16px}
 .quiz.tiles:has(.py){padding-bottom:22px}
 @media (orientation:portrait){
@@ -1230,7 +1227,6 @@ h1.step-title{flex-wrap:nowrap;white-space:nowrap}
 
 /* one short line telling what to do, above the star (Find it / Character check / review questions, 2026-12-21) */
 .q-hint{margin:0 0 4px;text-align:center;font-size:14px;font-weight:700;color:var(--sub)}
-.meet-card.find .q-look{display:flex;flex-direction:column;align-items:center}
 @media (orientation:portrait){
   /* with the hint line: keep both rows + the 30px gap + the pinyin under the bottom row on screen */
   :root{--tile:min(27vw,118px,calc((100dvh - 410px) / 2))}
