@@ -2394,6 +2394,194 @@
       ],
       "front": [],
       "board": "一"
+     },
+     "reviewed": {
+      "hash": "a7571eae",
+      "scene": {
+       "bg": "school",
+       "alt": "The teacher and Mia at the board, with 一 written on it",
+       "props": [],
+       "people": [
+        {
+         "who": "teacher",
+         "x": 250,
+         "facing": 1,
+         "pose": "point",
+         "mood": "happy"
+        },
+        {
+         "who": "mia",
+         "x": 560,
+         "facing": -1,
+         "pose": "cheer",
+         "mood": "surprise"
+        }
+       ],
+       "front": [],
+       "board": "一"
+      },
+      "at": "2026-12-25T20:28:24.439Z",
+      "by": "owner in chat, 2026-12-26",
+      "checks": {
+       "natural": true,
+       "standalone": true,
+       "collocation": true,
+       "logic": true,
+       "repeat": true,
+       "positive": true,
+       "english": true,
+       "pinyin": true,
+       "picture": true,
+       "question": true
+      },
+      "issues": []
+     },
+     "published": {
+      "at": "2026-12-25T20:28:24.439Z",
+      "by": "owner in chat, 2026-12-26",
+      "issues": [],
+      "snap": {
+       "after": 2,
+       "title": "会变的一",
+       "titlePinyin": "huì biàn de yī",
+       "en": "The 一 That Changes",
+       "words": [
+        {
+         "w": "一",
+         "py": "yī",
+         "en": "one",
+         "pic": "tones:yī",
+         "rule": "On its own, in counting, dates and “first”, 一 stays *high and flat*.",
+         "ex": "一，二，三"
+        },
+        {
+         "w": "一个",
+         "py": "yí gè",
+         "en": "one (of something)",
+         "pic": "tones:yí gè",
+         "rule": "Before a falling tone (4th tone), 一 goes *up*.",
+         "ex": "一个苹果"
+        },
+        {
+         "w": "一本",
+         "py": "yì běn",
+         "en": "one (book)",
+         "pic": "tones:yì běn",
+         "rule": "Before the other tones, 一 goes *down*.",
+         "ex": "一本书"
+        },
+        {
+         "w": "不吃",
+         "py": "bù chī",
+         "en": "don't eat",
+         "pic": "tones:bù chī",
+         "rule": "不 usually goes *down*.",
+         "ex": ""
+        },
+        {
+         "w": "不要",
+         "py": "bú yào",
+         "en": "don't want",
+         "pic": "tones:bú yào",
+         "rule": "Before a falling tone, 不 goes *up*.",
+         "ex": "不吃 → 不要"
+        }
+       ],
+       "lines": [
+        {
+         "s": "teacher",
+         "zh": "今天我们学一个字，一。",
+         "py": "jīn tiān wǒ men xué yí gè zì, yī",
+         "en": "Today we'll learn one character: 一."
+        },
+        {
+         "s": "mia",
+         "zh": "一，二，三的一！这个我会！",
+         "py": "yī, èr, sān de yī! zhè ge wǒ huì",
+         "en": "The 一 in one, two, three! I know this one!"
+        },
+        {
+         "s": "teacher",
+         "zh": "好，那你说，一个苹果。",
+         "py": "hǎo, nà nǐ shuō, yí gè píng guǒ",
+         "en": "Good. Now say: one apple."
+        },
+        {
+         "s": "mia",
+         "zh": "一个苹果。老师，一的声音变了！",
+         "py": "yí gè píng guǒ. lǎo shī, yī de shēng yīn biàn le",
+         "en": "One apple. Teacher, the sound of 一 changed!"
+        },
+        {
+         "s": "teacher",
+         "zh": "对了！你再说，一本书。",
+         "py": "duì le! nǐ zài shuō, yì běn shū",
+         "en": "Right! Now say: one book."
+        },
+        {
+         "s": "mia",
+         "zh": "一本书。又变了！",
+         "py": "yì běn shū. yòu biàn le",
+         "en": "One book. It changed again!"
+        },
+        {
+         "s": "teacher",
+         "zh": "还有一个字也会变，不。你听，不吃，不要。",
+         "py": "hái yǒu yí gè zì yě huì biàn, bù. nǐ tīng, bù chī, bú yào",
+         "en": "There's another character that changes too: 不. Listen: don't eat, don't want."
+        },
+        {
+         "s": "mia",
+         "zh": "它们为什么变来变去？",
+         "py": "tā men wèi shén me biàn lái biàn qù",
+         "en": "Why do they keep changing?"
+        },
+        {
+         "s": "teacher",
+         "zh": "因为这样更好说，也更好听。",
+         "py": "yīn wèi zhè yàng gèng hǎo shuō, yě gèng hǎo tīng",
+         "en": "Because it's easier to say this way, and it sounds nicer too."
+        },
+        {
+         "s": "mia",
+         "zh": "我知道了，它们跟哥哥一样，一会儿一个样！",
+         "py": "wǒ zhī dào le, tā men gēn gē ge yí yàng, yí huìr yí gè yàng",
+         "en": "I get it. They're just like my brother: different every minute!"
+        }
+       ],
+       "question": {
+        "q": "Why does 一 change its sound?",
+        "options": [
+         "因为老师说错了",
+         "因为这样更好说",
+         "因为苹果很好吃"
+        ],
+        "answer": 2
+       },
+       "scene": {
+        "bg": "school",
+        "alt": "The teacher and Mia at the board, with 一 written on it",
+        "props": [],
+        "people": [
+         {
+          "who": "teacher",
+          "x": 250,
+          "facing": 1,
+          "pose": "point",
+          "mood": "happy"
+         },
+         {
+          "who": "mia",
+          "x": 560,
+          "facing": -1,
+          "pose": "cheer",
+          "mood": "surprise"
+         }
+        ],
+        "front": [],
+        "board": "一"
+       }
+      }
      }
     }
    ]
