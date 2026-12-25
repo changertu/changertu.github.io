@@ -1670,6 +1670,212 @@
        }
       ],
       "front": []
+     },
+     "reviewed": {
+      "hash": "4a894909",
+      "scene": {
+       "bg": "garden",
+       "alt": "Eagle and chicks, seen from the side: Dad, the eagle, reaches for the chicks; Mom, the mother hen, holds out her arms to stop him; Mia holds on to Mom from behind and Leo holds on to Mia",
+       "props": [],
+       "people": [
+        {
+         "who": "dad",
+         "x": 140,
+         "facing": 1,
+         "view": "side",
+         "pose": "reach",
+         "mood": "grin",
+         "walk": true
+        },
+        {
+         "who": "mom",
+         "x": 375,
+         "facing": -1,
+         "view": "side",
+         "pose": "spread",
+         "mood": "happy"
+        },
+        {
+         "who": "mia",
+         "x": 462,
+         "facing": -1,
+         "view": "side",
+         "pose": "show",
+         "mood": "surprise",
+         "walk": true
+        },
+        {
+         "who": "leo",
+         "x": 578,
+         "facing": -1,
+         "view": "side",
+         "pose": "show",
+         "mood": "grin",
+         "walk": true
+        }
+       ],
+       "front": []
+      },
+      "at": "2026-12-25T06:41:51.620Z",
+      "by": "owner",
+      "checks": {
+       "natural": true,
+       "standalone": true,
+       "collocation": true,
+       "logic": true,
+       "repeat": true,
+       "positive": true,
+       "english": true,
+       "pinyin": true,
+       "picture": true,
+       "question": true
+      },
+      "issues": []
+     },
+     "published": {
+      "at": "2026-12-25T06:41:53.107Z",
+      "by": "owner",
+      "issues": [],
+      "snap": {
+       "after": 1,
+       "title": "老鹰捉小鸡",
+       "titlePinyin": "lǎo yīng zhuō xiǎo jī",
+       "en": "Eagle and chicks",
+       "words": [
+        {
+         "w": "老鹰捉小鸡",
+         "py": "lǎo yīng zhuō xiǎo jī",
+         "en": "eagle and chicks (a game)",
+         "pic": "eaglegame"
+        },
+        {
+         "w": "老鹰",
+         "py": "lǎo yīng",
+         "en": "eagle",
+         "pic": "eagle"
+        },
+        {
+         "w": "鸡妈妈",
+         "py": "jī mā ma",
+         "en": "mother hen",
+         "pic": "hen"
+        }
+       ],
+       "lines": [
+        {
+         "s": "leo",
+         "zh": "我们来玩老鹰捉小鸡吧！",
+         "py": "wǒ men lái wán lǎo yīng zhuō xiǎo jī ba",
+         "en": "Let's play eagle and chicks!"
+        },
+        {
+         "s": "mia",
+         "zh": "好！谁当老鹰？",
+         "py": "hǎo! shéi dāng lǎo yīng",
+         "en": "OK! Who's the eagle?"
+        },
+        {
+         "s": "dad",
+         "zh": "我当老鹰！你们都是小鸡。",
+         "py": "wǒ dāng lǎo yīng! nǐ men dōu shì xiǎo jī",
+         "en": "I'll be the eagle! You're all chicks."
+        },
+        {
+         "s": "mom",
+         "zh": "我当鸡妈妈。小鸡在我后面，拉好我的衣服！",
+         "py": "wǒ dāng jī mā ma. xiǎo jī zài wǒ hòu miàn, lā hǎo wǒ de yī fu",
+         "en": "I'll be the mother hen. Chicks, stay behind me and hold on to my clothes!"
+        },
+        {
+         "s": "dad",
+         "zh": "老鹰来了！我要抓小鸡了！",
+         "py": "lǎo yīng lái le! wǒ yào zhuā xiǎo jī le",
+         "en": "Here comes the eagle! I'm going to catch a chick!"
+        },
+        {
+         "s": "mia",
+         "zh": "哥哥，小心！别让老鹰抓到你！",
+         "py": "gē ge, xiǎo xīn! bié ràng lǎo yīng zhuā dào nǐ",
+         "en": "Leo, watch out! Don't let the eagle catch you!"
+        },
+        {
+         "s": "mom",
+         "zh": "别怕，鸡妈妈在这儿！",
+         "py": "bié pà, jī mā ma zài zhèr",
+         "en": "Don't be scared, the mother hen is here!"
+        },
+        {
+         "s": "dad",
+         "zh": "老鹰跑不动了！小鸡们真快！",
+         "py": "lǎo yīng pǎo bu dòng le! xiǎo jī men zhēn kuài",
+         "en": "The eagle can't run any more! You chicks are so fast!"
+        },
+        {
+         "s": "mia",
+         "zh": "老鹰一只小鸡也没抓到！",
+         "py": "lǎo yīng yì zhī xiǎo jī yě méi zhuā dào",
+         "en": "The eagle didn't catch a single chick!"
+        },
+        {
+         "s": "leo",
+         "zh": "下次我当老鹰！",
+         "py": "xià cì wǒ dāng lǎo yīng",
+         "en": "Next time I'll be the eagle!"
+        }
+       ],
+       "question": {
+        "q": "Who plays the eagle?",
+        "options": [
+         "爸爸",
+         "妈妈",
+         "哥哥"
+        ],
+        "answer": 1
+       },
+       "scene": {
+        "bg": "garden",
+        "alt": "Eagle and chicks, seen from the side: Dad, the eagle, reaches for the chicks; Mom, the mother hen, holds out her arms to stop him; Mia holds on to Mom from behind and Leo holds on to Mia",
+        "props": [],
+        "people": [
+         {
+          "who": "dad",
+          "x": 140,
+          "facing": 1,
+          "view": "side",
+          "pose": "reach",
+          "mood": "grin",
+          "walk": true
+         },
+         {
+          "who": "mom",
+          "x": 375,
+          "facing": -1,
+          "view": "side",
+          "pose": "spread",
+          "mood": "happy"
+         },
+         {
+          "who": "mia",
+          "x": 462,
+          "facing": -1,
+          "view": "side",
+          "pose": "show",
+          "mood": "surprise",
+          "walk": true
+         },
+         {
+          "who": "leo",
+          "x": 578,
+          "facing": -1,
+          "view": "side",
+          "pose": "show",
+          "mood": "grin",
+          "walk": true
+         }
+        ],
+        "front": []
+       }
+      }
      }
     },
     {
