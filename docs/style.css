@@ -283,6 +283,8 @@ h2{font-size:21px;margin:22px 0 8px}
 .mini-btn[disabled]{opacity:.5}
 .sheet-wrap{position:fixed;inset:0;z-index:20;background:rgba(20,14,28,.55);display:flex;align-items:flex-end;justify-content:center}
 .sheet{width:min(720px,100%);max-height:92vh;overflow:auto;background:var(--paper);border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
+/* computers and tablets on their side: in the middle with round corners; at the bottom edge they looked cut off (2026-12-25) */
+@media (min-width:900px) and (min-height:500px){ .sheet-wrap{align-items:center;padding:16px} .sheet{border-radius:22px;max-height:calc(100dvh - 32px);box-shadow:0 18px 48px rgba(0,0,0,.3)} }
 .sheet h3{margin:18px 0 8px;font-size:17px}
 .sheet-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
 .sheet-zh{font:600 28px/1.2 var(--hz);margin:2px 0 10px}
