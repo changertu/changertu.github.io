@@ -19,6 +19,7 @@ const PEOPLE = {
   man: { as: 'dad', hair: INK, top: '#5d6878', bottom: INK, legs: INK, shoe: INK, h: 1.42, adult: true },
   grandma: { as: 'mom', hair: '#b9bec6', top: '#c9543f', bottom: '#c9543f', dress: true, long: true, legs: SKIN, shoe: INK, ear: '#ffc21a', h: 1.15, adult: true, glasses: true },
   grandpa: { as: 'dad', hair: '#c9cdd3', top: '#7a6a55', bottom: '#4a4a5a', legs: '#4a4a5a', shoe: INK, h: 1.22, adult: true, glasses: true },
+  oldman: { as: 'dad', hair: '#f1f1ee', top: '#7c4a8a', bottom: '#5a4636', legs: '#5a4636', shoe: INK, h: 1.18, adult: true },   // not the family's grandpa
   teacher: { hair: '#3b2a20', top: '#2fa6a0', bottom: '#2fa6a0', dress: true, long: true, legs: SKIN, shoe: '#3b2a20', h: 1.22, adult: true },
 };
 

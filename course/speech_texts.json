@@ -23252,11 +23252,21 @@
 ]
 },
 {
+"role": "dad",
+"key": "dad|爷爷奶奶从北京搬来了，他们的小狗也来了！",
+"text": "爷爷奶奶从北京搬来了，他们的小狗也来了！",
+"py": "yé ye nǎi nai cóng běi jīng bān lái le tā men de xiǎo gǒu yě lái le",
+"file": "969bd374e6b9.mp3",
+"lessons": [
+"40-1"
+]
+},
+{
 "role": "leo",
-"key": "leo|爸爸，我和爷爷家的小狗说英语，它听不懂！",
-"text": "爸爸，我和爷爷家的小狗说英语，它听不懂！",
-"py": "bà ba wǒ hé yé ye jiā de xiǎo gǒu shuō yīng yǔ tā tīng bu dǒng",
-"file": "b0f46d4e1823.mp3",
+"key": "leo|爸爸，我和它说英语，它听不懂！",
+"text": "爸爸，我和它说英语，它听不懂！",
+"py": "bà ba wǒ hé tā shuō yīng yǔ tā tīng bu dǒng",
+"file": "d2f412d30fb8.mp3",
 "lessons": [
 "40-1"
 ]
@@ -33712,40 +33722,40 @@
 },
 {
 "role": "narrator",
-"key": "narrator|奶奶打来电话，说，新年快乐，祝你们发财！",
-"text": "奶奶打来电话，说，新年快乐，祝你们发财！",
-"py": "nǎi nai dǎ lái diàn huà shuō xīn nián kuài lè zhù nǐ men fā cái",
-"file": "e9b33888e21c.mp3",
+"key": "narrator|外婆打来电话，说，新年快乐，祝你们发财！",
+"text": "外婆打来电话，说，新年快乐，祝你们发财！",
+"py": "wài pó dǎ lái diàn huà shuō xīn nián kuài lè zhù nǐ men fā cái",
+"file": "773742120731.mp3",
 "lessons": [
 "55-4"
 ]
 },
 {
 "role": "narrator",
-"key": "narrator|我说，奶奶，我们这儿还没到新年呢。",
-"text": "我说，奶奶，我们这儿还没到新年呢。",
-"py": "wǒ shuō nǎi nai wǒ men zhè r hái méi dào xīn nián ne",
-"file": "223c3b235a5c.mp3",
+"key": "narrator|我说，外婆，我们这儿还没到新年呢。",
+"text": "我说，外婆，我们这儿还没到新年呢。",
+"py": "wǒ shuō wài pó wǒ men zhè r hái méi dào xīn nián ne",
+"file": "4b32b2d4f7d0.mp3",
 "lessons": [
 "55-4"
 ]
 },
 {
 "role": "narrator",
-"key": "narrator|奶奶笑着说，我们这儿已经是新年早上了。",
-"text": "奶奶笑着说，我们这儿已经是新年早上了。",
-"py": "nǎi nai xiào zhe shuō wǒ men zhè r yǐ jīng shì xīn nián zǎo shang le",
-"file": "93d6b7c0fd59.mp3",
+"key": "narrator|外婆笑着说，我们这儿已经是新年早上了。",
+"text": "外婆笑着说，我们这儿已经是新年早上了。",
+"py": "wài pó xiào zhe shuō wǒ men zhè r yǐ jīng shì xīn nián zǎo shang le",
+"file": "e1914ff9cfc9.mp3",
 "lessons": [
 "55-4"
 ]
 },
 {
 "role": "narrator",
-"key": "narrator|哥哥说，哇，奶奶住在明天！",
-"text": "哥哥说，哇，奶奶住在明天！",
-"py": "gē ge shuō wā nǎi nai zhù zài míng tiān",
-"file": "0179c5521331.mp3",
+"key": "narrator|哥哥说，哇，外婆住在明天！",
+"text": "哥哥说，哇，外婆住在明天！",
+"py": "gē ge shuō wā wài pó zhù zài míng tiān",
+"file": "a853822a7606.mp3",
 "lessons": [
 "55-4"
 ]
@@ -35413,10 +35423,10 @@
 },
 {
 "role": "narrator",
-"key": "narrator|我在家里开了一场衣服秀，观众有三个，爸爸，哥哥，还有小狗。",
-"text": "我在家里开了一场衣服秀，观众有三个，爸爸，哥哥，还有小狗。",
-"py": "wǒ zài jiā li kāi le yì chǎng yī fu xiù guān zhòng yǒu sān gè bà ba gē ge hái yǒu xiǎo gǒu",
-"file": "ce452eef99cb.mp3",
+"key": "narrator|我在家里开了一场服装秀，观众有三个，爸爸，哥哥，还有小狗。",
+"text": "我在家里开了一场服装秀，观众有三个，爸爸，哥哥，还有小狗。",
+"py": "wǒ zài jiā li kāi le yì chǎng fú zhuāng xiù guān zhòng yǒu sān gè bà ba gē ge hái yǒu xiǎo gǒu",
+"file": "18115297e49c.mp3",
 "lessons": [
 "58-3"
 ]
@@ -40499,10 +40509,10 @@
 },
 {
 "role": "narrator",
-"key": "narrator|我五岁的时候，和爷爷种下了一棵桃树。",
-"text": "我五岁的时候，和爷爷种下了一棵桃树。",
-"py": "wǒ wǔ suì de shí hou hé yé ye zhòng xià le yì kē táo shù",
-"file": "f7c8c2ba63c1.mp3",
+"key": "narrator|爷爷刚搬来的时候，和我种下了一棵桃树。",
+"text": "爷爷刚搬来的时候，和我种下了一棵桃树。",
+"py": "yé ye gāng bān lái de shí hou hé wǒ zhòng xià le yì kē táo shù",
+"file": "130dc8c9343c.mp3",
 "lessons": [
 "66-2"
 ]
@@ -40529,10 +40539,10 @@
 },
 {
 "role": "narrator",
-"key": "narrator|等了三年，树上终于长出了一个桃子，只有一个！",
-"text": "等了三年，树上终于长出了一个桃子，只有一个！",
-"py": "děng le sān nián shù shàng zhōng yú zhǎng chū le yí gè táo zi zhǐ yǒu yí gè",
-"file": "7d282fdd6202.mp3",
+"key": "narrator|等了很久很久，树上终于长出了一个桃子，只有一个！",
+"text": "等了很久很久，树上终于长出了一个桃子，只有一个！",
+"py": "děng le hěn jiǔ hěn jiǔ shù shàng zhōng yú zhǎng chū le yí gè táo zi zhǐ yǒu yí gè",
+"file": "292ace42033a.mp3",
 "lessons": [
 "66-2"
 ]
@@ -52153,10 +52163,10 @@
 },
 {
 "role": "narrator",
-"key": "narrator|爷爷住在江边的村庄里，每天都爬山锻炼。",
-"text": "爷爷住在江边的村庄里，每天都爬山锻炼。",
-"py": "yé ye zhù zài jiāng biān de cūn zhuāng li měi tiān dōu pá shān duàn liàn",
-"file": "a4f8e6455ed6.mp3",
+"key": "narrator|爷爷住在乡下，每天都爬山锻炼。",
+"text": "爷爷住在乡下，每天都爬山锻炼。",
+"py": "yé ye zhù zài xiāng xià měi tiān dōu pá shān duàn liàn",
+"file": "d9b7a56651d4.mp3",
 "lessons": [
 "79-6"
 ]
@@ -52353,10 +52363,10 @@
 },
 {
 "role": "narrator",
-"key": "蜜，花蜜的蜜",
-"text": "蜜，花蜜的蜜",
-"py": "mì huā mì de mì",
-"file": "eb6723228f43.mp3",
+"key": "蜜，甜蜜的蜜",
+"text": "蜜，甜蜜的蜜",
+"py": "mì tián mì de mì",
+"file": "7e2930295134.mp3",
 "lessons": [
 "80-1"
 ]
@@ -52393,10 +52403,10 @@
 },
 {
 "role": "narrator",
-"key": "花蜜",
-"text": "花蜜",
-"py": "huā mì",
-"file": "faf8e1413cee.mp3",
+"key": "甜蜜",
+"text": "甜蜜",
+"py": "tián mì",
+"file": "fcc336051f55.mp3",
 "lessons": [
 "80-1"
 ]
@@ -54873,10 +54883,10 @@
 },
 {
 "role": "narrator",
-"key": "narrator|我们去看外婆，路上堵车了，",
-"text": "我们去看外婆，路上堵车了，",
-"py": "wǒ men qù kàn wài pó lù shàng dǔ chē le",
-"file": "5f6b1a05c6d2.mp3",
+"key": "narrator|我们去看奶奶，路上堵车了，",
+"text": "我们去看奶奶，路上堵车了，",
+"py": "wǒ men qù kàn nǎi nai lù shàng dǔ chē le",
+"file": "6b0f0c2bb3ae.mp3",
 "lessons": [
 "83-1"
 ]
@@ -54963,10 +54973,10 @@
 },
 {
 "role": "narrator",
-"key": "narrator|终于到了外婆家，我一下车，",
-"text": "终于到了外婆家，我一下车，",
-"py": "zhōng yú dào le wài pó jiā wǒ yí xià chē",
-"file": "de39c858aadf.mp3",
+"key": "narrator|终于到了奶奶家，我一下车，",
+"text": "终于到了奶奶家，我一下车，",
+"py": "zhōng yú dào le nǎi nai jiā wǒ yí xià chē",
+"file": "445b6211124c.mp3",
 "lessons": [
 "83-1"
 ]
@@ -64535,10 +64545,10 @@
 },
 {
 "role": "narrator",
-"key": "narrator|今天，电话又响了，里面说，女儿啊，你最近身体好不好？",
-"text": "今天，电话又响了，里面说，女儿啊，你最近身体好不好？",
-"py": "jīn tiān diàn huà yòu xiǎng le lǐ miàn shuō nǚ ér a nǐ zuì jìn shēn tǐ hǎo bu hǎo",
-"file": "c90894183d57.mp3",
+"key": "narrator|今天，电话又响了，里面说，女儿啊，你今天忙不忙？",
+"text": "今天，电话又响了，里面说，女儿啊，你今天忙不忙？",
+"py": "jīn tiān diàn huà yòu xiǎng le lǐ miàn shuō nǚ ér a nǐ jīn tiān máng bu máng",
+"file": "5c7c7976e995.mp3",
 "lessons": [
 "92-4"
 ]
@@ -64565,10 +64575,10 @@
 },
 {
 "role": "narrator",
-"key": "narrator|我只是想问问，你们星期天来不来吃饭，你怎么骂人呢？",
-"text": "我只是想问问，你们星期天来不来吃饭，你怎么骂人呢？",
-"py": "wǒ zhǐ shì xiǎng wèn wen nǐ men xīng qī tiān lái bu lái chī fàn nǐ zěn me mà rén ne",
-"file": "b0f9a4637796.mp3",
+"key": "narrator|我只是想问问，你晚上想吃什么，你怎么骂人呢？",
+"text": "我只是想问问，你晚上想吃什么，你怎么骂人呢？",
+"py": "wǒ zhǐ shì xiǎng wèn wen nǐ wǎn shang xiǎng chī shén me nǐ zěn me mà rén ne",
+"file": "7ee388a429e5.mp3",
 "lessons": [
 "92-4"
 ]
@@ -67515,10 +67525,10 @@
 },
 {
 "role": "narrator",
-"key": "narrator|秋天，我们回国玩，舅舅带我们去郊外的农村体验生活。",
-"text": "秋天，我们回国玩，舅舅带我们去郊外的农村体验生活。",
-"py": "qiū tiān wǒ men huí guó wán jiù jiu dài wǒ men qù jiāo wài de nóng cūn tǐ yàn shēng huó",
-"file": "4098e9ef59db.mp3",
+"key": "narrator|秋天，我们和舅舅一起回国玩，他带我们去郊外的农村体验生活。",
+"text": "秋天，我们和舅舅一起回国玩，他带我们去郊外的农村体验生活。",
+"py": "qiū tiān wǒ men hé jiù jiu yì qǐ huí guó wán tā dài wǒ men qù jiāo wài de nóng cūn tǐ yàn shēng huó",
+"file": "13cb7c3245d1.mp3",
 "lessons": [
 "95-3"
 ]
@@ -74941,10 +74951,10 @@
 },
 {
 "role": "narrator",
-"key": "narrator|弟弟一口气吃了四个，说，奶奶，这是世界上最好吃的薯饼！",
-"text": "弟弟一口气吃了四个，说，奶奶，这是世界上最好吃的薯饼！",
-"py": "dì di yì kǒu qì chī le sì gè shuō nǎi nai zhè shì shì jiè shàng zuì hǎo chī de shǔ bǐng",
-"file": "32950fcc5515.mp3",
+"key": "narrator|弟弟一口气吃了四个，说，这是世界上最好吃的薯饼！",
+"text": "弟弟一口气吃了四个，说，这是世界上最好吃的薯饼！",
+"py": "dì di yì kǒu qì chī le sì gè shuō zhè shì shì jiè shàng zuì hǎo chī de shǔ bǐng",
+"file": "0bc4f0e9c3e1.mp3",
 "lessons": [
 "102-1"
 ]
@@ -74971,10 +74981,10 @@
 },
 {
 "role": "narrator",
-"key": "narrator|他想了很久，说，奶奶，这个绿色，是好的绿色。",
-"text": "他想了很久，说，奶奶，这个绿色，是好的绿色。",
-"py": "tā xiǎng le hěn jiǔ shuō nǎi nai zhè ge lǜ sè shì hǎo de lǜ sè",
-"file": "c49c94db6af5.mp3",
+"key": "narrator|他想了很久，说，这个绿色，是好的绿色。",
+"text": "他想了很久，说，这个绿色，是好的绿色。",
+"py": "tā xiǎng le hěn jiǔ shuō zhè ge lǜ sè shì hǎo de lǜ sè",
+"file": "c76ba09741a1.mp3",
 "lessons": [
 "102-1"
 ]
@@ -75511,10 +75521,10 @@
 },
 {
 "role": "narrator",
-"key": "narrator|我们坐火车去外婆家，窗外是连绵的山脉，一座接着一座。",
-"text": "我们坐火车去外婆家，窗外是连绵的山脉，一座接着一座。",
-"py": "wǒ men zuò huǒ chē qù wài pó jiā chuāng wài shì lián mián de shān mài yí zuò jiē zhe yí zuò",
-"file": "405e736cacca.mp3",
+"key": "narrator|暑假，我们回国，坐火车去外婆家，窗外是连绵的山脉，一座接着一座。",
+"text": "暑假，我们回国，坐火车去外婆家，窗外是连绵的山脉，一座接着一座。",
+"py": "shǔ jià wǒ men huí guó zuò huǒ chē qù wài pó jiā chuāng wài shì lián mián de shān mài yí zuò jiē zhe yí zuò",
+"file": "0ee65bf913b6.mp3",
 "lessons": [
 "102-4"
 ]
@@ -76731,10 +76741,10 @@
 },
 {
 "role": "narrator",
-"key": "narrator|每一张都写得一模一样，恭喜发财，快高长大。",
-"text": "每一张都写得一模一样，恭喜发财，快高长大。",
-"py": "měi yì zhāng dōu xiě de yì mú yí yàng gōng xǐ fā cái kuài gāo zhǎng dà",
-"file": "bf39f858df9b.mp3",
+"key": "narrator|每一张都写得一模一样，恭喜发财，快快长高。",
+"text": "每一张都写得一模一样，恭喜发财，快快长高。",
+"py": "měi yì zhāng dōu xiě de yì mú yí yàng gōng xǐ fā cái kuài kuài zhǎng gāo",
+"file": "23dcbdaa9a3f.mp3",
 "lessons": [
 "103-4"
 ]
@@ -76761,10 +76771,10 @@
 },
 {
 "role": "narrator",
-"key": "narrator|不过，某一位同学，祝我快高长大。",
-"text": "不过，某一位同学，祝我快高长大。",
-"py": "bú guò mǒu yí wèi tóng xué zhù wǒ kuài gāo zhǎng dà",
-"file": "d00be911a95c.mp3",
+"key": "narrator|不过，某一位同学，祝我快快长高。",
+"text": "不过，某一位同学，祝我快快长高。",
+"py": "bú guò mǒu yí wèi tóng xué zhù wǒ kuài kuài zhǎng gāo",
+"file": "0e019b96b5ad.mp3",
 "lessons": [
 "103-4"
 ]
@@ -78691,10 +78701,10 @@
 },
 {
 "role": "narrator",
-"key": "narrator|上个星期，奶奶回老家去了，家里一下子安静了。",
-"text": "上个星期，奶奶回老家去了，家里一下子安静了。",
-"py": "shàng gè xīng qī nǎi nai huí lǎo jiā qù le jiā li yí xià zi ān jìng le",
-"file": "6c8e01add883.mp3",
+"key": "narrator|上个星期，奶奶回自己家去了，家里一下子安静了。",
+"text": "上个星期，奶奶回自己家去了，家里一下子安静了。",
+"py": "shàng gè xīng qī nǎi nai huí zì jǐ jiā qù le jiā li yí xià zi ān jìng le",
+"file": "f1ede82c96ce.mp3",
 "lessons": [
 "105-3"
 ]
@@ -82392,10 +82402,10 @@
 },
 {
 "role": "narrator",
-"key": "narrator|我们在爷爷的院子里挖土豆，叮的一声，",
-"text": "我们在爷爷的院子里挖土豆，叮的一声，",
-"py": "wǒ men zài yé ye de yuàn zi li wā tǔ dòu dīng de yì shēng",
-"file": "4482a2a5fa61.mp3",
+"key": "narrator|我们在爷爷老家的院子里挖土豆，叮的一声，",
+"text": "我们在爷爷老家的院子里挖土豆，叮的一声，",
+"py": "wǒ men zài yé ye lǎo jiā de yuàn zi li wā tǔ dòu dīng de yì shēng",
+"file": "b7d6746c094d.mp3",
 "lessons": [
 "108-6"
 ]
@@ -100733,6 +100743,66 @@
 "text": "你好！我是你们的中文老师。",
 "py": "nǐ hǎo! wǒ shì nǐ men de zhōng wén lǎo shī",
 "file": "92609065e989.mp3",
+"lessons": [
+"people"
+]
+},
+{
+"role": "nainai",
+"key": "nainai|你好！我是奶奶，是爸爸的妈妈。我爱做好吃的！",
+"text": "你好！我是奶奶，是爸爸的妈妈。我爱做好吃的！",
+"py": "nǐ hǎo! wǒ shì nǎi nai, shì bà ba de mā ma. wǒ ài zuò hǎo chī de",
+"file": "2acb9f1c603d.mp3",
+"lessons": [
+"people"
+]
+},
+{
+"role": "yeye",
+"key": "yeye|你好！我是爷爷，是爸爸的爸爸。我爱讲故事！",
+"text": "你好！我是爷爷，是爸爸的爸爸。我爱讲故事！",
+"py": "nǐ hǎo! wǒ shì yé ye, shì bà ba de bà ba. wǒ ài jiǎng gù shi",
+"file": "4da030368c69.mp3",
+"lessons": [
+"people"
+]
+},
+{
+"role": "shushu",
+"key": "shushu|你好！我是叔叔，是爸爸的弟弟。我爱带哥哥和妹妹去吃好吃的！",
+"text": "你好！我是叔叔，是爸爸的弟弟。我爱带哥哥和妹妹去吃好吃的！",
+"py": "nǐ hǎo! wǒ shì shū shu, shì bà ba de dì di. wǒ ài dài gē ge hé mèi mei qù chī hǎo chī de",
+"file": "5b957ff1bc68.mp3",
+"lessons": [
+"people"
+]
+},
+{
+"role": "waipo",
+"key": "waipo|你好！我是外婆，是妈妈的妈妈。我住得很远，常常想哥哥和妹妹！",
+"text": "你好！我是外婆，是妈妈的妈妈。我住得很远，常常想哥哥和妹妹！",
+"py": "nǐ hǎo! wǒ shì wài pó, shì mā ma de mā ma. wǒ zhù de hěn yuǎn, cháng cháng xiǎng gē ge hé mèi mei",
+"file": "829c11d42778.mp3",
+"lessons": [
+"people"
+]
+},
+{
+"role": "gugu",
+"key": "gugu|你好！我是姑姑，是爸爸的妹妹。我爱带哥哥和妹妹出去玩！",
+"text": "你好！我是姑姑，是爸爸的妹妹。我爱带哥哥和妹妹出去玩！",
+"py": "nǐ hǎo! wǒ shì gū gu, shì bà ba de mèi mei. wǒ ài dài gē ge hé mèi mei chū qù wán",
+"file": "33cde863fa33.mp3",
+"lessons": [
+"people"
+]
+},
+{
+"role": "jiujiu",
+"key": "jiujiu|你好！我是舅舅，是妈妈的弟弟。我会变魔术！",
+"text": "你好！我是舅舅，是妈妈的弟弟。我会变魔术！",
+"py": "nǐ hǎo! wǒ shì jiù jiu, shì mā ma de dì di. wǒ huì biàn mó shù",
+"file": "e44aff5fff2a.mp3",
 "lessons": [
 "people"
 ]

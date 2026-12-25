@@ -18,7 +18,7 @@ export function practicePage(view, q, a, o) {
   let over = false, lost = !!o.lost;
   const star = () => `<div class="qstar">${a.starRow(lost ? 0 : 1, 1)}</div>`, tag = TITLE[q.t] ? `<p class="mc-tag" id="pxT">${TITLE[q.t]}</p>` : '';
   const miss = () => { a.chime(false); if (!lost) { lost = true; a.loseStar($('.qstar')); o.miss(); } };
-  const right = () => { over = true; a.chime(true); const ms = lost ? 0 : a.win($('.qstar').querySelectorAll('.stars .on')); const el = view.firstElementChild; setTimeout(() => { if (el.isConnected) o.next(); }, 1500 + ms); };
+  const right = () => { over = true; a.chime(true); o.right?.(); const ms = lost ? 0 : a.win($('.qstar').querySelectorAll('.stars .on')); const el = view.firstElementChild; setTimeout(() => { if (el.isConnected) o.next(); }, 1500 + ms); };
   const deal = n => { const d = a.shuffle(Array.from({ length: n }, (_, i) => i)); return n > 1 && d.every((v, i) => v === i) ? [...d.slice(1), d[0]] : d; };
   const options = ops => a.shuffle(ops.map((t, i) => i)).map(i => `<button class="opt" data-i="${i + 1}"><span class="zh">${esc(ops[i])}</span></button>`).join('');
   const bindOptions = onRight => view.querySelectorAll('.opt').forEach(b => b.onclick = () => {

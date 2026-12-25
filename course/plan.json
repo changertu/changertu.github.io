@@ -12876,7 +12876,7 @@
     {
      "c": "元",
      "py": "yuán",
-     "en": "yuan (Chinese money)",
+     "en": "dollar; yuan (Chinese money)",
      "hsk": "1",
      "tb": ""
     },
@@ -12909,7 +12909,7 @@
     {
      "w": "五元",
      "py": "wǔ yuán",
-     "en": "five yuan"
+     "en": "five dollars"
     },
     {
      "w": "想要",
@@ -13029,7 +13029,7 @@
       "s": "mom",
       "zh": "我看看，一人五元。好，你和哥哥去吧。",
       "py": "wǒ kàn kan, yì rén wǔ yuán. hǎo, nǐ hé gē ge qù ba",
-      "en": "Let me see. Five yuan each. OK, go with your brother."
+      "en": "Let me see. Five dollars each. OK, go with your brother."
      },
      {
       "s": "leo",
@@ -13055,15 +13055,15 @@
     ],
     "by": "draft",
     "aiReviewed": {
-     "hash": "eebac630",
-     "at": "2026-12-24T00:35:27.163Z",
+     "hash": "859d2fae",
+     "at": "2026-12-25T20:42:18.000Z",
      "by": "text-reviewer"
     },
     "published": {
-     "hash": "eebac630",
+     "hash": "859d2fae",
      "qhash": "5e0a9295",
-     "at": "2026-12-24T00:35:27.163Z",
-     "by": "owner (asked in chat 2026-12-24 to replace the old course)",
+     "at": "2026-12-25T20:42:18.000Z",
+     "by": "owner in chat, 2026-12-26",
      "issues": [],
      "forced": false,
      "snap": {
@@ -13085,7 +13085,7 @@
        {
         "c": "元",
         "py": "yuán",
-        "en": "yuan (Chinese money)",
+        "en": "dollar; yuan (Chinese money)",
         "hsk": "1",
         "tb": ""
        },
@@ -13118,7 +13118,7 @@
        {
         "w": "五元",
         "py": "wǔ yuán",
-        "en": "five yuan"
+        "en": "five dollars"
        },
        {
         "w": "想要",
@@ -13235,7 +13235,7 @@
          "s": "mom",
          "zh": "我看看，一人五元。好，你和哥哥去吧。",
          "py": "wǒ kàn kan, yì rén wǔ yuán. hǎo, nǐ hé gē ge qù ba",
-         "en": "Let me see. Five yuan each. OK, go with your brother."
+         "en": "Let me see. Five dollars each. OK, go with your brother."
         },
         {
          "s": "leo",
@@ -20633,7 +20633,7 @@
       "s": "mom",
       "zh": "起来干什么？",
       "py": "qǐ lái gàn shén me?",
-      "en": "Get up for what?"
+      "en": "What for?"
      },
      {
       "s": "mia",
@@ -20659,15 +20659,15 @@
     ],
     "by": "draft",
     "aiReviewed": {
-     "hash": "c5d6eccc",
-     "at": "2026-12-24T00:35:27.163Z",
+     "hash": "d7e35ef7",
+     "at": "2026-12-25T20:42:18.000Z",
      "by": "text-reviewer"
     },
     "published": {
-     "hash": "c5d6eccc",
+     "hash": "d7e35ef7",
      "qhash": "5adcd585",
-     "at": "2026-12-24T00:35:27.163Z",
-     "by": "owner (asked in chat 2026-12-24 to replace the old course)",
+     "at": "2026-12-25T20:42:18.000Z",
+     "by": "owner in chat, 2026-12-26",
      "issues": [],
      "forced": false,
      "snap": {
@@ -20841,7 +20841,7 @@
          "s": "mom",
          "zh": "起来干什么？",
          "py": "qǐ lái gàn shén me?",
-         "en": "Get up for what?"
+         "en": "What for?"
         },
         {
          "s": "mia",
@@ -33124,7 +33124,7 @@
       "s": "mia",
       "zh": "老师，这五十元交给你。",
       "py": "lǎo shī, zhè wǔ shí yuán jiāo gěi nǐ",
-      "en": "Teacher, I'd like to hand in this fifty yuan."
+      "en": "Teacher, I'd like to hand in this fifty-dollar bill."
      },
      {
       "s": "teacher",
@@ -33166,15 +33166,15 @@
     "preview": [],
     "by": "draft",
     "aiReviewed": {
-     "hash": "42d2b610",
-     "at": "2026-12-24T00:35:27.163Z",
+     "hash": "c2050031",
+     "at": "2026-12-25T20:42:18.000Z",
      "by": "text-reviewer"
     },
     "published": {
-     "hash": "42d2b610",
+     "hash": "c2050031",
      "qhash": "b979fa82",
-     "at": "2026-12-24T00:35:27.163Z",
-     "by": "owner (asked in chat 2026-12-24 to replace the old course)",
+     "at": "2026-12-25T20:42:18.000Z",
+     "by": "owner in chat, 2026-12-26",
      "issues": [],
      "forced": false,
      "snap": {
@@ -33304,7 +33304,7 @@
          "s": "mia",
          "zh": "老师，这五十元交给你。",
          "py": "lǎo shī, zhè wǔ shí yuán jiāo gěi nǐ",
-         "en": "Teacher, I'd like to hand in this fifty yuan."
+         "en": "Teacher, I'd like to hand in this fifty-dollar bill."
         },
         {
          "s": "teacher",
@@ -73495,10 +73495,16 @@
     },
     "lines": [
      {
+      "s": "dad",
+      "zh": "爷爷奶奶从北京搬来了，他们的小狗也来了！",
+      "py": "yé ye nǎi nai cóng běi jīng bān lái le, tā men de xiǎo gǒu yě lái le!",
+      "en": "Grandpa and Grandma have moved here from Beijing, and their dog has come too!"
+     },
+     {
       "s": "leo",
-      "zh": "爸爸，我和爷爷家的小狗说英语，它听不懂！",
-      "py": "bà ba, wǒ hé yé ye jiā de xiǎo gǒu shuō yīng yǔ, tā tīng bu dǒng!",
-      "en": "Dad, I spoke English to Grandpa's dog, and it didn't understand!"
+      "zh": "爸爸，我和它说英语，它听不懂！",
+      "py": "bà ba, wǒ hé tā shuō yīng yǔ, tā tīng bu dǒng!",
+      "en": "Dad, I spoke English to it, and it didn't understand!"
      },
      {
       "s": "dad",
@@ -73522,15 +73528,15 @@
     "preview": [],
     "by": "draft",
     "aiReviewed": {
-     "hash": "7bde79d2",
-     "at": "2026-12-24T01:18:10.114Z",
+     "hash": "9ce5fb00",
+     "at": "2026-12-25T20:42:18.000Z",
      "by": "text-reviewer"
     },
     "published": {
-     "hash": "7bde79d2",
-     "qhash": "46bb1678",
-     "at": "2026-12-24T05:08:51.525Z",
-     "by": "owner (asked in chat 2026-12-24 to go on with L2)",
+     "hash": "9ce5fb00",
+     "qhash": "004e1392",
+     "at": "2026-12-25T20:42:18.000Z",
+     "by": "owner in chat, 2026-12-26",
      "issues": [],
      "forced": false,
      "snap": {
@@ -73698,10 +73704,16 @@
        },
        "lines": [
         {
+         "s": "dad",
+         "zh": "爷爷奶奶从北京搬来了，他们的小狗也来了！",
+         "py": "yé ye nǎi nai cóng běi jīng bān lái le, tā men de xiǎo gǒu yě lái le!",
+         "en": "Grandpa and Grandma have moved here from Beijing, and their dog has come too!"
+        },
+        {
          "s": "leo",
-         "zh": "爸爸，我和爷爷家的小狗说英语，它听不懂！",
-         "py": "bà ba, wǒ hé yé ye jiā de xiǎo gǒu shuō yīng yǔ, tā tīng bu dǒng!",
-         "en": "Dad, I spoke English to Grandpa's dog, and it didn't understand!"
+         "zh": "爸爸，我和它说英语，它听不懂！",
+         "py": "bà ba, wǒ hé tā shuō yīng yǔ, tā tīng bu dǒng!",
+         "en": "Dad, I spoke English to it, and it didn't understand!"
         },
         {
          "s": "dad",
@@ -92046,7 +92058,7 @@
       {
        "q": "Why does Dad have to pay more?",
        "options": [
-        "妹妹觉得爸爸有钱",
+        "妹妹觉得爸爸付得起",
         "他买了两个苹果",
         "他来晚了"
        ],
@@ -92156,14 +92168,14 @@
     "by": "draft",
     "aiReviewed": {
      "hash": "07a6ee29",
-     "at": "2026-12-24T04:52:30.582Z",
+     "at": "2026-12-25T20:42:18.000Z",
      "by": "text-reviewer"
     },
     "published": {
      "hash": "07a6ee29",
-     "qhash": "18bcf71e",
-     "at": "2026-12-25T05:13:04.000Z",
-     "by": "owner in chat, 2026-12-25",
+     "qhash": "5feef9a6",
+     "at": "2026-12-25T20:42:18.000Z",
+     "by": "owner in chat, 2026-12-26",
      "issues": [],
      "forced": false,
      "snap": {
@@ -92308,7 +92320,7 @@
          {
           "q": "Why does Dad have to pay more?",
           "options": [
-           "妹妹觉得爸爸有钱",
+           "妹妹觉得爸爸付得起",
            "他买了两个苹果",
            "他来晚了"
           ],
@@ -111811,12 +111823,12 @@
        "pieces": [
         "妈妈",
         "接到了",
-        "奶奶打来的",
+        "外婆打来的",
         "电话"
        ],
        "end": "。",
        "also": [
-        "奶奶打来的电话妈妈接到了"
+        "外婆打来的电话妈妈接到了"
        ]
       }
      ]
@@ -111923,41 +111935,41 @@
      },
      {
       "s": "narrator",
-      "zh": "奶奶打来电话，说，新年快乐，祝你们发财！",
-      "py": "nǎi nai dǎ lái diàn huà, shuō, xīn nián kuài lè, zhù nǐ men fā cái!",
+      "zh": "外婆打来电话，说，新年快乐，祝你们发财！",
+      "py": "wài pó dǎ lái diàn huà, shuō, xīn nián kuài lè, zhù nǐ men fā cái!",
       "en": "Grandma called and said, \"Happy New Year, and may you all get rich!\""
      },
      {
       "s": "narrator",
-      "zh": "我说，奶奶，我们这儿还没到新年呢。",
-      "py": "wǒ shuō, nǎi nai, wǒ men zhèr hái méi dào xīn nián ne",
+      "zh": "我说，外婆，我们这儿还没到新年呢。",
+      "py": "wǒ shuō, wài pó, wǒ men zhèr hái méi dào xīn nián ne",
       "en": "I said, \"Grandma, it isn't New Year here yet.\""
      },
      {
       "s": "narrator",
-      "zh": "奶奶笑着说，我们这儿已经是新年早上了。",
-      "py": "nǎi nai xiào zhe shuō, wǒ men zhèr yǐ jīng shì xīn nián zǎo shang le",
+      "zh": "外婆笑着说，我们这儿已经是新年早上了。",
+      "py": "wài pó xiào zhe shuō, wǒ men zhèr yǐ jīng shì xīn nián zǎo shang le",
       "en": "Grandma laughed and said, \"Here it's already New Year's morning.\""
      },
      {
       "s": "narrator",
-      "zh": "哥哥说，哇，奶奶住在明天！",
-      "py": "gē ge shuō, wā, nǎi nai zhù zài míng tiān!",
+      "zh": "哥哥说，哇，外婆住在明天！",
+      "py": "gē ge shuō, wā, wài pó zhù zài míng tiān!",
       "en": "Leo said, \"Wow, Grandma lives in tomorrow!\""
      }
     ],
     "preview": [],
     "by": "draft",
     "aiReviewed": {
-     "hash": "f76c0bad",
-     "at": "2026-12-24T04:52:30.582Z",
+     "hash": "ae24aedd",
+     "at": "2026-12-25T20:42:18.000Z",
      "by": "text-reviewer"
     },
     "published": {
-     "hash": "f76c0bad",
-     "qhash": "5daf967a",
-     "at": "2026-12-25T05:13:04.000Z",
-     "by": "owner in chat, 2026-12-25",
+     "hash": "ae24aedd",
+     "qhash": "0a412f6a",
+     "at": "2026-12-25T20:42:18.000Z",
+     "by": "owner in chat, 2026-12-26",
      "issues": [],
      "forced": false,
      "snap": {
@@ -112090,12 +112102,12 @@
           "pieces": [
            "妈妈",
            "接到了",
-           "奶奶打来的",
+           "外婆打来的",
            "电话"
           ],
           "end": "。",
           "also": [
-           "奶奶打来的电话妈妈接到了"
+           "外婆打来的电话妈妈接到了"
           ]
          }
         ]
@@ -112202,26 +112214,26 @@
         },
         {
          "s": "narrator",
-         "zh": "奶奶打来电话，说，新年快乐，祝你们发财！",
-         "py": "nǎi nai dǎ lái diàn huà, shuō, xīn nián kuài lè, zhù nǐ men fā cái!",
+         "zh": "外婆打来电话，说，新年快乐，祝你们发财！",
+         "py": "wài pó dǎ lái diàn huà, shuō, xīn nián kuài lè, zhù nǐ men fā cái!",
          "en": "Grandma called and said, \"Happy New Year, and may you all get rich!\""
         },
         {
          "s": "narrator",
-         "zh": "我说，奶奶，我们这儿还没到新年呢。",
-         "py": "wǒ shuō, nǎi nai, wǒ men zhèr hái méi dào xīn nián ne",
+         "zh": "我说，外婆，我们这儿还没到新年呢。",
+         "py": "wǒ shuō, wài pó, wǒ men zhèr hái méi dào xīn nián ne",
          "en": "I said, \"Grandma, it isn't New Year here yet.\""
         },
         {
          "s": "narrator",
-         "zh": "奶奶笑着说，我们这儿已经是新年早上了。",
-         "py": "nǎi nai xiào zhe shuō, wǒ men zhèr yǐ jīng shì xīn nián zǎo shang le",
+         "zh": "外婆笑着说，我们这儿已经是新年早上了。",
+         "py": "wài pó xiào zhe shuō, wǒ men zhèr yǐ jīng shì xīn nián zǎo shang le",
          "en": "Grandma laughed and said, \"Here it's already New Year's morning.\""
         },
         {
          "s": "narrator",
-         "zh": "哥哥说，哇，奶奶住在明天！",
-         "py": "gē ge shuō, wā, nǎi nai zhù zài míng tiān!",
+         "zh": "哥哥说，哇，外婆住在明天！",
+         "py": "gē ge shuō, wā, wài pó zhù zài míng tiān!",
          "en": "Leo said, \"Wow, Grandma lives in tomorrow!\""
         }
        ],
@@ -118293,7 +118305,7 @@
       {
        "q": "Why did she go on eating?",
        "options": [
-        "她喜欢吃",
+        "她怕耳朵再不舒服",
         "她的耳朵还疼",
         "妈妈让她吃完"
        ],
@@ -118395,14 +118407,14 @@
     "by": "draft",
     "aiReviewed": {
      "hash": "2d63405a",
-     "at": "2026-12-24T04:52:30.582Z",
+     "at": "2026-12-25T20:42:18.000Z",
      "by": "text-reviewer"
     },
     "published": {
      "hash": "2d63405a",
-     "qhash": "303dcf34",
-     "at": "2026-12-25T05:13:04.000Z",
-     "by": "owner in chat, 2026-12-25",
+     "qhash": "f7b0bc36",
+     "at": "2026-12-25T20:42:18.000Z",
+     "by": "owner in chat, 2026-12-26",
      "issues": [],
      "forced": false,
      "snap": {
@@ -118554,7 +118566,7 @@
          {
           "q": "Why did she go on eating?",
           "options": [
-           "她喜欢吃",
+           "她怕耳朵再不舒服",
            "她的耳朵还疼",
            "妈妈让她吃完"
           ],
@@ -119242,8 +119254,8 @@
     }
    ],
    "text": {
-    "title": "妹妹的衣服秀",
-    "titlePinyin": "mèi mei de yī fu xiù",
+    "title": "妹妹的服装秀",
+    "titlePinyin": "mèi mei de fú zhuāng xiù",
     "en": "My fashion show",
     "scene": {
      "bg": "home",
@@ -119296,8 +119308,8 @@
     "lines": [
      {
       "s": "narrator",
-      "zh": "我在家里开了一场衣服秀，观众有三个，爸爸，哥哥，还有小狗。",
-      "py": "wǒ zài jiā li kāi le yì chǎng yī fu xiù, guān zhòng yǒu sān gè, bà ba, gē ge, hái yǒu xiǎo gǒu",
+      "zh": "我在家里开了一场服装秀，观众有三个，爸爸，哥哥，还有小狗。",
+      "py": "wǒ zài jiā li kāi le yì chǎng fú zhuāng xiù, guān zhòng yǒu sān gè, bà ba, gē ge, hái yǒu xiǎo gǒu",
       "en": "I held a fashion show at home. There were three in the audience: Dad, Leo and the puppy."
      },
      {
@@ -119340,15 +119352,15 @@
     "preview": [],
     "by": "draft",
     "aiReviewed": {
-     "hash": "87bbca2b",
-     "at": "2026-12-24T04:52:30.582Z",
+     "hash": "e16b6b71",
+     "at": "2026-12-25T20:42:18.000Z",
      "by": "text-reviewer"
     },
     "published": {
-     "hash": "87bbca2b",
+     "hash": "e16b6b71",
      "qhash": "0005c552",
-     "at": "2026-12-25T05:13:04.000Z",
-     "by": "owner in chat, 2026-12-25",
+     "at": "2026-12-25T20:42:18.000Z",
+     "by": "owner in chat, 2026-12-26",
      "issues": [],
      "forced": false,
      "snap": {
@@ -119483,8 +119495,8 @@
        }
       ],
       "text": {
-       "title": "妹妹的衣服秀",
-       "titlePinyin": "mèi mei de yī fu xiù",
+       "title": "妹妹的服装秀",
+       "titlePinyin": "mèi mei de fú zhuāng xiù",
        "en": "My fashion show",
        "scene": {
         "bg": "home",
@@ -119537,8 +119549,8 @@
        "lines": [
         {
          "s": "narrator",
-         "zh": "我在家里开了一场衣服秀，观众有三个，爸爸，哥哥，还有小狗。",
-         "py": "wǒ zài jiā li kāi le yì chǎng yī fu xiù, guān zhòng yǒu sān gè, bà ba, gē ge, hái yǒu xiǎo gǒu",
+         "zh": "我在家里开了一场服装秀，观众有三个，爸爸，哥哥，还有小狗。",
+         "py": "wǒ zài jiā li kāi le yì chǎng fú zhuāng xiù, guān zhòng yǒu sān gè, bà ba, gē ge, hái yǒu xiǎo gǒu",
          "en": "I held a fashion show at home. There were three in the audience: Dad, Leo and the puppy."
         },
         {
@@ -140596,9 +140608,9 @@
     "lines": [
      {
       "s": "narrator",
-      "zh": "我五岁的时候，和爷爷种下了一棵桃树。",
-      "py": "wǒ wǔ suì de shí hou, hé yé ye zhòng xià le yì kē táo shù",
-      "en": "When I was five, I planted a peach tree with Grandpa."
+      "zh": "爷爷刚搬来的时候，和我种下了一棵桃树。",
+      "py": "yé ye gāng bān lái de shí hou, hé wǒ zhòng xià le yì kē táo shù",
+      "en": "When Grandpa had just moved here, he and I planted a peach tree."
      },
      {
       "s": "narrator",
@@ -140614,9 +140626,9 @@
      },
      {
       "s": "narrator",
-      "zh": "等了三年，树上终于长出了一个桃子，只有一个！",
-      "py": "děng le sān nián, shù shàng zhōng yú zhǎng chū le yí gè táo zi, zhǐ yǒu yí gè!",
-      "en": "After three years a peach finally grew on the tree, just one!"
+      "zh": "等了很久很久，树上终于长出了一个桃子，只有一个！",
+      "py": "děng le hěn jiǔ hěn jiǔ, shù shàng zhōng yú zhǎng chū le yí gè táo zi, zhǐ yǒu yí gè!",
+      "en": "After a long, long time a peach finally grew on the tree, just one!"
      },
      {
       "s": "narrator",
@@ -140640,15 +140652,15 @@
     "preview": [],
     "by": "draft",
     "aiReviewed": {
-     "hash": "141a2179",
-     "at": "2026-12-24T04:52:30.582Z",
+     "hash": "31a93598",
+     "at": "2026-12-25T20:42:18.000Z",
      "by": "text-reviewer"
     },
     "published": {
-     "hash": "141a2179",
+     "hash": "31a93598",
      "qhash": "e300626a",
-     "at": "2026-12-25T05:13:04.000Z",
-     "by": "owner in chat, 2026-12-25",
+     "at": "2026-12-25T20:42:18.000Z",
+     "by": "owner in chat, 2026-12-26",
      "issues": [],
      "forced": false,
      "snap": {
@@ -140831,9 +140843,9 @@
        "lines": [
         {
          "s": "narrator",
-         "zh": "我五岁的时候，和爷爷种下了一棵桃树。",
-         "py": "wǒ wǔ suì de shí hou, hé yé ye zhòng xià le yì kē táo shù",
-         "en": "When I was five, I planted a peach tree with Grandpa."
+         "zh": "爷爷刚搬来的时候，和我种下了一棵桃树。",
+         "py": "yé ye gāng bān lái de shí hou, hé wǒ zhòng xià le yì kē táo shù",
+         "en": "When Grandpa had just moved here, he and I planted a peach tree."
         },
         {
          "s": "narrator",
@@ -140849,9 +140861,9 @@
         },
         {
          "s": "narrator",
-         "zh": "等了三年，树上终于长出了一个桃子，只有一个！",
-         "py": "děng le sān nián, shù shàng zhōng yú zhǎng chū le yí gè táo zi, zhǐ yǒu yí gè!",
-         "en": "After three years a peach finally grew on the tree, just one!"
+         "zh": "等了很久很久，树上终于长出了一个桃子，只有一个！",
+         "py": "děng le hěn jiǔ hěn jiǔ, shù shàng zhōng yú zhǎng chū le yí gè táo zi, zhǐ yǒu yí gè!",
+         "en": "After a long, long time a peach finally grew on the tree, just one!"
         },
         {
          "s": "narrator",
@@ -180996,9 +181008,9 @@
     "lines": [
      {
       "s": "narrator",
-      "zh": "爷爷住在江边的村庄里，每天都爬山锻炼。",
-      "py": "yé ye zhù zài jiāng biān de cūn zhuāng li, měi tiān dōu pá shān duàn liàn",
-      "en": "Grandpa lives in a village by the river and climbs the mountain every day to keep fit."
+      "zh": "爷爷住在乡下，每天都爬山锻炼。",
+      "py": "yé ye zhù zài xiāng xià, měi tiān dōu pá shān duàn liàn",
+      "en": "Grandpa lives in the country and climbs the mountain every day to keep fit."
      },
      {
       "s": "narrator",
@@ -181052,14 +181064,14 @@
     "preview": [],
     "by": "draft",
     "aiReviewed": {
-     "hash": "57db1640",
-     "at": "2026-12-25T19:59:48.000Z",
+     "hash": "5db829a8",
+     "at": "2026-12-25T20:42:18.000Z",
      "by": "text-reviewer"
     },
     "published": {
-     "hash": "57db1640",
+     "hash": "5db829a8",
      "qhash": "47ee0c3f",
-     "at": "2026-12-25T19:59:48.000Z",
+     "at": "2026-12-25T20:42:18.000Z",
      "by": "owner in chat, 2026-12-26",
      "issues": [],
      "forced": false,
@@ -181140,9 +181152,9 @@
        "lines": [
         {
          "s": "narrator",
-         "zh": "爷爷住在江边的村庄里，每天都爬山锻炼。",
-         "py": "yé ye zhù zài jiāng biān de cūn zhuāng li, měi tiān dōu pá shān duàn liàn",
-         "en": "Grandpa lives in a village by the river and climbs the mountain every day to keep fit."
+         "zh": "爷爷住在乡下，每天都爬山锻炼。",
+         "py": "yé ye zhù zài xiāng xià, měi tiān dōu pá shān duàn liàn",
+         "en": "Grandpa lives in the country and climbs the mountain every day to keep fit."
         },
         {
          "s": "narrator",
@@ -181248,9 +181260,9 @@
      "en": "to spit out"
     },
     {
-     "w": "花蜜",
-     "py": "huā mì",
-     "en": "nectar"
+     "w": "甜蜜",
+     "py": "tián mì",
+     "en": "sweet"
     },
     {
      "w": "反抗",
@@ -181302,18 +181314,18 @@
      "built": true,
      "qs": [
       {
-       "s": "苹果是坏的，弟弟咬了一口就＿＿了。",
+       "s": "苹果是坏的，弟弟咬了一口，马上把它＿＿了。",
        "options": [
         "吐出来",
-        "花蜜",
+        "反抗",
         "接触"
        ],
        "answer": 1
       },
       {
-       "s": "小虫飞来飞去，忙着吃＿＿。",
+       "s": "爷爷奶奶结婚五十年了，生活还是很＿＿。",
        "options": [
-        "花蜜",
+        "甜蜜",
         "反抗",
         "接触"
        ],
@@ -181323,7 +181335,7 @@
        "s": "他不听话，什么事都要＿＿。",
        "options": [
         "反抗",
-        "花蜜",
+        "甜蜜",
         "吐出来"
        ],
        "answer": 1
@@ -181466,14 +181478,14 @@
     "by": "draft",
     "aiReviewed": {
      "hash": "8a5e0144",
-     "at": "2026-12-24T04:52:30.582Z",
+     "at": "2026-12-25T20:42:18.000Z",
      "by": "text-reviewer"
     },
     "published": {
      "hash": "8a5e0144",
-     "qhash": "cf699419",
-     "at": "2026-12-25T05:13:04.000Z",
-     "by": "owner in chat, 2026-12-25",
+     "qhash": "11cd2856",
+     "at": "2026-12-25T20:42:18.000Z",
+     "by": "owner in chat, 2026-12-26",
      "issues": [],
      "forced": false,
      "snap": {
@@ -181519,9 +181531,9 @@
         "en": "to spit out"
        },
        {
-        "w": "花蜜",
-        "py": "huā mì",
-        "en": "nectar"
+        "w": "甜蜜",
+        "py": "tián mì",
+        "en": "sweet"
        },
        {
         "w": "反抗",
@@ -181570,18 +181582,18 @@
         "built": true,
         "qs": [
          {
-          "s": "苹果是坏的，弟弟咬了一口就＿＿了。",
+          "s": "苹果是坏的，弟弟咬了一口，马上把它＿＿了。",
           "options": [
            "吐出来",
-           "花蜜",
+           "反抗",
            "接触"
           ],
           "answer": 1
          },
          {
-          "s": "小虫飞来飞去，忙着吃＿＿。",
+          "s": "爷爷奶奶结婚五十年了，生活还是很＿＿。",
           "options": [
-           "花蜜",
+           "甜蜜",
            "反抗",
            "接触"
           ],
@@ -181591,7 +181603,7 @@
           "s": "他不听话，什么事都要＿＿。",
           "options": [
            "反抗",
-           "花蜜",
+           "甜蜜",
            "吐出来"
           ],
           "answer": 1
@@ -190253,7 +190265,7 @@
      "props": [],
      "people": [
       {
-       "who": "grandpa",
+       "who": "oldman",
        "x": 560,
        "facing": 1,
        "pose": "wave",
@@ -190288,8 +190300,8 @@
     "lines": [
      {
       "s": "narrator",
-      "zh": "我们去看外婆，路上堵车了，",
-      "py": "wǒ men qù kàn wài pó, lù shàng dǔ chē le,",
+      "zh": "我们去看奶奶，路上堵车了，",
+      "py": "wǒ men qù kàn nǎi nai, lù shàng dǔ chē le,",
       "en": "We were going to see Grandma, but we got stuck in traffic."
      },
      {
@@ -190342,8 +190354,8 @@
      },
      {
       "s": "narrator",
-      "zh": "终于到了外婆家，我一下车，",
-      "py": "zhōng yú dào le wài pó jiā, wǒ yí xià chē,",
+      "zh": "终于到了奶奶家，我一下车，",
+      "py": "zhōng yú dào le nǎi nai jiā, wǒ yí xià chē,",
       "en": "At last we got to Grandma's. As soon as I got out of the car,"
      },
      {
@@ -190362,15 +190374,15 @@
     "preview": [],
     "by": "draft",
     "aiReviewed": {
-     "hash": "abf06aad",
-     "at": "2026-12-24T04:52:30.582Z",
+     "hash": "2c533d95",
+     "at": "2026-12-25T20:42:18.000Z",
      "by": "text-reviewer"
     },
     "published": {
-     "hash": "abf06aad",
+     "hash": "2c533d95",
      "qhash": "98540d16",
-     "at": "2026-12-25T05:13:04.000Z",
-     "by": "owner in chat, 2026-12-25",
+     "at": "2026-12-25T20:42:18.000Z",
+     "by": "owner in chat, 2026-12-26",
      "issues": [],
      "forced": false,
      "snap": {
@@ -190529,7 +190541,7 @@
         "props": [],
         "people": [
          {
-          "who": "grandpa",
+          "who": "oldman",
           "x": 560,
           "facing": 1,
           "pose": "wave",
@@ -190564,8 +190576,8 @@
        "lines": [
         {
          "s": "narrator",
-         "zh": "我们去看外婆，路上堵车了，",
-         "py": "wǒ men qù kàn wài pó, lù shàng dǔ chē le,",
+         "zh": "我们去看奶奶，路上堵车了，",
+         "py": "wǒ men qù kàn nǎi nai, lù shàng dǔ chē le,",
          "en": "We were going to see Grandma, but we got stuck in traffic."
         },
         {
@@ -190618,8 +190630,8 @@
         },
         {
          "s": "narrator",
-         "zh": "终于到了外婆家，我一下车，",
-         "py": "zhōng yú dào le wài pó jiā, wǒ yí xià chē,",
+         "zh": "终于到了奶奶家，我一下车，",
+         "py": "zhōng yú dào le nǎi nai jiā, wǒ yí xià chē,",
          "en": "At last we got to Grandma's. As soon as I got out of the car,"
         },
         {
@@ -221401,9 +221413,9 @@
      },
      {
       "s": "narrator",
-      "zh": "今天，电话又响了，里面说，女儿啊，你最近身体好不好？",
-      "py": "jīn tiān, diàn huà yòu xiǎng le, lǐ miàn shuō, nǚ ér a, nǐ zuì jìn shēn tǐ hǎo bu hǎo?",
-      "en": "Today the phone rang again, and a voice said, \"My dear daughter, how have you been lately?\""
+      "zh": "今天，电话又响了，里面说，女儿啊，你今天忙不忙？",
+      "py": "jīn tiān, diàn huà yòu xiǎng le, lǐ miàn shuō, nǚ ér a, nǐ jīn tiān máng bu máng?",
+      "en": "Today the phone rang again, and a voice said, \"My dear daughter, are you busy today?\""
      },
      {
       "s": "narrator",
@@ -221419,23 +221431,23 @@
      },
      {
       "s": "narrator",
-      "zh": "我只是想问问，你们星期天来不来吃饭，你怎么骂人呢？",
-      "py": "wǒ zhǐ shì xiǎng wèn wen, nǐ men xīng qī tiān lái bu lái chī fàn, nǐ zěn me mà rén ne?",
-      "en": "\"I only wanted to ask if you're coming to dinner on Sunday. Why are you calling me names?\""
+      "zh": "我只是想问问，你晚上想吃什么，你怎么骂人呢？",
+      "py": "wǒ zhǐ shì xiǎng wèn wen, nǐ wǎn shang xiǎng chī shén me, nǐ zěn me mà rén ne?",
+      "en": "\"I only wanted to ask what you'd like for dinner. Why are you calling me names?\""
      }
     ],
     "preview": [],
     "by": "draft",
     "aiReviewed": {
-     "hash": "0020a8f9",
-     "at": "2026-12-24T04:52:30.582Z",
+     "hash": "46b754d7",
+     "at": "2026-12-25T20:42:18.000Z",
      "by": "text-reviewer"
     },
     "published": {
-     "hash": "0020a8f9",
+     "hash": "46b754d7",
      "qhash": "d566a62e",
-     "at": "2026-12-25T05:13:04.000Z",
-     "by": "owner in chat, 2026-12-25",
+     "at": "2026-12-25T20:42:18.000Z",
+     "by": "owner in chat, 2026-12-26",
      "issues": [],
      "forced": false,
      "snap": {
@@ -221687,9 +221699,9 @@
         },
         {
          "s": "narrator",
-         "zh": "今天，电话又响了，里面说，女儿啊，你最近身体好不好？",
-         "py": "jīn tiān, diàn huà yòu xiǎng le, lǐ miàn shuō, nǚ ér a, nǐ zuì jìn shēn tǐ hǎo bu hǎo?",
-         "en": "Today the phone rang again, and a voice said, \"My dear daughter, how have you been lately?\""
+         "zh": "今天，电话又响了，里面说，女儿啊，你今天忙不忙？",
+         "py": "jīn tiān, diàn huà yòu xiǎng le, lǐ miàn shuō, nǚ ér a, nǐ jīn tiān máng bu máng?",
+         "en": "Today the phone rang again, and a voice said, \"My dear daughter, are you busy today?\""
         },
         {
          "s": "narrator",
@@ -221705,9 +221717,9 @@
         },
         {
          "s": "narrator",
-         "zh": "我只是想问问，你们星期天来不来吃饭，你怎么骂人呢？",
-         "py": "wǒ zhǐ shì xiǎng wèn wen, nǐ men xīng qī tiān lái bu lái chī fàn, nǐ zěn me mà rén ne?",
-         "en": "\"I only wanted to ask if you're coming to dinner on Sunday. Why are you calling me names?\""
+         "zh": "我只是想问问，你晚上想吃什么，你怎么骂人呢？",
+         "py": "wǒ zhǐ shì xiǎng wèn wen, nǐ wǎn shang xiǎng chī shén me, nǐ zěn me mà rén ne?",
+         "en": "\"I only wanted to ask what you'd like for dinner. Why are you calling me names?\""
         }
        ],
        "preview": [],
@@ -230581,9 +230593,9 @@
     "lines": [
      {
       "s": "narrator",
-      "zh": "秋天，我们回国玩，舅舅带我们去郊外的农村体验生活。",
-      "py": "qiū tiān, wǒ men huí guó wán, jiù jiu dài wǒ men qù jiāo wài de nóng cūn tǐ yàn shēng huó",
-      "en": "In autumn we went back to China. My uncle took us to a village outside the city to see what life on a farm is like."
+      "zh": "秋天，我们和舅舅一起回国玩，他带我们去郊外的农村体验生活。",
+      "py": "qiū tiān, wǒ men hé jiù jiu yì qǐ huí guó wán, tā dài wǒ men qù jiāo wài de nóng cūn tǐ yàn shēng huó",
+      "en": "In autumn we went back to China with my uncle. He took us to a village outside the city to see what life on a farm is like."
      },
      {
       "s": "narrator",
@@ -230643,15 +230655,15 @@
     "preview": [],
     "by": "draft",
     "aiReviewed": {
-     "hash": "6af0d0b0",
-     "at": "2026-12-24T04:52:30.582Z",
+     "hash": "af602228",
+     "at": "2026-12-25T20:42:18.000Z",
      "by": "text-reviewer"
     },
     "published": {
-     "hash": "6af0d0b0",
+     "hash": "af602228",
      "qhash": "c082097b",
-     "at": "2026-12-25T05:13:04.000Z",
-     "by": "owner in chat, 2026-12-25",
+     "at": "2026-12-25T20:42:18.000Z",
+     "by": "owner in chat, 2026-12-26",
      "issues": [],
      "forced": false,
      "snap": {
@@ -230840,9 +230852,9 @@
        "lines": [
         {
          "s": "narrator",
-         "zh": "秋天，我们回国玩，舅舅带我们去郊外的农村体验生活。",
-         "py": "qiū tiān, wǒ men huí guó wán, jiù jiu dài wǒ men qù jiāo wài de nóng cūn tǐ yàn shēng huó",
-         "en": "In autumn we went back to China. My uncle took us to a village outside the city to see what life on a farm is like."
+         "zh": "秋天，我们和舅舅一起回国玩，他带我们去郊外的农村体验生活。",
+         "py": "qiū tiān, wǒ men hé jiù jiu yì qǐ huí guó wán, tā dài wǒ men qù jiāo wài de nóng cūn tǐ yàn shēng huó",
+         "en": "In autumn we went back to China with my uncle. He took us to a village outside the city to see what life on a farm is like."
         },
         {
          "s": "narrator",
@@ -237738,7 +237750,7 @@
        "mood": "grin"
       },
       {
-       "who": "grandma",
+       "who": "uncle",
        "x": 600,
        "facing": -1,
        "pose": "point",
@@ -237851,14 +237863,14 @@
     "by": "draft",
     "aiReviewed": {
      "hash": "a1fc459e",
-     "at": "2026-12-24T04:52:30.582Z",
+     "at": "2026-12-25T20:42:18.000Z",
      "by": "text-reviewer"
     },
     "published": {
      "hash": "a1fc459e",
      "qhash": "eb958d4e",
-     "at": "2026-12-25T05:13:04.000Z",
-     "by": "owner in chat, 2026-12-25",
+     "at": "2026-12-25T20:42:18.000Z",
+     "by": "owner in chat, 2026-12-26",
      "issues": [],
      "forced": false,
      "snap": {
@@ -238080,7 +238092,7 @@
           "mood": "grin"
          },
          {
-          "who": "grandma",
+          "who": "uncle",
           "x": 600,
           "facing": -1,
           "pose": "point",
@@ -253206,9 +253218,9 @@
      },
      {
       "s": "narrator",
-      "zh": "弟弟一口气吃了四个，说，奶奶，这是世界上最好吃的薯饼！",
-      "py": "dì di yì kǒu qì chī le sì gè, shuō, nǎi nai, zhè shì shì jiè shàng zuì hǎo chī de shǔ bǐng!",
-      "en": "Our cousin ate four in a row and said, \"Grandma, these are the best potato cakes in the world!\""
+      "zh": "弟弟一口气吃了四个，说，这是世界上最好吃的薯饼！",
+      "py": "dì di yì kǒu qì chī le sì gè, shuō, zhè shì shì jiè shàng zuì hǎo chī de shǔ bǐng!",
+      "en": "Our cousin ate four in a row and said, \"These are the best potato cakes in the world!\""
      },
      {
       "s": "narrator",
@@ -253224,23 +253236,23 @@
      },
      {
       "s": "narrator",
-      "zh": "他想了很久，说，奶奶，这个绿色，是好的绿色。",
-      "py": "tā xiǎng le hěn jiǔ, shuō, nǎi nai, zhè ge lǜ sè, shì hǎo de lǜ sè",
-      "en": "He thought for a long time and said, \"Grandma, this green is good green.\""
+      "zh": "他想了很久，说，这个绿色，是好的绿色。",
+      "py": "tā xiǎng le hěn jiǔ, shuō, zhè ge lǜ sè, shì hǎo de lǜ sè",
+      "en": "He thought for a long time and said, \"This green is good green.\""
      }
     ],
     "preview": [],
     "by": "draft",
     "aiReviewed": {
-     "hash": "fac87556",
-     "at": "2026-12-24T04:52:30.582Z",
+     "hash": "4d29fa10",
+     "at": "2026-12-25T20:42:18.000Z",
      "by": "text-reviewer"
     },
     "published": {
-     "hash": "fac87556",
+     "hash": "4d29fa10",
      "qhash": "03600917",
-     "at": "2026-12-25T05:13:04.000Z",
-     "by": "owner in chat, 2026-12-25",
+     "at": "2026-12-25T20:42:18.000Z",
+     "by": "owner in chat, 2026-12-26",
      "issues": [],
      "forced": false,
      "snap": {
@@ -253529,9 +253541,9 @@
         },
         {
          "s": "narrator",
-         "zh": "弟弟一口气吃了四个，说，奶奶，这是世界上最好吃的薯饼！",
-         "py": "dì di yì kǒu qì chī le sì gè, shuō, nǎi nai, zhè shì shì jiè shàng zuì hǎo chī de shǔ bǐng!",
-         "en": "Our cousin ate four in a row and said, \"Grandma, these are the best potato cakes in the world!\""
+         "zh": "弟弟一口气吃了四个，说，这是世界上最好吃的薯饼！",
+         "py": "dì di yì kǒu qì chī le sì gè, shuō, zhè shì shì jiè shàng zuì hǎo chī de shǔ bǐng!",
+         "en": "Our cousin ate four in a row and said, \"These are the best potato cakes in the world!\""
         },
         {
          "s": "narrator",
@@ -253547,9 +253559,9 @@
         },
         {
          "s": "narrator",
-         "zh": "他想了很久，说，奶奶，这个绿色，是好的绿色。",
-         "py": "tā xiǎng le hěn jiǔ, shuō, nǎi nai, zhè ge lǜ sè, shì hǎo de lǜ sè",
-         "en": "He thought for a long time and said, \"Grandma, this green is good green.\""
+         "zh": "他想了很久，说，这个绿色，是好的绿色。",
+         "py": "tā xiǎng le hěn jiǔ, shuō, zhè ge lǜ sè, shì hǎo de lǜ sè",
+         "en": "He thought for a long time and said, \"This green is good green.\""
         }
        ],
        "preview": [],
@@ -254221,7 +254233,7 @@
     {
      "w": "一斤",
      "py": "yì jīn",
-     "en": "one pound (500 g)"
+     "en": "one jin (500 g, about a pound)"
     },
     {
      "w": "砖头",
@@ -254446,14 +254458,14 @@
     "by": "draft",
     "aiReviewed": {
      "hash": "d4ce3fe3",
-     "at": "2026-12-24T04:52:30.582Z",
+     "at": "2026-12-25T20:42:18.000Z",
      "by": "text-reviewer"
     },
     "published": {
      "hash": "d4ce3fe3",
      "qhash": "88dc9d7a",
-     "at": "2026-12-25T05:13:04.000Z",
-     "by": "owner in chat, 2026-12-25",
+     "at": "2026-12-25T20:42:18.000Z",
+     "by": "owner in chat, 2026-12-26",
      "issues": [],
      "forced": false,
      "snap": {
@@ -254508,7 +254520,7 @@
        {
         "w": "一斤",
         "py": "yì jīn",
-        "en": "one pound (500 g)"
+        "en": "one jin (500 g, about a pound)"
        },
        {
         "w": "砖头",
@@ -254935,14 +254947,7 @@
     "scene": {
      "bg": "train",
      "alt": "Good night and good morning in the train",
-     "props": [
-      {
-       "type": "tunnelhill",
-       "x": 620,
-       "y": 370,
-       "size": 0.5
-      }
-     ],
+     "props": [],
      "people": [
       {
        "who": "boy",
@@ -254972,9 +254977,9 @@
     "lines": [
      {
       "s": "narrator",
-      "zh": "我们坐火车去外婆家，窗外是连绵的山脉，一座接着一座。",
-      "py": "wǒ men zuò huǒ chē qù wài pó jiā, chuāng wài shì lián mián de shān mài, yí zuò jiē zhe yí zuò",
-      "en": "We were taking the train to Grandma's. Outside the window there was one mountain after another."
+      "zh": "暑假，我们回国，坐火车去外婆家，窗外是连绵的山脉，一座接着一座。",
+      "py": "shǔ jià, wǒ men huí guó, zuò huǒ chē qù wài pó jiā, chuāng wài shì lián mián de shān mài, yí zuò jiē zhe yí zuò",
+      "en": "In the summer holidays we went back to China and took the train to Grandma's. Outside the window there was one mountain after another."
      },
      {
       "s": "narrator",
@@ -255034,15 +255039,15 @@
     "preview": [],
     "by": "draft",
     "aiReviewed": {
-     "hash": "b796c424",
-     "at": "2026-12-24T04:52:30.582Z",
+     "hash": "e0796f76",
+     "at": "2026-12-25T20:42:18.000Z",
      "by": "text-reviewer"
     },
     "published": {
-     "hash": "b796c424",
+     "hash": "e0796f76",
      "qhash": "8f13c736",
-     "at": "2026-12-25T05:13:04.000Z",
-     "by": "owner in chat, 2026-12-25",
+     "at": "2026-12-25T20:42:18.000Z",
+     "by": "owner in chat, 2026-12-26",
      "issues": [],
      "forced": false,
      "snap": {
@@ -255240,14 +255245,7 @@
        "scene": {
         "bg": "train",
         "alt": "Good night and good morning in the train",
-        "props": [
-         {
-          "type": "tunnelhill",
-          "x": 620,
-          "y": 370,
-          "size": 0.5
-         }
-        ],
+        "props": [],
         "people": [
          {
           "who": "boy",
@@ -255277,9 +255275,9 @@
        "lines": [
         {
          "s": "narrator",
-         "zh": "我们坐火车去外婆家，窗外是连绵的山脉，一座接着一座。",
-         "py": "wǒ men zuò huǒ chē qù wài pó jiā, chuāng wài shì lián mián de shān mài, yí zuò jiē zhe yí zuò",
-         "en": "We were taking the train to Grandma's. Outside the window there was one mountain after another."
+         "zh": "暑假，我们回国，坐火车去外婆家，窗外是连绵的山脉，一座接着一座。",
+         "py": "shǔ jià, wǒ men huí guó, zuò huǒ chē qù wài pó jiā, chuāng wài shì lián mián de shān mài, yí zuò jiē zhe yí zuò",
+         "en": "In the summer holidays we went back to China and took the train to Grandma's. Outside the window there was one mountain after another."
         },
         {
          "s": "narrator",
@@ -258179,7 +258177,7 @@
      "built": true,
      "qs": [
       {
-       "s": "＿＿哥哥每张都抄一样的话，＿＿他祝老师快高长大。",
+       "s": "＿＿哥哥每张都抄一样的话，＿＿他也祝老师快快长高。",
        "options": [
         "因为……所以",
         "如果……就",
@@ -258311,9 +258309,9 @@
      },
      {
       "s": "narrator",
-      "zh": "每一张都写得一模一样，恭喜发财，快高长大。",
-      "py": "měi yì zhāng dōu xiě de yì mú yí yàng, gōng xǐ fā cái, kuài gāo zhǎng dà",
-      "en": "and wrote exactly the same on every card: \"May you get rich! May you grow tall and fast!\""
+      "zh": "每一张都写得一模一样，恭喜发财，快快长高。",
+      "py": "měi yì zhāng dōu xiě de yì mú yí yàng, gōng xǐ fā cái, kuài kuài zhǎng gāo",
+      "en": "and wrote exactly the same on every card: \"May you get rich! May you soon grow tall!\""
      },
      {
       "s": "narrator",
@@ -258329,9 +258327,9 @@
      },
      {
       "s": "narrator",
-      "zh": "不过，某一位同学，祝我快高长大。",
-      "py": "bú guò, mǒu yí wèi tóng xué, zhù wǒ kuài gāo zhǎng dà",
-      "en": "But a certain student has wished that I may grow tall and fast."
+      "zh": "不过，某一位同学，祝我快快长高。",
+      "py": "bú guò, mǒu yí wèi tóng xué, zhù wǒ kuài kuài zhǎng gāo",
+      "en": "But a certain student has wished that I may soon grow tall."
      },
      {
       "s": "narrator",
@@ -258343,15 +258341,15 @@
     "preview": [],
     "by": "draft",
     "aiReviewed": {
-     "hash": "bef16eed",
-     "at": "2026-12-24T04:52:30.582Z",
+     "hash": "3be83683",
+     "at": "2026-12-25T20:42:18.000Z",
      "by": "text-reviewer"
     },
     "published": {
-     "hash": "bef16eed",
-     "qhash": "6dcd10d8",
-     "at": "2026-12-25T05:13:04.000Z",
-     "by": "owner in chat, 2026-12-25",
+     "hash": "3be83683",
+     "qhash": "97ff247b",
+     "at": "2026-12-25T20:42:18.000Z",
+     "by": "owner in chat, 2026-12-26",
      "issues": [],
      "forced": false,
      "snap": {
@@ -258462,7 +258460,7 @@
         "built": true,
         "qs": [
          {
-          "s": "＿＿哥哥每张都抄一样的话，＿＿他祝老师快高长大。",
+          "s": "＿＿哥哥每张都抄一样的话，＿＿他也祝老师快快长高。",
           "options": [
            "因为……所以",
            "如果……就",
@@ -258594,9 +258592,9 @@
         },
         {
          "s": "narrator",
-         "zh": "每一张都写得一模一样，恭喜发财，快高长大。",
-         "py": "měi yì zhāng dōu xiě de yì mú yí yàng, gōng xǐ fā cái, kuài gāo zhǎng dà",
-         "en": "and wrote exactly the same on every card: \"May you get rich! May you grow tall and fast!\""
+         "zh": "每一张都写得一模一样，恭喜发财，快快长高。",
+         "py": "měi yì zhāng dōu xiě de yì mú yí yàng, gōng xǐ fā cái, kuài kuài zhǎng gāo",
+         "en": "and wrote exactly the same on every card: \"May you get rich! May you soon grow tall!\""
         },
         {
          "s": "narrator",
@@ -258612,9 +258610,9 @@
         },
         {
          "s": "narrator",
-         "zh": "不过，某一位同学，祝我快高长大。",
-         "py": "bú guò, mǒu yí wèi tóng xué, zhù wǒ kuài gāo zhǎng dà",
-         "en": "But a certain student has wished that I may grow tall and fast."
+         "zh": "不过，某一位同学，祝我快快长高。",
+         "py": "bú guò, mǒu yí wèi tóng xué, zhù wǒ kuài kuài zhǎng gāo",
+         "en": "But a certain student has wished that I may soon grow tall."
         },
         {
          "s": "narrator",
@@ -264193,7 +264191,7 @@
        "sentences": [
         "奶奶从早到晚念叨我。",
         "我嫌她烦，用手盖住耳朵。",
-        "奶奶回老家了，家里很安静。",
+        "奶奶回自己家了，家里很安静。",
         "我打电话给奶奶，请她念叨我几句。"
        ]
       }
@@ -264298,9 +264296,9 @@
      },
      {
       "s": "narrator",
-      "zh": "上个星期，奶奶回老家去了，家里一下子安静了。",
-      "py": "shàng gè xīng qī, nǎi nai huí lǎo jiā qù le, jiā li yí xià zi ān jìng le",
-      "en": "Last week Grandma went back to her hometown, and suddenly it was quiet at home."
+      "zh": "上个星期，奶奶回自己家去了，家里一下子安静了。",
+      "py": "shàng gè xīng qī, nǎi nai huí zì jǐ jiā qù le, jiā li yí xià zi ān jìng le",
+      "en": "Last week Grandma went back to her own home, and suddenly it was quiet at home."
      },
      {
       "s": "narrator",
@@ -264330,15 +264328,15 @@
     "preview": [],
     "by": "draft",
     "aiReviewed": {
-     "hash": "b5f76875",
-     "at": "2026-12-24T04:52:30.582Z",
+     "hash": "f3665266",
+     "at": "2026-12-25T20:42:18.000Z",
      "by": "text-reviewer"
     },
     "published": {
-     "hash": "b5f76875",
-     "qhash": "cbfc3436",
-     "at": "2026-12-25T05:13:04.000Z",
-     "by": "owner in chat, 2026-12-25",
+     "hash": "f3665266",
+     "qhash": "0bebad9b",
+     "at": "2026-12-25T20:42:18.000Z",
+     "by": "owner in chat, 2026-12-26",
      "issues": [],
      "forced": false,
      "snap": {
@@ -264491,7 +264489,7 @@
           "sentences": [
            "奶奶从早到晚念叨我。",
            "我嫌她烦，用手盖住耳朵。",
-           "奶奶回老家了，家里很安静。",
+           "奶奶回自己家了，家里很安静。",
            "我打电话给奶奶，请她念叨我几句。"
           ]
          }
@@ -264596,9 +264594,9 @@
         },
         {
          "s": "narrator",
-         "zh": "上个星期，奶奶回老家去了，家里一下子安静了。",
-         "py": "shàng gè xīng qī, nǎi nai huí lǎo jiā qù le, jiā li yí xià zi ān jìng le",
-         "en": "Last week Grandma went back to her hometown, and suddenly it was quiet at home."
+         "zh": "上个星期，奶奶回自己家去了，家里一下子安静了。",
+         "py": "shàng gè xīng qī, nǎi nai huí zì jǐ jiā qù le, jiā li yí xià zi ān jìng le",
+         "en": "Last week Grandma went back to her own home, and suddenly it was quiet at home."
         },
         {
          "s": "narrator",
@@ -275628,9 +275626,9 @@
     "lines": [
      {
       "s": "narrator",
-      "zh": "我们在爷爷的院子里挖土豆，叮的一声，",
-      "py": "wǒ men zài yé ye de yuàn zi li wā tǔ dòu, dīng de yì shēng,",
-      "en": "We were digging for potatoes in Grandpa's yard. Clang!"
+      "zh": "我们在爷爷老家的院子里挖土豆，叮的一声，",
+      "py": "wǒ men zài yé ye lǎo jiā de yuàn zi li wā tǔ dòu, dīng de yì shēng,",
+      "en": "We were digging for potatoes in the yard of Grandpa's old home. Clang!"
      },
      {
       "s": "narrator",
@@ -275696,15 +275694,15 @@
     "preview": [],
     "by": "draft",
     "aiReviewed": {
-     "hash": "801d881c",
-     "at": "2026-12-24T04:52:30.582Z",
+     "hash": "a459d2dc",
+     "at": "2026-12-25T20:42:18.000Z",
      "by": "text-reviewer"
     },
     "published": {
-     "hash": "801d881c",
-     "qhash": "e150d7d2",
-     "at": "2026-12-25T03:56:20.000Z",
-     "by": "owner (asked in chat 2026-12-25 to publish L3 and up)",
+     "hash": "a459d2dc",
+     "qhash": "ec90f04c",
+     "at": "2026-12-25T20:42:18.000Z",
+     "by": "owner in chat, 2026-12-26",
      "issues": [],
      "forced": false,
      "snap": {
@@ -275793,9 +275791,9 @@
        "lines": [
         {
          "s": "narrator",
-         "zh": "我们在爷爷的院子里挖土豆，叮的一声，",
-         "py": "wǒ men zài yé ye de yuàn zi li wā tǔ dòu, dīng de yì shēng,",
-         "en": "We were digging for potatoes in Grandpa's yard. Clang!"
+         "zh": "我们在爷爷老家的院子里挖土豆，叮的一声，",
+         "py": "wǒ men zài yé ye lǎo jiā de yuàn zi li wā tǔ dòu, dīng de yì shēng,",
+         "en": "We were digging for potatoes in the yard of Grandpa's old home. Clang!"
         },
         {
          "s": "narrator",

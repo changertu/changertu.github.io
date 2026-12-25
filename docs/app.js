@@ -177,6 +177,12 @@ const AVATAR = {
     <path d="M18.5 33c1.5-8 7-12.5 13.5-12.5s12 4.5 13.5 12.5c-5-4-10-5.5-13.5-5.5S23.5 29 18.5 33z" fill="#3b2a20"/>
     <path d="M27.5 44.5q4.5 3 9 0" stroke="#c93a26" stroke-width="2" fill="none" stroke-linecap="round"/>
     <path d="M15 64c2-8 8.5-11 17-11s15 3 17 11z" fill="#ffffff"/></svg>`,
+  nainai: `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#c9543f"/><circle cx="32" cy="13" r="7" fill="#b9bec6"/><path d="M16 40c0-14 7-21 16-21s16 7 16 21v5H16z" fill="#b9bec6"/><circle cx="32" cy="37" r="13.5" fill="#ffd9c2"/><circle cx="26.5" cy="38.5" r="1.9" fill="#2b1b3d"/><circle cx="37.5" cy="38.5" r="1.9" fill="#2b1b3d"/><circle cx="23" cy="43" r="2.4" fill="#ff9a8a" opacity=".7"/><circle cx="41" cy="43" r="2.4" fill="#ff9a8a" opacity=".7"/><g fill="none" stroke="#2b1b3d" stroke-width="1.6"><circle cx="26.5" cy="38.5" r="4.4"/><circle cx="37.5" cy="38.5" r="4.4"/><path d="M30.9 38.5h2.2"/></g><path d="M20.5 34.5l-1.5-1M43.5 34.5l1.5-1M22 46q1 1.5 2.2 2M42 46q-1 1.5-2.2 2" stroke="#d99a7c" stroke-width="1.2" fill="none" stroke-linecap="round"/><path d="M27 45q5 3.5 10 0" stroke="#c93a26" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M19 33c3-7 8-10.5 13-10.5S42 26 45 33c-5-1-9.5-3-13-6-3.5 3-8 5-13 6z" fill="#c9cdd3"/><circle cx="18.5" cy="45" r="2" fill="#ffc21a"/><circle cx="45.5" cy="45" r="2" fill="#ffc21a"/><path d="M15 64c2-8 8.5-11 17-11s15 3 17 11z" fill="#f2c4a0"/></svg>`,
+  yeye: `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#7a6a55"/><path d="M17.5 40c-1-6 0-12 2-14l3 6v9zM46.5 40c1-6 0-12-2-14l-3 6v9z" fill="#c9cdd3"/><circle cx="32" cy="37" r="13.5" fill="#ffd9c2"/><circle cx="26.5" cy="38.5" r="1.9" fill="#2b1b3d"/><circle cx="37.5" cy="38.5" r="1.9" fill="#2b1b3d"/><circle cx="23" cy="43" r="2.4" fill="#ff9a8a" opacity=".7"/><circle cx="41" cy="43" r="2.4" fill="#ff9a8a" opacity=".7"/><g fill="none" stroke="#2b1b3d" stroke-width="1.6"><circle cx="26.5" cy="38.5" r="4.4"/><circle cx="37.5" cy="38.5" r="4.4"/><path d="M30.9 38.5h2.2"/></g><path d="M20.5 34.5l-1.5-1M43.5 34.5l1.5-1M22 46q1 1.5 2.2 2M42 46q-1 1.5-2.2 2" stroke="#d99a7c" stroke-width="1.2" fill="none" stroke-linecap="round"/><path d="M27 45q5 3.5 10 0" stroke="#c93a26" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M20 29c2-6 6.5-8.5 12-8.5S42 23 44 29c-3.5-3-7.5-4-12-4s-8.5 1-12 4z" fill="#c9cdd3"/><path d="M26 43.5q3-2.5 6-.5 3-2 6 .5-3 1.5-6 .8-3 .7-6-.8z" fill="#c9cdd3"/><path d="M15 64c2-8 8.5-11 17-11s15 3 17 11z" fill="#e9dcc0"/></svg>`,
+  shushu: `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#4cb866"/><path d="M17.5 36c0-11 6.5-17 14.5-17s14.5 6 14.5 17z" fill="#6b3b1e"/><circle cx="32" cy="37" r="13.5" fill="#ffd9c2"/><circle cx="26.5" cy="38.5" r="1.9" fill="#2b1b3d"/><circle cx="37.5" cy="38.5" r="1.9" fill="#2b1b3d"/><circle cx="23" cy="43" r="2.4" fill="#ff9a8a" opacity=".7"/><circle cx="41" cy="43" r="2.4" fill="#ff9a8a" opacity=".7"/><path d="M26.5 44q5.5 6 11 0z" fill="#c93a26"/><path d="M18.5 32c0-7 5-13 12-13 8 0 14 5 15 13-3-2-5.5-4.5-7-7-4 4-12 6-20 7z" fill="#6b3b1e"/><path d="M15 64c2-8 8.5-11 17-11s15 3 17 11z" fill="#3b4a63"/></svg>`,
+  waipo: `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#2f7fa8"/><path d="M15.5 42c-1-15 7-23 16.5-23s17.5 8 16.5 23c0 4-4 6-6 5V35H21.5v12c-2 1-6-1-6-5z" fill="#e6e8ec"/><circle cx="32" cy="37" r="13.5" fill="#ffd9c2"/><circle cx="26.5" cy="38.5" r="1.9" fill="#2b1b3d"/><circle cx="37.5" cy="38.5" r="1.9" fill="#2b1b3d"/><circle cx="23" cy="43" r="2.4" fill="#ff9a8a" opacity=".7"/><circle cx="41" cy="43" r="2.4" fill="#ff9a8a" opacity=".7"/><path d="M20.5 34.5l-1.5-1M43.5 34.5l1.5-1M22 46q1 1.5 2.2 2M42 46q-1 1.5-2.2 2" stroke="#d99a7c" stroke-width="1.2" fill="none" stroke-linecap="round"/><path d="M27 45q5 3.5 10 0" stroke="#c93a26" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M19 33c2-8 7-11 13-11s11 3 13 11c-2.5-3.5-5-5-8-6-5 .5-13 1.5-18 6z" fill="#e6e8ec"/><circle cx="41.5" cy="24" r="3" fill="#e8503a"/><path d="M15 64c2-8 8.5-11 17-11s15 3 17 11z" fill="#d8c2ea"/></svg>`,
+  gugu: `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#e39400"/><path d="M15.5 46V33c0-10 7-16.5 16.5-16.5S48.5 23 48.5 33v13c0 4-3 6-6 6H21.5c-3 0-6-2-6-6z" fill="#7a4b2a"/><circle cx="32" cy="37" r="13.5" fill="#ffd9c2"/><circle cx="26.5" cy="38.5" r="1.9" fill="#2b1b3d"/><circle cx="37.5" cy="38.5" r="1.9" fill="#2b1b3d"/><circle cx="23" cy="43" r="2.4" fill="#ff9a8a" opacity=".7"/><circle cx="41" cy="43" r="2.4" fill="#ff9a8a" opacity=".7"/><path d="M26.5 44q5.5 6 11 0z" fill="#c93a26"/><path d="M18.5 35c0-9 6-14.5 13.5-14.5S45.5 26 45.5 35c-3-2-6-6-7-9.5-4 5-12 8-20 9.5z" fill="#7a4b2a"/><path d="M15 64c2-8 8.5-11 17-11s15 3 17 11z" fill="#fff0c9"/></svg>`,
+  jiujiu: `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#8a4fd8"/><path d="M17.5 37c0-11 6.5-17 14.5-17s14.5 6 14.5 17z" fill="#1f1a2e"/><circle cx="32" cy="37" r="13.5" fill="#ffd9c2"/><circle cx="26.5" cy="38.5" r="1.9" fill="#2b1b3d"/><circle cx="37.5" cy="38.5" r="1.9" fill="#2b1b3d"/><circle cx="23" cy="43" r="2.4" fill="#ff9a8a" opacity=".7"/><circle cx="41" cy="43" r="2.4" fill="#ff9a8a" opacity=".7"/><path d="M26.5 44q5.5 6 11 0z" fill="#c93a26"/><path d="M20 24.5h24l-1.5-15h-21z" fill="#1f1a2e"/><path d="M20.5 22h23l-.3-3.5h-22.4z" fill="#e8503a"/><rect x="14.5" y="23.5" width="35" height="4" rx="2" fill="#1f1a2e"/><path d="M26.5 43.3q2.7-1.8 5.5-.2 2.8-1.6 5.5.2" stroke="#1f1a2e" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M15 64c2-8 8.5-11 17-11s15 3 17 11z" fill="#ffffff"/></svg>`,
   didi: `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#f08a24"/>
     <circle cx="32" cy="38" r="14" fill="${SKIN}"/><circle cx="26.5" cy="40" r="2.1" fill="${INK}"/><circle cx="37.5" cy="40" r="2.1" fill="${INK}"/>
     <circle cx="22.5" cy="44.5" r="2.7" fill="#ff9a8a" opacity=".75"/><circle cx="41.5" cy="44.5" r="2.7" fill="#ff9a8a" opacity=".75"/>
@@ -512,7 +518,7 @@ function loseStar(box) {
 
 const totalStars = () => Object.values(S.done).reduce((a, d) => a + (d.stars || 0), 0);
 function renderStats() {
-  $('#stats').innerHTML = (ADM.isAdmin() ? menuHtml() : '') + wornBadge() + `<a class="stat" href="#progress" title="Day streak">${ICON.flame}${S.streak.n}</a><a class="stat" id="gemStat" href="#progress" title="Stars">${ICON.gem}<b id="gemNum">${S.gems.balance}</b></a>`;
+  $('#stats').innerHTML = (ADM.isAdmin() ? menuHtml() : '') + wornBadge() + `<a class="stat" href="#progress" title="Day streak">${ICON.flame}${streakNow()}</a><a class="stat" id="gemStat" href="#progress" title="Stars">${ICON.gem}<b id="gemNum">${S.gems.balance}</b></a>`;
   fitSoon();
 }
 // Top banner on narrow phones (2026-12-22): the name 长耳兔跟读 keeps its size; the numbers on the right give way first —
@@ -644,6 +650,8 @@ const reviewN = () => 30;
 // stays possible (One more lesson) but is not one of today's tasks. Decided once, at the start of the day.
 const CATCH_UP = 15;
 const dayGoal = () => { const d = dayRec(); if (d.catchUp == null) { d.catchUp = on('catchUp') && on('review') && !!S.settings.review && S.reviewDay !== today() && dueChars().length > reviewN() + CATCH_UP; save(); } return d.catchUp ? 0 : S.settings.goal; };
+// The streak to show: over once a whole day was missed (the number itself starts again with the next lesson).
+const streakNow = () => S.streak.last >= new Date(now() - 864e5).toLocaleDateString('en-CA') ? S.streak.n : 0;
 // Today counts for the day streak: a lesson was finished, or the review on a review day.
 function streakDay() {
   const t = today();
@@ -849,11 +857,22 @@ function micCheck({ first = false, into = null } = {}) {
 // Recording keeps going wrong → offer the check (once per visit). One silent take alone says nothing.
 // Any time recognition fails 3 times in a row (heard no words, or the check itself failed), offer the microphone check —
 // even if it passed before. Counts across pages; a good result resets it; after the warning it starts again from 0.
+const micWhy = e => e?.name === 'NotAllowedError' || e?.name === 'SecurityError' ? 'blocked' : 'none';
+// Three takes in a row that did not work, whatever the reason: "No recording today" appears under the button (the owner, 2026-12-26).
+// Tapped, Next shows on every page with recording for the rest of the day; what is not recorded wins no star.
+const NOT_REC = () => S.noRec === today();
+function offerNoRec() {
+  const b = $('#noRec'); if (!b || (S.micFails || 0) < 3 || NOT_REC()) return;
+  b.hidden = false; b.onclick = () => { S.noRec = today(); save(); b.hidden = true; stopSound(); if (S.settings.skipRecording) return; const n = $('#nx'); if (n) { n.hidden = false; nudge(n); } };
+}
+// The take was heard but not recognised: not the child's mistake, so no "wrong" sound, only a word under the button.
+const sayAgain = () => { const h = $('.rd-hint'); if (h) h.textContent = 'Listen, then say it once more'; };
 function micIssue(kind) {
+  S.micFails = (S.micFails || 0) + 1; save(); offerNoRec();
   if (kind === 'silent' && ++micIssue.n < 3) return;
   micIssue.n = 0;
   if ($('.micwarn') || $('.mcheck')) return;          // the warning or a check is already on screen (pop-up or the parents' tab)
-  const msg = { blocked: 'The microphone is blocked.', engine: 'The speech checker did not start.', silent: 'I can’t hear you well.' }[kind];
+  const msg = { blocked: 'The microphone is not allowed.', none: 'No microphone was found.', engine: 'The speech checker did not start.', silent: 'I can’t hear you well.' }[kind];
   const c = document.createElement('div'); c.className = 'micwarn'; c.setAttribute('role', 'alert');
   c.innerHTML = `${ICON.mic}<span>${msg}</span><button class="btn" id="mwGo">Check microphone</button><button class="mwx" aria-label="Close">×</button>`;
   document.body.appendChild(c);
@@ -862,7 +881,7 @@ function micIssue(kind) {
   setTimeout(() => c.remove(), 15000);
 }
 micIssue.n = 0;
-const micGood = () => { micIssue.n = 0; if (!S.mic?.ok) { S.mic = { ok: true, ts: now() }; save(); } };
+const micGood = () => { micIssue.n = 0; if (S.micFails || S.noRec) { S.micFails = 0; delete S.noRec; save(); } if (!S.mic?.ok) { S.mic = { ok: true, ts: now() }; save(); } };
 
 /* ---------- one take with the mic: returns the recognition result, or null (the hint says why) ---------- */
 const micHtml = () => `<button class="mic" id="mic" aria-label="Record"><span class="lvl"></span>${ICON.mic}</button>`;
@@ -870,13 +889,14 @@ const micHtml = () => `<button class="mic" id="mic" aria-label="Record"><span cl
 // (right half in landscape). Red mic = the page's main action; Tutor (hear the example again) on its left, Me (hear
 // my last recording) on its right; a small Next in the bottom-right corner, hidden until the child has recorded —
 // always shown when the Skip recording switch (Admin → Settings) is on.
-const skipRec = () => !!S.settings.skipRecording;
+const skipRec = () => !!S.settings.skipRecording || NOT_REC();
 // hint: one short line under the row saying what to say (like "Tap what you hear" under the options).
 const recDock = ({ hear = true, me = true, hearWhy = '', next = false, nextLabel = 'Next', nextAria = 'Next', hint = '' } = {}) => `<div class="rec-dock"><div class="rd-in">
   <div class="progress" id="pg" hidden><i></i></div>
   <div class="rd-row">${hear ? `<button class="round listen ${hearWhy ? 'locked' : ''}" id="say" ${hearWhy ? `aria-disabled="true" data-why="${esc(hearWhy)}"` : ''} aria-label="Hear the tutor again">${ICON.speaker}<small>Tutor</small></button>`
     : '<span class="round" aria-hidden="true"></span>'}${micHtml()}${me ? `<button class="round mine" id="me" disabled aria-label="Hear my voice">${ICON.replay}<small>Me</small></button>` : '<span class="round" aria-hidden="true"></span>'}</div>
   ${hint ? `<p class="q-hint rd-hint">${esc(hint)}</p>` : ''}
+  <button class="linkbtn rd-norec" id="noRec" hidden>No recording today</button>
   <button class="rd-next" id="nx" aria-label="${esc(nextAria)}" ${next ? '' : 'hidden'}>${esc(nextLabel)}${ICON.chev}</button></div></div>`;
 // Landscape: the dock fills the right half below the step title, its row centred both ways (Next stays bottom-right).
 const wideLand = matchMedia('(orientation:landscape) and (min-width:640px)');
@@ -899,7 +919,7 @@ const fitSentence = () => {
   for (let f = parseFloat(getComputedStyle(z).fontSize) - 2; end() > foot - top - 10 && f >= 24; f -= 2) t.style.setProperty('--fz', f + 'px');
 };
 const placeDock = () => {
-  fitSentence();
+  offerNoRec(); fitSentence();
   const d = view.querySelector('.rec-dock'), el = splitOf() || view.querySelector(':scope>.shadow-card'), box = boxOf(el);
   if (box) box.style.marginTop = '';
   if (el) { el.style.minHeight = ''; el.classList.remove('vcenter'); }
@@ -953,8 +973,8 @@ async function listenOnce({ mic, hint, pg, maxSecs, prompt }) {
     mic.classList.add('rec'); mic.innerHTML = `<span class="lvl"></span>${ICON.stop}`; hint.textContent = prompt;
     take = await record({ maxSecs, onLevel: v => mic.style.setProperty('--l', 1 + v * 0.35) });
   } catch (e) {
-    hint.textContent = e.name === 'NotAllowedError' ? 'The microphone is not allowed yet. Ask a parent to open the microphone check.' : 'No microphone found: ' + e.message;
-    micIssue('blocked'); return null;
+    hint.textContent = '';
+    micIssue(micWhy(e)); return null;
   } finally { mic.classList.remove('rec'); mic.innerHTML = `<span class="lvl"></span>${ICON.mic}`; }
   hint.textContent = 'Checking…';
   try {
@@ -1007,7 +1027,8 @@ function quizPool(L) {
 // One character question. hear: big listen button (left/top) + up to 4 character tiles (right/bottom).
 // see: the character (left/top) + three numbered sound cards (right/bottom) that play 1→2→3 by themselves; tap a card to answer.
 // One answer; feedback right on the answers (green + pinyin / red shake). Resolves true or false.
-function charQuestion(host, c, dir, pool, { star = true } = {}) {
+// onAnswer(ok): told at once, so an answer counts even if the child leaves before the page moves on; the promise resolves only while the page is still there.
+function charQuestion(host, c, dir, pool, { star = true, onAnswer } = {}) {
   return new Promise(resolve => {
     const py = charPy[c] || '', cue = cueFor(c);
     // Wrong answers, only from the pool (characters the child has learned): look-alikes first; when a character is picked by ear
@@ -1023,13 +1044,13 @@ function charQuestion(host, c, dir, pool, { star = true } = {}) {
     let locked = false, cycling = 0;
     const reveal = el => { if (!el.querySelector('.py')) el.insertAdjacentHTML('beforeend', `<small class="py">${esc(py)}</small>`); };
     const finish = (ok, el) => {
-      locked = true; cycling++; chime(ok);
+      locked = true; cycling++; chime(ok); onAnswer?.(ok);
       el.classList.add(ok ? 'right' : 'wrong');
       const good = host.querySelector(`[data-o="${CSS.escape(c)}"]`); good.classList.add('right'); reveal(good);
       if (ok && star) award(host.querySelectorAll('#qstar .stars .on'));
       if (!ok && star) loseStar(host.querySelector('#qstar'));
-      if (!ok) setTimeout(() => speak(cue), 350);  // show the right one and say it
-      setTimeout(() => resolve(ok), ok ? (star ? 1400 : 800) : 2400);
+      if (!ok) setTimeout(() => el.isConnected && speak(cue), 350);  // show the right one and say it
+      setTimeout(() => { if (el.isConnected) resolve(ok); }, ok ? (star ? 1400 : 800) : 2400);
     };
     if (dir === 'hear') {
       host.innerHTML = `<div class="duo qduo"><div class="duo-a q-look">${starEl}
@@ -1122,6 +1143,16 @@ const GUIDE_PIC = { read: ['mascot.svg', 196, 545], point: ['guide/point.svg', 2
 const guide = (pose, line, tag = 'p', cls = '') => { const [src, w, h] = GUIDE_PIC[pose];
   return `<div class="guide g-${pose} ${cls}"><img src="${src}" alt="" width="${w}" height="${h}"><${tag} class="say${pose === 'happy' ? ' pop' : ''}">${line}</${tag}></div>`; };
 // Home once today's tasks are done: today's characters, "See you tomorrow!" and a quiet button for one more lesson.
+// Every lesson is finished (2026-12-26): a cheer, and what is left to do: old lessons again, the daily review, the topic lessons.
+function homeAll() {
+  view.innerHTML = `
+    <article class="hero-card day-done"><div class="dd-look"><h1 class="cheer pop">You finished every lesson!</h1>
+        <p class="dd-n">${C.lessons.length} lessons · ${S.learned.length} characters</p></div>
+      <div class="dd-side">${guide('happy', 'You did it! Come back each day for your review.')}
+        <div class="hc-body"><button class="btn" data-go="#progress">Do a lesson again</button></div></div>
+    </article>
+    ${topicsHtml()}`;
+}
 function homeDone() {
   const d = dayRec(), next = todoLessons()[0];
   const ids = new Set(d.ids || []), t = today();
@@ -1141,13 +1172,14 @@ function homeDone() {
   $('#micBar')?.addEventListener('click', () => micCheck());
 }
 function home() {
+  if (!todoLessons().length && !openRun() && !needReview()) return homeAll();
   if (dayDone()) return homeDone();
   const d = dayRec(), goal = dayGoal();
   const cur = openRun();
   const next = cur ? lessonById[cur.id] : todoLessons()[0] || C.lessons[0];
   const prev = S.done[next.id];
   // One big button, and it always says the next thing to do: today's review first, then the lesson.
-  const [label, to] = needReview() ? ['Start review', `#review/lesson-${next.id}`]
+  const [label, to] = needReview() ? ['Review first', `#review/lesson-${next.id}`]
     : cur ? ['Continue', `#lesson-${next.id}`] : [prev ? 'Practise again' : 'Start lesson', `#lesson-${next.id}`];
   // Today's tasks as segments (like the lesson steps): review first if there is one today, then the goal lessons.
   view.innerHTML = `
@@ -1156,7 +1188,7 @@ function home() {
     <article class="hero-card">
       <div class="scene" data-go="${to}">${sceneSvg(next).replace('<svg ', '<svg preserveAspectRatio="xMidYMid slice" ')}</div>
       <div class="hc-body">
-        <p class="hc-place">${placeOf(next)}</p>
+        <p class="hc-place">${needReview() ? 'After the review: ' : ''}${placeOf(next)}</p>
         <h1 class="hz-title"><small>${esc(next.titlePinyin || '')}</small>${esc(next.title)}</h1>
         <p class="en-title">${esc(next.en)}</p>
         ${prev ? `<p class="prev">${starRow(prev.stars)}</p>` : ''}
@@ -1314,7 +1346,7 @@ function lesson(id, stepArg, subArg, topic = false) {
       const r = await listenOnce({ mic: $('#mic'), hint: { set textContent(t) { if (/blocked|No microphone|could not|failed/.test(t)) toast(t); } }, pg: $('#pg'), maxSecs: 4, prompt: '' });
       if (!r) { nudge($('#mic')); return; }
       keepTake(r.take); showNext();
-      const ok = score(w.tokens, r.text).stars >= 2; chime(ok); card.classList.toggle('good', ok);
+      const ok = score(w.tokens, r.text).stars >= 2; ok ? chime(true) : sayAgain(); card.classList.toggle('good', ok);
       if (ok) setTimeout(() => { if (card.isConnected) $('#nx').click(); }, 900); else { await say(); nudge($('#mic')); }
     };
     say().then(() => { nudge($('#mic')); tip('say', $('#mic'), 'Tap the red button and say it!'); });
@@ -1352,7 +1384,7 @@ function lesson(id, stepArg, subArg, topic = false) {
       if (!card.isConnected) return;
       if (!r) { nudge($('#mic')); return; }
       keepTake(r.take); showNext();
-      const ok = score(sound ? wordTokens(w.w, w.wpy) : w.tokens, r.text).stars >= 2; chime(ok); card.classList.toggle('good', ok);
+      const ok = score(sound ? wordTokens(w.w, w.wpy) : w.tokens, r.text).stars >= 2; ok ? chime(true) : sayAgain(); card.classList.toggle('good', ok);
       if (!ok) { await say(false); nudge($('#mic')); return; }
       const win = !got.has('r' + w.w);
       if (win) { gotAdd('r' + w.w); card.querySelector('.qstar').innerHTML = starRow(1, 1); award(card.querySelectorAll('.qstar .stars .on')); }
@@ -1445,7 +1477,7 @@ function lesson(id, stepArg, subArg, topic = false) {
     if (!window.__mfitOn) { window.__mfitOn = 1; addEventListener('resize', () => requestAnimationFrame(() => $('#mlist') && window.__mfit())); }
     const show = p => {
       const [c, w, h] = groups[p.gi][p.ci], idx = idxOf(p);
-      frame(`${PARTS[c] && on('parts') ? `<button class="pill parts-btn" id="partsBtn" aria-label="See the parts of ${esc(c)}">${ICON.puzzle}Parts</button>` : ''}<div class="mc-big">${tzg(c, 'xl')}<small>${esc(charPy[c] || '')}</small></div>
+      frame(`${PARTS[c] && on('parts') ? `<button class="pill parts-btn" id="partsBtn" aria-label="See the parts of ${esc(c)}">${ICON.puzzle}Parts</button>` : ''}<div class="mc-big">${tzg(c, 'xl')}<small>${esc(charPy[c] || '')}</small>${S.settings.meaning && L.newEn?.[c] ? `<em class="mc-en">${esc(L.newEn[c])}</em>` : ''}</div>
         <p class="mc-cue"><span class="zh">${esc(w || h)}</span></p>`,
         '', false, idx, recDock({ next: skipRec() || m.pos < m.maxP, hint: 'Say the big character' }));
       const card = $('#mc'), say = () => sayCharWord(c, w, h, card.querySelector('.mc-big'), card.querySelector('.mc-cue'));
@@ -1456,7 +1488,7 @@ function lesson(id, stepArg, subArg, topic = false) {
         keepTake(r.take); showNext();
         const ok = saidChar(c, r.text);
         if (ok && !m.said.includes(c)) { m.said.push(c); save(); }
-        chime(ok); card.classList.toggle('good', ok);
+        ok ? chime(true) : sayAgain(); card.classList.toggle('good', ok);
         if (ok) setTimeout(() => { if (card.isConnected) $('#nx').click(); }, 900);
         else { await say(); nudge($('#mic')); }                           // not quite: hear it again, then try
       };
@@ -1564,7 +1596,7 @@ function lesson(id, stepArg, subArg, topic = false) {
         keepTake(r.take); showNext();
         const ok = saidChar(c, r.text);
         m.warmed ||= {}; if (!(c in m.warmed)) { m.warmed[c] = ok; if (S.srs[c]) srsMark(c, ok); save(); }
-        chime(ok); card.classList.toggle('good', ok);
+        ok ? chime(true) : sayAgain(); card.classList.toggle('good', ok);
         if (ok) setTimeout(() => { if (card.isConnected) $('#nx').click(); }, 900); else { await say(); nudge($('#mic')); }
       };
       say().then(() => { nudge($('#mic')); tip('say', $('#mic'), 'Tap the red button and say it!'); });
@@ -1672,7 +1704,7 @@ function lesson(id, stepArg, subArg, topic = false) {
         mic.classList.add('rec'); mic.innerHTML = `<span class="lvl"></span>${ICON.stop}`;
         take = await record({ maxSecs: 3 + ln.tokens.length * 0.6, onLevel: v => mic.style.setProperty('--l', 1 + v * 0.35) });
       } catch (e) {
-        micIssue('blocked');
+        micIssue(micWhy(e));
         mic.classList.remove('rec'); mic.innerHTML = `<span class="lvl"></span>${ICON.mic}`; return;
       }
       mic.classList.remove('rec'); mic.innerHTML = `<span class="lvl"></span>${ICON.mic}`;
@@ -1710,8 +1742,7 @@ function lesson(id, stepArg, subArg, topic = false) {
     const it = q.items[k];
     const firstN = Math.min(total, q.items.slice(0, k + 1).filter(x => !x.again).length);
     view.innerHTML = head('Character check', `${firstN}/${total}`) + '<div id="cq"></div>';
-    charQuestion($('#cq'), it.c, it.dir, pool, { star: !it.again && it.ok == null }).then(ok => {
-      if (!$('#cq')) return;                                              // left the page
+    charQuestion($('#cq'), it.c, it.dir, pool, { star: !it.again && it.ok == null, onAnswer: ok => {
       if (it.ok == null) {
         it.ok = ok;
         if (!it.again) {
@@ -1719,7 +1750,9 @@ function lesson(id, stepArg, subArg, topic = false) {
           if (ok) { st.quizPts += 1; st.quizRight++; }
           else { S.misses[it.c] = (S.misses[it.c] || 0) + 1; q.items.push({ c: it.c, dir: it.dir === 'see' || !AUDIO[it.c] ? 'hear' : 'see', again: true }); }
         } else if (ok) st.quizPts += 0.5;
+        save();
       }
+    } }).then(() => {
       const n2 = k + 1; q.max = Math.max(q.max, n2); save();
       if (n2 >= q.items.length) next(); else goSub(n2);
     });
@@ -1742,7 +1775,7 @@ function lesson(id, stepArg, subArg, topic = false) {
       if (b.classList.contains('wrong') || qdone) return;
       const ok = +b.dataset.i === q.answer;
       b.classList.add(ok ? 'right' : 'wrong'); chime(ok);
-      if (ok) { qdone = true; if (!st.qTries) st.qRight = true; save(); if (!got.has('q')) { gotAdd('q'); award($('#tries').querySelectorAll('.stars .on')); } setTimeout(next, 1100 + (left ? FLY_MS + 400 : 0)); }
+      if (ok) { qdone = true; if (!st.qTries) st.qRight = true; save(); if (!got.has('q')) { gotAdd('q'); award($('#tries').querySelectorAll('.stars .on')); } setTimeout(() => { if (b.isConnected) next(); }, 1100 + (left ? FLY_MS + 400 : 0)); }
       else { st.qTries++; left = Math.max(0, left - 1); showLeft(); }
     });
   }
@@ -1958,7 +1991,7 @@ function newReview() {
     items: [...asked.flatMap(x => isNew(x.c) ? [{ t: 'm', c: x.c }, x] : [x]), ...(order ? [{ t: 'o', lid: order.lid, li: order.li }] : []), ...(friends ? [friends] : []), ...pats, ...reads.map(x => ({ t: 'r', lid: x.lid, li: x.li }))] };
 }
 // Hear a word, pick it (from Level 3). Same rules as charQuestion: one answer, a wrong one shows the right word.
-function wordQuestion(host, x, words, { star = true } = {}) {
+function wordQuestion(host, x, words, { star = true, onAnswer } = {}) {
   return new Promise(resolve => {
     const w = x.w, opts = shuffle([w, ...MIX.otherWords(words.find(o => o.w === w) || { w, py: '' }, words, c => (ALIKE[c] || [''])[0], shuffle)]);
     const say = () => speak(w); let locked = false;
@@ -1967,11 +2000,11 @@ function wordQuestion(host, x, words, { star = true } = {}) {
       <div class="duo-b"><div class="opts">${opts.map(o => `<button class="opt" data-o="${esc(o)}"><span class="zh">${esc(o)}</span></button>`).join('')}</div><p class="q-hint">Tap the word you hear</p></div></div>`;
     host.querySelector('#again').onclick = say;
     host.querySelectorAll('.opt').forEach(b => b.onclick = () => {
-      if (locked) return; locked = true; const ok = b.dataset.o === w; chime(ok);
+      if (locked) return; locked = true; const ok = b.dataset.o === w; chime(ok); onAnswer?.(ok);
       b.classList.add(ok ? 'right' : 'wrong'); host.querySelector(`[data-o="${CSS.escape(w)}"]`).classList.add('right');
       if (ok && star) award(host.querySelectorAll('#qstar .stars .on'));
-      if (!ok) { if (star) loseStar(host.querySelector('#qstar')); setTimeout(say, 350); }
-      setTimeout(() => resolve(ok), ok ? (star ? 1400 : 800) : 2400);
+      if (!ok) { if (star) loseStar(host.querySelector('#qstar')); setTimeout(() => b.isConnected && say(), 350); }
+      setTimeout(() => { if (b.isConnected) resolve(ok); }, ok ? (star ? 1400 : 800) : 2400);
     });
     say();
   });
@@ -1993,7 +2026,7 @@ function review(then, subArg) {
   const ahead = () => { stopSound(); const n2 = k + 1; R.max = Math.max(R.max, n2); save(); go(`${base}/${n2}`); };
   const firsts = R.items.filter(x => !x.again), total = firsts.length;
   const pos = Math.min(total, R.items.slice(0, k + 1).filter(x => !x.again).length);
-  const headR = () => stepHead(firsts.map((_, i) => i < pos - 1 ? 'done' : i === pos - 1 ? 'now' : ''), 'Daily review', 'Warm-up', `${pos}/${total}`, 'review');
+  const headR = () => stepHead(firsts.map((_, i) => i < pos - 1 ? 'done' : i === pos - 1 ? 'now' : ''), 'Daily review', 'Daily review', `${pos}/${total}`, 'review');
   const toLesson = then.startsWith('lesson-');
   const it = R.items[k];
   if (!it) {                                                            // finish page
@@ -2019,29 +2052,29 @@ function review(then, subArg) {
     if (it.ok != null) return;
     it.ok = ok;
     if (!it.again) { srsMark(it.c, ok); if (ok) R.right++; else R.items.splice(R.items.findIndex(x => x.t === 'r') < 0 ? R.items.length : R.items.findIndex(x => x.t === 'r'), 0, { t: 'c', c: it.c, dir: 'hear', again: true }); }
+    save();
   };
   if (it.t === 'w') {
     view.innerHTML = headR() + '<div id="cq"></div>';
-    wordQuestion($('#cq'), it, wordsNow(), { star: it.ok == null }).then(ok => { if ($('#cq')) { marked(ok); ahead(); } });
+    wordQuestion($('#cq'), it, wordsNow(), { star: it.ok == null, onAnswer: marked }).then(ahead);
     return;
   }
   if (it.t === 'p' || it.t === 'g' || it.t === 's') {                    // a practice question of a finished lesson (docs/practice.js)
     const q = lessonById[it.lid]?.practice?.[it.k]; if (!q) return ahead();
-    return PX.practicePage(view, q, { ...pxHelp, win: el => { if (it.won) return 0; it.won = true; save(); award(el); return FLY_MS; } },
-      { head: headR(), lost: !!it.missed, miss: () => { it.missed = true; save(); }, next: () => {
+    const note = () => {
         if (it.t === 'p') marked(!it.missed);
         else if (it.ok == null) { it.ok = !it.missed; (S.pats ||= {})[it.key] = MIX.markPattern(S.pats[it.key], it.ok, { lid: it.lid, ivl: IVL, grad: GRAD, never: NEVER, addDays, today: today(), now: now() }); save(); }
-        ahead(); } });
+    };
+    return PX.practicePage(view, q, { ...pxHelp, win: el => { if (it.won) return 0; it.won = true; save(); award(el); return FLY_MS; } },
+      { head: headR(), lost: !!it.missed, miss: () => { it.missed = true; save(); }, right: note, next: () => { note(); ahead(); } });
   }
   if (it.t === 'c') {
     view.innerHTML = headR() + '<div id="cq"></div>';
-    charQuestion($('#cq'), it.c, it.dir, pool, { star: !it.again && it.ok == null }).then(ok => {
-      if (!$('#cq')) return;
-      marked(ok);
+    charQuestion($('#cq'), it.c, it.dir, pool, { star: !it.again && it.ok == null, onAnswer: marked }).then(ok => {
       const ws = ok && on('also') ? wordsWith(it.c) : [];
       if (!ws.length) return ahead();
       $('#cq').insertAdjacentHTML('beforeend', `<div class="also pop"><small>${esc(it.c)} is also in</small>${ws.map(w => `<button class="pill" data-w="${esc(w)}"><span class="zh">${esc(w)}</span></button>`).join('')}<button class="btn" id="alsoNx" hidden>Next</button></div>`);
-      let wait = setTimeout(() => { if ($('#cq')) ahead(); }, 2600);
+      const box = $('#cq'); let wait = setTimeout(() => { if (box.isConnected) ahead(); }, 2600);
       $('#cq').querySelectorAll('.also [data-w]').forEach(b => b.onclick = () => { clearTimeout(wait); $('#alsoNx').hidden = false; speak(b.dataset.w); });
       $('#alsoNx').onclick = ahead;
     });
@@ -2274,7 +2307,7 @@ function resetAsk() {
 // Admin → Usage (#admin-usage, course/DESIGN.md 使用统计): anonymous totals from parent accounts only, never who.
 async function adminUsage() {
   view.innerHTML = `<p class="kicker">Admin</p><h1>Usage</h1><div id="us"><p class="sub">Loading…</p></div>`;
-  const box = $('#us'), note = '<p class="sub">Counted from parent accounts only: children who learn without an account are not in these numbers. No one can be told apart here.</p>';
+  const box = $('#us'), note = '<p class="sub">Counted from parent accounts only: children in test mode are not in these numbers. No one can be told apart here.</p>';
   let r;
   try { const m = await cloud(); r = await m.usage(); }
   catch (e) {
@@ -2300,8 +2333,8 @@ async function adminUsage() {
 async function adminAccounts() {
   view.innerHTML = `<p class="kicker">Admin</p><h1>Accounts</h1><div id="ac"><p class="sub">Loading…</p></div>`;
   const box = $('#ac'), CONSOLE = 'https://console.firebase.google.com/project/changertu';
-  let m, list;
-  try { m = await cloud(); list = await m.accounts(); }
+  let m, list, uid = '';
+  try { m = await cloud(); uid = await m.adminUid?.() || ''; list = await m.accounts(); }
   catch (e) {
     box.innerHTML = `<section class="card">${e.code === 'admin-signed-out' ? '<p>Sign in with the admin user name and password to see the accounts.</p><a class="btn wide" href="#admin">Sign in</a>'
       : `<p>Could not load the accounts: ${e.code === 'permission-denied' ? `publish the latest security rules (firebase/firestore.rules) in the <a href="${CONSOLE}/firestore/rules" target="_blank" rel="noopener">Firebase console</a> first.` : esc(e.message)}</p>`}</section>`;
@@ -2317,6 +2350,7 @@ async function adminAccounts() {
         <select class="ac-k ${a.test ? 'test' : ''}" aria-label="Kind of account: ${esc(a.email)}"><option value="real" ${a.test ? '' : 'selected'}>Real</option><option value="test" ${a.test ? 'selected' : ''}>Test</option></select>
         <button class="iconx" data-off aria-label="Take ${esc(a.email)} off this list">✕</button></div>`).join('') || '<p class="sub">None yet.</p>'}</section>
       <p class="status" id="acS" role="status"></p>
+      ${uid ? `<p class="sub">Admin id for the security rules: <b style="user-select:all;overflow-wrap:anywhere">${esc(uid)}</b></p>` : ''}
       <p class="sub">An account appears here after it has been used once since 25 December 2026. All accounts, also the older ones: <a href="${CONSOLE}/authentication/users" target="_blank" rel="noopener">Firebase console</a>. “Last used” is noted once a day. Accounts made in test mode are Test by themselves.</p>`;
     box.querySelectorAll('[data-show]').forEach(b => b.onclick = () => { show = b.dataset.show; draw(); });
     box.querySelectorAll('.ac-row').forEach(r => {
@@ -2447,7 +2481,7 @@ function planetSvg(next) {
       const dx = (j - (ls.length - 1) / 2) * 15, cls = done(L) ? 'pd done' : 'pd off';
       return `<circle class="${cls}" cx="${x + dx}" cy="${y - 30}" r="5.5" ${done(L) ? go : ''}><title>Lesson ${L.id} ${L.title}</title></circle>`;
     }).join('');
-    return `<g class="isle ${open ? 'open' : 'locked'}" ${go || 'aria-disabled="true"'}>
+    return `<g class="isle ${open ? 'open' : 'locked'}" ${go ? `${go} tabindex="0" role="button" aria-label="Unit ${u.n}"` : 'aria-disabled="true"'}>
       <ellipse cx="${x}" cy="${y + 5}" rx="31" ry="19" fill="${open ? '#5a9e46' : '#9a9aa3'}"/>
       <ellipse cx="${x}" cy="${y}" rx="31" ry="19" fill="${fill}"/>
       <circle cx="${x}" cy="${y}" r="11" fill="#fff" opacity=".92"/>
@@ -2457,7 +2491,7 @@ function planetSvg(next) {
   }).join('');
   const at = next ? C.units.findIndex(u => u.n === next.unit) : -1, cur = at >= 0 && Math.floor(at / ISLES.length) === pg ? ISLES[at % ISLES.length] : null;
   const rocket = cur ? `<g transform="translate(${cur[0] + 24} ${cur[1] - 58})"><g class="rocket"><path d="M14 2c6 5 8 13 5 24h-10C6 15 8 7 14 2z" fill="#fff"/><circle cx="14" cy="12" r="3.5" fill="#8fd3ff"/><path d="M9 22l-5 5 2-9zM19 22l5 5-2-9z" fill="#e8503a"/><path d="M10 26h8l-4 7z" fill="#ffc21a"/></g></g>` : '';
-  return `<svg viewBox="0 0 400 420" role="img" aria-label="Your learning planet">
+  return `<svg viewBox="0 0 400 420" role="group" aria-label="Your learning planet">
     <defs><radialGradient id="pl" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#8fd3ff"/><stop offset=".6" stop-color="#4aa3df"/><stop offset="1" stop-color="#2f6fb0"/></radialGradient></defs>
     <rect width="400" height="420" rx="24" fill="#1d1d4f"/>${stars}
     <circle cx="350" cy="62" r="16" fill="#ffe08a"/><circle cx="356" cy="58" r="14" fill="#1d1d4f"/>
@@ -2473,7 +2507,7 @@ function progress() {
   const met = metPeople();
   view.innerHTML = `<div class="duo prog-duo"><div class="planet">${planetSvg(next)}${planetNav(next)}</div>
     <div class="prog-r"><div class="pstats">
-      <div><b>${ICON.flame}${S.streak.n}</b><small>days</small></div>
+      <div><b>${ICON.flame}${streakNow()}</b><small>days</small></div>
       <div><b class="gemnum">${ICON.gem}${S.gems.balance}</b><small>stars</small></div>
       <div><b>${S.learned.length}</b><small>characters</small></div>
     </div>
@@ -2646,7 +2680,7 @@ const kidName = () => { try { return JSON.parse(localStorage.getItem(CLOUD_KEY) 
 // leads to the account page (route()). Asked of the link kept on this device, so it works offline. Test mode is free of it.
 const LOCKED = () => !TEST && !CLOUD_LINKED();
 const HAD_ACC = 'shadowchinese.hadAccount';                         // signed out here before: the account page opens on Sign in
-const KEEP_DEVICE = ['mic', 'homeTipShown', 'homeInstalled', 'onb', 'obResume'];
+const KEEP_DEVICE = ['mic', 'homeTipShown', 'homeInstalled', 'onb', 'obResume', 'micFails', 'noRec'];
 const CLOUD_APP = {
   getS: () => { catchUp(); return S; },
   markStats(f) { f(S.stats ||= {}); save(); },                  // what this account has added to the usage totals (cloud.js report)
@@ -3001,6 +3035,15 @@ function route() {
 }
 
 document.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) go(g.dataset.go); });
+// Keyboard: Enter or Space on things that act like buttons but are not <button>; Esc = the "no" button of the open pop-up.
+document.addEventListener('keydown', e => {
+  const t = e.target;
+  if ((e.key === 'Enter' || e.key === ' ') && t.matches?.('[role="button"]:not(button)')) { e.preventDefault(); t.dispatchEvent(new MouseEvent('click', { bubbles: true })); }
+  if (e.key === 'Escape') [...document.querySelectorAll('.sheet-wrap')].pop()?.querySelector('[data-n], .row .btn.ghost')?.click();
+});
+// Chinese text is marked as Chinese, so that a screen reader reads it with a Chinese voice.
+const markZh = () => document.querySelectorAll('.zh:not([lang]),.tzg:not([lang]),.hz-title:not([lang])').forEach(x => { x.lang = 'zh-Hans'; });
+new MutationObserver(markZh).observe(document.body, { childList: true, subtree: true });
 // Back = one step back (the browser's own history: lesson steps are entries). The logo goes home.
 let navN = 0;
 const markNav = () => { if (history.state?.n == null) history.replaceState({ n: ++navN }, ''); else navN = history.state.n; };   // new entry: one deeper

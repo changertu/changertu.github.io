@@ -1,14 +1,15 @@
 rules_version = '2';
-// 更新日期：2026-12-25 · 本次改动：增加 accounts（Admin → Accounts 账号名单）
+// 更新日期：2026-12-26 · 本次改动：管理员改认固定编号（uid），不再认邮箱。发布前把下面的 PASTE_ADMIN_ID_HERE 换成 Admin → Accounts 页底部的 Admin id
 // Shadow Chinese / LongEars: each parent account can read and write only its own child's record (docs/cloud.js),
 // and add 1 to the anonymous usage totals (stats/).
 // users/{uid}/kids/main = { name: string ≤ 30, state: JSON text < 900 000, rev: int, updated: server time }
 service cloud.firestore {
   match /databases/{database}/documents {
-    // The admin: the one account with this email, made by hand in the console (Authentication → Add user) BEFORE these
-    // rules are published. An email belongs to one account only, so nobody else can sign up with it.
+    // The admin: the one account with this id (Admin → Accounts shows it; also Firebase console → Authentication → User UID).
+    // Not by email: if the admin account were deleted, somebody else could sign up with the same email. A new admin account
+    // has a new id: put it here and publish the rules again.
     function isAdmin() {
-      return request.auth != null && request.auth.token.email == 'admin@changertu.github.io';
+      return request.auth != null && request.auth.uid == 'PASTE_ADMIN_ID_HERE';
     }
     match /users/{uid}/kids/{kid} {
       allow read, delete: if request.auth != null && request.auth.uid == uid;

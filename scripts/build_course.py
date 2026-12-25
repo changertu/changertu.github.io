@@ -119,6 +119,7 @@ if os.path.exists(f'{R}/course/plan.json'):
             lessons.append({'id': L['id'], 'unit': u, 'level': L['level'], 'title': T['title'], 'titlePinyin': T['titlePinyin'], 'en': T['en'],
                             'lines': [{**{k: ln[k] for k in ('s', 'zh', 'py', 'en')}, 'py': er_split(ln['zh'], ln['py']), **({'w': tiles(ln['zh'])} if tiles(ln['zh']) else {})} for ln in T['lines']],
                             'newChars': [[g['c'], cue_word(g['c'])] for g in L['chars']],
+                            'newEn': {g['c']: re.sub(r'\s*\([^)]*\)', '', g['en']).split(';')[0].strip()[:28] for g in L['chars'] if g.get('en')},
                             'question': {'type': 'choice', 'q': q['qs'][0]['q'], 'options': q['qs'][0]['options'], 'answer': q['qs'][0]['answer'] - 1} if q else None,
                             'scene': T.get('scene'), 'preview': T.get('preview') or [], 'warm': warm[i], 'newPeople': list(dict.fromkeys(sp)),
                             'words': [{'w': w['w'], 'py': er_split(w['w'], w['py']), 'en': w['en']} for w in L['words']],

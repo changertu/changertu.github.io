@@ -185,6 +185,8 @@ export async function saveAdminKey(key) {
   const { db: d2 } = await admin(), b = fb.writeBatch(d2);
   b.set(fb.doc(d2, 'admin', 'config'), { githubKey: key }); await withTimeout(b.commit());
 }
+/** The admin account's id: the security rules know the admin by it (firebase/firestore.rules isAdmin). */
+export const adminUid = async () => (await admin()).auth.currentUser?.uid || '';
 async function adminDb() {
   const { auth: a2, db: d2 } = await admin();
   if (!a2.currentUser) throw Object.assign(new Error('admin signed out'), { code: 'admin-signed-out' });

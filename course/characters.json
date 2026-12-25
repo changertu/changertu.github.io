@@ -54,6 +54,78 @@
    "en": "Hello! I'm your Chinese teacher."
   }
  },
+ "nainai": {
+  "name": "Nainai",
+  "role": "Dad's mother",
+  "later": true,
+  "from": "14-2",
+  "about": "Dad's mother. Moved with Yeye from Beijing to the country near the family (told in 40-1). Cooks, knits, nags lovingly.",
+  "intro": {
+   "zh": "你好！我是奶奶，是爸爸的妈妈。我爱做好吃的！",
+   "py": "nǐ hǎo! wǒ shì nǎi nai, shì bà ba de mā ma. wǒ ài zuò hǎo chī de",
+   "en": "Hi! I'm Nainai, Dad's mom. I love making tasty food!"
+  }
+ },
+ "yeye": {
+  "name": "Yeye",
+  "role": "Dad's father",
+  "later": true,
+  "from": "14-3",
+  "about": "Dad's father. From a village by the Yangtze; moved from Beijing (40-1), lives in the country nearby, grows corn and vegetables, tells stories.",
+  "intro": {
+   "zh": "你好！我是爷爷，是爸爸的爸爸。我爱讲故事！",
+   "py": "nǐ hǎo! wǒ shì yé ye, shì bà ba de bà ba. wǒ ài jiǎng gù shi",
+   "en": "Hi! I'm Yeye, Dad's dad. I love telling stories!"
+  }
+ },
+ "shushu": {
+  "name": "Shushu",
+  "role": "Dad's younger brother",
+  "later": true,
+  "from": "16-2",
+  "about": "Dad's younger brother. Marries in 73-4, a baby girl in 96-2.",
+  "intro": {
+   "zh": "你好！我是叔叔，是爸爸的弟弟。我爱带哥哥和妹妹去吃好吃的！",
+   "py": "nǐ hǎo! wǒ shì shū shu, shì bà ba de dì di. wǒ ài dài gē ge hé mèi mei qù chī hǎo chī de",
+   "en": "Hi! I'm Shushu, Dad's little brother. I love taking Leo and Mia out for good food!"
+  }
+ },
+ "waipo": {
+  "name": "Waipo",
+  "role": "Mom's mother",
+  "later": true,
+  "from": "40-2",
+  "about": "Mom's mother. Lives in China; stays with the family from 90-4 until before 102-4; video calls in 103-3 and 103-6.",
+  "intro": {
+   "zh": "你好！我是外婆，是妈妈的妈妈。我住得很远，常常想哥哥和妹妹！",
+   "py": "nǐ hǎo! wǒ shì wài pó, shì mā ma de mā ma. wǒ zhù de hěn yuǎn, cháng cháng xiǎng gē ge hé mèi mei",
+   "en": "Hi! I'm Waipo, Mom's mom. I live far away, and I often miss Leo and Mia!"
+  }
+ },
+ "gugu": {
+  "name": "Gugu",
+  "role": "Dad's sister",
+  "later": true,
+  "from": "48-1",
+  "about": "Dad's younger sister, mother of 弟弟 (73-3).",
+  "intro": {
+   "zh": "你好！我是姑姑，是爸爸的妹妹。我爱带哥哥和妹妹出去玩！",
+   "py": "nǐ hǎo! wǒ shì gū gu, shì bà ba de mèi mei. wǒ ài dài gē ge hé mèi mei chū qù wán",
+   "en": "Hi! I'm Gugu, Dad's little sister. I love taking Leo and Mia out for fun!"
+  }
+ },
+ "jiujiu": {
+  "name": "Jiujiu",
+  "role": "Mom's brother",
+  "later": true,
+  "from": "92-4",
+  "about": "Mom's younger brother. Copies voices, does magic.",
+  "intro": {
+   "zh": "你好！我是舅舅，是妈妈的弟弟。我会变魔术！",
+   "py": "nǐ hǎo! wǒ shì jiù jiu, shì mā ma de dì di. wǒ huì biàn mó shù",
+   "en": "Hi! I'm Jiujiu, Mom's little brother. I can do magic tricks!"
+  }
+ },
  "didi": {
   "name": "Didi",
   "role": "little cousin",

@@ -4,7 +4,7 @@
 // A part changed on one side only takes that side; a part changed on both sides is merged by the rules below.
 
 // About this device, never sent to the account. (heard: the words the speech checker heard, no longer kept since 2026-12-26; listed so that it leaves the accounts too.)
-export const DEVICE_KEYS = ['mic', 'homeInstalled', 'homeTipShown', 'onb', 'obResume', 'heard'];
+export const DEVICE_KEYS = ['mic', 'homeInstalled', 'homeTipShown', 'onb', 'obResume', 'heard', 'micFails', 'noRec'];
 
 const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
 const same = (a, b) => a === b || JSON.stringify(a) === JSON.stringify(b);

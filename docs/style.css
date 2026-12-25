@@ -6,7 +6,8 @@ COLOUR and TYPE: vermilion band + white paper + plum ink, sunny sticker yellow; 
 LAYOUT: one calm column (max 720px), sticky top bar, big 56px touch targets, stacks naturally on phones.
 */
 :root{color-scheme:light dark;
-  --red:#e8503a;--red2:#c93a26;--ink:light-dark(#2b1b3d,#f3ecff);--sub:light-dark(#6b5d7a,#b9aecb);
+  --red:#e8503a;--red2:#c93a26;--redt:light-dark(#bf3420,#ff8a75);   /* redt: red for small text (contrast 4.5) */
+  --ink:light-dark(#2b1b3d,#f3ecff);--sub:light-dark(#6b5d7a,#b9aecb);
   --paper:light-dark(#ffffff,#1d1528);--bg:light-dark(#fff4f1,#140e1c);--line:light-dark(#f2c6bd,#5a2e2a);
   --star:#ffc21a;--good:#17946a;--ok:#e39400;--miss:#d63a4a;--blue:#2f6fe4;
   --hz:"Kaiti SC","STKaiti","KaiTi","BiauKai","Noto Serif SC",serif;
@@ -85,7 +86,7 @@ h2{font-size:21px;margin:22px 0 8px}
 .steps i{flex:1;height:8px;border-radius:9px;background:var(--line)}
 .steps i.done{background:var(--red)}
 .steps i.now{background:var(--star)}
-.kicker{font-weight:800;color:var(--red);text-transform:none;margin:0}
+.kicker{font-weight:800;color:var(--redt);text-transform:none;margin:0}
 .meet{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px;margin:14px 0 18px}
 .meet button{display:grid;gap:2px;justify-items:center;padding:6px 4px;border-radius:14px}
 .meet button:active{background:var(--bg)}
@@ -209,7 +210,7 @@ h2{font-size:21px;margin:22px 0 8px}
 .scene{display:block;line-height:0;cursor:pointer}
 .scene svg{width:100%;height:auto;display:block}
 .hc-body{padding:16px 18px 18px}
-.hc-place{margin:0;text-align:right;font-size:13px;line-height:1.2;font-weight:700;color:var(--sub)}
+.hc-place{margin:0;text-align:right;font-size:14px;line-height:1.2;font-weight:700;color:var(--sub)}
 .hz-title{font:600 clamp(34px,9vw,46px)/1.1 var(--hz);margin:4px 0 2px;display:grid}
 .hz-title small{font:600 15px/1.2 var(--en);color:var(--sub);letter-spacing:.5px}
 .en-title{margin:0 0 10px;font-size:18px;color:var(--sub);font-weight:700}
@@ -281,7 +282,7 @@ h2{font-size:21px;margin:22px 0 8px}
 .admin-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0 2px;padding:8px 10px;border-radius:12px;background:#2b1b3d;color:#fff}
 .badge{font-size:12px;font-weight:800;color:#ffc21a}
 .mini-btn{min-height:36px;padding:0 12px;border-radius:10px;background:#ffc21a;color:#2b1b3d;font-weight:800;font-size:14px}
-.mini-btn[disabled]{opacity:.5}
+.mini-btn[disabled]{background:light-dark(#f3e6c2,#4a4030);color:light-dark(#6b5a3a,#d6c9a6)}
 .sheet-wrap{position:fixed;inset:0;z-index:20;background:rgba(20,14,28,.55);display:flex;align-items:flex-end;justify-content:center}
 .sheet{width:min(720px,100%);max-height:92vh;overflow:auto;background:var(--paper);border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
 /* computers and tablets on their side: in the middle with round corners; at the bottom edge they looked cut off (2026-12-25) */
@@ -350,7 +351,7 @@ button.admin-badge{border:0;cursor:pointer;font:inherit;font-weight:800;font-siz
 .admin-drop>*:last-child{border-bottom:0;color:var(--red)}
 
 /* ===== gems, progress planet, badges ===== */
-.stats .stat{color:#fff;text-decoration:none;display:flex;align-items:center;gap:4px;border-radius:10px;padding:2px 4px}
+.stats .stat{color:#fff;min-height:44px;text-decoration:none;display:flex;align-items:center;gap:4px;border-radius:10px;padding:2px 4px}
 .stats .stat b{font-weight:700}
 .worn{display:grid;place-items:center;align-self:center}
 .worn img{width:30px;height:30px;display:block;filter:drop-shadow(0 1px 0 rgba(0,0,0,.2))}
@@ -429,9 +430,9 @@ button.admin-badge{border:0;cursor:pointer;font:inherit;font-weight:800;font-siz
 /* read-along: the whole line stays dark, only the character being spoken lights up */
 .reading .zh b,.reading.zh b,.line.playing.reading .zh b,.line.playing.reading .zh .p{color:var(--ink)}
 .line.playing.reading .zh .c i{color:var(--sub);font-weight:500}
-.zh .c.hl{background:color-mix(in srgb,var(--star) 55%,transparent);border-radius:10px;box-shadow:0 0 0 3px color-mix(in srgb,var(--star) 55%,transparent)}
-.zh .c.hl b,.reading .zh .c.hl b,.reading.zh .c.hl b,.line.playing.reading .zh .c.hl b{color:var(--red)}
-.zh .c.hl i,.line.playing.reading .zh .c.hl i{color:var(--red);font-weight:800}
+.zh .c.hl{background:light-dark(color-mix(in srgb,var(--star) 55%,transparent),var(--star));border-radius:10px;box-shadow:0 0 0 3px color-mix(in srgb,var(--star) 55%,transparent)}
+.zh .c.hl b,.reading .zh .c.hl b,.reading.zh .c.hl b,.line.playing.reading .zh .c.hl b{color:light-dark(#b32c18,#2b1b3d)}
+.zh .c.hl i,.line.playing.reading .zh .c.hl i{color:light-dark(#b32c18,#2b1b3d);font-weight:800}
 /* cold read: pinyin hidden until asked */
 .hidepy .c i{visibility:hidden}
 .cold .lineno .link{margin-left:auto;font-size:14px}
@@ -466,7 +467,7 @@ button.admin-badge{border:0;cursor:pointer;font:inherit;font-weight:800;font-siz
 .stephead{display:flex;align-items:center;gap:12px;margin:0 0 8px}
 .stephead .steps{flex:1;margin:0}
 .stephead .steps i{height:6px}
-.lessontag{font-weight:800;color:var(--red);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:45%}
+.lessontag{font-weight:800;color:var(--redt);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:45%}
 h1.step-title{font-size:24px;margin:0 0 10px;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px;row-gap:0}
 h1.step-title .sub{font-size:15px;font-weight:500;color:var(--sub);margin:0;line-height:1.3}
 .duo-b .mc-count{text-align:left;margin:0 0 6px}
@@ -843,7 +844,7 @@ main>.today,#view>.today{margin:0 0 8px}
   .mc-ops .achv li{padding:4px 12px}.mc-ops .achv b{font-size:19px}
 }
 .lessontag{display:grid;justify-items:end;line-height:1.15}
-.lessontag small{font-size:12px;color:var(--sub);font-weight:700}
+.lessontag small{font-size:13px;color:var(--sub);font-weight:700}
 .stephead .lessontag{max-width:none;overflow:visible;flex:none}.lessontag small{white-space:nowrap}
 /* For parents: tabs */
 .fam-title{margin:0 0 10px}
@@ -869,12 +870,13 @@ main>.today,#view>.today{margin:0 0 8px}
 .mres{flex:1;display:grid;gap:6px}
 .mlevel{height:10px;border-radius:9px;background:var(--line);overflow:hidden}.mlevel i{display:block;height:100%;width:0;background:var(--good);transition:width .08s}
 .mcheck .row{display:flex;gap:10px}.mcheck .row .btn{flex:1}
-.mstat.ok{color:var(--good)}.mstat.bad{color:var(--miss)}
+.mstat.ok{color:light-dark(#0e6e4e,#5fd6a8)}.mstat.bad{color:var(--miss)}
 /* home: until the mic has passed */
 .micbar{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 10px;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--star) 30%,var(--paper));box-shadow:0 2px 0 var(--line);font-weight:800;text-align:left}
 .micbar span{flex:1}.micbar svg:first-child{color:var(--red)}.micbar svg:last-child{transform:rotate(-90deg)}
 /* trouble prompt */
-.micwarn{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:10px;
+.micwarn{position:fixed;left:50%;top:calc(68px + env(safe-area-inset-top));   /* at the top: the recording button stays free */
+  transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:10px;
   width:min(560px,calc(100% - 24px));padding:10px 12px;border-radius:16px;background:var(--ink);color:var(--paper);box-shadow:0 8px 24px rgba(0,0,0,.25);animation:pop .25s}
 .micwarn>svg{color:var(--star);flex:none}.micwarn span{flex:1;font-weight:700}
 .micwarn .btn{min-height:40px;padding:0 12px;font-size:15px}
@@ -1096,7 +1098,7 @@ main:has(.rec-dock){padding-bottom:184px}
 .mswitch .track::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
 .mswitch input:checked+.track{background:var(--good)}.mswitch input:checked+.track::after{transform:translateX(22px)}
 .mswitch input:focus-visible+.track{outline:3px solid var(--gold,#f5c518);outline-offset:2px}
-.mstep.faded{opacity:.5;transition:opacity .3s}
+.mstep.faded{opacity:.8;transition:opacity .3s}
 @media (orientation:portrait){ .mcheck .mrow{flex-wrap:nowrap;gap:10px} .mcheck .mrow .mres{order:0;flex:1 1 0;min-width:0} .mcheck .mrow .mine{flex:none} }
 #mStep3 .minfo{margin:4px 0 6px}
 /* Settings: Add to Home Screen row (share icon as in Safari) */
@@ -1453,10 +1455,10 @@ main:has(.rd-hint){padding-bottom:206px}
   main:has(.rd-hint) .meet-card .mc-big small{font-size:18px}
   main:has(.rd-hint) .meet-card .mc-cue{font-size:22px;margin:0}
 }
-.tp-lv{display:flex;align-items:center;gap:4px;margin-top:6px;font-size:13px;font-weight:800;color:var(--sub)}
+.tp-lv{display:flex;align-items:center;gap:4px;margin-top:6px;font-size:14px;font-weight:800;color:var(--sub)}
 .tp-lv.ok{color:var(--good,#17946a)}.tp-lv svg{width:15px;height:15px}
-@media (max-width:560px){ .tp-grid{grid-template-columns:1fr 1fr;gap:10px} .tp-t{padding:8px 10px 0} .tp-t b{font-size:20px} .tp-t small{font-size:13px} .tp-lv{font-size:12px} .tp-card{padding-bottom:10px} .tp-card .stars{padding:4px 10px 0} }
-.tp-sec{margin:26px 0 0;font-size:15px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--red)}
+@media (max-width:560px){ .tp-grid{grid-template-columns:1fr 1fr;gap:10px} .tp-t{padding:8px 10px 0} .tp-t b{font-size:20px} .tp-t small{font-size:13px} .tp-lv{font-size:13px} .tp-card{padding-bottom:10px} .tp-card .stars{padding:4px 10px 0} }
+.tp-sec{margin:26px 0 0;font-size:15px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--redt)}
 .tp-sec+.tp-title{margin-top:4px}
 .tp-title{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px}.tp-title .zh{display:inline}
 /* top banner: 长耳兔跟读 shrinks on narrow phones (2026-12-22); the logo keeps its size */
@@ -1731,3 +1733,13 @@ main:has(.rd-hint){padding-bottom:206px}
 .wq .opts{grid-template-columns:repeat(2,minmax(0,1fr));width:100%;max-width:440px;margin:16px auto 0}.wq .opt.opt{text-align:center;min-height:76px}
 #abV{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;padding:14px 0}
 .field.off{opacity:.45}.field.off .switch{cursor:default}
+
+/* 2026-12-26, after the review */
+.rd-norec{grid-row:4;justify-self:center;min-height:36px;padding:2px 12px;font-size:14px}
+.rd-in:has(.rd-norec:not([hidden])) .rd-hint{display:none}
+.mc-en{font-style:normal;margin:0;text-align:center;color:var(--sub);font-weight:700;font-size:1rem}
+.planet [tabindex]:focus-visible{outline:3px solid #fff;outline-offset:2px;border-radius:8px}
+.line:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (orientation:landscape) and (max-height:600px){.px-so .px-list{grid-template-columns:1fr 1fr}.px-so .qstar{position:absolute;right:14px;top:10px}.px-so{position:relative;padding-top:10px}}
+.mini-btn{min-height:44px;min-width:48px}.stats .worn{min-width:44px;min-height:44px}.linkbtn{min-height:44px}.ftab{min-height:48px;flex:none}
+@media (orientation:landscape) and (max-width:860px){.ftabs{gap:6px}.ftab svg{display:none}.ftab{padding:10px 13px}}
