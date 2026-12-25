@@ -8,11 +8,8 @@
   "teacher": 96,
   "narrator": 180
  },
- "version": "v1798091795",
- "avgSoundError": 0.271,
- "fallbacks": [
-  "啦，啦，啦！ (dad 177 → 114)",
-  "哦哦 (narrator 180 → 114)"
- ],
+ "version": "v1798180994",
+ "avgSoundError": 0.098,
+ "fallbacks": [],
  "lastRun": "all missing"
 }
