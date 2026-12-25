@@ -17,7 +17,7 @@ try:
 except ImportError:
     jieba = None
 def tiles(zh):
-    if not jieba or re.search(r'[。！？].', zh.rstrip('。！？')): return None     # one sentence only
+    if not jieba or re.search(r'[。！？].', re.sub('[“”‘’]', '', zh).rstrip('。！？')): return None     # one sentence only
     out = []
     for t in jieba.lcut(re.sub(r'[^\u4e00-\u9fff]', '', zh), HMM=False):
         parts = [t]
@@ -87,7 +87,7 @@ if os.path.exists(f'{R}/course/plan.json'):
         taught_so_far, practice_errors = set(), []
         def er_split(zh, py):
             # erhua: 哪儿 is written nǎr over two characters; the app needs one syllable per character, so nǎ + r
-            hz, sy, out, i = HZ.findall(zh), re.sub(r'[,.!?;:，。！？]', ' ', py).split(), [], 0   # the app shows one syllable per character, no punctuation
+            hz, sy, out, i = HZ.findall(zh), re.sub(r'[,.!?;:，。！？、“”‘’《》"]', ' ', py).split(), [], 0   # the app shows one syllable per character, no punctuation
             need = len(hz) - len(sy)
             for t in sy:
                 if need > 0 and i + 1 < len(hz) and hz[i + 1] == '儿' and hz[i] != '儿' and t.endswith('r') and t[:-1] not in ('e', 'é', 'è', 'ě', 'ē'):
@@ -95,6 +95,9 @@ if os.path.exists(f'{R}/course/plan.json'):
                 else:
                     out.append(t); i += 1
             return ' '.join(out)
+        def question_of(q):          # zh, py: the question in Chinese (read aloud; from Level 3 the child reads it)
+            if q.get('zh') and len(HZ.findall(q['zh'])) != len(er_split(q['zh'], q.get('py', '')).split()): practice_errors.append(f"question pinyin count: {q['zh']} | {q.get('py')}")
+            return {'type': 'choice', 'q': q['q'], **({'zh': q['zh'], 'py': er_split(q['zh'], q['py'])} if q.get('zh') else {}), 'options': q['options'], 'answer': q['answer'] - 1}
         units = {}; chars = []
         for i, L in enumerate(pub):
             T = L['text']; u = int(L['id'].split('-')[0])
@@ -120,7 +123,7 @@ if os.path.exists(f'{R}/course/plan.json'):
                             'lines': [{**{k: ln[k] for k in ('s', 'zh', 'py', 'en')}, 'py': er_split(ln['zh'], ln['py']), **({'w': tiles(ln['zh'])} if tiles(ln['zh']) else {})} for ln in T['lines']],
                             'newChars': [[g['c'], cue_word(g['c'])] for g in L['chars']],
                             'newEn': {g['c']: re.sub(r'\s*\([^)]*\)', '', g['en']).split(';')[0].strip()[:28] for g in L['chars'] if g.get('en')},
-                            'question': {'type': 'choice', 'q': q['qs'][0]['q'], 'options': q['qs'][0]['options'], 'answer': q['qs'][0]['answer'] - 1} if q else None,
+                            'question': question_of(q['qs'][0]) if q else None,
                             'scene': T.get('scene'), 'preview': T.get('preview') or [], 'warm': warm[i], 'newPeople': list(dict.fromkeys(sp)),
                             'words': [{'w': w['w'], 'py': er_split(w['w'], w['py']), 'en': w['en']} for w in L['words']],
                             **({'practice': pr} if (pr := practice_check.items(L)) else {})})
@@ -249,6 +252,10 @@ def cue_py(cue_text, c, py):                        # 转，转一转的转
     if head != c or not tail: return ' '.join(py_of(cue_text, c, py))
     if tail.endswith('的' + c) and len(tail) > 3: return ' '.join([py] + py_of(tail[:-2], c, py) + ['de', py])
     return ' '.join([py] + py_of(tail, c, py))
+def qItem(L):                          # the comprehension question, read by the narrator
+    q = L.get('question') or {}
+    if not q.get('zh'): return []
+    k = f"narrator|{q['zh']}"; clip_py.setdefault(k, q['py']); return [('narrator', k, q['zh'])]
 for L in src['lessons']:
     L['newChars'] = [[c, word_for(c, rest[0] if rest else default_py.get(c), w if w != c else None), cue(c, word_for(c, rest[0] if rest else default_py.get(c), w if w != c else None), rest[0] if rest else None)] + ([rest[0]] if rest else [])
                      for c, w, *rest in L['newChars']]
@@ -257,7 +264,7 @@ for L in src['lessons']:
     wordItems += [('narrator', w, w) for x in L.get('sounds', []) for w in (x['old']['w'], x['w'])]
     # meeting a character says it alone, then its example word (course/DESIGN.md 每课流程 1): the word is a clip of its own
     exWords = [('narrator', n[1], n[1]) for n in L['newChars'] if n[1] != n[0]]
-    for k in [(ln['s'], f"{ln['s']}|{ln['zh']}", ln['zh']) for ln in L['lines']] + [('narrator', n[2], n[2]) for n in L['newChars']] + exWords + wordItems:
+    for k in [(ln['s'], f"{ln['s']}|{ln['zh']}", ln['zh']) for ln in L['lines']] + [('narrator', n[2], n[2]) for n in L['newChars']] + exWords + wordItems + qItem(L):
         items.append(k); used_in.setdefault(k[1], []).append(L['id'])
     for ln in L['lines']: put_py(f"{ln['s']}|{ln['zh']}", ln['py'], L['id'])
     for n in L['newChars']:
@@ -287,8 +294,8 @@ if plan_mode and os.path.exists(f'{R}/course/topics.json'):
             wc = {c for w in Z['words'] for c in w['w']}
             out_l.append({'id': X['id'], 'topic': t['id'], 'after': Z['after'], 'title': Z['title'], 'titlePinyin': Z['titlePinyin'], 'en': Z['en'],
                           'words': Z['words'], 'lines': lines, 'scene': Z['scene'], 'faint': sorted(c for c in wc if lv.get(c, 99) > Z['after']),
-                          'question': {'type': 'choice', 'q': Z['question']['q'], 'options': Z['question']['options'], 'answer': Z['question']['answer'] - 1}})
-            for k in [(ln['s'], f"{ln['s']}|{ln['zh']}", ln['zh']) for ln in lines] + [('narrator', w['w'], w['w']) for w in Z['words']]:
+                          'question': question_of(Z['question'])})
+            for k in [(ln['s'], f"{ln['s']}|{ln['zh']}", ln['zh']) for ln in lines] + [('narrator', w['w'], w['w']) for w in Z['words']] + qItem(out_l[-1]):
                 items.append(k); used_in.setdefault(k[1], []).append(X['id'])
             for ln in lines: clip_py.setdefault(f"{ln['s']}|{ln['zh']}", ln['py'])
             for w in Z['words']: clip_py.setdefault(w['w'], w['py'])

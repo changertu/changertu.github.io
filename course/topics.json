@@ -89,7 +89,9 @@
        "再包一个小的",
        "不包了"
       ],
-      "answer": 2
+      "answer": 2,
+      "zh": "哥哥的饺子破了以后，他怎么做？",
+      "py": "gē ge de jiǎo zi pò le yǐ hòu, tā zěn me zuò?"
      },
      "scene": {
       "bg": "kitchen",
@@ -323,7 +325,9 @@
          "再包一个小的",
          "不包了"
         ],
-        "answer": 2
+        "answer": 2,
+        "zh": "哥哥的饺子破了以后，他怎么做？",
+        "py": "gē ge de jiǎo zi pò le yǐ hòu, tā zěn me zuò?"
        },
        "scene": {
         "bg": "kitchen",
@@ -479,7 +483,9 @@
        "马上",
        "明天"
       ],
-      "answer": 1
+      "answer": 1,
+      "zh": "妈妈说，妹妹什么时候可以打开红包？",
+      "py": "mā ma shuō, mèi mei shén me shí hou kě yǐ dǎ kāi hóng bāo?"
      },
      "scene": {
       "bg": "home",
@@ -705,7 +711,9 @@
          "马上",
          "明天"
         ],
-        "answer": 1
+        "answer": 1,
+        "zh": "妈妈说，妹妹什么时候可以打开红包？",
+        "py": "mā ma shuō, mèi mei shén me shí hou kě yǐ dǎ kāi hóng bāo?"
        },
        "scene": {
         "bg": "home",
@@ -848,7 +856,9 @@
        "好吃的东西",
        "红色的衣服"
       ],
-      "answer": 3
+      "answer": 3,
+      "zh": "妹妹觉得，年兽怕什么？",
+      "py": "mèi mei jué de, nián shòu pà shén me?"
      },
      "scene": {
       "bg": "home",
@@ -1060,7 +1070,9 @@
          "好吃的东西",
          "红色的衣服"
         ],
-        "answer": 3
+        "answer": 3,
+        "zh": "妹妹觉得，年兽怕什么？",
+        "py": "mèi mei jué de, nián shòu pà shén me?"
        },
        "scene": {
         "bg": "home",
@@ -1204,7 +1216,9 @@
        "大石头那儿",
        "花里"
       ],
-      "answer": 3
+      "answer": 3,
+      "zh": "妹妹躲在哪儿？",
+      "py": "mèi mei duǒ zài nǎr?"
      },
      "scene": {
       "bg": "garden",
@@ -1454,7 +1468,9 @@
          "大石头那儿",
          "花里"
         ],
-        "answer": 3
+        "answer": 3,
+        "zh": "妹妹躲在哪儿？",
+        "py": "mèi mei duǒ zài nǎr?"
        },
        "scene": {
         "bg": "garden",
@@ -1626,7 +1642,9 @@
        "妈妈",
        "哥哥"
       ],
-      "answer": 1
+      "answer": 1,
+      "zh": "这一次，谁当老鹰？",
+      "py": "zhè yí cì, shéi dāng lǎo yīng?"
      },
      "scene": {
       "bg": "garden",
@@ -1830,7 +1848,9 @@
          "妈妈",
          "哥哥"
         ],
-        "answer": 1
+        "answer": 1,
+        "zh": "这一次，谁当老鹰？",
+        "py": "zhè yí cì, shéi dāng lǎo yīng?"
        },
        "scene": {
         "bg": "garden",
@@ -1973,7 +1993,9 @@
        "找小狗",
        "种花"
       ],
-      "answer": 1
+      "answer": 1,
+      "zh": "在这个游戏里，要做什么？",
+      "py": "zài zhè ge yóu xì li, yào zuò shén me?"
      },
      "scene": {
       "bg": "home",
@@ -2191,7 +2213,9 @@
          "找小狗",
          "种花"
         ],
-        "answer": 1
+        "answer": 1,
+        "zh": "在这个游戏里，要做什么？",
+        "py": "zài zhè ge yóu xì li, yào zuò shén me?"
        },
        "scene": {
         "bg": "home",
@@ -2370,7 +2394,9 @@
        "因为这样更好说",
        "因为苹果很好吃"
       ],
-      "answer": 2
+      "answer": 2,
+      "zh": "一的声音为什么会变？",
+      "py": "yī de shēng yīn wèi shén me huì biàn?"
      },
      "scene": {
       "bg": "school",
@@ -2556,7 +2582,9 @@
          "因为这样更好说",
          "因为苹果很好吃"
         ],
-        "answer": 2
+        "answer": 2,
+        "zh": "一的声音为什么会变？",
+        "py": "yī de shēng yīn wèi shén me huì biàn?"
        },
        "scene": {
         "bg": "school",

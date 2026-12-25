@@ -43,7 +43,9 @@ def syllable(p):
     return re.sub('[ˉˊˇˋ˙]', '', to_bpmf(p.lower(), Style.BOPOMOFO, strict=True)) + t
 def spoken(text, py):
     """The text with a sign for every character, or the text itself when the pinyin does not fit."""
-    p = re.sub(r'[,.!?;:，。！？…]', ' ', py or '').split()
+    # marks of the higher levels are not in the voice's list: a list comma and a colon are a short pause, quotes are silent
+    text = re.sub('[“”‘’《》]', '', text.replace('、', '，').replace('：', '，'))
+    p = re.sub(r'[,.!?;:，。！？…、“”‘’《》"]', ' ', py or '').split()
     if len(p) != len(HAN.findall(text)): return text
     k = iter(p); out = []
     for c in text:

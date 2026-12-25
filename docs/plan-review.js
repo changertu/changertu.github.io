@@ -15,7 +15,7 @@ export const TYPES = {
   shadow:       { zh: '影子跟读', en: 'Shadow the text', built: true, auto: 'the lesson text' },
   wordRead:     { zh: '词语认读', en: 'Read the new words', built: true, auto: 'the lesson’s new words' },
   newSound:     { zh: '新读音', en: 'A new sound of a known character', built: true, auto: 'course/new_sounds.json, in the first lesson that uses the sound' },
-  question:     { zh: '理解题（单选）', en: 'Comprehension: pick one', built: true, fields: [['q', 'Question (English)'], ['options', 'Options, one per line', 'list'], ['answer', 'Right option (number)', 'num']] },
+  question:     { zh: '理解题（单选）', en: 'Comprehension: pick one', built: true, fields: [['q', 'Question (English)'], ['zh', 'Question (Chinese)'], ['py', 'Pinyin of the Chinese question'], ['options', 'Options, one per line', 'list'], ['answer', 'Right option (number)', 'num']] },
   match:        { zh: '理解题（配对）', en: 'Comprehension: match pairs', built: true, fields: [['q', 'Question (English)'], ['pairs', 'Pairs, one per line: left = right', 'pairs']] },
   wordBuild:    { zh: '看字说词（组词）', en: 'See a character, say a word with it', fields: [['c', 'Character'], ['answers', 'Accepted words, one per line', 'list']] },
   fillWord:     { zh: '选词填空', en: 'Pick the word for the gap', built: true, fields: [['s', 'Sentence, gap as ＿'], ['options', 'Options, one per line', 'list'], ['answer', 'Right option (number)', 'num']] },

@@ -434,7 +434,7 @@ function zhHtml(tokens, marks) {
       ? `<span class="c ${marks ? marks[k++] : ''}${t.w ? ' nw' : ''}${t.pv ? ' pv' : knownPy(t.c) ? ' kn' : ''}"><i>${esc(t.py)}</i><b>${esc(t.c)}</b></span>`
       : `<span class="p">${esc(t.c)}</span>`;
     if (!t.py && OPEN.includes(t.c)) pendingOpen += html;
-    else if (!t.py && CLOSE.includes(t.c) && groups.length) groups[groups.length - 1] += html;
+    else if ((t.py ? '么们'.includes(t.c) && !pendingOpen : CLOSE.includes(t.c)) && groups.length) groups[groups.length - 1] += html;   // 什么, 我们 are never cut in two either
     else { groups.push(pendingOpen + html); pendingOpen = ''; }
   }
   if (pendingOpen) groups.push(pendingOpen);
@@ -1287,6 +1287,9 @@ async function playParts(card, c) {
   const t = setTimeout(back, 6000); box.onclick = () => { clearTimeout(t); back(); };
 }
 const pxHelp = { esc, starRow, loseStar, chime, shuffle, nudge, tipOrder: el => { if (!S.tips?.order) tip('reorder', el, 'Tap the words in the right order!'); } };
+// Punctuation marks met for the first time (from Level 3, course/DESIGN.md 标点): a small card before the story that brings them.
+const MARKS = [['“', '：“ ”', 'What is between these marks is what somebody says.'], ['、', '、', 'A small comma between the things of a list.'],
+  ['《', '《 》', 'The name of a book, a song, a play or a picture.'], ['‘', '‘ ’', 'Somebody’s words inside somebody else’s words.']];
 function lesson(id, stepArg, subArg, topic = false) {
   const L = (topic ? topicById : lessonById)[id]; if (!L) return go('#home');
   const slot = topic ? 'tcur' : 'cur', base = `#${topic ? 'topic' : 'lesson'}-${id}`;
@@ -1614,7 +1617,20 @@ function lesson(id, stepArg, subArg, topic = false) {
   // Listen: the picture to look at; a reel of lines to the right (below in portrait).
   // The whole story plays by itself; the line being read sits in the middle, read lines float up and fade.
   // Tap a line to hear just that line. No switches here: pinyin and English are in the parents' Settings.
+  function newMarks(then) {
+    const list = topic ? [] : MARKS.filter(([m]) => !(S.tips ||= {})['mark' + m] && L.lines.some(l => l.zh.includes(m)));
+    if (!list.length) return false;
+    const w = document.createElement('div'); w.className = 'sheet-wrap';
+    w.innerHTML = `<div class="sheet marks" role="dialog" aria-modal="true"><h2>${list.length > 1 ? 'New marks' : 'A new mark'}</h2><div class="mks">${list.map(([m, show, en]) => {
+      const ln = L.lines.find(l => l.zh.includes(m));
+      return `<div class="mk"><b class="zh">${esc(show)}</b><p>${esc(en)}</p><p class="mk-ex">${zhHtml(ln.tokens)}</p></div>`; }).join('')}</div><div class="row"><button class="btn" data-n>Got it</button></div></div>`;
+    document.body.appendChild(w);
+    w.querySelector('[data-n]').onclick = () => { list.forEach(([m]) => { S.tips['mark' + m] = now(); }); save(); w.remove(); then(); };
+    return true;
+  }
+
   function listen() {
+    if (newMarks(listen)) { view.innerHTML = head('Listen first'); return; }
     view.innerHTML = head('Listen first') +
       `<div class="duo listen-duo"><div class="duo-a">${L.scene ? `<div class="scene small">${sceneSvg(L)}</div>` : ''}</div>
        <div class="duo-b lt-ops">
@@ -1762,14 +1778,18 @@ function lesson(id, stepArg, subArg, topic = false) {
     if (L.question.type === 'match') return matchQ();
     const q = L.question;
     let left = 1, qdone = false;                 // one star: a wrong answer greys it, no star
+    // From Level 3 the child reads the question in Chinese (English small below); before that it is in English and a speaker reads it in Chinese.
+    const zhQ = q.zh && !topic && L.level >= 3, sayQ = () => speakKey(`narrator|${q.zh}`, q.zh);
     // The question is what the child must look at: big, on the left (top in portrait); the answers on the right.
-    view.innerHTML = qHead() + `<div class="duo think-duo"><section class="card qprompt"><div class="qstar" id="tries"></div><h1 class="qtext">${esc(q.q)}</h1></section>
+    view.innerHTML = qHead() + `<div class="duo think-duo"><section class="card qprompt"><div class="qstar" id="tries"></div>${zhQ ? `<h1 class="qtext zhq">${zhHtml(toTokens(q.zh, q.py))}</h1><p class="q-en">${esc(q.q)}</p>` : `<h1 class="qtext">${esc(q.q)}</h1>`}${
+      q.zh ? `<button class="round listen" id="qSay" aria-label="Hear the question">${ICON.speaker}</button>` : ''}</section>
       <div class="opts ${q.options.every(o => speakerByName[o]) ? 'people' : ''}">${q.options.map((o, i) => `<button class="opt" data-i="${i}">${
         speakerByName[o] ? who(speakerByName[o], 'big') : HAN.test(o) ? `<span class="zh">${esc(o)}</span>` : esc(o)}</button>`).join('')}</div></div>`;
     const showLeft = () => { const on = $('#tries .stars') ? [...$('#tries').querySelectorAll('.stars .on')] : null;
       if (!on) { $('#tries').innerHTML = starRow(left, 1); return; }
       on.slice(left).forEach(x => { x.classList.remove('on'); x.classList.add('lost'); }); };
     showLeft();
+    if (q.zh) { $('#qSay').onclick = sayQ; if (!zhQ) { const b = $('#qSay'); setTimeout(() => { if (b.isConnected && !qdone && player.paused) sayQ(); }, 500); } }
     tip('question', view.querySelector('.opts'), 'Tap the right answer!');
     view.querySelectorAll('.opt').forEach(b => b.onclick = () => {
       if (b.classList.contains('wrong') || qdone) return;
