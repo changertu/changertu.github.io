@@ -33,6 +33,22 @@ service cloud.firestore {
         && request.resource.data.get('n', 0) - resource.data.get('n', 0) in [0, 1]
         && request.resource.data.get('active', 0) - resource.data.get('active', 0) in [0, 1];
     }
+    // accounts/{uid} { email, test, created, seen, mark }: the list on Admin → Accounts (docs/cloud.js listMe). Each account writes
+    // its own line, with its own sign-in email only; the admin reads all, sets mark ('real' or 'test') and can take a line away.
+    match /accounts/{uid} {
+      function mine() {
+        let d = request.resource.data;
+        return request.auth != null && request.auth.uid == uid
+          && d.keys().hasOnly(['email', 'test', 'created', 'seen', 'mark'])
+          && d.email == request.auth.token.email
+          && d.test is bool && d.created is int && d.seen == request.time;
+      }
+      allow read, delete: if isAdmin() || (request.auth != null && request.auth.uid == uid);
+      allow create: if mine() && !('mark' in request.resource.data);
+      allow update: if (mine() && request.resource.data.get('mark', '') == resource.data.get('mark', ''))
+        || (isAdmin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['mark'])
+            && request.resource.data.mark in ['real', 'test']);
+    }
     // admin/config { githubKey }: the key the Course plan workbench saves and publishes with; only the admin sees it
     match /admin/{id} {
       allow read: if isAdmin();

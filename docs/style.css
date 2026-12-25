@@ -1672,3 +1672,11 @@ main:has(.rd-hint){padding-bottom:206px}
 .tm-menu{position:fixed;left:34px;top:50%;z-index:16;transform:translateY(-50%);width:min(280px,calc(100vw - 50px));background:var(--paper);color:var(--ink);border-radius:14px;box-shadow:0 10px 30px rgba(20,14,28,.35);overflow:hidden}
 .tm-menu p{margin:0;padding:12px 14px}
 .tm-menu button{display:block;width:100%;min-height:48px;text-align:left;padding:10px 14px;font-size:16px;font-weight:700;color:var(--ink);background:none;border-top:1px solid var(--line)}
+
+/* ===== Admin → Accounts (2026-12-25) ===== */
+.adm-tabs{grid-template-columns:repeat(3,1fr)!important}
+.ac-list{padding:4px 16px}
+.ac-row{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.ac-row:last-child{border-bottom:0}
+.ac-row>div{flex:1;min-width:0}.ac-row b{display:block;overflow-wrap:anywhere;line-height:1.25}.ac-row .sub{font-size:14px}
+.ac-k{flex:none;width:auto;min-height:44px;font:inherit;font-size:15px;font-weight:700;border-radius:12px;border:2px solid var(--line);background:var(--paper);color:var(--ink);padding:0 6px}.ac-k.test{background:#2b1b3d;color:#ffc21a}

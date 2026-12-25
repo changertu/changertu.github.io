@@ -2080,7 +2080,7 @@ function resetAsk() {
   };
 }
 // Admin → Settings (#admin-settings): for everyone. Save writes docs/data/app-settings.json; devices read it when the app opens.
-const adminTabs = on2 => `<div class="ftabs adm-tabs" role="tablist">${[['settings', 'Settings', '#admin-settings'], ['usage', 'Usage', '#admin-usage']].map(([k, n, h]) =>
+const adminTabs = on2 => `<div class="ftabs adm-tabs" role="tablist">${[['settings', 'Settings', '#admin-settings'], ['usage', 'Usage', '#admin-usage'], ['accounts', 'Accounts', '#admin-accounts']].map(([k, n, h]) =>
   `<a role="tab" class="ftab ${k === on2 ? 'on' : ''}" aria-selected="${k === on2}" href="${h}">${n}</a>`).join('')}</div>`;
 // Admin → Usage (#admin-usage, course/DESIGN.md 使用统计): anonymous totals from parent accounts only, never who.
 async function adminUsage() {
@@ -2106,6 +2106,43 @@ async function adminUsage() {
     <h2>Lessons: accounts that finished each one</h2>
     ${levels.map(lv => `<h3>L${lv}</h3><section class="card"><table class="rep us-t"><tbody>${C.lessons.filter(L => L.level === lv).map(lrow).join('')}</tbody></table></section>`).join('')}
     ${topics.length ? `<h2>Topic lessons</h2><section class="card"><table class="rep us-t"><tbody>${topics.map(L => `<tr><td class="zh">${esc(L.title)}</td><td>${bar(n(`topic-${L.id}`), acc)}</td><td>${n(`topic-${L.id}`)}</td></tr>`).join('')}</tbody></table></section>` : ''}`;
+}
+// Admin → Accounts (#admin-accounts, course/DESIGN.md 账号名单, 2026-12-25): the parent accounts, real or test. Never a child's name or record.
+async function adminAccounts() {
+  view.innerHTML = `<p class="kicker">Admin</p><h1>Settings</h1>${adminTabs('accounts')}<div id="ac"><p class="sub">Loading…</p></div>`;
+  const box = $('#ac'), CONSOLE = 'https://console.firebase.google.com/project/changertu';
+  let m, list;
+  try { m = await cloud(); list = await m.accounts(); }
+  catch (e) {
+    box.innerHTML = `<section class="card">${e.code === 'admin-signed-out' ? '<p>Sign in with the admin user name and password to see the accounts.</p><a class="btn wide" href="#admin">Sign in</a>'
+      : `<p>Could not load the accounts: ${e.code === 'permission-denied' ? `publish the latest security rules (firebase/firestore.rules) in the <a href="${CONSOLE}/firestore/rules" target="_blank" rel="noopener">Firebase console</a> first.` : esc(e.message)}</p>`}</section>`;
+    return;
+  }
+  const day = t => t ? new Date(t).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : '–';
+  let show = 'all';
+  const draw = () => {
+    if (!view.contains(box)) return;
+    const nT = list.filter(a => a.test).length, rows = list.filter(a => show === 'all' || a.test === (show === 'test'));
+    box.innerHTML = `<div class="tabs ac-f">${[['all', 'All', list.length], ['real', 'Real', list.length - nT], ['test', 'Test', nT]].map(([k, t, n]) => `<button class="pill" data-show="${k}" aria-pressed="${k === show}">${t} ${n}</button>`).join('')}</div>
+      <section class="card ac-list">${rows.map(a => `<div class="ac-row" data-uid="${esc(a.uid)}"><div><b>${esc(a.email)}</b><span class="sub">Created ${day(a.created)}<br>Last used ${day(a.seen)}</span></div>
+        <select class="ac-k ${a.test ? 'test' : ''}" aria-label="Kind of account: ${esc(a.email)}"><option value="real" ${a.test ? '' : 'selected'}>Real</option><option value="test" ${a.test ? 'selected' : ''}>Test</option></select>
+        <button class="iconx" data-off aria-label="Take ${esc(a.email)} off this list">✕</button></div>`).join('') || '<p class="sub">None yet.</p>'}</section>
+      <p class="status" id="acS" role="status"></p>
+      <p class="sub">An account appears here after it has been used once since 25 December 2026. All accounts, also the older ones: <a href="${CONSOLE}/authentication/users" target="_blank" rel="noopener">Firebase console</a>. “Last used” is noted once a day. Accounts made in test mode are Test by themselves.</p>`;
+    box.querySelectorAll('[data-show]').forEach(b => b.onclick = () => { show = b.dataset.show; draw(); });
+    box.querySelectorAll('.ac-row').forEach(r => {
+      const a = list.find(x => x.uid === r.dataset.uid);
+      r.querySelector('select').onchange = async e => {
+        const test = e.target.value === 'test'; e.target.disabled = true;
+        try { await m.markAccount(a.uid, test); a.test = test; draw(); toast('Saved'); }
+        catch (err) { draw(); const s = $('#acS'); if (s) s.textContent = 'Saving failed: ' + m.message(err); }
+      };
+      r.querySelector('[data-off]').onclick = () => accSheet('Take it off this list?', `<b>${esc(a.email)}</b> is only taken off this list. The account itself is not deleted, and comes back here the next time it is used. Do this after you have deleted it in the Firebase console.`, 'Take off', null, async st => {
+        try { await m.unlistAccount(a.uid); list = list.filter(x => x !== a); draw(); return true; } catch (err) { st.textContent = m.message(err); return false; }
+      });
+    });
+  };
+  draw();
 }
 function adminSettings() {
   const v = { rate: S.settings.rate, features: Object.fromEntries(FEATURES.map(([k]) => [k, on(k)])) };
@@ -2660,6 +2697,7 @@ function route() {
   else if (h === 'admin' || h === 'admin/key') adminPage(h === 'admin/key');                                     // no link in the app: the owner types /#admin
   else if (h === 'admin-settings' && ADM.isAdmin()) adminSettings();
   else if (h === 'admin-usage' && ADM.isAdmin()) adminUsage();
+  else if (h === 'admin-accounts' && ADM.isAdmin()) adminAccounts();
   else if (h === 'progress') progress();
   else if (h === 'badges-admin' && ADM.isAdmin()) badgesAdmin();
   else if (h.startsWith('plan/topic') && ADM.isAdmin()) import('./topic-review.js' + new URL(import.meta.url).search).then(m => m.topicPage(view, ADMIN_APP, h.split('/')[1].replace(/^topics?-?/, ''), ADM))

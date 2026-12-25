@@ -113,6 +113,7 @@ export function sync() {
     if (changedHere) A.apply(merged);
     set('ok');
     report(merged).catch(() => { /* counted next time */ });
+    listing = listMe().catch(() => { /* listed next time (or the rules are not published yet) */ });
     return changedHere;
   })().catch(e => {
     set(e.code === 'timeout' || e.code === 'unavailable' || !navigator.onLine ? 'offline' : 'error', message(e));
@@ -121,6 +122,17 @@ export function sync() {
   return busy;
 }
 
+// The list of accounts for the admin (Admin → Accounts, course/DESIGN.md 账号名单, 2026-12-25): accounts/{uid} { email, test, created, seen },
+// written once a day by the account itself. No name and no learning record. mark is the admin's own (real or test).
+let listing = null;
+async function listMe() {
+  const u = user, t = new Date().toLocaleDateString('en-CA'), ck = readCK();
+  if (!u || ck?.uid !== u.uid || ck.listed === t) return;
+  const b = fb.writeBatch(db);
+  b.set(fb.doc(db, 'accounts', u.uid), { email: u.email, test: TEST, created: Date.parse(u.metadata?.creationTime) || Date.now(), seen: fb.serverTimestamp() }, { merge: true });
+  await withTimeout(b.commit());
+  const now = readCK(); if (now?.uid === u.uid) writeCK({ ...now, listed: t });       // still the same account
+}
 // c2-: counted again from zero for the new course (2026-12-24); the documents without it are the old course's.
 // Usage totals for the admin (course/DESIGN.md 使用统计, 2026-12-23): anonymous counters only, never who.
 // stats/accounts {n}: parent accounts; stats/lesson-<id> {n}: accounts that finished the lesson at least once;
@@ -173,6 +185,23 @@ export async function saveAdminKey(key) {
   const { db: d2 } = await admin(), b = fb.writeBatch(d2);
   b.set(fb.doc(d2, 'admin', 'config'), { githubKey: key }); await withTimeout(b.commit());
 }
+async function adminDb() {
+  const { auth: a2, db: d2 } = await admin();
+  if (!a2.currentUser) throw Object.assign(new Error('admin signed out'), { code: 'admin-signed-out' });
+  return d2;
+}
+/** Admin → Accounts: [{ uid, email, test, marked, created, seen }], the last used first. test: the admin's mark, else how it was made. */
+export async function accounts() {
+  const snap = await withTimeout(fb.getDocs(fb.collection(await adminDb(), 'accounts')));
+  return snap.docs.map(d => { const x = d.data(); return { uid: d.id, email: x.email || '', test: x.mark ? x.mark === 'test' : !!x.test, marked: !!x.mark, created: x.created || 0, seen: x.seen?.toMillis?.() || 0 }; })
+    .sort((a, b) => b.seen - a.seen);
+}
+export async function markAccount(uid, test) {
+  const d2 = await adminDb(), b = fb.writeBatch(d2);
+  b.set(fb.doc(d2, 'accounts', uid), { mark: test ? 'test' : 'real' }, { merge: true }); await withTimeout(b.commit());
+}
+/** Takes the line off the list only (for an account already deleted in the Firebase console). */
+export async function unlistAccount(uid) { await withTimeout(fb.deleteDoc(fb.doc(await adminDb(), 'accounts', uid))); }
 /** Admin → Usage: the totals. Throws code 'admin-signed-out' when the admin is not signed in here. */
 export async function usage() {
   const { auth: a2, db: d2 } = await admin();
@@ -227,7 +256,9 @@ export async function signOut(force = false) {
 /** Delete the account and its online record. The record on this device stays. */
 export async function deleteAccount(password) {
   await fb.reauthenticateWithCredential(user, fb.EmailAuthProvider.credential(user.email, password));
+  clearTimeout(timer); timer = 0; await busy; await listing;                 // nothing on its way may bring the records back
   await withTimeout(fb.deleteDoc(ref()));
+  try { await withTimeout(fb.deleteDoc(fb.doc(db, 'accounts', user.uid))); } catch (e) { if (e.code !== 'permission-denied') throw e; }   // denied: rules without the list
   await fb.deleteUser(user);
   writeCK(null); user = null; set('idle');
 }
@@ -237,7 +268,6 @@ export async function deleteTestAccount(password) {
   if (!TEST) throw new Error('Only in test mode.');
   if (!user) await signIn(readCK()?.email || '', password);                  // signed out meanwhile: sign in again first (checks that it is a test account)
   else await rightKind(user);
-  clearTimeout(timer); timer = 0; await busy;                                // a save on its way would bring the record back
   await deleteAccount(password);
 }
 
