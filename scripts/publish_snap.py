@@ -16,7 +16,12 @@ into the current plan, in course/plan.json and docs/data/plan.json.
   python3 scripts/publish_snap.py publish <level> [<level> …] --by "<who decided, when>"
 
 publishes all the drafts of these levels at once when the owner asks for it in chat (then run rebuild.yml). A lesson whose
-text changed since its independent review stops everything."""
+text changed since its independent review stops everything.
+
+  python3 scripts/publish_snap.py exercises <level> [<level> …] --by "<who decided, when>"
+
+puts the current exercises of already published lessons into what children see (nothing else of the lesson; a lesson
+with any other unpublished change stops everything)."""
 import json, subprocess, sys
 from text_hash import text_hash
 
@@ -52,7 +57,7 @@ if __name__ == '__main__' and sys.argv[1:2] == ['migrate']:
     json.dump(plan, open('docs/data/plan.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     print('snapshots added:', n)
 
-if __name__ == '__main__' and sys.argv[1:2] == ['publish']:
+if __name__ == '__main__' and sys.argv[1:2] in (['publish'], ['exercises']):
     import datetime
     def fnv(t):
         h = 0x811c9dc5
@@ -60,7 +65,12 @@ if __name__ == '__main__' and sys.argv[1:2] == ['publish']:
         return f'{h:08x}'
     i = sys.argv.index('--by'); levels, by = {int(x) for x in sys.argv[2:i]}, sys.argv[i + 1]
     plan = json.load(open('course/plan.json', encoding='utf-8'))
-    todo = [L for L in plan['lessons'] if L['level'] in levels and not live(L)]
+    if sys.argv[1] == 'exercises':
+        todo = [L for L in plan['lessons'] if L['level'] in levels and live(L) and live(L)['exercises'] != (L.get('exercises') or [])]
+        bad = [L['id'] for L in todo if {**snap_of(L), 'exercises': 0} != {**snap_of(live(L)), 'exercises': 0}]
+        if bad: raise SystemExit('other unpublished changes: ' + ' '.join(bad))
+    else:
+        todo = [L for L in plan['lessons'] if L['level'] in levels and not live(L)]
     bad = [L['id'] for L in todo if not L.get('text') or not L['text'].get('scene') or (L['text'].get('aiReviewed') or {}).get('hash') != text_hash(L['text'])]
     if bad: raise SystemExit('no text, no picture, or changed since the review: ' + ' '.join(bad))
     at = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%S.000Z')
