@@ -1,4 +1,5 @@
 rules_version = '2';
+// 更新日期：2026-12-25 · 本次改动：增加 accounts（Admin → Accounts 账号名单）
 // Shadow Chinese / LongEars: each parent account can read and write only its own child's record (docs/cloud.js),
 // and add 1 to the anonymous usage totals (stats/).
 // users/{uid}/kids/main = { name: string ≤ 30, state: JSON text < 900 000, rev: int, updated: server time }
