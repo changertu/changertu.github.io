@@ -14,4 +14,12 @@ p = ROOT + 'admin/index.html'                          # Choose Voices shares th
 s = open(p, encoding='utf-8').read()
 s = re.sub(r"admin-menu\.js(\?v=\w+)?'", f"admin-menu.js?v={h}'", s)
 open(p, 'w', encoding='utf-8').write(s)
+# the service worker: its version, and the files of the app it keeps (everything a child's or parent's page can ask for)
+KEEP = ['app.js', 'style.css', 'asr-worker.js', 'scene-kit.js', 'admin-mode.js', 'level-test.js', 'placement.js', 'install-guide.js', 'cloud.js', 'sync-merge.js', 'test-mode.js', 'admin-menu.js', 'practice.js', 'review-mix.js']
+PLAIN = ['vendor/firebase/firebase-13.5.1.js', 'logo-head.svg', 'mascot.svg', 'icon.svg', 'guide/happy.svg', 'guide/point.svg', 'guide/wave.svg']
+p = ROOT + 'sw.js'
+s = open(p, encoding='utf-8').read()
+s = re.sub(r"^const V = '\w+';", f"const V = '{h}';", s, flags=re.M)
+s = re.sub(r"^const SHELL = \[.*\];", "const SHELL = [" + ', '.join(f"'{f}?v={h}'" for f in KEEP) + ', ' + ', '.join(f"'{f}'" for f in PLAIN) + '];', s, flags=re.M)
+open(p, 'w', encoding='utf-8').write(s)
 print('stamped', h)

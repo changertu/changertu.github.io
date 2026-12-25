@@ -2843,4 +2843,13 @@ window.addEventListener('hashchange', () => { markNav(); route(); });
 history.replaceState({ n: 0 }, '');
 setPy(); renderStats(); route();
 document.getElementById('boot')?.remove();                                  // the start picture of index.html
+// The app is kept on the device (sw.js): it opens without waiting for the network. Set up a little later, so it never slows the start.
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || localStorage.getItem('sc.sw'))) setTimeout(async () => {
+  try {
+    const reg = await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' });
+    navigator.serviceWorker.ready.then(r => r.active?.postMessage({ admin: ADM.isAdmin() }));
+    let seen = Date.now();                                                   // an app left open for hours looks for a new version when it comes back
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - seen > 36e5) { seen = Date.now(); reg.update().catch(() => {}); } });
+  } catch (e) { /* not possible here: the app works as before */ }
+}, 3000);
 if (S.onb && !LOCKED() && !S.mic?.ok && !/^#(admin|record|edit-|scene-|badges|setup)/.test(location.hash)) micCheck({ first: true });
