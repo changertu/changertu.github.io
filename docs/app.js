@@ -622,7 +622,11 @@ const todayBar = (active, sub) => { const segs = todaySegs(active, sub).map(x =>
   return `<div class="today ${all ? 'alldone' : ''}" aria-label="${all ? "Today's tasks: all done" : "Today's tasks"}"><span>Today's tasks</span><div class="steps">${segs.map(x =>
   `<i class="seg ${x.c}" style="flex-grow:${x.b.length}"${x.c === 'now' && x.b.includes('now') ? ` aria-label="Step ${x.b.indexOf('now') + 1} of ${x.b.length}"` : ''}>${x.b.map(y => `<b class="${y}"></b>`).join('')}</i>`).join('')}</div>${all ? `<span class="tick">${ICON.check}</span>` : ''}</div>`; };
 // today's goal lessons are done and nothing is waiting (no review due, no lesson half-way)
-const dayDone = () => dayRec().lessons >= dayGoal() && !needReview() && !(S.cur && !S.cur.finished && lessonById[S.cur.id]);
+// The new lesson in progress, for home and today's tasks. A finished lesson opened again (from the planet) never takes its place:
+// the new lesson then waits in S.runs (2026-12-26).
+const openRun = () => { const c = S.cur; if (c && !c.finished && lessonById[c.id] && !S.done[c.id]) return c;
+  const n = todoLessons()[0]; return n && S.runs?.['cur' + n.id] || null; };
+const dayDone = () => dayRec().lessons >= dayGoal() && !needReview() && !openRun();
 // a topic lesson is not one of today's tasks: its bar shows only its own steps
 const topicBar = (L, s) => `<div class="today" aria-label="${esc(L.topicEn)}"><span>${esc(L.topicEn)}</span><div class="steps"><i class="seg now" style="flex-grow:4">${[0, 1, 2, 3].map(i => `<b class="${i < s ? 'done' : i === s ? 'now' : ''}"></b>`).join('')}</i></div></div>`;
 // states null: active is the bar itself (topic lessons)
@@ -984,7 +988,7 @@ function reviewCount() {
 // beyond the goal gets a segment of its own); elsewhere the first unfinished task is "now".
 function todaySegs(active, sub) {
   const d = dayRec(), goal = dayGoal(), segs = [], ids = d.ids || [];
-  const live = S.cur && !S.cur.finished && lessonById[S.cur.id] ? S.cur : null;
+  const live = openRun();
   const up = [...new Set([live && lessonById[live.id], ...todoLessons()].filter(Boolean))];   // the lessons still to do, in order
   if (S.settings.review && (needReview() || S.reviewDay === today())) segs.push({ k: 'review', c: needReview() ? '' : 'done', n: Math.max(1, reviewCount()) });
   for (let i = 0; i < Math.max(goal, d.lessons); i++) {
@@ -1036,7 +1040,7 @@ function homeDone() {
 function home() {
   if (dayDone()) return homeDone();
   const d = dayRec(), goal = dayGoal();
-  const cur = S.cur && !S.cur.finished && lessonById[S.cur.id] ? S.cur : null;
+  const cur = openRun();
   const next = cur ? lessonById[cur.id] : todoLessons()[0] || C.lessons[0];
   const prev = S.done[next.id];
   // One big button, and it always says the next thing to do: today's review first, then the lesson.
@@ -1709,7 +1713,7 @@ function lesson(id, stepArg, subArg, topic = false) {
     }
     const { stars, newOnes } = cur.result;
     const earned = cur.result.earned ??= Math.max(0, S.gems.total - (cur.g0 ?? S.gems.total)); save();
-    const nextL = C.lessons[C.lessons.indexOf(L) + 1];
+    const after = C.lessons[C.lessons.indexOf(L) + 1], nextL = after && S.done[after.id] ? todoLessons()[0] : after;   // an old lesson done again: on to the next new one
     // Today's goal met: allowed to go on, not pushed — Home is the main button (2026-12-22).
     const goalMet = dayRec().lessons >= dayGoal();
     const row = (ic, big, small) => `<li>${ic}<b>${big}</b><small>${small}</small></li>`;
@@ -1964,8 +1968,26 @@ function review(then, subArg) {
 function chars() {
   const lit = new Set(S.learned);
   view.innerHTML = `<h1>All characters <small class="count">${lit.size}/${C.chars.length}</small></h1>
-    ${C.units.map(u => `<h2>Unit ${u.n}</h2><div class="book">${u.chars.map(c => `<button class="${lit.has(c) ? '' : 'off'}" data-c="${esc(c)}" aria-label="${esc(c)}">${tzg(c)}<small class="py">${esc(charPy[c] || '')}</small></button>`).join('')}</div>`).join('')}`;
+    ${C.units.map(u => `<h2>Unit ${u.n}</h2>${bookHtml(u.chars, lit)}`).join('')}`;
+  bindBook();
+}
+const bookHtml = (cs, lit) => `<div class="book">${cs.map(c => `<button class="${lit.has(c) ? '' : 'off'}" data-c="${esc(c)}" aria-label="${esc(c)}">${tzg(c)}<small class="py">${esc(charPy[c] || '')}</small></button>`).join('')}</div>`;
+function bindBook() {
   view.querySelectorAll('.book button').forEach(b => b.onclick = () => { speak(cueFor(b.dataset.c)); b.classList.remove('say'); void b.offsetWidth; b.classList.add('say'); });
+}
+
+// One unit of the learning planet (#unit/3, course/DESIGN.md 学习星球, 2026-12-26): only what the child has learned there,
+// the characters (tap to hear) and the finished lessons (tap to do one again).
+const unitLearned = u => u.chars.filter(c => S.learned.includes(c));
+const unitDone = u => C.lessons.filter(L => L.unit === u.n && S.done[L.id]);
+function unitPage(n) {
+  const u = C.units.find(x => x.n === n), cs = u ? unitLearned(u) : [], ls = u ? unitDone(u) : [];
+  if (!cs.length && !ls.length) { history.replaceState(history.state, '', '#progress'); return progress(); }
+  view.innerHTML = `<h1>Unit ${u.n} <small class="count">${cs.length} character${cs.length === 1 ? '' : 's'}</small></h1>
+    ${cs.length ? bookHtml(cs, new Set(cs)) : ''}
+    ${ls.length ? `<h2 class="again-h">Do a lesson again</h2><div class="again-ls">${ls.map(L => `<button class="lesson" data-go="#lesson-${L.id}">
+      <span class="t"><b>${esc(L.title)}</b><small>${esc(L.en)}</small></span>${starRow(S.done[L.id].stars || 0)}</button>`).join('')}</div>` : ''}`;
+  bindBook();
 }
 
 /* ---------- parent report: data for adults ---------- */
@@ -2307,15 +2329,15 @@ function planetSvg(next) {
     const [x, y] = ISLES[k];
     const ls = C.lessons.filter(L => L.unit === u.n);
     const allDone = ls.length && ls.every(done), isCur = next && next.unit === u.n;
-    // Units not reached yet are grey and can't be tapped. Units skipped after the Level test stay open.
-    const open = isCur || ls.some(L => done(L) || L.level < (S.startAt || 0));
-    const fill = allDone ? '#ffc21a' : isCur ? '#7cc95a' : open ? '#9ad66b' : '#c9c9ce';
+    // Only a unit where something is learned opens, and it opens the page of what is learned there (unitPage), never a new lesson:
+    // new lessons start on the home page (2026-12-26).
+    const open = unitLearned(u).length > 0 || ls.some(done), go = open ? `data-go="#unit/${u.n}"` : '';
+    const fill = allDone ? '#ffc21a' : open && isCur ? '#7cc95a' : open ? '#9ad66b' : '#c9c9ce';
     const dots = ls.map((L, j) => {
-      const dx = (j - (ls.length - 1) / 2) * 15, cls = !open ? 'pd off' : done(L) ? 'pd done' : L === next ? 'pd next' : 'pd';
-      return `<circle class="${cls}" cx="${x + dx}" cy="${y - 30}" r="5.5" ${open ? `data-go="#lesson-${L.id}"` : ''}><title>Lesson ${L.id} ${L.title}</title></circle>`;
+      const dx = (j - (ls.length - 1) / 2) * 15, cls = done(L) ? 'pd done' : 'pd off';
+      return `<circle class="${cls}" cx="${x + dx}" cy="${y - 30}" r="5.5" ${done(L) ? go : ''}><title>Lesson ${L.id} ${L.title}</title></circle>`;
     }).join('');
-    const go = open ? `data-go="#lesson-${(ls.find(L => !done(L)) || ls[0]).id}"` : '';
-    return `<g class="isle ${open ? 'open' : 'locked'}" ${open ? go : 'aria-disabled="true"'}>
+    return `<g class="isle ${open ? 'open' : 'locked'}" ${go || 'aria-disabled="true"'}>
       <ellipse cx="${x}" cy="${y + 5}" rx="31" ry="19" fill="${open ? '#5a9e46' : '#9a9aa3'}"/>
       <ellipse cx="${x}" cy="${y}" rx="31" ry="19" fill="${fill}"/>
       <circle cx="${x}" cy="${y}" r="11" fill="#fff" opacity=".92"/>
@@ -2848,6 +2870,7 @@ function route() {
   else if (h === 'admin-accounts' && ADM.isAdmin()) adminAccounts();
   else if (h === 'try' || h.startsWith('try/')) { if (ADM.isAdmin()) tryPage(...h.split('/').slice(1)); else go('#admin'); }
   else if (h === 'progress') progress();
+  else if (h.startsWith('unit/')) unitPage(+h.slice(5));
   else if (h === 'badges-admin' && ADM.isAdmin()) badgesAdmin();
   else if (h.startsWith('plan/topic') && ADM.isAdmin()) import('./topic-review.js' + new URL(import.meta.url).search).then(m => m.topicPage(view, ADMIN_APP, h.split('/')[1].replace(/^topics?-?/, ''), ADM))
     .catch(e => { view.innerHTML = `<p class="sub">The topic lessons page hit an error. Send this to Claude:</p><pre class="wb-err">${esc(String(e && (e.stack || e.message) || e))}</pre>`; });
@@ -2871,6 +2894,7 @@ function prevPage(h) {
   if (m) { const [, id, st, sub] = m; if (sub > 0) return `#topic-${id}/${st}/${sub - 1}`; return +st > 0 ? `#topic-${id}/${st - 1}` : '#home'; }
   m = h.match(/^#review\/([^/]*)\/(\d+)$/);
   if (m && +m[2] > 0) return `#review/${m[1]}/${m[2] - 1}`;
+  if (h.startsWith('#unit/')) return '#progress';
   return '#home';
 }
 $('#backBtn').onclick = () => {
