@@ -42,7 +42,7 @@
 - 代码：cloud.js 的 report()、usage()；app.js 的 adminUsage()。Firebase SDK 文件按原方法重建，加了 writeBatch、increment、collection、getDocs。
 
 ## 账号名单（2026-12-25）
-- Admin → Settings → Accounts：列出家长账号的邮箱、注册日期、最近使用日期、正式 / 测试。不显示孩子昵称，不读学习记录。
+- Admin → Accounts：列出家长账号的邮箱、注册日期、最近使用日期、正式 / 测试。不显示孩子昵称，不读学习记录。
 - 网页列不出 Firebase 的全部登录账号，所以每个账号自己登记一条：Firestore 的 accounts/{uid} = { email, test, created, seen }，由 cloud.js 的 listMe() 每天最多写一次。2026-12-25 以前的账号，再次使用后才出现；完整名单看 Firebase 控制台。
 - 测试模式里注册的自动是“测试”；管理员可手动改，存在 mark（只有管理员能写，优先于自动标记）。
 - 删除账号时名单里的那条一起删。✕ 只把这条从名单拿掉，不删账号（用于已在控制台删掉的账号）。
@@ -456,7 +456,7 @@
 - 录音照课文拼音读（2026-12-24）：语音模型只按自带词典取读音，不看语境（得一律 dé、地一律 dì、一圈 yī、转圈 zhuǎn），自动识别又听不出声调。现在每条录音都带拼音（speech_texts.json 的 py），scripts/tts_core.py 逐字按拼音合成。工作台 Redo 用“读成”时不按拼音。
 - 每个生字三段录音（2026-12-21）：① 单字（认生字时播）② 例词（本课例词，认生字时紧接着播；和新词录音共用）③ 长提示“下，下来的下”（只在 Find it、认字小测里播，分辨同音字）。例词以“的”结尾时长提示只说“我，我的”，不说“我，我的的我”。工作台点生字，依次播放这三段（2026-12-22），点别处就停；生字的 Redo 也分这三段。①由真人录，工作台的 Redo 直接转到录音页；②③默认合成，可单独真人录。生字录音从工作台右栏进入录音页。
 - 登录入口：App 里没有任何图标，在网址后面加 #admin 直接打开登录页（2026-12-21）。
-- Admin 菜单：Course plan（在某课里打开时直接跳到这一课）、All lessons、All characters、Choose Voices、Manage badges、Settings（Voice speed、功能开关；另有只对本机生效的 Test mode；对所有用户生效，点 Save 写入 docs/data/app-settings.json，各设备下次打开 App 时读取，离线时沿用上次的值）、Sign out。
+- Admin 菜单：Course plan（在某课里打开时直接跳到这一课）、All lessons、All characters、Choose Voices、Manage badges、Usage、Accounts（2026-12-25 从 Settings 移出，各自独立）、Settings（Voice speed、功能开关；另有只对本机生效的 Test mode；对所有用户生效，点 Save 写入 docs/data/app-settings.json，各设备下次打开 App 时读取，离线时沿用上次的值）、Sign out。
 - 每个生字必须有例词（构建检查），提示音由 build_course.py 统一生成。例词 = 本课新词里第一个含这个字的词（新词的顺序决定例词）；一个字只有一个例词，不含本课生字的新词（如 4-1 天上）不当例词，只在课文里出现（2026-12-21 确认，不对调）。
 
 ## 测试模式（2026-12-25）

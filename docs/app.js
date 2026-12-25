@@ -489,6 +489,8 @@ function renderStats() {
       <a role="menuitem" href="#chars">All characters</a>
       <a role="menuitem" href="admin/">Choose Voices</a>
       <a role="menuitem" href="#badges-admin">Manage badges</a>
+      <a role="menuitem" href="#admin-usage">Usage</a>
+      <a role="menuitem" href="#admin-accounts">Accounts</a>
       <a role="menuitem" href="#admin-settings">Settings</a>
       <button role="menuitem" id="admOut">Sign out on this device</button></span></span>` : '') + wornBadge() + `<a class="stat" href="#progress" title="Day streak">${ICON.flame}${S.streak.n}</a><a class="stat" id="gemStat" href="#progress" title="Stars">${ICON.gem}<b id="gemNum">${S.gems.balance}</b></a>`;
   fitSoon();
@@ -2080,11 +2082,9 @@ function resetAsk() {
   };
 }
 // Admin → Settings (#admin-settings): for everyone. Save writes docs/data/app-settings.json; devices read it when the app opens.
-const adminTabs = on2 => `<div class="ftabs adm-tabs" role="tablist">${[['settings', 'Settings', '#admin-settings'], ['usage', 'Usage', '#admin-usage'], ['accounts', 'Accounts', '#admin-accounts']].map(([k, n, h]) =>
-  `<a role="tab" class="ftab ${k === on2 ? 'on' : ''}" aria-selected="${k === on2}" href="${h}">${n}</a>`).join('')}</div>`;
 // Admin → Usage (#admin-usage, course/DESIGN.md 使用统计): anonymous totals from parent accounts only, never who.
 async function adminUsage() {
-  view.innerHTML = `<p class="kicker">Admin</p><h1>Settings</h1>${adminTabs('usage')}<div id="us"><p class="sub">Loading…</p></div>`;
+  view.innerHTML = `<p class="kicker">Admin</p><h1>Usage</h1><div id="us"><p class="sub">Loading…</p></div>`;
   const box = $('#us'), note = '<p class="sub">Counted from parent accounts only: children who learn without an account are not in these numbers. No one can be told apart here.</p>';
   let r;
   try { const m = await cloud(); r = await m.usage(); }
@@ -2109,7 +2109,7 @@ async function adminUsage() {
 }
 // Admin → Accounts (#admin-accounts, course/DESIGN.md 账号名单, 2026-12-25): the parent accounts, real or test. Never a child's name or record.
 async function adminAccounts() {
-  view.innerHTML = `<p class="kicker">Admin</p><h1>Settings</h1>${adminTabs('accounts')}<div id="ac"><p class="sub">Loading…</p></div>`;
+  view.innerHTML = `<p class="kicker">Admin</p><h1>Accounts</h1><div id="ac"><p class="sub">Loading…</p></div>`;
   const box = $('#ac'), CONSOLE = 'https://console.firebase.google.com/project/changertu';
   let m, list;
   try { m = await cloud(); list = await m.accounts(); }
@@ -2146,7 +2146,7 @@ async function adminAccounts() {
 }
 function adminSettings() {
   const v = { rate: S.settings.rate, features: Object.fromEntries(FEATURES.map(([k]) => [k, on(k)])) };
-  view.innerHTML = `<p class="kicker">Admin</p><h1>Settings</h1>${adminTabs('settings')}<p class="sub" style="margin-bottom:12px">For everyone who uses the app.</p>
+  view.innerHTML = `<p class="kicker">Admin</p><h1>Settings</h1><p class="sub" style="margin-bottom:12px">For everyone who uses the app.</p>
     <section class="card">
       ${field('Voice speed', '', `<select id="rate" aria-label="Voice speed"><option value="0.65" ${v.rate < 0.7 ? 'selected' : ''}>Slow</option><option value="0.8" ${v.rate >= 0.7 && v.rate < 0.9 ? 'selected' : ''}>Normal</option><option value="1" ${v.rate >= 0.9 ? 'selected' : ''}>Natural</option></select>`)}
     </section>
