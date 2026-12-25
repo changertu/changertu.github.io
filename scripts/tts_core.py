@@ -8,7 +8,7 @@ from pypinyin import lazy_pinyin, pinyin, Style
 from pypinyin.style import convert as to_bpmf
 
 FALLBACK_VOICE = 114
-ROLES = ('mia', 'leo', 'mom', 'dad', 'teacher', 'narrator')
+ROLES = ('mia', 'leo', 'mom', 'dad', 'teacher', 'didi', 'narrator')
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
 M = ROOT + 'docs/model/'
 HAN = re.compile(r'[\u4e00-\u9fff]')

@@ -100614,6 +100614,16 @@
 ]
 },
 {
+"role": "didi",
+"key": "didi|你好！我三岁。我是哥哥和妹妹的表弟，他们都叫我弟弟！",
+"text": "你好！我三岁。我是哥哥和妹妹的表弟，他们都叫我弟弟！",
+"py": "nǐ hǎo! wǒ sān suì. wǒ shì gē ge hé mèi mei de biǎo dì, tā men dōu jiào wǒ dì di",
+"file": "25edf8f1b1ef.mp3",
+"lessons": [
+"people"
+]
+},
+{
 "role": "mia",
 "key": "mia|中文",
 "text": "中文",

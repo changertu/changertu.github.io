@@ -103,12 +103,12 @@ function bgHome(P) {
     P.shape('rect', `x="600" y="${GROUND - 120}" width="170" height="90" rx="22"`, '#2f6fe4') +
     P.shape('rect', `x="590" y="${GROUND - 150}" width="190" height="50" rx="22"`, '#3b7df0');
 }
-function bgSchool(P) {
+function bgSchool(P, spec = {}) {              // spec.board: what is written on the board
   return P.shape('rect', 'width="800" height="500"', '#e6f0dc') +   // pale green wall, not skin-coloured
     P.shape('rect', `x="0" y="${GROUND - 40}" width="800" height="${500 - GROUND + 40}"`, '#d9a066') +
     P.shape('rect', 'x="190" y="60" width="420" height="190" rx="10"', '#2f6b4f') +
     P.detail('<rect x="190" y="60" width="420" height="190" rx="10" fill="none" stroke="#a8743f" stroke-width="10"/>') +
-    P.detail('<text x="400" y="180" text-anchor="middle" font-size="76" fill="#f4f4e8" font-family="KaiTi,STKaiti,serif" opacity=".9">中文</text>') +
+    P.detail('<text x="400" y="180" text-anchor="middle" font-size="76" fill="#f4f4e8" font-family="KaiTi,STKaiti,serif" opacity=".9">' + (/^[\u4e00-\u9fff]{1,5}$/.test(spec.board || '') ? spec.board : '中文') + '</text>') +
     P.shape('rect', 'x="40" y="90" width="110" height="140" rx="8"', '#8fd3ff') +
     P.detail('<path d="M95 90V230M40 160H150" stroke="#fff" stroke-width="6"/>') +
     P.shape('rect', `x="660" y="${GROUND - 130}" width="120" height="16" rx="5"`, '#b8733f') +
@@ -1529,7 +1529,18 @@ const WORD_PICS = {
     P.detail('<path d="M156 90V40" stroke="#2b1b3d" stroke-width="4"/>') + P.shape('path', 'd="M158 40l26 10l-26 10z"', '#e8503a') + cat(P, { x: 52, y: 150, size: .42 }),
   controller: P => gamepad(P, { x: 100, y: 104, size: 1.45 }),
 };
+// The tone of a syllable as an arrow (topic theme 中文小秘密, 2026-12-26): 1 flat, 2 up, 3 down and up, 4 down; a light one is a dot.
+export const toneOf = py => { const m = py.normalize('NFD').match(/[\u0304\u0301\u030c\u0300]/); return m ? '\u0304\u0301\u030c\u0300'.indexOf(m[0]) + 1 : 0; };
+const TONE_LOOK = [['#8a7f92', ''], ['#8a4fd8', 'M8 16H66M56 6L68 16L56 26'], ['#17946a', 'M8 42L64 10M48 9L65 9L58 25'], ['#2f6fe4', 'M8 12C20 48 42 48 64 12M47 15L65 10L67 28'], ['#e8503a', 'M8 8L64 40M58 25L65 41L48 41']];
+export const toneSvg = py => { const n = toneOf(py), [c, d] = TONE_LOOK[n];
+  return `<svg viewBox="0 0 76 50" aria-hidden="true" style="fill:none;stroke:${c};stroke-width:6;stroke-linecap:round;stroke-linejoin:round">${n ? `<path d="${d}"/>` : `<circle cx="38" cy="26" r="5" fill="${c}"/>`}</svg>`; };
+export const toneColor = py => TONE_LOOK[toneOf(py)][0];
+// pic 'tones:yí gè': the arrows of the word's syllables
+const tonesPic = py => { const a = py.split(/\s+/), w = a.length > 1 ? .95 : 1.6;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="98" fill="#fff3dc"/>${a.map((p, i) => { const [c, d] = TONE_LOOK[toneOf(p)];
+    return `<path transform="translate(${100 + (i - (a.length - 1) / 2) * 86 - 38 * w} ${100 - 25 * w}) scale(${w})" d="${d}" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`; }).join('')}</svg>`; };
 export function renderWordPic(name, style = 'flat') {
+  if (/^tones:/.test(name || '')) return tonesPic(name.slice(6));
   if (!WORD_PICS[name]) return '';
   const P = makePainter(style), body = WORD_PICS[name](P);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" aria-hidden="true"><defs>${P.defs()}</defs><circle cx="100" cy="100" r="98" fill="#fff3dc"/>${body}</svg>`;

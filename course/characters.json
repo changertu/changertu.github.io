@@ -53,5 +53,18 @@
    "py": "nǐ hǎo! wǒ shì nǐ men de zhōng wén lǎo shī",
    "en": "Hello! I'm your Chinese teacher."
   }
+ },
+ "didi": {
+  "name": "Didi",
+  "role": "little cousin",
+  "age": 3,
+  "later": true,
+  "from": "73-3",
+  "about": "The son of Dad's sister (姑姑), 3. Naughty and funny. Leo and Mia call him 弟弟, but he is their cousin (表弟). Has no lines of his own.",
+  "intro": {
+   "zh": "你好！我三岁。我是哥哥和妹妹的表弟，他们都叫我弟弟！",
+   "py": "nǐ hǎo! wǒ sān suì. wǒ shì gē ge hé mèi mei de biǎo dì, tā men dōu jiào wǒ dì di",
+   "en": "Hi! I'm three. I'm Leo and Mia's little cousin, but they both call me \"little brother\"!"
+  }
  }
 }

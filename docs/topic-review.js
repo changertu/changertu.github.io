@@ -8,7 +8,7 @@ const HAN = /[\u4e00-\u9fff]/g, han = s => s.match(HAN) || [];
 const SNAP = ['after', 'title', 'titlePinyin', 'en', 'words', 'lines', 'question', 'scene'];
 export const snapOf = X => clone(Object.fromEntries(SNAP.map(k => [k, X[k]])));
 // fingerprint of everything but the picture (the picture is compared itself)
-export const topicHash = X => fnv(JSON.stringify([X.after, X.title, X.titlePinyin, X.en, X.words.map(w => [w.w, w.py, w.en, w.pic]), X.lines.map(l => [l.s, l.zh, l.py, l.en]), [X.question.q, X.question.options, X.question.answer]]));
+export const topicHash = X => fnv(JSON.stringify([X.after, X.title, X.titlePinyin, X.en, X.words.map(w => [w.w, w.py, w.en, w.pic, ...(w.rule ? [w.rule, w.ex] : [])]), X.lines.map(l => [l.s, l.zh, l.py, l.en]), [X.question.q, X.question.options, X.question.answer]]));
 const reviewed = X => !!X.reviewed && X.reviewed.hash === topicHash(X) && eq(X.reviewed.scene, X.scene);
 export const topicState = X => X.published && eq(X.published.snap, snapOf(X)) ? 'published' : reviewed(X) ? 'reviewed' : X.published ? 'changed' : 'draft';
 const rePub = X => topicState(X) === 'published' && reviewed(X) && X.reviewed.at > X.published.at;
@@ -89,11 +89,11 @@ export async function topicPage(view, app, id, adm) {
       <div class="pr-tedh"><label>Title ${inp('title', X.title, 'Title', 'zh')}</label><label>Pinyin ${inp('titlePinyin', X.titlePinyin, 'Pinyin')}</label><label>English ${inp('en', X.en, 'English')}</label></div>
       <h3>Text</h3>${X.lines.map((l, k) => `<div class="pr-tl" data-ln="${k}"><select data-p="lines.${k}.s" aria-label="Speaker">${SPEAKERS.map(s => `<option ${s === l.s ? 'selected' : ''}>${s}</option>`).join('')}</select>${inp(`lines.${k}.zh`, l.zh, '中文', 'zh')}${inp(`lines.${k}.py`, l.py, 'Pinyin')}${inp(`lines.${k}.en`, l.en, 'English')}<span class="pr-tlb"><button class="pr-qbtn" data-del="${k}" aria-label="Remove line">✕</button></span></div>`).join('')}
       <div class="row"><button class="pill" id="tpAdd">+ Line</button></div>
-      <h3>Topic words</h3>${X.words.map((w, k) => `<div class="pr-tl tp-w" data-w="${esc(w.w)}">${inp(`words.${k}.w`, w.w, '词', 'zh')}${inp(`words.${k}.py`, w.py, 'Pinyin')}${inp(`words.${k}.en`, w.en, 'English')}</div>`).join('')}
+      <h3>Topic words</h3>${X.words.map((w, k) => `<div class="pr-tl tp-w" data-w="${esc(w.w)}">${inp(`words.${k}.w`, w.w, '词', 'zh')}${inp(`words.${k}.py`, w.py, 'Pinyin')}${inp(`words.${k}.en`, w.en, 'English')}${w.rule ? inp(`words.${k}.rule`, w.rule, 'Rule (*coloured*)') + inp(`words.${k}.ex`, w.ex, 'Example', 'zh') : ''}</div>`).join('')}
       <h3>Question</h3><div class="pr-tedh tp-q"><label>Question ${inp('question.q', X.question.q, 'Question')}</label>${X.question.options.map((o, k) => `<label>Option ${k + 1} ${inp(`question.options.${k}`, o, 'Option', 'zh')}</label>`).join('')}<label>Right option (number) ${inp('question.answer', X.question.answer, 'Number')}</label></div></div>`
     : `<p class="sub">${esc(X.titlePinyin)} · ${esc(X.en)} · appears after L${X.after}</p>
       <h3>Text</h3><ol class="pr-lines">${X.lines.map(l => `<li>${app.who(l.s)}<div><span class="zh">${zh(l.zh)}</span><small>${esc(l.py)}</small><small>${esc(l.en)}</small></div>${snd(`${l.s}|${l.zh}`, l.zh, l.s)}</li>`).join('')}</ol>
-      <h3>Topic words <small>${X.words.length}</small></h3><div class="tp-words">${X.words.map(w => `<div class="tp-wc">${app.wordPic(w.pic)}<span class="zh">${zh(w.w)}</span><small>${esc(w.py)}</small><small>${esc(w.en)}</small>${snd(w.w, w.w, 'narrator')}</div>`).join('')}</div>
+      <h3>Topic words <small>${X.words.length}</small></h3><div class="tp-words">${X.words.map(w => `<div class="tp-wc">${app.wordPic(w.pic)}<span class="zh">${zh(w.w)}</span><small>${esc(w.py)}</small><small>${esc(w.en)}</small>${w.rule ? `<small>${esc(w.rule.replace(/\*/g, ''))} ${esc(w.ex || '')}</small>` : ''}${snd(w.w, w.w, 'narrator')}</div>`).join('')}</div>
       <p class="sub wb-small">Faded = not taught by the end of L${X.after}: read as a whole word, never tested or reviewed.</p>
       <h3>Question</h3><p>${esc(X.question.q)}</p><ol class="pr-qs">${X.question.options.map((o, k) => `<li><span class="zh">${esc(o)}${k + 1 === X.question.answer ? ' ✓' : ''}</span></li>`).join('')}</ol>`;
   const canPub = st === 'reviewed' || rp, open = X.reviewed?.issues || [], picBad = X.reviewed?.checks.picture !== true;

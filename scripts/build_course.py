@@ -317,8 +317,9 @@ clip_py.setdefault('你好', 'nǐ hǎo'); clip_py.setdefault('mia|中文', 'zhō
 items += [('narrator', ch['c'], ch['c']) for ch in chars] + [('narrator', '你好', '你好')]
 # Meet the family / new-character cards: each character says its own introduction (course/characters.json)
 people = {k: v for k, v in json.load(open(f'{R}/course/characters.json', encoding='utf-8')).items() if not k.startswith('_')}
+for L in src['lessons']: L['newPeople'] = (L.get('newPeople') or []) + [k for k, v in people.items() if v.get('from') == L['id']]
 for k, v in people.items():
-    if k in src['speakers']:                            # every character with a voice introduces themself
+    if k in src['speakers'] or v.get('from'):            # every character with a voice introduces themself; from = the lesson that first tells of one who never speaks (弟弟)
         key = f"{k}|{v['intro']['zh']}"; items.append((k, key, v['intro']['zh'])); used_in.setdefault(key, []).append('people')
         if v['intro'].get('py'): clip_py.setdefault(key, v['intro']['py'])
 # microphone check line (docs/app.js MIC_KEY), Mia's voice

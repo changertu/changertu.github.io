@@ -75,7 +75,7 @@ function putIn(m) { for (const k of Object.keys(S)) delete S[k]; Object.assign(S
 const dayRec = (d = today()) => (S.days[d] ||= { lessons: 0, secs: 0, scores: [] });
 
 /* ---------- course ---------- */
-const { renderScene, renderWordPic, KIT } = await import('./scene-kit.js' + new URL(import.meta.url).search);
+const { renderScene, renderWordPic, KIT, toneSvg, toneColor } = await import('./scene-kit.js' + new URL(import.meta.url).search);
 // The data files are asked for by index.html, all at once, before this script is even here (BOOT); always revalidated (cheap ETag check).
 // Only the course is needed: the small ones are left out when they take too long, and nothing below may wait without an end.
 const grab = f => (window.BOOT?.[f] || fetch(`data/${f}.json`, { cache: 'no-cache' })).then(r => r.ok ? r.json() : Promise.reject(new Error(`${f}.json ${r.status}`)));
@@ -177,6 +177,12 @@ const AVATAR = {
     <path d="M18.5 33c1.5-8 7-12.5 13.5-12.5s12 4.5 13.5 12.5c-5-4-10-5.5-13.5-5.5S23.5 29 18.5 33z" fill="#3b2a20"/>
     <path d="M27.5 44.5q4.5 3 9 0" stroke="#c93a26" stroke-width="2" fill="none" stroke-linecap="round"/>
     <path d="M15 64c2-8 8.5-11 17-11s15 3 17 11z" fill="#ffffff"/></svg>`,
+  didi: `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#f08a24"/>
+    <circle cx="32" cy="38" r="14" fill="${SKIN}"/><circle cx="26.5" cy="40" r="2.1" fill="${INK}"/><circle cx="37.5" cy="40" r="2.1" fill="${INK}"/>
+    <circle cx="22.5" cy="44.5" r="2.7" fill="#ff9a8a" opacity=".75"/><circle cx="41.5" cy="44.5" r="2.7" fill="#ff9a8a" opacity=".75"/>
+    <path d="M17.5 37c0-10 6-15.5 14.5-15.5S46.5 27 46.5 37c-3-4-5-6.5-6.5-9.5-2 2.5-5 3.5-8 3.5s-6-1-8-3.5c-1.5 3-3.5 5.5-6.5 9.5z" fill="#3b2a20"/>
+    <path d="M32 22c-1-4 1-7 4-7.5-1 2.5 0 5-1 7.5z" fill="#3b2a20"/><path d="M26 45.5q6 6 12 0z" fill="#c93a26"/>
+    <path d="M15 64c2-8 8.5-11 17-11s15 3 17 11z" fill="#ffb020"/></svg>`,
   dad: `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="#3d6fb6"/>
     <path d="M17.5 36c0-11 6.5-17 14.5-17s14.5 6 14.5 17z" fill="${INK}"/>${face()}
     <path d="M18.5 32c1-8 6.5-12 13.5-12s12.5 4 13.5 12c-4-4-9-5.5-13.5-5.5S22.5 28 18.5 32z" fill="${INK}"/>
@@ -1296,8 +1302,11 @@ function lesson(id, stepArg, subArg, topic = false) {
     const W = L.words, m = st.words ||= { pos: 0, maxP: 0 };
     const k = m.pos = subPage(m.pos, m.maxP), w = W[k]; save();
     const big = x => `<span class="tw-chars">${x.tokens.map(t => `<span class="${t.pv ? 'pv' : ''}">${tzg(t.c)}<small>${esc(t.py)}</small></span>`).join('')}</span>`;
-    view.innerHTML = head('Topic words', `${k + 1}/${W.length}`) + `<div class="duo meet-duo topic-duo"><section class="card meet-card" id="mc"><div class="tw-pic">${renderWordPic(w.pic, C.artStyle || 'flat')}</div>
-        ${big(w)}${S.settings.meaning ? `<p class="tw-en">${esc(w.en)}</p>` : ''}</section><div class="mc-ops" id="ops"></div></div>${recDock({ next: skipRec() || k < m.maxP, hint: 'Say the word' })}`;
+    // A word with a rule (theme 中文小秘密): its tones as arrows over the characters and one line about the change, in place of the picture.
+    const rule = w.rule && w.rule.split('*').map((t, i) => i % 2 ? `<b style="color:${toneColor(w.tokens[0].py)}">${esc(t)}</b>` : esc(t)).join('');
+    const tones = `<span class="tw-chars tw-tones">${w.tokens.map(t => `<span class="${t.pv ? 'pv' : ''}">${toneSvg(t.py)}${tzg(t.c)}<small style="color:${toneColor(t.py)}">${esc(t.py)}</small></span>`).join('')}</span>`;
+    view.innerHTML = head(rule ? 'Hear the change' : 'Topic words', `${k + 1}/${W.length}`) + `<div class="duo meet-duo topic-duo"><section class="card meet-card" id="mc">${rule ? tones : `<div class="tw-pic">${renderWordPic(w.pic, C.artStyle || 'flat')}</div>
+        ${big(w)}`}${rule ? `<p class="tw-rule">${rule}</p><p class="tw-en">${esc(w.ex || '')}</p>` : S.settings.meaning ? `<p class="tw-en">${esc(w.en)}</p>` : ''}</section><div class="mc-ops" id="ops"></div></div>${recDock({ next: skipRec() || k < m.maxP, hint: rule ? 'Say it' : 'Say the word' })}`;
     const card = $('#mc'), say = async () => { const el = card.querySelector('.tw-chars'); el.classList.add('hl'); await speak(w.w); el.classList.remove('hl'); };
     const ahead = () => { if (k + 1 < W.length) { m.pos = k + 1; m.maxP = Math.max(m.maxP, k + 1); save(); goSub(k + 1); } else next(); };
     $('#say').onclick = say; $('#nx').onclick = () => { if (recording) recording.stop(); ahead(); };

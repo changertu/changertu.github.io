@@ -67002,5 +67002,115 @@
 "py": "hún",
 "file": "65867f280ce5.mp3",
 "lessons": []
+},
+{
+"role": "teacher",
+"key": "teacher|今天我们学一个字，一。",
+"text": "今天我们学一个字，一。",
+"py": "jīn tiān wǒ men xué yí gè zì yī",
+"file": "326b69b067d5.mp3",
+"lessons": [
+"secrets-1"
+]
+},
+{
+"role": "mia",
+"key": "mia|一，二，三的一！这个我会！",
+"text": "一，二，三的一！这个我会！",
+"py": "yī èr sān de yī zhè ge wǒ huì",
+"file": "84be1c2e0f5b.mp3",
+"lessons": [
+"secrets-1"
+]
+},
+{
+"role": "teacher",
+"key": "teacher|好，那你说，一个苹果。",
+"text": "好，那你说，一个苹果。",
+"py": "hǎo nà nǐ shuō yí gè píng guǒ",
+"file": "af4a4229e538.mp3",
+"lessons": [
+"secrets-1"
+]
+},
+{
+"role": "mia",
+"key": "mia|一个苹果。老师，一的声音变了！",
+"text": "一个苹果。老师，一的声音变了！",
+"py": "yí gè píng guǒ lǎo shī yī de shēng yīn biàn le",
+"file": "cebaa5e30ce0.mp3",
+"lessons": [
+"secrets-1"
+]
+},
+{
+"role": "teacher",
+"key": "teacher|对了！你再说，一本书。",
+"text": "对了！你再说，一本书。",
+"py": "duì le nǐ zài shuō yì běn shū",
+"file": "a01bab5ff071.mp3",
+"lessons": [
+"secrets-1"
+]
+},
+{
+"role": "mia",
+"key": "mia|一本书。又变了！",
+"text": "一本书。又变了！",
+"py": "yì běn shū yòu biàn le",
+"file": "2272b12c23dd.mp3",
+"lessons": [
+"secrets-1"
+]
+},
+{
+"role": "teacher",
+"key": "teacher|还有一个字也会变，不。你听，不吃，不要。",
+"text": "还有一个字也会变，不。你听，不吃，不要。",
+"py": "hái yǒu yí gè zì yě huì biàn bù nǐ tīng bù chī bú yào",
+"file": "a3cf600026d3.mp3",
+"lessons": [
+"secrets-1"
+]
+},
+{
+"role": "mia",
+"key": "mia|它们为什么变来变去？",
+"text": "它们为什么变来变去？",
+"py": "tā men wèi shén me biàn lái biàn qù",
+"file": "089e6c945895.mp3",
+"lessons": [
+"secrets-1"
+]
+},
+{
+"role": "teacher",
+"key": "teacher|因为这样更好说，也更好听。",
+"text": "因为这样更好说，也更好听。",
+"py": "yīn wèi zhè yàng gèng hǎo shuō yě gèng hǎo tīng",
+"file": "911c8dfa833e.mp3",
+"lessons": [
+"secrets-1"
+]
+},
+{
+"role": "mia",
+"key": "mia|我知道了，它们跟哥哥一样，一会儿一个样！",
+"text": "我知道了，它们跟哥哥一样，一会儿一个样！",
+"py": "wǒ zhī dào le tā men gēn gē ge yí yàng yí huì r yí gè yàng",
+"file": "43b30094f537.mp3",
+"lessons": [
+"secrets-1"
+]
+},
+{
+"role": "narrator",
+"key": "一本",
+"text": "一本",
+"py": "yì běn",
+"file": "597f7d7862cf.mp3",
+"lessons": [
+"secrets-1"
+]
 }
 ]
