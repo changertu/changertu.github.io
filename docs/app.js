@@ -2096,22 +2096,32 @@ function settings() {
   $('#goal').onchange = e => { S.settings.goal = +e.target.value; save(); };
   $('#reset').onclick = resetAsk;
 }
-// Reset: a grown-up's question first (the square of a two-digit number); a wrong answer brings a new one.
+// Reset: a grown-up's question first (2026-12-25): a three-digit number, to be tapped in formal numerals (305 → 叁零伍).
+// Right: the Reset button wakes up. Wrong: a new number.
+const FORMAL = [...'零壹贰叁肆伍陆柒捌玖'];
 function resetAsk() {
   const w = document.createElement('div'); w.className = 'sheet-wrap';
   w.innerHTML = `<form class="sheet reset-ask" role="dialog" aria-modal="true" aria-labelledby="rsT"><h2 id="rsT">Reset progress</h2>
-    <p>This deletes ALL learning record${CLOUD_LINKED() ? ', also in the parent account' : ''}. It can’t be undone. To go on, answer:</p>
-    <label for="rsA" class="rs-q" id="rsQ"></label><input id="rsA" inputmode="numeric" autocomplete="off" maxlength="5">
+    <p>This deletes ALL learning record${CLOUD_LINKED() ? ', also in the parent account' : ''}. It can’t be undone. To go on, tap this number in Chinese formal numerals:</p>
+    <div class="rs-num"><b id="rsQ"></b><span class="rs-slots" id="rsA" role="status" aria-label="Your answer"></span></div>
+    <div class="rs-pad">${FORMAL.map((c, i) => `<button type="button" class="zh" data-n="${i}">${c}</button>`).join('')}</div>
     <p class="status" id="rsS" role="alert"></p>
-    <div class="row"><button type="button" class="btn ghost" id="rsNo">Cancel</button><button class="btn">Reset</button></div></form>`;
+    <div class="row"><button type="button" class="btn ghost" id="rsNo">Cancel</button><button class="btn" id="rsGo" disabled>Reset</button></div></form>`;
   document.body.appendChild(w);
-  let n = 0; const inp = w.querySelector('#rsA');
-  const ask = () => { let k; do k = 11 + Math.floor(Math.random() * 89); while (k === n || k % 10 === 0); n = k; w.querySelector('#rsQ').innerHTML = `${n}<sup>2</sup> = ?`; inp.value = ''; inp.focus(); };
+  const q = s => w.querySelector(s); let n = '', got = '', passed = false, wait = false;
+  const draw = () => { q('#rsQ').textContent = n; q('#rsA').innerHTML = [0, 1, 2].map(i => `<i class="zh">${got[i] ? FORMAL[+got[i]] : ''}</i>`).join(''); };
+  const ask = () => { const old = n; do n = shuffle([...'0123456789']).slice(0, 3).join(''); while (n[0] === '0' || n === old); got = ''; draw(); };
   ask();
-  w.querySelector('#rsNo').onclick = () => w.remove();
-  w.querySelector('form').onsubmit = e => {
-    e.preventDefault(); if (!inp.value.trim()) return inp.focus();
-    if (Number(inp.value) !== n * n) { w.querySelector('#rsS').textContent = 'Not right. Try this one.'; return ask(); }
+  w.querySelectorAll('[data-n]').forEach(b => b.onclick = () => {
+    if (passed || wait) return;
+    got += b.dataset.n; q('#rsS').textContent = ''; draw(); if (got.length < 3) return;
+    if (got === n) { passed = true; q('#rsA').classList.add('ok'); w.querySelectorAll('[data-n]').forEach(x => { x.disabled = true; }); q('#rsGo').disabled = false; return q('#rsGo').focus(); }
+    wait = true; q('#rsA').classList.add('no'); q('#rsS').textContent = 'Not right. Try this one.';
+    setTimeout(() => { wait = false; q('#rsA').classList.remove('no'); ask(); }, 900);
+  });
+  q('#rsNo').onclick = () => w.remove();
+  q('form').onsubmit = e => {
+    e.preventDefault(); if (!passed) return;
     const { homeTipShown, homeInstalled, onb, stats } = S;                // about this device (and what the account added to the usage totals), not the learning record
     S = Object.assign(blank(), { homeTipShown, homeInstalled, onb, stats }); useShared(); save();   // with an account, the reset goes there too
     w.remove(); renderStats(); setPy(); toast('Progress cleared'); family('settings');
