@@ -664,7 +664,7 @@ h1.step-title .sub{font-size:15px;font-weight:500;color:var(--sub);margin:0;line
 .tog{min-width:44px;min-height:40px;padding:0 10px;border-radius:12px;background:var(--paper);box-shadow:0 2px 0 var(--line);font-weight:800;font-size:14px;color:var(--sub)}
 .tog[aria-pressed=true]{background:var(--star);color:#2b1b3d;box-shadow:0 2px 0 #d9a200}
 /* "do this next": a gentle bounce until it is touched */
-.nudge{animation:nudge 1.6s ease-in-out 3}
+.nudge{animation:nudge 1.6s ease-in-out 3}.nudge.once{animation-iteration-count:1}
 @keyframes nudge{0%,60%,100%{transform:none}70%{transform:translateY(-6px) scale(1.04)}80%{transform:none}90%{transform:translateY(-3px)}}
 /* locked: looks quiet; a tap shakes it and says why */
 .locked{opacity:.5;position:relative}

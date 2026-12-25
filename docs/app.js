@@ -512,7 +512,22 @@ function adminOut() { ADM.signOut(); cloud().then(m => m.adminSignOut()).catch((
 bindMenu({ signOut() { adminOut(); route(); },
   onOpen() { const m = location.hash.match(/lesson-([0-9]+-[0-9]+)/), a = $('#admPlan'); a.href = m ? '#plan/' + m[1] : '#plan'; a.textContent = m ? `Course plan: lesson ${m[1]}` : 'Course plan'; } });
 /* ---------- show, don't tell: nudge the next thing to tap; a locked button shakes and says why only when tried ---------- */
-function nudge(el) { if (!el) return; el.classList.remove('nudge'); void el.offsetWidth; el.classList.add('nudge'); }
+// The next thing to tap jumps three times, then once more every 8 s until it is tapped (2026-12-26). Only the latest one does, and never
+// while something sounds, is recorded or was just tapped, nor behind a sheet or the rabbit's hint.
+let nudgeT = 0, touched = 0;
+addEventListener('pointerdown', () => { touched = Date.now(); }, true);
+function nudge(el, once) {
+  if (!el) return; el.classList.remove('nudge', 'once'); void el.offsetWidth; el.classList.add('nudge'); if (once) el.classList.add('once');
+  clearTimeout(nudgeT);
+  const wait = ms => { nudgeT = setTimeout(() => {
+    if (!el.isConnected || !el.classList.contains('nudge')) return;
+    const sheet = document.querySelector('.sheet-wrap');
+    const busy = recording || !player.paused || window.speechSynthesis?.speaking || document.hidden || Date.now() - touched < 8000
+      || el.disabled || !el.getClientRects().length || document.querySelector('.coach') || (sheet && !sheet.contains(el));
+    if (busy) wait(2000); else nudge(el, true);
+  }, ms); };
+  wait(once ? 8000 : 12800);                                               // three jumps take 4.8 s
+}
 // 长耳兔 points the way (course/DESIGN.md 长耳兔第一次指路, 2026-12-23): the first time this child meets an operation, a red ring
 // round the place to tap and a bubble beside it with the pointing rabbit and one short line. Shown once per child (S.tips goes
 // with the account); any tap, a page change or 9 seconds take it away. Text only, no voice.
@@ -700,12 +715,12 @@ function micCheck({ first = false, into = null } = {}) {
     if (!w.isConnected) return;
     const at = asking ? 'asking' : perm, bad = at === 'denied' || at === 'none';
     const txt = { granted: 'Allowed', asking: 'Tap “Allow” in the browser’s message.', denied: 'Blocked', none: 'No microphone found on this device.' };
-    q('#mPerm').innerHTML = txt[at] ? esc(txt[at]) : '<button class="pill nudge" id="mAsk">Allow microphone</button>';
+    q('#mPerm').innerHTML = txt[at] ? esc(txt[at]) : '<button class="pill" id="mAsk">Allow microphone</button>';
     q('#mPerm').className = at === 'granted' ? 'mstat ok' : bad ? 'mstat bad' : '';
     q('#mStep1').classList.toggle('bad', bad);
     const fix = q('#mFix'); fix.hidden = !bad;
     fix.innerHTML = !bad ? '' : (at === 'denied' ? unblockHtml() : '') + '<button class="pill" id="mAgain">Try again</button>';
-    if (q('#mAsk')) q('#mAsk').onclick = askMic;
+    if (q('#mAsk')) { q('#mAsk').onclick = askMic; nudge(q('#mAsk')); } else if (at === 'granted' && !heard) nudge(q('#mHear'));
     if (q('#mAgain')) q('#mAgain').onclick = askMic;
     if (q('#mCopy')) q('#mCopy').onclick = e => { const b = e.currentTarget;
       navigator.clipboard.writeText(location.origin + '/').then(() => { b.textContent = 'Copied'; setTimeout(() => { b.textContent = 'Copy'; }, 2000); })
