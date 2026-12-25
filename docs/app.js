@@ -2110,7 +2110,7 @@ function resetAsk() {
   document.body.appendChild(w);
   const q = s => w.querySelector(s); let n = '', got = '', passed = false, wait = false;
   const draw = () => { q('#rsQ').textContent = n; q('#rsA').innerHTML = [0, 1, 2].map(i => `<i class="zh">${got[i] ? FORMAL[+got[i]] : ''}</i>`).join(''); };
-  const ask = () => { const old = n; do n = shuffle([...'0123456789']).slice(0, 3).join(''); while (n[0] === '0' || n === old); got = ''; draw(); };
+  const ask = () => { const old = n; do n = shuffle([...'0123456789']).slice(0, 3).join(''); while (n[0] === '0' || n === old); got = ''; draw(); q('.rs-pad').append(...shuffle([...q('.rs-pad').children])); };   // the numerals in a new order each time: no counting along
   ask();
   w.querySelectorAll('[data-n]').forEach(b => b.onclick = () => {
     if (passed || wait) return;

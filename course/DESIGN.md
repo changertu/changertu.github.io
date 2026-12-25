@@ -448,7 +448,7 @@
 ## 家长
 - 首页右上角“家长”图标 → Learning report、Level test、Mic check、Settings（2026-12-21 改版）。
 - Learning report：最近 7 天的课数、分钟、跟读平均分；Learning time（每天学习时长，条形长度 = 分钟）；Characters 和 Lessons learned 都分“Since the beginning”和“Last 7 days”，下面只列最近 7 天收集的字和学过的课。每个字的收集日期存在 S.learnedOn；水平测试判定已认识的字只计入总数，不算最近 7 天。
-- Settings：Daily goal、Daily review、Show pinyin、Show English meaning、Practise writing（后四项是开关，默认全开）、Reset progress（先验证是家长：给一个三位数，用大写数字“零壹贰叁肆伍陆柒捌玖”依次点出来；点对后 Reset 按钮才能按，点错换一个数。2026-12-25 改，原来是两位数的平方）、Use as an APP（只在手机浏览器显示，按浏览器给图文步骤，docs/install-guide.js）。
+- Settings：Daily goal、Daily review、Show pinyin、Show English meaning、Practise writing（后四项是开关，默认全开）、Reset progress（先验证是家长：给一个三位数，用大写数字“零壹贰叁肆伍陆柒捌玖”依次点出来，十个字每次打乱顺序；点对后 Reset 按钮才能按，点错换一个数。2026-12-25 改，原来是两位数的平方）、Use as an APP（只在手机浏览器显示，按浏览器给图文步骤，docs/install-guide.js）。
 - 不设家长验证（2026-12-08）。All lessons（课程地图）、All characters（字卡收藏）不再是家长页的标签，改为单独页面（#lessons、#chars），入口在 Admin 下拉菜单（2026-12-21）；旧链接 #family/lessons、#family/chars 自动转到新页面。注意：非管理员目前没有入口选其它课、重上某一课或重看 Meet the family。
 
 ## 技术
