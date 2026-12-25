@@ -361,6 +361,8 @@ if os.path.exists(f'{R}/course/voice.json'):                 # which voice made 
     v = json.load(open(f'{R}/course/voice.json', encoding='utf-8'))
     out['audioVersion'] = v['version']; out['voices'] = v.get('voices') or {r: v.get('speaker') for r in ('mia', 'leo', 'mom', 'narrator')}
 json.dump(out, open(f'{R}/docs/data/course.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+if os.path.exists(f'{R}/course/self_read.json'):             # texts to read alone (docs/self-read.js)
+    json.dump(json.load(open(f'{R}/course/self_read.json', encoding='utf-8')), open(f'{R}/docs/data/self-read.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 if new_readings: print('NOTE readings used before they are taught (add ["char", "word", "reading"] to newChars):\n  ' + '\n  '.join(new_readings))
 print('ok:', 'course plan' if plan_mode else 'sample lessons', len(src['lessons']), 'lessons;', len(readings), 'readings;', f'{len(audio)}/{len(texts)} clips;',
       {L['id']: ''.join(n[0] for n in L['newChars']) for L in src['lessons']})

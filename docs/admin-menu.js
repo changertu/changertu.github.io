@@ -4,6 +4,7 @@ const ITEMS = [
   ['#plan', 'Course plan', 'admPlan'],
   ['#lessons', 'All lessons'],
   ['#chars', 'All characters'],
+  ['#self-read', 'Read it yourself (trial)'],
   ['admin/', 'Choose Voices'],
   ['#badges-admin', 'Manage badges'],
   ['#admin-usage', 'Usage'],

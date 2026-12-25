@@ -2046,7 +2046,7 @@ function review(then, subArg) {
   const ahead = () => { stopSound(); const n2 = k + 1; R.max = Math.max(R.max, n2); save(); go(`${base}/${n2}`); };
   const firsts = R.items.filter(x => !x.again), total = firsts.length;
   const pos = Math.min(total, R.items.slice(0, k + 1).filter(x => !x.again).length);
-  const headR = () => stepHead(firsts.map((_, i) => i < pos - 1 ? 'done' : i === pos - 1 ? 'now' : ''), 'Daily review', 'Daily review', `${pos}/${total}`, 'review');
+  const headR = () => stepHead(firsts.map((_, i) => i < pos - 1 ? 'done' : i === pos - 1 ? 'now' : ''), '', 'Daily review', `${pos}/${total}`, 'review');
   const toLesson = then.startsWith('lesson-');
   const it = R.items[k];
   if (!it) {                                                            // finish page
@@ -2390,6 +2390,20 @@ async function adminAccounts() {
 // #try (admin): play the practice questions of any lesson as a child would, drafts too, straight from the saved plan. Nothing is
 // recorded and no stars are earned. Course plan → Exercises → Try them opens one lesson.
 let tryPlan = null;
+// Admin → Read it yourself: the texts of course/self_read.json as a child will see them. Nothing is recorded.
+async function selfReadTry(unit, k) {
+  const h0 = location.hash, v = new URL(import.meta.url).search;
+  const [m, D] = await Promise.all([import('./self-read.js' + v), fetch('data/self-read.json', { cache: 'no-cache' }).then(r => r.json())]);
+  if (location.hash !== h0) return;
+  const t = D.texts.find(x => x.unit === +unit);
+  if (!t) {
+    view.innerHTML = `<p class="kicker">Admin</p><h1>Read it yourself</h1><p class="sub">One text a unit from Level 3, only characters already learned, no pinyin, no sound. Children do not see these yet. Nothing is recorded.</p>
+      <section class="card acc-list">${D.texts.map(x => `<button class="acc-item" data-go="#self-read/${x.unit}/0"><span>Unit ${x.unit}</span><b class="zh">${esc(x.title)}</b></button>`).join('')}</section>`;
+    return;
+  }
+  m.selfReadPage(view, t, { esc, starRow, loseStar, chime, shuffle }, { k: Math.min(+k || 0, t.qs.length), head: `<p class="kicker px-try">Try · Unit ${t.unit}${+k ? ` · ${+k}/${t.qs.length}` : ''}</p>`,
+    go: n => go(`#self-read/${t.unit}/${n}`), end: () => go('#self-read') });
+}
 async function tryPage(id, k) {
   if (!id) tryPlan = null;                                                  // the list always shows the newest
   if (!tryPlan) {
@@ -3011,7 +3025,7 @@ function route() {
   stopSound();
   const h = location.hash.slice(1) || 'home';
   if (LOCKED()) {                                                         // no account: only the way to one, About, and the admin's pages
-    const open = /^(admin($|\/key$|-out$)|family\/about$|try)/.test(h) || (ADM.isAdmin() && /^(admin-|record|plan|badges-admin|lessons$|chars$)/.test(h));
+    const open = /^(admin($|\/key$|-out$)|family\/about$|try)/.test(h) || (ADM.isAdmin() && /^(admin-|record|plan|badges-admin|self-read|lessons$|chars$)/.test(h));
     const to = open ? h : S.onb ? 'account' : /^(welcome|setup\/(home|account)$)/.test(h) ? h : h.startsWith('setup/') ? 'setup/account' : S.obResume && FROM_ICON() ? 'setup/account' : 'welcome';
     if (to !== h) { history.replaceState(history.state, '', '#' + to); return route(); }
   } else if (h === 'account') { history.replaceState(history.state, '', '#home'); return route(); }
@@ -3041,6 +3055,7 @@ function route() {
   else if (h === 'admin-settings' && ADM.isAdmin()) adminSettings();
   else if (h === 'admin-usage' && ADM.isAdmin()) adminUsage();
   else if (h === 'admin-accounts' && ADM.isAdmin()) adminAccounts();
+  else if (h === 'self-read' || h.startsWith('self-read/')) { if (ADM.isAdmin()) selfReadTry(...h.split('/').slice(1)); else go('#admin'); }
   else if (h === 'try' || h.startsWith('try/')) { if (ADM.isAdmin()) tryPage(...h.split('/').slice(1)); else go('#admin'); }
   else if (h === 'progress') progress();
   else if (h.startsWith('unit/')) unitPage(+h.slice(5));
