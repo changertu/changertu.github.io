@@ -1147,6 +1147,258 @@
    "by": "claude",
    "made": "2026-12-24T23:10:06.538Z",
    "was": ""
+  },
+  {
+   "id": "c6b2e07bb-1",
+   "at": {
+    "k": "sound",
+    "clip": "拜年",
+    "text": "拜年",
+    "role": "narrator"
+   },
+   "what": "负责人试听：读音不行",
+   "fix": "点这里打开 Redo sound，选一条新的或自己录（建议自己录）；L2 的 45-4 也会一起换",
+   "by": "claude",
+   "made": "2026-12-25T06:05:47.576Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2e07bb-2",
+   "at": {
+    "k": "sound",
+    "clip": "红色",
+    "text": "红色",
+    "role": "narrator"
+   },
+   "what": "以前自动检查没听清，这次听对了，请再听一遍",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-25T06:05:47.576Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2e07bb-3",
+   "at": {
+    "k": "sound",
+    "clip": "鞭炮",
+    "text": "鞭炮",
+    "role": "narrator"
+   },
+   "what": "以前自动检查没听清，这次听对了，请再听一遍",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-25T06:05:47.576Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2e07bb-4",
+   "at": {
+    "k": "sound",
+    "clip": "洗手",
+    "text": "洗手",
+    "role": "narrator"
+   },
+   "what": "以前自动检查没听清，这次听对了，请再听一遍",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-25T06:05:47.576Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2e07bb-5",
+   "at": {
+    "k": "sound",
+    "clip": "也是",
+    "text": "也是",
+    "role": "narrator"
+   },
+   "what": "以前自动检查没听清，这次听对了，请再听一遍",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-25T06:05:47.576Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2e07bb-6",
+   "at": {
+    "k": "sound",
+    "clip": "试试",
+    "text": "试试",
+    "role": "narrator"
+   },
+   "what": "以前自动检查没听清，这次听对了，请再听一遍",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-25T06:05:47.576Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2e07bb-7",
+   "at": {
+    "k": "sound",
+    "clip": "mom|大家包的饺子，明天一起吃！",
+    "text": "大家包的饺子，明天一起吃！",
+    "role": "mom"
+   },
+   "what": "以前自动检查没听清，这次听对了，请再听一遍",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-25T06:05:47.576Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2e07bb-8",
+   "at": {
+    "k": "sound",
+    "clip": "肉",
+    "text": "肉",
+    "role": "narrator"
+   },
+   "what": "自动识别听错了，可能听不清楚",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-25T06:05:47.576Z",
+   "was": "1797907611037"
+  },
+  {
+   "id": "c6b2e07bb-9",
+   "at": {
+    "k": "sound",
+    "clip": "破",
+    "text": "破",
+    "role": "narrator"
+   },
+   "what": "自动识别听错了，可能听不清楚",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-25T06:05:47.576Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2e07bb-10",
+   "at": {
+    "k": "sound",
+    "clip": "飞机",
+    "text": "飞机",
+    "role": "narrator"
+   },
+   "what": "自动识别听错了，可能听不清楚",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-25T06:05:47.576Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2e07bb-11",
+   "at": {
+    "k": "sound",
+    "clip": "好玩",
+    "text": "好玩",
+    "role": "narrator"
+   },
+   "what": "自动识别听错了，可能听不清楚",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-25T06:05:47.576Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2e07bb-12",
+   "at": {
+    "k": "sound",
+    "clip": "mom|明天是春节，我们一起包饺子吧！",
+    "text": "明天是春节，我们一起包饺子吧！",
+    "role": "mom"
+   },
+   "what": "自动识别听错了，可能听不清楚",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-25T06:05:47.576Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2e07bb-13",
+   "at": {
+    "k": "sound",
+    "clip": "dad|肉太多，饺子就会破。",
+    "text": "肉太多，饺子就会破。",
+    "role": "dad"
+   },
+   "what": "自动识别听错了，可能听不清楚",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-25T06:05:47.576Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2e07bb-14",
+   "at": {
+    "k": "sound",
+    "clip": "dad|会！到了一年的最后一天，它就会出来，大家都怕它。",
+    "text": "会！到了一年的最后一天，它就会出来，大家都怕它。",
+    "role": "dad"
+   },
+   "what": "自动识别听错了，可能听不清楚",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-25T06:05:47.576Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2e07bb-15",
+   "at": {
+    "k": "sound",
+    "clip": "dad|后来有人发现，年兽怕红色，也怕鞭炮。",
+    "text": "后来有人发现，年兽怕红色，也怕鞭炮。",
+    "role": "dad"
+   },
+   "what": "自动识别听错了，可能听不清楚",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-25T06:05:47.576Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2e07bb-16",
+   "at": {
+    "k": "sound",
+    "clip": "mia|哥哥，我们来做游戏吧！",
+    "text": "哥哥，我们来做游戏吧！",
+    "role": "mia"
+   },
+   "what": "自动识别听错了，可能听不清楚",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-25T06:05:47.576Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2e07bb-17",
+   "at": {
+    "k": "sound",
+    "clip": "leo|好！一，二，三，四，五，六，七，八，九，十！",
+    "text": "好！一，二，三，四，五，六，七，八，九，十！",
+    "role": "leo"
+   },
+   "what": "自动识别听错了，可能听不清楚",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-25T06:05:47.576Z",
+   "was": ""
+  },
+  {
+   "id": "c6b2e07bb-18",
+   "at": {
+    "k": "sound",
+    "clip": "leo|我看到了！花里有一只小手！",
+    "text": "我看到了！花里有一只小手！",
+    "role": "leo"
+   },
+   "what": "自动识别听错了，可能听不清楚",
+   "fix": "先听：没问题点 Not needed；不清楚就点这里打开 Redo sound，选一条新的或自己录",
+   "by": "claude",
+   "made": "2026-12-25T06:05:47.576Z",
+   "was": ""
   }
  ]
 }
