@@ -59,10 +59,11 @@
 - **快要忘的字：** 家长“Learning report”里新增“Characters to practise”：复习错了 2 次以上还没再答对，或过了复习日 3 天以上的字，最多 24 个，点一下听。代码 atRisk()。
 
 ## 拆字动画（2026-12-23）
-- 生字页上能拆成左右或上下两部分的字（课程 1919 字里有 1273 个；L0 有 76/143 个，如妈好明们你）右上角有 Parts 按钮：字的笔画按部分染成红、蓝两色，左右（或上下）分开，下面写每部分是什么；6 秒后或点一下合回去。
-- 形声字写“meaning: woman / sound: mǎ”和“女 gives the meaning, 马 gives the sound”；会意字写每部分的意思和一句英文说明（如 A person 亻 leaning against a tree 木）。独体字、拆不干净的字、象形字没有按钮。
+- 生字页上能拆成左右或上下两部分的字（课程 1919 字里有 1247 个）右上角有 Parts 按钮：字的笔画按部分染成红、蓝两色，左右（或上下）分开，6 秒后或点一下合回去。独体字、拆不干净的字、象形字没有按钮。
+- **每部分只写一个词（负责人 2026-12-25 定，方案 A）：** 左右结构写在下面，上下结构写在旁边。红色是表示意思的部分，写它的意思（water）；蓝色是表示读音的部分，写小喇叭和拼音（yáng）；两部分都表示意思时各写一个词（明：sun、moon）。不重复小字，不写整句说明。
+- **读音差得远的不写**（说 shuō / 兑 duì）：只有和本字同音或押韵（不计声调）才写，否则那一半只上颜色，也不写它的意思。判断在 scripts/build_parts.py 的 near()。太难、太长或在这里没有意义的词也不写（WORD、NONE 两张表）。
 - 偏旁变形（亻氵讠饣扌忄艹覀……）用 scripts/build_parts.py 里的 RAD 表给出孩子懂的意思（原数据把覀写成 west）。
-- 数据：Make Me a Hanzi 的 dictionary.txt（LGPL-3），抽成 docs/data/parts.json，许可证和说明在 docs/data/parts/；关于页加了“Credits and licences”（docs/credits.html），列出 app 用到的所有开源数据和程序。
+- 数据：Make Me a Hanzi 的 dictionary.txt（LGPL-3），抽成 docs/data/char-parts.json，许可证和说明在 docs/data/parts/；关于页加了“Credits and licences”（docs/credits.html），列出 app 用到的所有开源数据和程序。
 - 代码：app.js 的 playParts()。
 
 ## 句子排序（2026-12-23）

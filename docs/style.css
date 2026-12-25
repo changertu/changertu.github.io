@@ -1585,15 +1585,18 @@ main:has(.rd-hint){padding-bottom:206px}
 .parts-btn{position:absolute;top:10px;right:10px;display:inline-flex;align-items:center;gap:4px;font-size:14px;padding:6px 10px;z-index:2}
 .parts-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
 .parts{display:grid;justify-items:center;gap:6px;cursor:pointer;width:100%}
-.parts svg{width:min(260px,62vw);height:auto;stroke:none}
-.parts.tb svg{width:min(150px,38vw)}
+.parts .pv{width:min(260px,62vw);height:auto;stroke:none}
+.parts.tb .pv{width:min(150px,38vw)}
 .parts .pg{transition:transform .6s ease}
 .parts.lr.apart .pg0{transform:translateX(-230px)}.parts.lr.apart .pg1{transform:translateX(230px)}
 .parts.tb.apart .pg0{transform:translateY(150px)}.parts.tb.apart .pg1{transform:translateY(-150px)}
-.pls{display:flex;gap:28px;justify-content:center;opacity:0;transition:opacity .4s .5s}
-.parts.apart .pls{opacity:1}
-.pl{display:grid;justify-items:center;color:var(--c);font-weight:800}.pl b{font-size:30px;line-height:1.1}.pl span{font-size:15px}
-.ph{margin:0;font-size:15px;color:var(--sub);font-weight:700;text-align:center;opacity:0;transition:opacity .4s .7s}.parts.apart .ph{opacity:1}
+/* one chip under (or beside) each part */
+.pcs{position:relative;opacity:0;transition:opacity .3s .5s}.parts.apart .pcs{opacity:1}
+.pc{position:absolute;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;color:var(--c);background:color-mix(in srgb,var(--c) 11%,var(--paper));font-weight:700;font-size:19px;line-height:1.2;padding:5px 12px;border-radius:99px}
+.pc svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.meet-card:has(.parts) .parts-btn{visibility:hidden}      /* the open panel needs the corner; a tap on it goes back */
+.lr .pcs{width:min(260px,62vw);height:36px;margin-bottom:10px}.lr .pc{top:0;transform:translateX(-50%)}
+.parts.tb{grid-template-columns:auto auto;justify-content:center;gap:10px}.tb .pcs{width:112px;align-self:stretch}.tb .pc{left:0;transform:translateY(-50%)}
 
 /* one character, more words (after a right answer in the review) */
 .also{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin:12px auto 0;max-width:560px}

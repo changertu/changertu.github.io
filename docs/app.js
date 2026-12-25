@@ -90,7 +90,7 @@ useShared(); save();
 let ALIKE = {};                         // quiz choices that make a child look twice: { 字: [look-alikes, homophones] } (scripts/build_placement.py)
 grab('alike').then(j => { ALIKE = j; }).catch(() => { /* random choices */ });         // big and not needed to open the app
 let PARTS = {};                         // how a character splits into two parts (scripts/build_parts.py; data LGPL-3, docs/data/parts/)
-fetch('data/parts.json').then(r => r.json()).then(j => { PARTS = j; }).catch(() => {});
+fetch('data/char-parts.json').then(r => r.json()).then(j => { PARTS = j; }).catch(() => {});
 const { stepsHtml } = await import('./install-guide.js' + new URL(import.meta.url).search);
 const ADM = await import('./admin-mode.js' + new URL(import.meta.url).search);
 const PX = await import('./practice.js' + new URL(import.meta.url).search);
@@ -1125,19 +1125,23 @@ function topicsHtml() {
    The run is saved in S.cur, so leaving and coming back continues where the child stopped. */
 // Topic lessons (#topic-spring-1/2) run here too: topic words → listen → shadow → question; their run is S.tcur.
 // The parts of a character (course/DESIGN.md 拆字动画, 2026-12-23): its strokes in two colours slide apart, each part with
-// what it means (or, for a sound-and-meaning character, which part gives the meaning and which the sound), then back together.
+// one word for its meaning, or a speaker and its sound; no sentences (2026-12-25), then back together.
 async function playParts(card, c) {
   const X = PARTS[c], big = card.querySelector('.mc-big'); if (!X || !big || card.querySelector('.parts')) return;
   let data; try { data = await (await fetch(`data/strokes/${c.codePointAt(0).toString(16)}.json`)).json(); } catch (e) { return; }
-  const side = X.d === '⿰', col = ['#e8503a', '#2f6fe4'];
-  const g = k => `<g class="pg pg${k}" fill="${col[k]}">${data.strokes.filter((_, i) => X.m[i] === k).map(d => `<path d="${d}"/>`).join('')}</g>`;
-  const lab = k => { const p = X.p[k], role = X.k === 'sound' ? (k === X.s ? 'meaning' : 'sound') : '';
-    return `<div class="pl pl${k}" style="--c:${col[k]}"><b class="zh">${esc(p)}</b><span>${role === 'sound' ? `sound: ${esc(X.y[k])}` : role === 'meaning' ? `meaning: ${esc(X.w[k])}` : esc(X.w[k])}</span></div>`; };
+  const side = X.d === '⿰', col = k => k === X.s ? '#e8503a' : '#2f6fe4';            // red: the meaning
+  const mine = (a, k) => a.filter((_, i) => X.m[i] === k);
+  const g = k => `<g class="pg pg${k}" fill="${col(k)}">${mine(data.strokes, k).map(d => `<path d="${d}"/>`).join('')}</g>`;
+  // One chip a part: its word, or a speaker and its sound (only when it still helps, scripts/build_parts.py), or nothing.
+  // It stands under the middle of its part (beside it when one is above the other).
+  const chip = k => { const t = X.y[k] || X.w[k]; if (!t) return '';
+    const v = mine(data.medians, k).flat().map(p => side ? p[0] : 900 - p[1]), mid = (Math.min(...v) + Math.max(...v)) / 2;
+    const at = side ? (mid + (k ? 230 : -230) + 280) / 1584 : (mid + (k ? 150 : -150) + 200) / 1424;
+    return `<span class="pc" style="--c:${col(k)};${side ? 'left' : 'top'}:${(at * 100).toFixed(1)}%">${X.y[k] ? ICON.speaker : ''}${esc(t)}</span>`; };
   const box = document.createElement('div'); box.className = `parts ${side ? 'lr' : 'tb'}`;
   (S.tips ||= {}).parts ||= now(); save();                       // used it: no need to point at it
   document.querySelector('.coach')?.remove();
-  box.innerHTML = `<svg viewBox="${side ? '-280 -60 1584 1144' : '-60 -200 1144 1424'}" aria-hidden="true"><g transform="scale(1,-1) translate(0,-900)">${g(0)}${g(1)}</g></svg>
-    <div class="pls">${lab(0)}${lab(1)}</div><p class="ph">${X.k === 'sound' ? `${esc(X.p[X.s])} gives the meaning, ${esc(X.p[X.f])} gives the sound` : esc(X.h)}</p>`;
+  box.innerHTML = `<svg class="pv" viewBox="${side ? '-280 -60 1584 1144' : '-60 -200 1144 1424'}" aria-hidden="true"><g transform="scale(1,-1) translate(0,-900)">${g(0)}${g(1)}</g></svg><div class="pcs">${chip(0)}${chip(1)}</div>`;
   big.hidden = true; big.after(box);
   requestAnimationFrame(() => requestAnimationFrame(() => box.classList.add('apart')));
   const back = () => { if (!box.isConnected) return; box.classList.remove('apart'); setTimeout(() => { box.remove(); big.hidden = false; }, 600); };
@@ -1744,7 +1748,7 @@ function wordsWith(c) {
 function friendsItem(due) {
   const learned = S.learned.filter(c => PARTS[c]); if (S.learned.length < 8 || learned.length < 4) return null;
   const by = {};
-  for (const c of learned) for (const p of new Set(PARTS[c].p)) (by[p] ||= []).push(c);
+  for (const c of learned) for (const p of new Set(PARTS[c].p)) if (PARTS[c].w[PARTS[c].p.indexOf(p)]) (by[p] ||= []).push(c);          // parts with a word only
   const parts = shuffle(Object.keys(by).filter(p => by[p].length >= 2)).sort((a, b) => by[b].filter(c => due.has(c)).length - by[a].filter(c => due.has(c)).length);
   const p = parts[0]; if (!p) return null;
   const ok = shuffle(by[p]).slice(0, 4), others = shuffle(S.learned.filter(c => !ok.includes(c) && !(PARTS[c]?.p || []).includes(p) && !c.includes(p))).slice(0, 6 - ok.length);

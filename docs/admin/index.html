@@ -154,7 +154,7 @@ ul{margin:6px 0 0;padding-left:22px}
   $('#back').onclick = () => { if (history.length > 1 && document.referrer) history.back(); else location.href = '../#home'; };
   // same as the app's header (docs/app.js renderStats): Admin menu when signed in, worn badge, streak, stars
   (async () => {
-    const { menuHtml, bindMenu } = await import('../admin-menu.js?v=08fcd357');      // the same menu as in the app
+    const { menuHtml, bindMenu } = await import('../admin-menu.js?v=38eee16e');      // the same menu as in the app
     bindMenu({ signOut() { location.href = '../#admin-out'; } });
     let st = {}, tok = null, badges = [];
     try { st = JSON.parse(localStorage.getItem('shadowchinese.v2' + (localStorage.getItem('sc.test') ? '.test' : '')) || '{}'); tok = localStorage.getItem('shadowchinese.admin.token'); } catch (e) { /* storage blocked */ }
