@@ -1709,3 +1709,5 @@ main:has(.rd-hint){padding-bottom:206px}
 @media (orientation:landscape) and (max-height:600px){.px-s{font-size:24px;line-height:1.5}.px-list{gap:6px}.px-l{min-height:48px;padding:4px 12px}.px-l .zh{font-size:19px}}
 .px-try{margin:0 0 8px}
 @media (orientation:landscape) and (max-height:600px){.px .mc-tag{margin:0}.px .qstar{margin:0}.px.think-duo{min-height:0}.px-so{gap:4px;padding:8px 14px}.px-so .px-list{grid-template-columns:1fr 1fr;width:100%}}
+/* review: hear a word, pick it (from Level 3) */
+.wq .opts{grid-template-columns:repeat(2,minmax(0,1fr));width:100%;max-width:440px;margin:16px auto 0}.wq .opt.opt{text-align:center;min-height:76px}

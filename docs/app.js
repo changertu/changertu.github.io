@@ -73,10 +73,10 @@ const FEATURES = [
   ['review', 'Daily review', 'Old characters come back on a schedule (spaced review). Off: no review at all.'],
   ['catchUp', 'Review days', 'When too many characters are due, the day is a review day and a new lesson is optional.'],
   ['wordRead', 'Read the new words', 'From Level 2: each new word on a card, with its sentence, before the story.'],
-  ['practice', 'Practice', 'From Level 3: pick the word, put words or sentences in order, find the mistake.'],
+  ['practice', 'Practice', 'From Level 3: pick the word, put words or sentences in order, find the mistake. Also in the daily review.'],
   ['pyFade', 'Hide pinyin of known characters', 'Characters right in two reviews show no pinyin in the lesson text.'],
-  ['order', 'Put it in order', 'One sentence a day in the review: tap the word tiles in order.'],
-  ['friends', 'Find the friends', 'One round a day in the review: tap the characters that share a part.'],
+  ['order', 'Put it in order', 'Up to Level 4: one sentence a day in the review, tap the word tiles in order.'],
+  ['friends', 'Find the friends', 'Up to Level 4: one round a day in the review, tap the characters that share a part.'],
   ['also', 'More words', 'After a right answer in the review: other words with the same character.'],
   ['parts', 'Parts of a character', 'Parts button on new-character pages: the character splits into its parts.'],
   ['writing', 'Practise writing', 'Watch, then write each new character stroke by stroke.'],
@@ -92,6 +92,7 @@ fetch('data/parts.json').then(r => r.json()).then(j => { PARTS = j; }).catch(() 
 const { stepsHtml } = await import('./install-guide.js' + new URL(import.meta.url).search);
 const ADM = await import('./admin-mode.js' + new URL(import.meta.url).search);
 const PX = await import('./practice.js' + new URL(import.meta.url).search);
+const MIX = await import('./review-mix.js' + new URL(import.meta.url).search);
 const { menuHtml, bindMenu } = await import('./admin-menu.js' + new URL(import.meta.url).search);
 const sceneSvg = L => L.scene ? renderScene(L.scene, C.artStyle || 'flat') : '';
 const lessonById = Object.fromEntries(C.lessons.map(L => [L.id, L]));
@@ -601,7 +602,8 @@ const reviewN = () => 30;
 // stays possible (One more lesson) but is not one of today's tasks. Decided once, at the start of the day.
 const CATCH_UP = 15;
 const dayGoal = () => { const d = dayRec(); if (d.catchUp == null) { d.catchUp = on('catchUp') && on('review') && !!S.settings.review && S.reviewDay !== today() && dueChars().length > reviewN() + CATCH_UP; save(); } return d.catchUp ? 0 : S.settings.goal; };
-const needReview = () => on('review') && S.settings.review && S.reviewDay !== today() && dueChars().length > 0;
+// (a review begun today stays a task until its last page: after the characters come the patterns and sentences)
+const needReview = () => on('review') && S.settings.review && S.reviewDay !== today() && (S.rv?.day === today() || dueChars().length > 0);
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 /* ---------- compact step header: [progress ········ lesson tag] / [Title  hint] ---------- */
@@ -969,13 +971,10 @@ function lessonBlocks(L, s, onWarm) {
   const w = warmOf(L).length ? 1 : 0, n = baseSteps(L) + w, at = s >= baseSteps(L) ? n : s === 0 && onWarm ? 0 : s + w;
   return Array.from({ length: n }, (_, i) => i < at ? 'done' : i === at ? 'now' : '');
 }
-// items in today's review (the same count review() builds: due characters + 1 or 2 sentences)
+// items in today's review
 function reviewCount() {
   if (S.rv?.day === today()) return S.rv.items.filter(x => !x.again).length;
-  const learned = new Set(S.learned);
-  const lines = C.lessons.filter(L => S.done[L.id]).flatMap(L => L.lines).filter(l => l.tokens.every(t => !t.py || learned.has(t.c))).length;
-  const due = dueChars().slice(0, reviewN());
-  return due.length + due.filter(c => S.gapNew?.[c]).length + (lines ? (lines > 3 ? 2 : 1) : 0);
+  return newReview().items.length;
 }
 // active: 'review' / 'lesson' while doing one — its segment is the "now" one, with sub = its blocks (an extra lesson
 // beyond the goal gets a segment of its own); elsewhere the first unfinished task is "now".
@@ -1816,21 +1815,51 @@ function orderPage(it, headR, ahead) {
   });
   hear().then(() => tip('order', pool, 'Tap the words in the order you hear them!'));
 }
+// Today's review, built once a day (S.rv). Its form follows the level the child is at (docs/review-mix.js): from Level 3 half of the
+// characters are asked in a word; from Level 5 sentence patterns take the place of Put it in order and Find the friends.
+const reviewLevel = () => todoLessons()[0]?.level ?? C.lessons[C.lessons.length - 1].level;
+const wordsNow = () => MIX.wordList(C.lessons, { done: S.done, learned: new Set(S.learned), level: reviewLevel(), audio: AUDIO });
+function newReview() {
+  const chars = dueChars().slice(0, reviewN()), lv = reviewLevel(), px = on('practice');
+  const learned = new Set(S.learned), dueSet = new Set(chars), isNew = c => !!S.gapNew?.[c];
+  // sentences from finished lessons that use only learned characters; prefer ones with characters due today
+  const lines = C.lessons.filter(L => S.done[L.id]).flatMap(L => L.lines.map((l, li) => ({ l, lid: L.id, li }))).filter(x => x.l.tokens.every(t => !t.py || learned.has(t.c)));
+  const hits = x => x.l.tokens.filter(t => dueSet.has(t.c)).length, byDue = ls => shuffle(ls).sort((a, b) => hits(b) - hits(a));
+  const reads = byDue(lines).slice(0, lines.length > 3 ? 2 : 1);
+  const alone = (c, k) => ({ t: 'c', c, dir: k % 2 && AUDIO[c] && !isNew(c) ? 'see' : 'hear', again: false });
+  const asked = lv < 3 ? chars.map(alone) : MIX.charItems(chars, { lessons: C.lessons, done: S.done, words: wordsNow(), isNew, fills: px, plainItem: alone, shuffle });
+  const pats = lv >= 5 && px ? MIX.patternItems({ lessons: C.lessons, done: S.done, pats: S.pats || {}, today: today(), shuffle }) : [];
+  // Put it in order (course/DESIGN.md 句子排序): one sentence with word tiles (course.json lines[].w), not one of the reads
+  const order = pats.length || !on('order') ? null : byDue(lines.filter(x => x.l.w && !reads.some(r => r.lid === x.lid && r.li === x.li)))[0];
+  const friends = pats.length || !on('friends') ? null : friendsItem(dueSet);
+  return { day: today(), chars, right: 0, max: 0, at: 0,
+    items: [...asked.flatMap(x => isNew(x.c) ? [{ t: 'm', c: x.c }, x] : [x]), ...(order ? [{ t: 'o', lid: order.lid, li: order.li }] : []), ...(friends ? [friends] : []), ...pats, ...reads.map(x => ({ t: 'r', lid: x.lid, li: x.li }))] };
+}
+// Hear a word, pick it (from Level 3). Same rules as charQuestion: one answer, a wrong one shows the right word.
+function wordQuestion(host, x, words, { star = true } = {}) {
+  return new Promise(resolve => {
+    const w = x.w, opts = shuffle([w, ...MIX.otherWords(words.find(o => o.w === w) || { w, py: '' }, words, c => (ALIKE[c] || [''])[0], shuffle)]);
+    const say = () => speak(w); let locked = false;
+    host.innerHTML = `<div class="duo qduo wq"><div class="duo-a q-look"><div class="qstar ${star ? '' : 'again'}" id="qstar">${star ? starRow(1, 1) : `<span class="again-tag">Try again</span>${starRow(0, 1)}`}</div>
+        <button class="round huge listen" id="again" aria-label="Hear it again">${ICON.speaker}</button></div>
+      <div class="duo-b"><div class="opts">${opts.map(o => `<button class="opt" data-o="${esc(o)}"><span class="zh">${esc(o)}</span></button>`).join('')}</div><p class="q-hint">Tap the word you hear</p></div></div>`;
+    host.querySelector('#again').onclick = say;
+    host.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+      if (locked) return; locked = true; const ok = b.dataset.o === w; chime(ok);
+      b.classList.add(ok ? 'right' : 'wrong'); host.querySelector(`[data-o="${CSS.escape(w)}"]`).classList.add('right');
+      if (ok && star) award(host.querySelectorAll('#qstar .stars .on'));
+      if (!ok) { if (star) loseStar(host.querySelector('#qstar')); setTimeout(say, 350); }
+      setTimeout(() => resolve(ok), ok ? (star ? 1400 : 800) : 2400);
+    });
+    say();
+  });
+}
 function review(then, subArg) {
   then = then || 'home';
   const base = `#review/${then}`;
   let R = S.rv;
   if (!R || R.day !== today()) {
-    const chars = dueChars().slice(0, reviewN());
-    const learned = new Set(S.learned), dueSet = new Set(chars);
-    // sentences from finished lessons that use only learned characters; prefer ones with characters due today
-    const lines = C.lessons.filter(L => S.done[L.id]).flatMap(L => L.lines.map((l, li) => ({ l, lid: L.id, li }))).filter(x => x.l.tokens.every(t => !t.py || learned.has(t.c)));
-    const reads = shuffle(lines).sort((a, b) => b.l.tokens.filter(t => dueSet.has(t.c)).length - a.l.tokens.filter(t => dueSet.has(t.c)).length).slice(0, lines.length > 3 ? 2 : 1);
-    // Put it in order (course/DESIGN.md 句子排序): one sentence with word tiles (course.json lines[].w), not one of the reads
-    const order = !on('order') ? null : shuffle(lines.filter(x => x.l.w && !reads.some(r => r.lid === x.lid && r.li === x.li)))
-      .sort((a, b) => b.l.tokens.filter(t => dueSet.has(t.c)).length - a.l.tokens.filter(t => dueSet.has(t.c)).length)[0];
-    R = S.rv = { day: today(), chars, right: 0, max: 0, at: 0,
-      items: [...chars.flatMap((c, k) => [...(S.gapNew?.[c] ? [{ t: 'm', c }] : []), { t: 'c', c, dir: k % 2 && AUDIO[c] && !S.gapNew?.[c] ? 'see' : 'hear', again: false }]), ...(order ? [{ t: 'o', lid: order.lid, li: order.li }] : []), ...((f => f ? [f] : [])(on('friends') ? friendsItem(dueSet) : null)), ...reads.map(x => ({ t: 'r', lid: x.lid, li: x.li }))] };
+    R = S.rv = newReview();
     save();
   }
   const pool = quizPool();
@@ -1862,14 +1891,30 @@ function review(then, subArg) {
     $('#again').onclick = say; $('#nx').onclick = () => { if (S.gapNew?.[it.c]) { delete S.gapNew[it.c]; learn(it.c); save(); } ahead(); };
     say().then(() => nudge($('#nx'))); return;
   }
+  // the answer about a character (alone or in a word): its card moves; a wrong one is asked once more, alone, before the sentences
+  const marked = ok => {
+    if (it.ok != null) return;
+    it.ok = ok;
+    if (!it.again) { srsMark(it.c, ok); if (ok) R.right++; else R.items.splice(R.items.findIndex(x => x.t === 'r') < 0 ? R.items.length : R.items.findIndex(x => x.t === 'r'), 0, { t: 'c', c: it.c, dir: 'hear', again: true }); }
+  };
+  if (it.t === 'w') {
+    view.innerHTML = headR() + '<div id="cq"></div>';
+    wordQuestion($('#cq'), it, wordsNow(), { star: it.ok == null }).then(ok => { if ($('#cq')) { marked(ok); ahead(); } });
+    return;
+  }
+  if (it.t === 'p' || it.t === 'g' || it.t === 's') {                    // a practice question of a finished lesson (docs/practice.js)
+    const q = lessonById[it.lid]?.practice?.[it.k]; if (!q) return ahead();
+    return PX.practicePage(view, q, { ...pxHelp, win: el => { if (it.won) return 0; it.won = true; save(); award(el); return FLY_MS; } },
+      { head: headR(), lost: !!it.missed, miss: () => { it.missed = true; save(); }, next: () => {
+        if (it.t === 'p') marked(!it.missed);
+        else if (it.ok == null) { it.ok = !it.missed; (S.pats ||= {})[it.key] = MIX.markPattern(S.pats[it.key], it.ok, { lid: it.lid, ivl: IVL, grad: GRAD, never: NEVER, addDays, today: today(), now: now() }); save(); }
+        ahead(); } });
+  }
   if (it.t === 'c') {
     view.innerHTML = headR() + '<div id="cq"></div>';
     charQuestion($('#cq'), it.c, it.dir, pool, { star: !it.again && it.ok == null }).then(ok => {
       if (!$('#cq')) return;
-      if (it.ok == null) {
-        it.ok = ok;
-        if (!it.again) { srsMark(it.c, ok); if (ok) R.right++; else R.items.splice(R.items.findIndex(x => x.t === 'r') < 0 ? R.items.length : R.items.findIndex(x => x.t === 'r'), 0, { t: 'c', c: it.c, dir: 'hear', again: true }); }
-      }
+      marked(ok);
       const ws = ok && on('also') ? wordsWith(it.c) : [];
       if (!ws.length) return ahead();
       $('#cq').insertAdjacentHTML('beforeend', `<div class="also pop"><small>${esc(it.c)} is also in</small>${ws.map(w => `<button class="pill" data-w="${esc(w)}"><span class="zh">${esc(w)}</span></button>`).join('')}<button class="btn" id="alsoNx" hidden>Next</button></div>`);

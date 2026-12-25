@@ -27,7 +27,7 @@ const furtherRun = (l, r) => {
   if ((l.max || 0) !== (r.max || 0)) return (l.max || 0) > (r.max || 0) ? l : r;
   return (r.started || 0) > (l.started || 0) ? r : l;
 };
-// Review card of one character: the one marked last (t, set by srsMark); older records without t: the later due day.
+// Review card of one character (srs) or sentence pattern (pats): the one marked last (t, set by srsMark); older records without t: the later due day.
 const newerCard = (l, r) => {
   if (!l || !r) return l || r;
   if ((l.t || 0) !== (r.t || 0)) return (l.t || 0) > (r.t || 0) ? l : r;
@@ -54,7 +54,7 @@ function merge3(b, l, r, path, noBase) {
   if (COUNTER.test(path)) return noBase ? (l ?? 0) + (r ?? 0) : add(b, l, r);
   if (/^(done|tdone)\.[^.]+$/.test(path)) return better(l, r);
   if (/^runs\.[^.]+$/.test(path)) return furtherRun(l, r);
-  if (/^srs\.[^.]+$/.test(path)) return newerCard(l, r);
+  if (/^(srs|pats)\.[^.]+$/.test(path)) return newerCard(l, r);
   if (path === 'cur' || path === 'tcur') return l ?? r;          // the lesson open on this device stays open (the other one is parked, see mergeState)
   if (path === 'streak') return !l || !r ? l || r : (r.last || '') > (l.last || '') ? r : (r.last === l.last && (r.n || 0) > (l.n || 0) ? r : l);
   if (path === 'placement') return !l || !r ? l || r : (r.ts || 0) > (l.ts || 0) ? r : l;
