@@ -40,8 +40,9 @@ try { localStorage.removeItem('shadowchinese.v1'); } catch (e) { /* storage bloc
 const today = () => new Date(now()).toLocaleDateString('en-CA');
 const blank = () => ({ course: COURSE, mic: { ok: false }, settings: { pinyin: true, goal: 2, rate: 0.8, meaning: true, review: true, strokes: true, skipRecording: false }, sv: 3, srs: {}, reviewDay: '', done: {}, days: {}, learned: [], learnedOn: {}, misses: {}, streak: { n: 0, last: '', best: 0 },
   gems: { balance: 0, total: 0 }, badges: { owned: [], worn: null }, ...(TEST ? { test: 1 } : {}) });   // test: this record (and its account) belongs to test mode
-let S, S0 = {};                         // S0: what was stored on this device
-try { S0 = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { /* none */ }
+const SM = await import('./sync-merge.js' + new URL(import.meta.url).search);
+let S, S0 = {}, lastText = null;        // S0: what was stored on this device; lastText: the stored record as this window last read or wrote it
+try { lastText = localStorage.getItem(KEY); S0 = JSON.parse(lastText || '{}') || {}; } catch (e) { /* none */ }
 S = Object.assign(blank(), S0);
 // Settings of 2026-12-21 (sv 2): pinyin, English and writing are on by default; daily review is a switch (it was a number, 0 = off);
 // Skip recording moved to the admin Settings page and starts off. Applied once to devices that were used before.
@@ -50,9 +51,27 @@ if (S0.settings && !S0.sv) S.settings = { ...blank().settings, goal: S0.settings
 // 2026-12-24 (sv 3): two lessons a day by default again (the new course has 4–5 new characters a lesson). Whoever still has the 1 of that morning gets 2.
 if (S0.settings && (S0.sv || 0) < 3) { if (S.settings.goal === 1) S.settings.goal = 2; S.sv = 3; }
 S.srs ||= {};
+// The words the speech checker heard used to be kept, and nothing read them (removed 2026-12-26; sync-merge.js drops them from the account).
+delete S.heard;
+for (const r of [S.cur, S.tcur, ...Object.values(S.runs || {})]) for (const b of r?.best || []) if (b) delete b.heard;
 // A device with a parent account sends each change to it a little later (cloud.js; course/DESIGN.md 账号与同步).
 let cloudDirty = null, frozen = false;                 // frozen: the page is about to reload with another record
-const save = () => { if (frozen) return; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private mode */ } cloudDirty?.(); };
+const save = () => { if (frozen) return; catchUp(); try { const t = JSON.stringify(S); localStorage.setItem(KEY, t); lastText = t; } catch (e) { /* private mode */ } cloudDirty?.(); };
+// Two windows of one browser (the Android app and Chrome share the storage) each hold the record: before this window writes, sends or
+// shows it, what another one stored meanwhile is merged in, like a second device's (2026-12-26). True when something came in.
+function catchUp() {
+  if (frozen) return false;
+  let t = null, theirs = null;
+  try { t = localStorage.getItem(KEY); if (t == null || t === lastText) return false; theirs = JSON.parse(t); } catch (e) { return false; }
+  if (theirs?.course !== COURSE) return false;
+  let base = {}; try { base = JSON.parse(lastText || '{}') || {}; } catch (e) { /* unreadable: as if nothing was shared */ }
+  const m = SM.mergeState(base, S, theirs);
+  for (const k of SM.DEVICE_KEYS) { const v = JSON.stringify(S[k]) === JSON.stringify(base[k]) ? theirs[k] : S[k]; if (v !== undefined && k !== 'heard') m[k] = v; }
+  putIn(m); lastText = t;
+  return true;
+}
+// Replace the record in place. The pages hold parts of it (the lesson in progress): merged parts of S itself stay the same objects.
+function putIn(m) { for (const k of Object.keys(S)) delete S[k]; Object.assign(S, blank(), m); S.srs ||= {}; S.learnedOn ||= {}; }
 const dayRec = (d = today()) => (S.days[d] ||= { lessons: 0, secs: 0, scores: [] });
 
 /* ---------- course ---------- */
@@ -619,6 +638,26 @@ const reviewN = () => 30;
 // stays possible (One more lesson) but is not one of today's tasks. Decided once, at the start of the day.
 const CATCH_UP = 15;
 const dayGoal = () => { const d = dayRec(); if (d.catchUp == null) { d.catchUp = on('catchUp') && on('review') && !!S.settings.review && S.reviewDay !== today() && dueChars().length > reviewN() + CATCH_UP; save(); } return d.catchUp ? 0 : S.settings.goal; };
+// Today counts for the day streak: a lesson was finished, or the review on a review day.
+function streakDay() {
+  const t = today();
+  if (S.streak.last !== t) {
+    const y = new Date(now() - 864e5).toLocaleDateString('en-CA');
+    S.streak.n = S.streak.last === y ? S.streak.n + 1 : 1; S.streak.last = t;
+  }
+  S.streak.best = Math.max(S.streak.best || 0, S.streak.n);
+}
+// Learning time (the parents' report): the time really spent on a lesson, topic lesson or review page, in steps of 5 s. The clock stops when the
+// app is put away, on a finished page, and after 2 minutes without a tap, a sound or a recording (2026-12-26; it was end minus start).
+let lively = 0, clockAt = Date.now();
+setInterval(() => {
+  const t = Date.now(), dt = Math.min(10, (t - clockAt) / 1000); clockAt = t;
+  if (recording || !player.paused || window.speechSynthesis?.speaking) lively = t;
+  const h = location.hash, run = h.startsWith('#lesson-') ? S.cur : h.startsWith('#topic-') ? S.tcur : h.startsWith('#review') ? S.rv : null;
+  if (!run || run.finished || (h.startsWith('#review') && S.reviewDay === today()) || document.visibilityState !== 'visible' || t - Math.max(lively, touched) > 120000) return;
+  const d = dayRec(); d.secs = Math.round((d.secs || 0) + dt);
+}, 5000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && /^#(lesson-|topic-|review)/.test(location.hash)) save(); });
 // (a review begun today stays a task until its last page: after the characters come the patterns and sentences)
 const needReview = () => on('review') && S.settings.review && S.reviewDay !== today() && (S.rv?.day === today() || dueChars().length > 0);
 const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -832,7 +871,19 @@ const wideLand = matchMedia('(orientation:landscape) and (min-width:640px)');
 const splitOf = () => [...view.querySelectorAll('.duo, .meet-duo, .pr-duo')].find(e => (e.parentElement === view || e.parentElement.parentElement === view)
   && getComputedStyle(e).gridTemplateColumns.split(' ').length >= 2);
 const boxOf = el => el && (el.parentElement === view ? el : el.parentElement);   // the page's own block (a direct child of the page)
+// Shadow it and Read it yourself: a long sentence gets smaller characters (down to 24 px), so that it ends above the recording buttons.
+const fitSentence = () => {
+  const t = view.querySelector('.shadow-card.solo #txt'), d = view.querySelector('.rec-dock'); if (!t || !d) return;
+  t.style.removeProperty('--fz');
+  const z = t.querySelector('.zh'); if (!z) return;
+  const card = t.closest('.shadow-card'), end = () => card.getBoundingClientRect().height;
+  const head = view.querySelector('.stephead'), top = head ? head.getBoundingClientRect().bottom : view.getBoundingClientRect().top;
+  const foot = wideLand.matches ? innerHeight - 12 : d.querySelector('.rd-next').getBoundingClientRect().height && matchMedia('(max-width:439px)').matches
+    ? d.querySelector('.rd-next').getBoundingClientRect().top - 2 : d.querySelector('.rd-row').getBoundingClientRect().top - 8;
+  for (let f = parseFloat(getComputedStyle(z).fontSize) - 2; end() > foot - top - 10 && f >= 24; f -= 2) t.style.setProperty('--fz', f + 'px');
+};
 const placeDock = () => {
+  fitSentence();
   const d = view.querySelector('.rec-dock'), el = splitOf() || view.querySelector(':scope>.shadow-card'), box = boxOf(el);
   if (box) box.style.marginTop = '';
   if (el) { el.style.minHeight = ''; el.classList.remove('vcenter'); }
@@ -1304,7 +1355,6 @@ function lesson(id, stepArg, subArg, topic = false) {
       const pct = Math.round(st.best.reduce((a, b) => a + (b?.pct ?? 0), 0) / st.best.length), total = pct * 0.9 + (st.qRight ? 10 : 0);
       const stars = total >= 85 ? 3 : total >= 60 ? 2 : 1, prev = (S.tdone ||= {})[id];
       S.tdone[id] = { stars: Math.max(stars, prev?.stars || 0), shadow: pct, ts: now() };
-      dayRec().secs += Math.round((now() - cur.started) / 1000);
       cur.result = { stars, earned: Math.max(0, S.gems.total - cur.g0) }; cur.finished = true; save(); renderStats(); chime(true);
     }
     const { stars, earned } = cur.result, ls = openTopics(), more = ls.find(x => x.id !== id && !S.tdone[x.id]);
@@ -1520,18 +1570,29 @@ function lesson(id, stepArg, subArg, topic = false) {
          <div class="reel" id="reel"><div class="reel-in">${L.lines.map(lineHtml).join('')}</div></div></div></div>
        ${bar('Next')}`;
     const lines = [...view.querySelectorAll('.line')], reel = $('#reel'), inner = reel.querySelector('.reel-in');
-    let run = 0, at = 0;
-    const setCur = i => {
-      at = Math.max(0, Math.min(lines.length - 1, i));
+    let run = 0, at = 0, off = 0;                                        // off: how far a line taller than the reel is moved up
+    // A long line: smaller characters first (down to 22 px); if it is still taller than the reel, it moves up with the reading.
+    const room = () => reel.clientHeight * 0.86 - 8;                     // the bottom of the reel fades out
+    const fitLine = l => { const z = l.querySelector('.zh'); z.style.fontSize = ''; for (let f = parseFloat(getComputedStyle(z).fontSize) - 2; l.offsetHeight > room() && f >= 22; f -= 2) z.style.fontSize = f + 'px'; };
+    const over = () => Math.max(0, lines[at].offsetHeight - room());
+    const slide = v => { off = Math.max(0, Math.min(over(), v)); setCur(at, off); };
+    const follow = l => {
+      if (!l.isConnected || !l.classList.contains('playing') || l !== lines[at]) return;
+      const c = l.querySelector('.c.hl');
+      if (c) { const y = c.getBoundingClientRect(), t = l.getBoundingClientRect().top, want = y.bottom - t + y.height * 0.6 - room(); if (want > off + 2) slide(want); }
+      setTimeout(() => follow(l), 200);
+    };
+    const setCur = (i, keep = 0) => {
+      off = keep; at = Math.max(0, Math.min(lines.length - 1, i));
       lines.forEach((l, k) => { l.classList.toggle('past', k < at - 1); l.classList.toggle('prev', k === at - 1); l.classList.toggle('cur', k === at); l.classList.toggle('next', k > at); });
       const l = lines[at];
       // Room for exactly one line above (the one just read, faded); in a very short reel the current line wins.
       const H = reel.clientHeight, prev = lines[at - 1], above = prev ? prev.offsetHeight + 12 : 8;
-      const y = Math.max(l.offsetHeight / 2 + 4, Math.min(above + l.offsetHeight / 2 + 4, H - l.offsetHeight / 2 - 4));
+      const y = Math.max(l.offsetHeight / 2 + 4, Math.min(above + l.offsetHeight / 2 + 4, H * (over() ? 1 : 0.9) - l.offsetHeight / 2 - 4)) - off;
       inner.style.transform = `translateY(${Math.round(y - (l.offsetTop + l.offsetHeight / 2))}px)`;
     };
     const mark = l => lines.forEach(x => x.classList.toggle('playing', x === l));
-    const say = async (l, my) => { setCur(lines.indexOf(l)); mark(l); await speakLineHL(L.lines[l.dataset.i], l); if (run === my) mark(null); };
+    const say = async (l, my) => { setCur(lines.indexOf(l)); mark(l); if (over()) follow(l); await speakLineHL(L.lines[l.dataset.i], l); if (run === my) mark(null); };
     const playAll = async () => {
       const my = ++run;
       for (const l of lines) { if (run !== my) return; await say(l, my); await new Promise(r => setTimeout(r, 350)); }
@@ -1542,14 +1603,16 @@ function lesson(id, stepArg, subArg, topic = false) {
       const my = ++run; await say(l, my);
       if (run === my && k < lines.length - 1) setTimeout(() => { if (run === my) setCur(k + 1); }, 300);
     });
+    const turn = d => { if (d > 0 ? off < over() - 2 : off > 0) slide(off + d * room() * 0.5); else setCur(at + d); };   // through a long line first, then to the next
     let wheelLock = 0;
-    reel.addEventListener('wheel', e => { e.preventDefault(); if (Date.now() < wheelLock) return; wheelLock = Date.now() + 350; setCur(at + Math.sign(e.deltaY)); }, { passive: false });
+    reel.addEventListener('wheel', e => { e.preventDefault(); if (Date.now() < wheelLock) return; wheelLock = Date.now() + 350; turn(Math.sign(e.deltaY)); }, { passive: false });
     let ty = null;
     reel.addEventListener('touchstart', e => { ty = e.touches[0].clientY; }, { passive: true });
-    reel.addEventListener('touchend', e => { if (ty == null) return; const d = ty - e.changedTouches[0].clientY; if (Math.abs(d) > 30) setCur(at + Math.sign(d)); ty = null; });
-    addEventListener('resize', () => setCur(at));
+    reel.addEventListener('touchend', e => { if (ty == null) return; const d = ty - e.changedTouches[0].clientY; if (Math.abs(d) > 30) turn(Math.sign(d)); ty = null; });
+    const refit = () => { if (lines[0]?.isConnected) { lines.forEach(fitLine); setCur(at); } };
+    addEventListener('resize', refit); document.fonts?.ready.then(refit);
     $('#nx').onclick = () => { run++; next(); };
-    inner.style.transition = 'none'; setCur(0); requestAnimationFrame(() => { inner.style.transition = ''; });
+    lines.forEach(fitLine); inner.style.transition = 'none'; setCur(0); requestAnimationFrame(() => { inner.style.transition = ''; });
     const auto = () => setTimeout(() => { if (lines[0]?.isConnected && !run) playAll(); }, 500);      // the story plays by itself
     // Page opened or refreshed right here: browsers block sound until the first tap, so start then (a tap on a line plays that line).
     if (navigator.userActivation?.hasBeenActive === false) document.addEventListener('click', auto, { once: true }); else auto();
@@ -1601,9 +1664,7 @@ function lesson(id, stepArg, subArg, topic = false) {
       if (![...r.text].some(c => HAN.test(c) || /\d/.test(c))) { mic.classList.add('shake'); setTimeout(() => mic.classList.remove('shake'), 500); nudge(mic); micIssue('silent'); return; }
       micGood();   // heard nothing: not the child's fault, try again
       const res = score(ln.tokens, r.text);
-      res.heard = r.text;
       if (!st.best[i] || res.pct >= st.best[i].pct) st.best[i] = res;
-      (S.heard ||= {})[`${L.id}|${i}`] = { text: r.text, pct: res.pct, ts: now() };   // for the parent report
       $('#txt').innerHTML = zhHtml(ln.tokens, res.marks);
       $('#sc').innerHTML = `<span class="pop">${starRow(res.stars)}</span>`;
       if (!S.seenLegend) { $('#lg').hidden = false; S.seenLegend = true; }
@@ -1737,13 +1798,8 @@ function lesson(id, stepArg, subArg, topic = false) {
       S.done[L.id] = { stars: Math.max(stars, prev?.stars || 0), best: Math.max(total, prev?.best || 0), last: total, ts: now(), shadow: shadowPct, check: st.quizTotal ? quizPct : null };
       const newOnes = L.newChars.map(([c]) => c).filter(c => !S.learned.includes(c));
       newOnes.forEach(learn); L.newChars.forEach(([c]) => srsAdd(c));
-      const d = dayRec(); d.lessons++; (d.ids ||= []).push(L.id); d.secs += Math.round((now() - cur.started) / 1000); d.scores.push(shadowPct);
-      const t = today();
-      if (S.streak.last !== t) {
-        const y = new Date(now() - 864e5).toLocaleDateString('en-CA');
-        S.streak.n = S.streak.last === y ? S.streak.n + 1 : 1; S.streak.last = t;
-      }
-      S.streak.best = Math.max(S.streak.best || 0, S.streak.n);
+      const d = dayRec(); d.lessons++; (d.ids ||= []).push(L.id); d.scores.push(shadowPct);
+      streakDay();
       cur.result = { stars, newOnes, goalJustMet: d.lessons === dayGoal() };
       cur.finished = true; save(); renderStats(); chime(true);
     }
@@ -1922,7 +1978,8 @@ function review(then, subArg) {
   const toLesson = then.startsWith('lesson-');
   const it = R.items[k];
   if (!it) {                                                            // finish page
-    S.reviewDay = today(); save(); chime(true);
+    S.reviewDay = today(); if (dayRec().lessons >= dayGoal()) streakDay();   // a review day: the review alone was today's goal (2026-12-26)
+    save(); renderStats(); chime(true);
     view.innerHTML = todayBar() + `<div class="duo done-duo"><section class="card done"><div class="big pop">${R.right}/${R.chars.length}</div>
         <div class="collected">${R.chars.map(c => `<button data-c="${esc(c)}" aria-label="${esc(c)}">${tzg(c)}</button>`).join('')}</div></section>
       <div class="done-ops"><button class="btn wide big" id="rvGo" data-go="#${then}">${toLesson ? `${esc(lessonById[then.slice(7)]?.title || 'Lesson')} ${ICON.chev}` : 'Home'}</button></div></div>`;
@@ -1993,7 +2050,7 @@ function review(then, subArg) {
     $('#sc').innerHTML = `<span class="pop">${starRow(res.stars)}</span>`;
     chime(res.stars >= 2);
     if (!it.scored && res.stars && !helped) { it.scored = true; save(); const won = [...$('#sc').querySelectorAll('.stars .on')]; setTimeout(() => award(won), 450); }
-    ln.tokens.filter(t => t.py).forEach((t, j) => { if (res.marks[j] === 'miss') srsMark(t.c, false); });
+    // A word marked wrong here does not send its characters back to box 1: the checker mishears a few in a hundred. Only the questions about one character do (2026-12-26).
     unlock($('#say'));
     setTimeout(() => speakLineHL(ln, $('#txt')).then(() => { if ($('#nx')) { showNext(); nudge($('#nx')); } }), 700);
   };
@@ -2339,8 +2396,6 @@ if (TEST) {
   tab.onclick = () => open(menu.hidden);
   document.addEventListener('click', e => { if (!box.contains(e.target)) open(false); });
   box.querySelector('[data-tm="day"]').onclick = () => {
-    // lessons left open: their clock moves too, or the night would count as learning time
-    for (const r of [S.cur, S.tcur, ...Object.values(S.runs || {})]) if (r?.started) r.started += 864e5;
     save(); TM.nextDay(); restart();
   };
   box.querySelector('[data-tm="reset"]').onclick = () => { open(false); testAsk(true); };
@@ -2571,15 +2626,16 @@ const LOCKED = () => !TEST && !CLOUD_LINKED();
 const HAD_ACC = 'shadowchinese.hadAccount';                         // signed out here before: the account page opens on Sign in
 const KEEP_DEVICE = ['mic', 'homeTipShown', 'homeInstalled', 'onb', 'obResume'];
 const CLOUD_APP = {
-  getS: () => S,
+  getS: () => { catchUp(); return S; },
   markStats(f) { f(S.stats ||= {}); save(); },                  // what this account has added to the usage totals (cloud.js report)
-  apply(m) {                                        // the merged record: replace the learning part of S in place (lessons hold parts of it)
+  apply(m, sent) {                                  // the merged record: replace the learning part of S in place (lessons hold parts of it)
+    catchUp(); if (sent) m = SM.mergeState(sent, S, m);          // and keep what was learned here while it was being sent
     const dev = Object.fromEntries(KEEP_DEVICE.filter(k => k in S).map(k => [k, S[k]]));
     for (const k of Object.keys(S)) if (!KEEP_DEVICE.includes(k)) delete S[k];
     Object.assign(S, blank(), m, dev); S.srs ||= {}; S.learnedOn ||= {};
     const d = cloudDirty; cloudDirty = null; useShared(); save(); cloudDirty = d;
     setPy(); renderStats();
-    if (!/^#(lesson-|topic-|review|setup\/|family\/(test|account))/.test(location.hash)) route();
+    if (!BUSY_PAGE()) route();
   },
   blankLearning() {                                 // signed out: the record stays in the account; this device starts empty
     const dev = Object.fromEntries(KEEP_DEVICE.filter(k => k in S).map(k => [k, S[k]]));
@@ -2587,6 +2643,11 @@ const CLOUD_APP = {
     Object.assign(S, blank(), dev); useShared(); save(); setPy(); renderStats();
   }
 };
+// Pages in the middle of something: not drawn again when the record changes under them.
+const BUSY_PAGE = () => /^#(lesson-|topic-|review|setup\/|welcome|people|meet|account|admin|plan|record|try|lessons|chars|badges-admin|family\/(test|account|settings))/.test(location.hash);
+const freshen = () => { if (document.visibilityState === 'visible' && catchUp()) { setPy(); renderStats(); if (!BUSY_PAGE() && !document.querySelector('.sheet-wrap')) route(); } };
+addEventListener('storage', e => { if (e.key === KEY) freshen(); });
+document.addEventListener('visibilitychange', freshen);
 let cloudP = null;
 let cloudM = null;                                                       // the module, once it is ready
 const cloud = () => cloudP ||= import('./cloud.js' + new URL(import.meta.url).search)

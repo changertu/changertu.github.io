@@ -1569,6 +1569,7 @@ main:has(.rd-hint){padding-bottom:206px}
 .c.kn i{visibility:hidden}
 .showpy .c.kn i,.c.kn.miss i{visibility:visible}
 #txt{cursor:pointer}
+#txt[style*="--fz"] .zh{font-size:var(--fz);margin:6px 0}#txt[style*="--fz"]~.en{font-size:14px;line-height:1.3}   /* app.js fitSentence(): long sentences */
 
 /* Put it in order (orderPage() in app.js) */
 .order-card{display:grid;gap:12px;justify-items:center;text-align:center}

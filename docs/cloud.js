@@ -110,7 +110,7 @@ export function sync() {
     }));
     const changedHere = JSON.stringify(merged) !== JSON.stringify(local);
     writeCK({ ...readCK(), name, nameSet: false, base: merged, rev, synced: Date.now() });
-    if (changedHere) A.apply(merged);
+    if (changedHere) A.apply(merged, local);
     set('ok');
     report(merged).catch(() => { /* counted next time */ });
     listing = listMe().catch(() => { /* listed next time (or the rules are not published yet) */ });
