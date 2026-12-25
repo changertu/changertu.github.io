@@ -84330,6 +84330,136 @@
 ]
 },
 {
+"role": "leo",
+"key": "leo|妹妹，快来看！我在玩一个新的电子游戏。",
+"text": "妹妹，快来看！我在玩一个新的电子游戏。",
+"py": "mèi mei kuài lái kàn wǒ zài wán yí gè xīn de diàn zǐ yóu xì",
+"file": "74b4a48221fa.mp3",
+"lessons": [
+"games-3"
+]
+},
+{
+"role": "mia",
+"key": "mia|这是什么游戏？",
+"text": "这是什么游戏？",
+"py": "zhè shì shén me yóu xì",
+"file": "3eddb9fa04d0.mp3",
+"lessons": [
+"games-3"
+]
+},
+{
+"role": "leo",
+"key": "leo|要帮小猫回家。路上有很多洞，都跳过去才能过关。",
+"text": "要帮小猫回家。路上有很多洞，都跳过去才能过关。",
+"py": "yào bāng xiǎo māo huí jiā lù shàng yǒu hěn duō dòng dōu tiào guò qù cái néng guò guān",
+"file": "5ea6048cff25.mp3",
+"lessons": [
+"games-3"
+]
+},
+{
+"role": "mia",
+"key": "mia|我也想玩！",
+"text": "我也想玩！",
+"py": "wǒ yě xiǎng wán",
+"file": "128eea58ffe4.mp3",
+"lessons": [
+"games-3"
+]
+},
+{
+"role": "leo",
+"key": "leo|这个游戏两个人可以一起玩。你拿这个手柄！",
+"text": "这个游戏两个人可以一起玩。你拿这个手柄！",
+"py": "zhè ge yóu xì liǎng gè rén kě yǐ yì qǐ wán nǐ ná zhè ge shǒu bǐng",
+"file": "2e4fffea9166.mp3",
+"lessons": [
+"games-3"
+]
+},
+{
+"role": "mia",
+"key": "mia|啊，我掉下去了！",
+"text": "啊，我掉下去了！",
+"py": "ā wǒ diào xià qù le",
+"file": "7fc57197d37f.mp3",
+"lessons": [
+"games-3"
+]
+},
+{
+"role": "leo",
+"key": "leo|没关系，再来一次！先跑，再跳。",
+"text": "没关系，再来一次！先跑，再跳。",
+"py": "méi guān xì zài lái yí cì xiān pǎo zài tiào",
+"file": "d76ba674f75f.mp3",
+"lessons": [
+"games-3"
+]
+},
+{
+"role": "mia",
+"key": "mia|我跳过去了！我们过关了！",
+"text": "我跳过去了！我们过关了！",
+"py": "wǒ tiào guò qù le wǒ men guò guān le",
+"file": "4cbf10ca5a02.mp3",
+"lessons": [
+"games-3"
+]
+},
+{
+"role": "mom",
+"key": "mom|你们玩了半个小时了，该让眼睛休息一下了。",
+"text": "你们玩了半个小时了，该让眼睛休息一下了。",
+"py": "nǐ men wán le bàn gè xiǎo shí le gāi ràng yǎn jīng xiū xi yí xià le",
+"file": "51dbf4910a3e.mp3",
+"lessons": [
+"games-3"
+]
+},
+{
+"role": "leo",
+"key": "leo|好吧，我们明天再一起闯关！",
+"text": "好吧，我们明天再一起闯关！",
+"py": "hǎo ba wǒ men míng tiān zài yì qǐ chuǎng guān",
+"file": "70c6a1d03851.mp3",
+"lessons": [
+"games-3"
+]
+},
+{
+"role": "narrator",
+"key": "电子游戏",
+"text": "电子游戏",
+"py": "diàn zǐ yóu xì",
+"file": "6df8cf74056d.mp3",
+"lessons": [
+"games-3"
+]
+},
+{
+"role": "narrator",
+"key": "闯关",
+"text": "闯关",
+"py": "chuǎng guān",
+"file": "e97514812288.mp3",
+"lessons": [
+"games-3"
+]
+},
+{
+"role": "narrator",
+"key": "手柄",
+"text": "手柄",
+"py": "shǒu bǐng",
+"file": "c1f19102a608.mp3",
+"lessons": [
+"games-3"
+]
+},
+{
 "role": "narrator",
 "key": "着，写着的着",
 "text": "着，写着的着",
