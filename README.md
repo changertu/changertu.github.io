@@ -7,34 +7,26 @@
 
 | 路径 | 内容 |
 |---|---|
-| `docs/` | L1 网页演示版（GitHub Pages 发布这个文件夹） |
+| `docs/` | 网页 App（GitHub Pages 发布这个文件夹） |
 | `docs/data/course.json` | 由脚本生成的课程数据，不要手改 |
 | `docs/vendor/sherpaw/` | 开源语音识别运行库（sherpa-onnx 的 WebAssembly 版，Apache-2.0） |
 | `docs/vendor/hanzi-writer/` | 笔顺演示与描写库 Hanzi Writer 3.7.3（MIT） |
 | `docs/data/strokes/` | 课程用字的笔顺数据（hanzi-writer-data，Arphic Public License；`scripts/strokes.py` 生成） |
 | `docs/model/` | 中文语音识别模型 `model.int8.onnx` + `tokens.txt`（sherpa-onnx streaming zipformer small CTC zh int8） |
-| `course/L1_chars.csv` | L1 的 300 字，分 10 单元 |
-| `course/L1_lessons.json` | L1 课文源文件（人工审校后在这里改） |
+| `course/plan.json` | 课程计划：全部 614 课的字、词、课文、题目、插图（唯一源头） |
+| `course/BACKLOG.md` | 待办清单（唯一的一份） |
+| `course/self_read.json` | “自己读”短文（试读中） |
 | `course/DESIGN.md` | 课程与产品设计决定 |
 | `course/topics.json` | 主题课（春节等），和系列课分开；`scripts/topics_check.py` 检查 |
 | `scripts/` | 字表生成、课程数据生成、评分测试 |
 
-## 管理后台：更换示范声音
-
-1. 打开 `https://changertu.github.io/admin/`，试听 187 个开源声音，选定编号。
-2. 打开 GitHub → Actions → **Generate voice clips** → Run workflow → 输入编号。
-3. 约 10 分钟后 357 段音频全部重新生成并自动发布（`.github/workflows/voice.yml` → `scripts/make_tts.py`）。
-
-管理页本身只用于试听，不需要密码；真正改动 app 的那一步必须登录仓库所有者的 GitHub 账号才能执行。
-
-## 修改课文后
+## 改动以后
 
 ```bash
-python3 scripts/build_course.py --dict <chinese-dictionary>/character/common/char_common_base.json
-node scripts/score_test.mjs
+python3 scripts/build_course.py      # 课程数据：检查超纲字、拼音数，生成 course.json
+python3 scripts/stamp.py             # 改了 docs/ 必须跑：换版本号
+gh workflow run rebuild.yml --ref main   # 有新文字时补录音
 ```
-
-`build_course.py` 会检查：每课用字都已在本单元或之前学过、拼音数量与汉字数量一致。
 
 ## 本地预览
 
