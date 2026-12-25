@@ -265,6 +265,7 @@
 - **来源：** Claude 检查出的问题（scripts/add_todos.py）、自动检查里的错误（不写进文件，检查通过就消失）、负责人点 “+ Add” 自己加的、Review 里标了 Problem 的。“新词没在课文里”只是提示，留在右栏 Checks，不进 To-do，也不算发布时的未解决问题。
 - **状态跟着每条问题走：** Open → Draft（它指的那一行、字、词、图、题变了才算，改别处不算）→ Reviewed（点 Looks right，或整课 Review 通过）→ 发布后 Done，收进 Finished。不用改的点 Not needed，内容不变就不再出现。同样的问题再出现算新的一条。
 - **录音不走发布流程：** 重做或重录后孩子马上听到；To-do 变 Draft，听过点 Sounds right 就完成。一条录音用在几课，只算一条，改一次各课都完成。
+- **主题课也一样（2026-12-25）：** Topics 页每篇最上方同样的 To-do；课程页的 “Topics” 旁显示主题课的待办条数。两页共用 docs/plan-todo.js 的 todoBoard，各管各的课，互不改动；共用的录音改一次两边都算。
 - 左栏两个筛选：Has to-dos（有待办）、Not published（未发布）；课程旁的黄色数字是待办条数。
 - **数据：** course/todos.json，和 plan.json 分开；每次保存都从 GitHub 上最新的文件改起，不会互相覆盖。状态规则在 docs/plan-todo.js。
 

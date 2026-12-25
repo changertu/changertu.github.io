@@ -1665,3 +1665,4 @@ main:has(.rd-hint){padding-bottom:206px}
 .apk-steps{margin:10px 0 0;padding-left:22px;display:flex;flex-direction:column;gap:10px}
 .apk-steps li::marker{font-weight:800;color:var(--red)}
 .apk-dl{display:inline-flex;text-decoration:none;margin:2px 0}
+#tpN i{font-style:normal;font-size:12px;font-weight:800;background:var(--star);color:#2b1b3d;border-radius:9px;padding:0 6px;margin-left:4px}

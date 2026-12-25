@@ -2,6 +2,7 @@
 // Same flow as course lessons — draft saved by itself → Review (checks + the owner's checklist) → Publish — but a topic
 // lesson stands alone: no order, no new characters, and its words may use characters the course has not taught yet.
 const { CHECKLIST, changesCard, clone, eq, fnv, clipMark, redoBtn } = await import('./plan-review.js' + new URL(import.meta.url).search);
+const { makeTodos, todoBoard, loadTodoItems, courseUses, usesClip, flash } = await import('./plan-todo.js' + new URL(import.meta.url).search);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const HAN = /[\u4e00-\u9fff]/g, han = s => s.match(HAN) || [];
 const SNAP = ['after', 'title', 'titlePinyin', 'en', 'words', 'lines', 'question', 'scene'];
@@ -49,12 +50,27 @@ async function flush(head = 'Topic lessons draft') {
 }
 const SPEAKERS = ['mia', 'leo', 'mom', 'dad', 'teacher', 'narrator'];
 
+// ----- to-do items (docs/plan-todo.js): a topic lesson in the shape of a course lesson -----
+const asLesson = X => ({ id: X.id, X, chars: [], words: X.words, exercises: [{ type: 'question', qs: [X.question] }], text: { title: X.title, titlePinyin: X.titlePinyin, en: X.en, lines: X.lines, scene: X.scene, reviewed: X.reviewed } });
+const boardOf = (app, adm, redraw) => { const lessons = DATA.topics.flatMap(t => t.lessons).map(asLesson);
+  return { lessons, ...todoBoard({ adm, app, redraw, lessons, esc, fnv, checks: A => topicChecks(A.X, level), uses: usesClip, alsoIn: clip => courseUses(app.course(), clip),
+    TD: makeTodos({ fnv, qHash: A => fnv(JSON.stringify(A.X.question)), textState: A => topicState(A.X), reviewedNow: A => reviewed(A.X), soundVersion: app.soundVersion }) }) }; };
+async function load(adm, app) {
+  if (DATA) return;
+  const [t, p] = await Promise.all([adm.loadTopics(), fetch('data/plan.json', { cache: 'no-cache' }).then(r => r.json()), loadTodoItems(adm), app.loadAhead()]);
+  if (DATA) return;                                     // the other page asked at the same time
+  level = {}; for (const L of p.lessons) for (const g of L.chars) level[g.c] = Math.min(level[g.c] ?? 99, L.level);
+  DATA = t.data; SHA = t.sha;
+}
+// how many items wait in the topic lessons: shown on the course page's link "Topics"
+export async function topicTodos(app, adm) { await load(adm, app); const b = boardOf(app, adm, () => {}); return new Set(b.lessons.flatMap(A => b.waiting(A)).map(it => it.id)).size; }
+let jumpTo = null;
+
 export async function topicPage(view, app, id, adm) {
   ADM = adm;
   if (!DATA) {
     view.innerHTML = '<p class="sub">Loading the topic lessons from GitHub…</p>';
-    const [t, p] = await Promise.all([adm.loadTopics(), fetch('data/plan.json', { cache: 'no-cache' }).then(r => r.json())]);
-    DATA = t.data; SHA = t.sha; level = {}; for (const L of p.lessons) for (const g of L.chars) level[g.c] = Math.min(level[g.c] ?? 99, L.level);
+    await load(adm, app);
     if (!location.hash.startsWith('#plan/topic')) return;
   }
   if (id !== last) { editing = false; panel = false; last = id; }
@@ -64,16 +80,17 @@ export async function topicPage(view, app, id, adm) {
   const faint = new Set(X.words.flatMap(w => [...w.w]).filter(c => (level[c] ?? 99) > X.after));
   const zh = s => [...s].map(c => faint.has(c) ? `<i class="pr-pre">${esc(c)}</i>` : esc(c)).join('');
   const snd = (key, text, role) => { const m = clipMark(app, key); return `<span class="wb-lbtn">${m.mark}<button class="pr-say" data-clip="${esc(key)}" data-text="${esc(text)}" aria-label="Hear" title="${esc(m.title)}">▶</button>${redoBtn(key, text, role)}</span>`; };
+  const board = boardOf(app, adm, redraw), A = board.lessons.find(a => a.X === X);
   const inp = (path, v, ph, cls = '') => `<input class="${cls}" data-p="${path}" value="${esc(v)}" placeholder="${ph}" aria-label="${ph}">`;
 
   const rail = `<aside class="wb-rail"><div class="wb-railbody"><div class="wb-levels"><a class="wb-topics" href="#plan">‹ Course lessons</a></div><div class="wb-list">${DATA.topics.map(t =>
-    `<div class="wb-unit"><span class="zh">${esc(t.zh)}</span> · ${esc(t.en)}</div>${t.lessons.map(L => { const s = rePub(L) ? 'reviewed' : topicState(L), n = L.published?.issues?.length; return `<button class="wb-row ${L === X ? 'on' : ''}" data-id="${esc(L.id)}"><b>L${L.after}</b><span class="zh">${esc(L.title)}</span><span class="pr-st st-${s}">${ST[s].split(' ')[0]}</span><span class="pr-flag">${n ? `<i class="pub" title="Published with open problems">⚠${n}</i>` : ''}</span></button>`; }).join('')}`).join('')}</div></div></aside>`;
+    `<div class="wb-unit"><span class="zh">${esc(t.zh)}</span> · ${esc(t.en)}</div>${t.lessons.map(L => { const s = rePub(L) ? 'reviewed' : topicState(L), n = L.published?.issues?.length; return `<button class="wb-row ${L === X ? 'on' : ''}" data-id="${esc(L.id)}"><b>L${L.after}</b><span class="zh">${esc(L.title)}</span><span class="pr-st st-${s}">${ST[s].split(' ')[0]}</span><span class="pr-flag">${board.chip(board.lessons.find(a => a.X === L))}${n ? `<i class="pub" title="Published with open problems">⚠${n}</i>` : ''}</span></button>`; }).join('')}`).join('')}</div></div></aside>`;
   const main = editing ? `<div class="pr-ted">
       <div class="pr-tedh"><label>Title ${inp('title', X.title, 'Title', 'zh')}</label><label>Pinyin ${inp('titlePinyin', X.titlePinyin, 'Pinyin')}</label><label>English ${inp('en', X.en, 'English')}</label></div>
-      <h3>Text</h3>${X.lines.map((l, k) => `<div class="pr-tl"><select data-p="lines.${k}.s" aria-label="Speaker">${SPEAKERS.map(s => `<option ${s === l.s ? 'selected' : ''}>${s}</option>`).join('')}</select>${inp(`lines.${k}.zh`, l.zh, '中文', 'zh')}${inp(`lines.${k}.py`, l.py, 'Pinyin')}${inp(`lines.${k}.en`, l.en, 'English')}<span class="pr-tlb"><button class="pr-qbtn" data-del="${k}" aria-label="Remove line">✕</button></span></div>`).join('')}
+      <h3>Text</h3>${X.lines.map((l, k) => `<div class="pr-tl" data-ln="${k}"><select data-p="lines.${k}.s" aria-label="Speaker">${SPEAKERS.map(s => `<option ${s === l.s ? 'selected' : ''}>${s}</option>`).join('')}</select>${inp(`lines.${k}.zh`, l.zh, '中文', 'zh')}${inp(`lines.${k}.py`, l.py, 'Pinyin')}${inp(`lines.${k}.en`, l.en, 'English')}<span class="pr-tlb"><button class="pr-qbtn" data-del="${k}" aria-label="Remove line">✕</button></span></div>`).join('')}
       <div class="row"><button class="pill" id="tpAdd">+ Line</button></div>
-      <h3>Topic words</h3>${X.words.map((w, k) => `<div class="pr-tl tp-w">${inp(`words.${k}.w`, w.w, '词', 'zh')}${inp(`words.${k}.py`, w.py, 'Pinyin')}${inp(`words.${k}.en`, w.en, 'English')}</div>`).join('')}
-      <h3>Question</h3><div class="pr-tedh"><label>Question ${inp('question.q', X.question.q, 'Question')}</label>${X.question.options.map((o, k) => `<label>Option ${k + 1} ${inp(`question.options.${k}`, o, 'Option', 'zh')}</label>`).join('')}<label>Right option (number) ${inp('question.answer', X.question.answer, 'Number')}</label></div></div>`
+      <h3>Topic words</h3>${X.words.map((w, k) => `<div class="pr-tl tp-w" data-w="${esc(w.w)}">${inp(`words.${k}.w`, w.w, '词', 'zh')}${inp(`words.${k}.py`, w.py, 'Pinyin')}${inp(`words.${k}.en`, w.en, 'English')}</div>`).join('')}
+      <h3>Question</h3><div class="pr-tedh tp-q"><label>Question ${inp('question.q', X.question.q, 'Question')}</label>${X.question.options.map((o, k) => `<label>Option ${k + 1} ${inp(`question.options.${k}`, o, 'Option', 'zh')}</label>`).join('')}<label>Right option (number) ${inp('question.answer', X.question.answer, 'Number')}</label></div></div>`
     : `<p class="sub">${esc(X.titlePinyin)} · ${esc(X.en)} · appears after L${X.after}</p>
       <h3>Text</h3><ol class="pr-lines">${X.lines.map(l => `<li>${app.who(l.s)}<div><span class="zh">${zh(l.zh)}</span><small>${esc(l.py)}</small><small>${esc(l.en)}</small></div>${snd(`${l.s}|${l.zh}`, l.zh, l.s)}</li>`).join('')}</ol>
       <h3>Topic words <small>${X.words.length}</small></h3><div class="tp-words">${X.words.map(w => `<div class="tp-wc">${app.wordPic(w.pic)}<span class="zh">${zh(w.w)}</span><small>${esc(w.py)}</small><small>${esc(w.en)}</small>${snd(w.w, w.w, 'narrator')}</div>`).join('')}</div>
@@ -84,7 +101,7 @@ export async function topicPage(view, app, id, adm) {
   const ul = (a, k) => a.length ? `<ul class="pr-checks">${a.map(t => `<li class="${k}">${esc(t)}</li>`).join('')}</ul>` : '';
   const status = `<div class="card wb-card"><ol class="wb-steps">${steps.map((k, j) => `<li class="${j < at ? 'done' : j === at ? 'now' : ''}">${ST[k]}</li>`).join('')}</ol>
     ${P?.issues?.length ? `<div class="pr-pubwarn"><b>⚠ Published with open problems</b><ul>${P.issues.map(t => `<li>${esc(t)}</li>`).join('')}</ul></div>` : ''}
-    ${job?.id === X.id ? `<p class="wb-job">Publishing… ${esc(job.msg)}</p>`
+    ${job?.id === X.id ? '' : board.note(A)}${job?.id === X.id ? `<p class="wb-job">Publishing… ${esc(job.msg)}</p>`
       : canPub ? `<p class="sub">${open.length ? 'Reviewed with open problems:' : 'Reviewed, no open problems.'}</p>${ul(open, 'warn')}
         ${picBad ? ul(['The picture needs work: fix it, then review again.'], 'bad') : `${open.length ? '<label class="pr-force"><input type="checkbox" id="tpForce"> Publish anyway — it stays marked ⚠ until fixed and published again.</label>' : ''}<button class="btn wide" id="tpPub" ${job ? 'disabled' : ''}>Publish</button><p class="sub">Publishing makes the voice clips and updates the app (a few minutes).</p>`}<button class="link" id="tpRev">Review again</button>`
       : st === 'published' ? `<p class="sub">✓ This is the version children see.</p><a class="link" href="#topic-${esc(X.id)}">Open it as a child sees it</a>${P.issues?.length ? ' · <button class="link" id="tpRev">Review again</button>' : ''}`
@@ -95,7 +112,7 @@ export async function topicPage(view, app, id, adm) {
     <ol class="pr-cl">${CHECKLIST.map(([k, z, en]) => `<li data-cl="${k}"><div><b class="zh">${z}</b> <span class="sub">${esc(en)}</span></div><div class="pr-clb"><button class="pill" data-v="ok">OK</button><button class="pill" data-v="bad">Problem</button></div><input class="pr-clnote" placeholder="What is wrong (one line)" hidden></li>`).join('')}</ol>
     <div class="row"><button class="btn ghost" id="rvBack">Cancel</button><button class="btn" id="rvSave" disabled>Save review</button></div></div>`;
   view.innerHTML = `<div class="wb"><div class="wb-head"><h1>Topic lessons</h1><span id="tpSave" class="wb-save"></span><span class="wb-jobhead" id="tpJob">${job ? `Publishing ${esc(job.id)}… ${esc(job.msg)}` : ''}</span></div>
-    <div class="wb-grid">${rail}<section class="wb-main card"><div class="pr-dh"><h2 class="wb-title"><span class="zh">${esc(X.title)}</span></h2><button class="pill sm ${editing ? 'on' : ''}" id="tpEdit">${editing ? 'Done' : 'Edit'}</button></div>${main}
+    <div class="wb-grid">${rail}<section class="wb-main card"><div class="pr-dh"><h2 class="wb-title"><span class="zh">${esc(X.title)}</span></h2><button class="pill sm ${editing ? 'on' : ''}" id="tpEdit">${editing ? 'Done' : 'Edit'}</button></div>${board.card(A)}${main}
       <div class="wb-sec"><h3>Picture</h3><button class="pill sm" id="tpPic">Edit picture</button></div><div class="pr-scene">${app.sceneSvg({ scene: X.scene })}</div><p class="sub">${esc(X.scene.alt || '')}</p></section>
       <aside class="wb-ops">${panel ? review : status}${P?.snap && st !== 'published' ? changesCard({ ...P.snap, qs: [P.snap.question] }, { ...X, qs: [X.question] }, P.at, app.sceneSvg) : ''}${panel ? '' : `<div class="card wb-card">${checks.length ? `<h4>Checks</h4>${ul(checks, 'bad')}` : '<p class="pr-ok">✓ Checks: no problems</p>'}</div>`}</aside></div></div>`;
   paintSave();
@@ -103,6 +120,14 @@ export async function topicPage(view, app, id, adm) {
   view.querySelectorAll('.wb-row').forEach(b => b.onclick = () => { location.hash = '#plan/topic-' + b.dataset.id; });
   view.querySelectorAll('[data-clip]').forEach(b => b.onclick = () => app.playKey(b.dataset.clip, b.dataset.text));
   view.querySelectorAll('[data-redo]').forEach(b => b.onclick = () => adm.openFix({ key: b.dataset.redo, text: b.dataset.text, role: b.dataset.role, onSaved: redraw }));
+  board.wire(view, A, a => {                             // open the place an item points at
+    if (a.k === 'sound') return app.recordItems().some(r => r.key === a.clip) ? void (location.hash = '#record/' + encodeURIComponent(a.clip)) : adm.openFix({ key: a.clip, text: a.text, role: a.role, onSaved: redraw });
+    panel = false; editing = a.k !== 'picture';
+    const i = X.lines.findIndex(l => l.zh === a.zh);
+    jumpTo = a.k === 'line' ? `.pr-tl[data-ln="${i >= 0 ? i : Math.min(a.i, X.lines.length - 1)}"]` : a.k === 'word' ? `.tp-w[data-w="${CSS.escape(a.w)}"]` : { title: '.pr-tedh', questions: '.tp-q', picture: '.pr-scene' }[a.k] || '.pr-tl';
+    redraw();
+  });
+  if (jumpTo) { const q = jumpTo; jumpTo = null; flash($(q) || $('.tp-w')); }
   on('#tpEdit', () => { editing = !editing; panel = false; redraw(); });
   view.querySelectorAll('[data-p]').forEach(el => el.onchange = () => {
     const path = el.dataset.p.split('.'), k = path.pop(), o = path.reduce((a, x) => a[x], X), v = el.dataset.p === 'question.answer' ? parseInt(el.value, 10) || null : el.value.trim();
@@ -125,7 +150,7 @@ export async function topicPage(view, app, id, adm) {
     paint();
     on('#rvBack', () => { panel = false; redraw(); });
     on('#rvSave', () => { X.reviewed = { hash: topicHash(X), scene: clone(X.scene), at: new Date().toISOString(), by: 'owner', checks: { ...ans }, issues: [...checks, ...CHECKLIST.filter(([k]) => typeof ans[k] === 'string').map(([k, z]) => `${z}: ${ans[k]}`)] };
-      change(`${X.id}: reviewed`); panel = false; app.toast('Review saved.'); redraw(); });
+      change(`${X.id}: reviewed`); panel = false; app.toast('Review saved.'); A.text.reviewed = X.reviewed; board.saveReview(A, ans, CHECKLIST); });
   }
   on('#tpPub', async () => {
     const f = $('#tpForce'); if (f && !f.checked) return app.toast('Tick “Publish anyway” to publish with open problems.');
@@ -139,7 +164,7 @@ export async function topicPage(view, app, id, adm) {
       const t0 = Date.now(), nonce = await adm.rebuild();
       const r = await adm.waitRebuild(nonce, () => { job.msg = `rebuilding the app and making voice clips, ${Math.round((Date.now() - t0) / 1000)} s`; const c = document.querySelector('.wb-job') , h = document.getElementById('tpJob'); if (c) c.textContent = `Publishing… ${job.msg}`; if (h) h.textContent = `Publishing ${job.id}… ${job.msg}`; });
       if (!r.ok) { back(); change(`${X.id}: publish undone (the app could not be rebuilt)`); await flush('Publish undone').catch(() => {}); return fail('Not published: the app could not be rebuilt, so children still see what they saw before. Send this to Claude:', r.error); }
-      job = null; redraw(); app.toast(`Published ${X.title}. The site updates in about a minute.`);
+      job = null; board.finish(`To-do: finished with ${X.id}`); redraw(); app.toast(`Published ${X.title}. The site updates in about a minute.`);
     } catch (e) { fail('Something went wrong while publishing. Reload the page and check the status; ask Claude if it looks wrong.', e.message || String(e)); }
   });
 }
