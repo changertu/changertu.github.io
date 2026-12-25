@@ -2024,6 +2024,74 @@
         "color": "#e8503a"
        }
       ]
+     },
+     "reviewed": {
+      "hash": "74918ae1",
+      "scene": {
+       "bg": "home",
+       "alt": "Leo and Mia play a video game together on the TV, each with a controller: a kitten jumps over holes to its house; Mom comes in to say it is time to rest their eyes",
+       "props": [
+        {
+         "type": "tv",
+         "x": 400,
+         "y": 420,
+         "size": 1.1
+        }
+       ],
+       "people": [
+        {
+         "who": "leo",
+         "x": 175,
+         "facing": 1,
+         "pose": "hold",
+         "mood": "grin"
+        },
+        {
+         "who": "mia",
+         "x": 565,
+         "facing": -1,
+         "pose": "hold",
+         "mood": "surprise"
+        },
+        {
+         "who": "mom",
+         "x": 728,
+         "facing": -1,
+         "pose": "point",
+         "mood": "happy"
+        }
+       ],
+       "front": [
+        {
+         "type": "gamepad",
+         "x": 216,
+         "y": 328,
+         "size": 0.45
+        },
+        {
+         "type": "gamepad",
+         "x": 524,
+         "y": 328,
+         "size": 0.45,
+         "color": "#e8503a"
+        }
+       ]
+      },
+      "at": "2026-12-25T06:42:11.131Z",
+      "by": "owner",
+      "checks": {
+       "natural": true,
+       "standalone": true,
+       "collocation": true,
+       "logic": true,
+       "repeat": true,
+       "positive": true,
+       "english": true,
+       "pinyin": true,
+       "picture": true,
+       "question": true
+      },
+      "issues": []
      }
     }
    ]
