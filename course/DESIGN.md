@@ -514,7 +514,7 @@
 - **没有账号不能用（负责人 2026-12-25 定）：** 看的是账号，不是“做没做过引导”。没有账号时，首页、上课、复习、家长页等一律转到 #account（引导还没做完的转到欢迎页 / 引导的账号步）。以前用过的设备下次打开就要注册，已有进度并进账号；退出后打开 Sign in；删除账号后打开 Create account。代码：app.js 的 LOCKED()、route()、accountGate()。
 - 仍放行：测试模式；登录页 #admin；已登录管理员的管理页面（课程工作台、录音、All lessons、All characters 等，不含上课）；About（没有标签栏，账号页底部有链接，APK 的管理员入口在这里）。
 - 判断用本机记下的账号链接（CLOUD_KEY 的 uid），所以登录过的设备没网也能学。连不上 Firebase 的地方（中国大陆）无法注册，新老用户都用不了。
-- 服务：Firebase 项目 changertu（免费 Spark）。登录：邮箱+密码；验证邮件不强制（只提醒）；忘记密码发重置邮件。数据库 Firestore，位置 australia-southeast1（悉尼）。
+- 服务：Firebase 项目 changertu（免费 Spark）。登录：邮箱+密码；验证邮件不强制（只提醒）；忘记密码有单独一页（2026-12-25 负责人定）：填邮箱（登录页填过的带过来）→ Send the link →“Check your email”，不说这个邮箱有没有账号，Send again 要等 60 秒。数据库 Firestore，位置 australia-southeast1（悉尼）。
 - 数据：一个家长账号一个孩子：users/{uid}/kids/main = { name 孩子昵称, state 学习记录 JSON 文本, rev 版本号, updated }。只存家长邮箱、孩子昵称、学习记录；录音不上传。设备自己的东西不上传（mic、homeInstalled、homeTipShown、onb）。
 - 同步：每次改动 20 秒后、App 切到后台时、重新打开时，做一次“读—合并—写”的事务（docs/cloud.js）。合并规则在 docs/sync-merge.js：只一边改的取那一边；两边都改：课取更好成绩、字和徽章取并集、星星等计数器两边的增量相加、复习卡取最后标记的、设置取本机（第一次登录取账号的）、本机正在学的课保持打开，另一台的放进“中途的课”。新设备（没学过）登录直接取账号的。
 - 退出：先同步，再把本机清空（进度留在账号里）；没网时不让退出，除非家长确认丢掉最新进度。登录另一个账号前，本机属于原账号的记录会清空。

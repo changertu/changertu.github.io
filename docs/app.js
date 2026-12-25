@@ -2566,12 +2566,52 @@ function accountPage(box, opts = {}) {
     $('#accRetry')?.addEventListener('click', () => location.reload());
   });
 
+  // Forgot the password (2026-12-25): its own page for the email, then "Check your email". It never says whether the email has an
+  // account. host.dataset: mode 'forgot' | 'sent', email, sent (when the last email went: Send again waits 60 s).
+  const MAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  function forgotPage(m) {
+    const D = host.dataset, sent = D.mode === 'sent', to = mode => { D.mode = mode; delete D.err; signedOut(cloudM || m, (cloudM || m).info()); };
+    host.innerHTML = `<form class="card gate acc-form" id="accForm" novalidate>
+      <h2 class="acc-h">${sent ? 'Check your email' : 'Reset your password'}</h2>
+      ${sent ? `<p class="acc-p">If <b>${esc(D.email)}</b> has an account, a link to set a new password is on its way. Check the spam folder too.</p>`
+        : `<p class="acc-p">We’ll email you a link to set a new password.</p>
+        <label for="accEmail">Parent’s email</label><input id="accEmail" type="email" autocomplete="email" inputmode="email" spellcheck="false" required value="${esc(D.email || '')}">`}
+      <p class="status" id="accS" role="alert"></p>
+      <button class="btn wide" id="accGo">${sent ? 'Back to sign in' : 'Send the link'}</button>
+      <button type="button" class="linkbtn" id="accAlt">${sent ? 'Send again' : 'Back to sign in'}</button></form>`;
+    const st = $('#accS'), go = $('#accGo'), alt = $('#accAlt');
+    const send = async b => {
+      const was = b.textContent; b.disabled = true; b.textContent = 'Sending…'; st.textContent = '';
+      try { await m.resetPassword(D.email).catch(e => { if (e?.code !== 'auth/user-not-found') throw e; }); }
+      catch (err) {                                    // the page may have been drawn again meanwhile: the message goes on the new one
+        const t = m.message(err); if (st.isConnected) { st.textContent = t; b.disabled = false; b.textContent = was; } else if ($('#accS')) $('#accS').textContent = t; return; }
+      D.sent = now(); if (!host.isConnected || D.mode !== (sent ? 'sent' : 'forgot')) return;
+      if (sent) toast('Email sent again'); to('sent');
+    };
+    if (sent) {
+      const tick = () => { if (!alt.isConnected) return; const s = Math.ceil((+D.sent + 60000 - now()) / 1000);
+        alt.disabled = s > 0; alt.textContent = s > 0 ? `Send again in ${s} s` : 'Send again'; if (s > 0) setTimeout(tick, 500); };
+      tick(); alt.onclick = () => send(alt);
+    } else {
+      const inp = $('#accEmail'); inp.oninput = () => { D.email = inp.value.trim(); };
+      if (!D.email) inp.focus();
+      alt.onclick = () => to('in');
+    }
+    $('#accForm').onsubmit = e => {
+      e.preventDefault(); if (sent) return to('in');
+      const inp = $('#accEmail'); D.email = inp.value.trim();
+      if (!MAIL.test(D.email)) { st.textContent = 'Please enter the parent’s email address.'; return inp.focus(); }
+      send(go);
+    };
+  }
+
   function signedOut(m, i) {
+    if (['forgot', 'sent'].includes(host.dataset.mode)) return forgotPage(m);
     const mode = host.dataset.mode || (i.linked || localStorage.getItem(HAD_ACC) ? 'in' : 'new');
     host.innerHTML = `${i.state === 'signedOut' ? `<p class="acc-note warn">${esc(i.msg)}</p>` : inSetup ? '' : `<p class="acc-note">${ONLY_HERE_SHORT}</p>`}
       <form class="card gate acc-form" id="accForm" novalidate>
       <div class="acc-seg" role="tablist"><button type="button" role="tab" class="${mode === 'new' ? 'on' : ''}" aria-selected="${mode === 'new'}" data-m="new">Create account</button><button type="button" role="tab" class="${mode === 'in' ? 'on' : ''}" aria-selected="${mode === 'in'}" data-m="in">Sign in</button></div>
-        <label for="accEmail">Parent’s email</label><input id="accEmail" type="email" autocomplete="email" inputmode="email" spellcheck="false" required value="${esc(i.email)}">
+        <label for="accEmail">Parent’s email</label><input id="accEmail" type="email" autocomplete="email" inputmode="email" spellcheck="false" required value="${esc(host.dataset.email || i.email)}">
         <label for="accPw">Password</label><input id="accPw" type="password" autocomplete="${mode === 'new' ? 'new-password' : 'current-password'}" minlength="8" required>
         ${mode === 'new' ? `<p class="sub acc-hint">At least 8 characters.</p>
         <label for="accName">Child’s nickname</label><input id="accName" maxlength="30" autocomplete="off" required>
@@ -2587,14 +2627,14 @@ function accountPage(box, opts = {}) {
     form.onsubmit = async e => {
       e.preventDefault();
       const email = $('#accEmail').value.trim(), pw = $('#accPw').value;
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { st.textContent = 'Please enter the parent’s email address.'; return $('#accEmail').focus(); }
+      if (!MAIL.test(email)) { st.textContent = 'Please enter the parent’s email address.'; return $('#accEmail').focus(); }
       if (pw.length < (mode === 'new' ? 8 : 1)) { st.textContent = mode === 'new' ? 'The password needs at least 8 characters.' : 'Please enter the password.'; return $('#accPw').focus(); }
       if (mode === 'new' && !$('#accName').value.trim()) { st.textContent = 'Please enter a nickname for your child.'; return $('#accName').focus(); }
       if (mode === 'new' && !$('#accAgree').checked) { st.textContent = 'Please tick the box to agree to the privacy notice.'; return; }
       delete host.dataset.err; const b = form.querySelector('.btn'); b.disabled = true; st.textContent = mode === 'new' ? 'Creating the account…' : 'Signing in…';
       try {
         if (mode === 'new') await m.signUp(email, pw, $('#accName').value); else await m.signIn(email, pw);
-        delete host.dataset.mode;
+        delete host.dataset.mode; delete host.dataset.email;
         const after = cloudM.info();
         toast(mode === 'new' ? 'Account created' : after.state === 'ok' ? 'Signed in. Progress is up to date.' : 'Signed in');
         opts.done?.(); signedIn(cloudM, after);
@@ -2603,12 +2643,7 @@ function accountPage(box, opts = {}) {
         if (st.isConnected) { st.textContent = host.dataset.err; b.disabled = false; } else { signedOut(m, m.info()); $('#accEmail').value = email; }
       }
     };
-    $('#accForgot') && ($('#accForgot').onclick = async () => {
-      const email = $('#accEmail').value.trim();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { st.textContent = 'Enter the email first, then tap “Forgot the password?” again.'; return $('#accEmail').focus(); }
-      try { await m.resetPassword(email); st.textContent = `If ${email} has an account, an email to set a new password is on its way. Check the spam folder too.`; }
-      catch (err) { st.textContent = m.message(err); }
-    });
+    $('#accForgot') && ($('#accForgot').onclick = () => { host.dataset.email = $('#accEmail').value.trim(); host.dataset.mode = 'forgot'; delete host.dataset.err; forgotPage(m); });
   }
 
   function signedIn(m, i) {

@@ -1393,6 +1393,8 @@ h1.step-title{flex-wrap:nowrap;white-space:nowrap}
 .acc-seg button{min-height:42px;border-radius:10px;font:inherit;font-weight:800;font-size:15px;color:var(--sub);background:none;border:0;cursor:pointer}
 .acc-seg button.on{background:var(--paper);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .acc-hint{margin:2px 0 0;font-size:13.5px}
+.acc-h{margin:2px 0 0;font-size:1.35rem}.acc-p{margin:4px 0 0;overflow-wrap:anywhere}
+.linkbtn:disabled{color:var(--sub);text-decoration:none;cursor:default}
 .acc-ok{display:flex;gap:10px;align-items:flex-start;font-weight:600 !important;font-size:15px !important;margin-top:14px !important}
 .acc-ok input{width:22px;height:22px;min-height:0;padding:0;flex:none;accent-color:var(--good);margin:1px 0 0}
 .acc-ok a,.acc-foot a{color:var(--red2)}
