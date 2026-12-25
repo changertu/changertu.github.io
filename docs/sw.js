@@ -9,8 +9,8 @@
 // Everything else goes to the network as always: the admin's pages and files, other sites (Firebase, GitHub), the speech model (it has
 // a store of its own, asr-worker.js). The admin gets the network first, to see changes at once.
 // To switch all this off: replace this file by   self.addEventListener('install',()=>skipWaiting());self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('le-')).map(x=>caches.delete(x)))).then(()=>registration.unregister())))
-const V = '535cdbca';
-const SHELL = ['app.js?v=535cdbca', 'style.css?v=535cdbca', 'asr-worker.js?v=535cdbca', 'scene-kit.js?v=535cdbca', 'admin-mode.js?v=535cdbca', 'level-test.js?v=535cdbca', 'placement.js?v=535cdbca', 'install-guide.js?v=535cdbca', 'cloud.js?v=535cdbca', 'sync-merge.js?v=535cdbca', 'test-mode.js?v=535cdbca', 'admin-menu.js?v=535cdbca', 'practice.js?v=535cdbca', 'review-mix.js?v=535cdbca', 'vendor/firebase/firebase-13.5.1.js', 'logo-head.svg', 'mascot.svg', 'icon.svg', 'guide/happy.svg', 'guide/point.svg', 'guide/wave.svg'];
+const V = 'e664a669';
+const SHELL = ['app.js?v=e664a669', 'style.css?v=e664a669', 'asr-worker.js?v=e664a669', 'scene-kit.js?v=e664a669', 'admin-mode.js?v=e664a669', 'level-test.js?v=e664a669', 'placement.js?v=e664a669', 'install-guide.js?v=e664a669', 'cloud.js?v=e664a669', 'sync-merge.js?v=e664a669', 'test-mode.js?v=e664a669', 'admin-menu.js?v=e664a669', 'practice.js?v=e664a669', 'review-mix.js?v=e664a669', 'vendor/firebase/firebase-13.5.1.js', 'logo-head.svg', 'mascot.svg', 'icon.svg', 'guide/happy.svg', 'guide/point.svg', 'guide/wave.svg'];
 const START = ['course', 'badges', 'audio-overrides', 'human-audio', 'app-settings', 'alike', 'parts'].map(f => `data/${f}.json`);
 const DATA = [...START, 'data/placement.json'];
 const STORE = `le-shell-${V}`, META = 'le-meta', MAX_AUDIO = 3000;

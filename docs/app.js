@@ -2079,8 +2079,10 @@ function homeRow(row, bare = false) {                      // bare: in the set-u
 const field = (name, sub, ctl) => `<div class="field"><span><b>${name}</b>${sub ? `<br><span class="sub">${sub}</span>` : ''}</span>${ctl}</div>`;
 const switchRow = (k, name, sub) => field(name, sub, `<button class="switch" data-set="${k}" role="switch" aria-checked="${!!S.settings[k]}" aria-label="${name}"></button>`);
 function bindSwitches() {
-  view.querySelectorAll('[data-set]').forEach(b => b.onclick = () => { const k = b.dataset.set; S.settings[k] = !S.settings[k]; save(); setPy(); b.setAttribute('aria-checked', S.settings[k]); });
-  view.querySelectorAll('[data-set="pyFade"]').forEach(b => b.setAttribute('aria-checked', S.settings.pyFade !== false));
+  view.querySelectorAll('[data-set]').forEach(b => b.onclick = () => { const k = b.dataset.set; S.settings[k] = k === 'pyFade' ? S.settings[k] === false : !S.settings[k]; save(); setPy(); b.setAttribute('aria-checked', S.settings[k]); fade(); });
+  // With Show pinyin off there is no pinyin to hide: this switch is grey and can't be tapped (its choice is kept)
+  const fade = () => view.querySelectorAll('[data-set="pyFade"]').forEach(b => { b.setAttribute('aria-checked', S.settings.pyFade !== false); b.disabled = !S.settings.pinyin; b.closest('.field').classList.toggle('off', b.disabled); });
+  fade();
 }
 function settings() {
   view.innerHTML = `<h1>Settings</h1>
@@ -2088,7 +2090,7 @@ function settings() {
       ${field('Daily goal', 'Lessons per day. 2 is best: lessons are short, with 4–5 new characters each. More lessons also mean a longer review.', `<select id="goal">${[1, 2, 3, 4].map(n => `<option ${n === S.settings.goal ? 'selected' : ''}>${n}</option>`).join('')}</select>`)}
       ${on('review') ? switchRow('review', 'Daily review', 'Turn off to skip reviewing old characters') : ''}
       ${switchRow('pinyin', 'Show pinyin')}
-      ${!on('pyFade') ? '' : switchRow('pyFade', 'Hide pinyin of known characters', 'Characters your child has got right in two reviews show no pinyin in the lesson text: tap the text to see it')}
+      ${!on('pyFade') ? '' : switchRow('pyFade', 'Hide pinyin of known characters', 'Known characters (right in two reviews) show no pinyin. Tap a sentence to see it.')}
       ${switchRow('meaning', 'Show English meaning')}
       ${on('writing') ? switchRow('strokes', 'Practise writing', 'Watch, then write new characters, stroke by stroke') : ''}
       ${field('Reset progress', 'Delete ALL learning record and start from zero', '<button class="pill" id="reset">Reset</button>')}
