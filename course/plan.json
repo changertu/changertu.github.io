@@ -111315,7 +111315,7 @@
      "built": true,
      "qs": [
       {
-       "s": "明天要考试，今天晚上我要＿＿。",
+       "s": "明天要考试，今天晚上我要好好＿＿。",
        "options": [
         "复习",
         "指甲",
@@ -111324,20 +111324,20 @@
        "answer": 1
       },
       {
-       "s": "你把学过的字再＿＿一次吧。",
+       "s": "手上的＿＿长得真快。",
        "options": [
-        "复习",
+        "指甲",
         "粉色",
-        "指甲"
+        "复习"
        ],
        "answer": 1
       },
       {
-       "s": "他每天都＿＿，所以考得很好。",
+       "s": "妹妹最喜欢那条＿＿的裙子。",
        "options": [
-        "复习",
         "粉色",
-        "指甲"
+        "指甲",
+        "复习"
        ],
        "answer": 1
       }
@@ -111462,14 +111462,14 @@
     "by": "draft",
     "aiReviewed": {
      "hash": "9e4dc6c5",
-     "at": "2026-12-24T04:52:30.582Z",
+     "at": "2026-12-25T19:51:41.000Z",
      "by": "text-reviewer"
     },
     "published": {
      "hash": "9e4dc6c5",
-     "qhash": "7ae20310",
-     "at": "2026-12-25T05:13:04.000Z",
-     "by": "owner in chat, 2026-12-25",
+     "qhash": "594e2790",
+     "at": "2026-12-25T19:51:41.000Z",
+     "by": "owner in chat, 2026-12-26",
      "issues": [],
      "forced": false,
      "snap": {
@@ -111524,7 +111524,7 @@
         "built": true,
         "qs": [
          {
-          "s": "明天要考试，今天晚上我要＿＿。",
+          "s": "明天要考试，今天晚上我要好好＿＿。",
           "options": [
            "复习",
            "指甲",
@@ -111533,20 +111533,20 @@
           "answer": 1
          },
          {
-          "s": "你把学过的字再＿＿一次吧。",
+          "s": "手上的＿＿长得真快。",
           "options": [
-           "复习",
+           "指甲",
            "粉色",
-           "指甲"
+           "复习"
           ],
           "answer": 1
          },
          {
-          "s": "他每天都＿＿，所以考得很好。",
+          "s": "妹妹最喜欢那条＿＿的裙子。",
           "options": [
-           "复习",
            "粉色",
-           "指甲"
+           "指甲",
+           "复习"
           ],
           "answer": 1
          }
@@ -114896,15 +114896,6 @@
      "built": true,
      "qs": [
       {
-       "s": "这么多书，你＿＿一本喜欢的吧。",
-       "options": [
-        "挑选",
-        "闭眼",
-        "水池"
-       ],
-       "answer": 1
-      },
-      {
        "s": "妈妈在店里＿＿了很久，才买了一双鞋。",
        "options": [
         "挑选",
@@ -114914,11 +114905,20 @@
        "answer": 1
       },
       {
-       "s": "老师要＿＿五个同学去参加比赛。",
+       "s": "石头一放进水里，就＿＿了。",
        "options": [
-        "挑选",
+        "沉下去",
+        "水池",
+        "挑选"
+       ],
+       "answer": 1
+      },
+      {
+       "s": "＿＿里有很多小鱼在游。",
+       "options": [
+        "水池",
         "闭眼",
-        "旅行"
+        "挑选"
        ],
        "answer": 1
       }
@@ -115063,14 +115063,14 @@
     "by": "draft",
     "aiReviewed": {
      "hash": "5351ef01",
-     "at": "2026-12-24T04:52:30.582Z",
+     "at": "2026-12-25T19:51:41.000Z",
      "by": "text-reviewer"
     },
     "published": {
      "hash": "5351ef01",
-     "qhash": "c136f153",
-     "at": "2026-12-25T05:13:04.000Z",
-     "by": "owner in chat, 2026-12-25",
+     "qhash": "8b1f260f",
+     "at": "2026-12-25T19:51:41.000Z",
+     "by": "owner in chat, 2026-12-26",
      "issues": [],
      "forced": false,
      "snap": {
@@ -115125,15 +115125,6 @@
         "built": true,
         "qs": [
          {
-          "s": "这么多书，你＿＿一本喜欢的吧。",
-          "options": [
-           "挑选",
-           "闭眼",
-           "水池"
-          ],
-          "answer": 1
-         },
-         {
           "s": "妈妈在店里＿＿了很久，才买了一双鞋。",
           "options": [
            "挑选",
@@ -115143,11 +115134,20 @@
           "answer": 1
          },
          {
-          "s": "老师要＿＿五个同学去参加比赛。",
+          "s": "石头一放进水里，就＿＿了。",
           "options": [
-           "挑选",
+           "沉下去",
+           "水池",
+           "挑选"
+          ],
+          "answer": 1
+         },
+         {
+          "s": "＿＿里有很多小鱼在游。",
+          "options": [
+           "水池",
            "闭眼",
-           "旅行"
+           "挑选"
           ],
           "answer": 1
          }
@@ -124611,20 +124611,20 @@
        "answer": 1
       },
       {
-       "s": "昨天我＿＿，没去上学。",
+       "s": "天气真热，我想喝一杯＿＿。",
        "options": [
-        "发烧",
-        "推开",
-        "盖子"
+        "汽水",
+        "盖子",
+        "发烧"
        ],
        "answer": 1
       },
       {
-       "s": "你的脸怎么这么红？是不是＿＿了？",
+       "s": "他用力＿＿门，跑了出去。",
        "options": [
-        "发烧",
         "推开",
-        "似乎"
+        "汽水",
+        "发烧"
        ],
        "answer": 1
       }
@@ -124768,14 +124768,14 @@
     "by": "draft",
     "aiReviewed": {
      "hash": "99741dd0",
-     "at": "2026-12-24T04:52:30.582Z",
+     "at": "2026-12-25T19:51:41.000Z",
      "by": "text-reviewer"
     },
     "published": {
      "hash": "99741dd0",
-     "qhash": "16fe45d5",
-     "at": "2026-12-25T05:13:04.000Z",
-     "by": "owner in chat, 2026-12-25",
+     "qhash": "ec93c8dd",
+     "at": "2026-12-25T19:51:41.000Z",
+     "by": "owner in chat, 2026-12-26",
      "issues": [],
      "forced": false,
      "snap": {
@@ -124839,20 +124839,20 @@
           "answer": 1
          },
          {
-          "s": "昨天我＿＿，没去上学。",
+          "s": "天气真热，我想喝一杯＿＿。",
           "options": [
-           "发烧",
-           "推开",
-           "盖子"
+           "汽水",
+           "盖子",
+           "发烧"
           ],
           "answer": 1
          },
          {
-          "s": "你的脸怎么这么红？是不是＿＿了？",
+          "s": "他用力＿＿门，跑了出去。",
           "options": [
-           "发烧",
            "推开",
-           "似乎"
+           "汽水",
+           "发烧"
           ],
           "answer": 1
          }
@@ -137877,29 +137877,29 @@
      "built": true,
      "qs": [
       {
-       "s": "怎么＿＿了？快关火！",
-       "options": [
-        "冒烟",
-        "检查",
-        "临时"
-       ],
-       "answer": 1
-      },
-      {
        "s": "那边的房子在＿＿，是不是着火了？",
        "options": [
         "冒烟",
         "临时",
-        "庙会"
+        "民族"
        ],
        "answer": 1
       },
       {
-       "s": "你看，山后面＿＿了，有人在烧东西。",
+       "s": "做完作业，要再＿＿一次。",
        "options": [
-        "冒烟",
         "检查",
-        "民族"
+        "庙会",
+        "冒烟"
+       ],
+       "answer": 1
+      },
+      {
+       "s": "过年的时候，我们一家人去＿＿玩。",
+       "options": [
+        "庙会",
+        "检查",
+        "冒烟"
        ],
        "answer": 1
       }
@@ -138041,14 +138041,14 @@
     "by": "draft",
     "aiReviewed": {
      "hash": "019b510a",
-     "at": "2026-12-24T04:52:30.582Z",
+     "at": "2026-12-25T19:51:41.000Z",
      "by": "text-reviewer"
     },
     "published": {
      "hash": "019b510a",
-     "qhash": "a2e51a64",
-     "at": "2026-12-25T05:13:04.000Z",
-     "by": "owner in chat, 2026-12-25",
+     "qhash": "b7195e43",
+     "at": "2026-12-25T19:51:41.000Z",
+     "by": "owner in chat, 2026-12-26",
      "issues": [],
      "forced": false,
      "snap": {
@@ -138103,29 +138103,29 @@
         "built": true,
         "qs": [
          {
-          "s": "怎么＿＿了？快关火！",
-          "options": [
-           "冒烟",
-           "检查",
-           "临时"
-          ],
-          "answer": 1
-         },
-         {
           "s": "那边的房子在＿＿，是不是着火了？",
           "options": [
            "冒烟",
            "临时",
-           "庙会"
+           "民族"
           ],
           "answer": 1
          },
          {
-          "s": "你看，山后面＿＿了，有人在烧东西。",
+          "s": "做完作业，要再＿＿一次。",
           "options": [
-           "冒烟",
            "检查",
-           "民族"
+           "庙会",
+           "冒烟"
+          ],
+          "answer": 1
+         },
+         {
+          "s": "过年的时候，我们一家人去＿＿玩。",
+          "options": [
+           "庙会",
+           "检查",
+           "冒烟"
           ],
           "answer": 1
          }
@@ -138338,20 +138338,20 @@
        "answer": 1
       },
       {
-       "s": "这根＿＿是黄色的，可以吃了。",
+       "s": "快关火，菜都＿＿了！",
        "options": [
-        "香蕉",
         "冒烟",
-        "临时"
+        "检查",
+        "香蕉"
        ],
        "answer": 1
       },
       {
-       "s": "先把＿＿的皮去掉，再吃。",
+       "s": "医生给他＿＿了一下眼睛。",
        "options": [
+        "检查",
         "香蕉",
-        "冒烟",
-        "庙会"
+        "冒烟"
        ],
        "answer": 1
       }
@@ -138470,14 +138470,14 @@
     "by": "draft",
     "aiReviewed": {
      "hash": "2486453a",
-     "at": "2026-12-24T04:52:30.582Z",
+     "at": "2026-12-25T19:51:41.000Z",
      "by": "text-reviewer"
     },
     "published": {
      "hash": "2486453a",
-     "qhash": "d5f66238",
-     "at": "2026-12-25T05:13:04.000Z",
-     "by": "owner in chat, 2026-12-25",
+     "qhash": "7c8afb75",
+     "at": "2026-12-25T19:51:41.000Z",
+     "by": "owner in chat, 2026-12-26",
      "issues": [],
      "forced": false,
      "snap": {
@@ -138541,20 +138541,20 @@
           "answer": 1
          },
          {
-          "s": "这根＿＿是黄色的，可以吃了。",
+          "s": "快关火，菜都＿＿了！",
           "options": [
-           "香蕉",
            "冒烟",
-           "临时"
+           "检查",
+           "香蕉"
           ],
           "answer": 1
          },
          {
-          "s": "先把＿＿的皮去掉，再吃。",
+          "s": "医生给他＿＿了一下眼睛。",
           "options": [
+           "检查",
            "香蕉",
-           "冒烟",
-           "庙会"
+           "冒烟"
           ],
           "answer": 1
          }
@@ -139999,26 +139999,26 @@
        "s": "太阳很大，出门要＿＿。",
        "options": [
         "戴帽子",
-        "洗澡",
-        "足球"
-       ],
-       "answer": 1
-      },
-      {
-       "s": "天气冷，爷爷出门总是＿＿。",
-       "options": [
-        "戴帽子",
-        "洗澡",
-        "湿了"
-       ],
-       "answer": 1
-      },
-      {
-       "s": "他头发短，冬天出门都要＿＿。",
-       "options": [
-        "戴帽子",
         "可怕",
         "操场"
+       ],
+       "answer": 1
+      },
+      {
+       "s": "下课以后，大家在＿＿上跑步。",
+       "options": [
+        "操场",
+        "洗澡",
+        "戴帽子"
+       ],
+       "answer": 1
+      },
+      {
+       "s": "弟弟每天晚上都用热水＿＿。",
+       "options": [
+        "洗澡",
+        "可怕",
+        "戴帽子"
        ],
        "answer": 1
       }
@@ -140170,14 +140170,14 @@
     "by": "draft",
     "aiReviewed": {
      "hash": "30e02f77",
-     "at": "2026-12-24T04:52:30.582Z",
+     "at": "2026-12-25T19:51:41.000Z",
      "by": "text-reviewer"
     },
     "published": {
      "hash": "30e02f77",
-     "qhash": "651efe95",
-     "at": "2026-12-25T05:13:04.000Z",
-     "by": "owner in chat, 2026-12-25",
+     "qhash": "87f8e870",
+     "at": "2026-12-25T19:51:41.000Z",
+     "by": "owner in chat, 2026-12-26",
      "issues": [],
      "forced": false,
      "snap": {
@@ -140235,26 +140235,26 @@
           "s": "太阳很大，出门要＿＿。",
           "options": [
            "戴帽子",
-           "洗澡",
-           "足球"
-          ],
-          "answer": 1
-         },
-         {
-          "s": "天气冷，爷爷出门总是＿＿。",
-          "options": [
-           "戴帽子",
-           "洗澡",
-           "湿了"
-          ],
-          "answer": 1
-         },
-         {
-          "s": "他头发短，冬天出门都要＿＿。",
-          "options": [
-           "戴帽子",
            "可怕",
            "操场"
+          ],
+          "answer": 1
+         },
+         {
+          "s": "下课以后，大家在＿＿上跑步。",
+          "options": [
+           "操场",
+           "洗澡",
+           "戴帽子"
+          ],
+          "answer": 1
+         },
+         {
+          "s": "弟弟每天晚上都用热水＿＿。",
+          "options": [
+           "洗澡",
+           "可怕",
+           "戴帽子"
           ],
           "answer": 1
          }
@@ -144157,29 +144157,29 @@
      "built": true,
      "qs": [
       {
-       "s": "这是我的电话，请跟我＿＿。",
-       "options": [
-        "联系",
-        "乘客",
-        "牌子"
-       ],
-       "answer": 1
-      },
-      {
-       "s": "搬家以后，我们一直保持＿＿。",
-       "options": [
-        "联系",
-        "乘客",
-        "湖水"
-       ],
-       "answer": 1
-      },
-      {
        "s": "找到小狗的人，请尽快＿＿我们。",
        "options": [
         "联系",
         "赏月",
         "乘客"
+       ],
+       "answer": 1
+      },
+      {
+       "s": "火车上坐满了＿＿。",
+       "options": [
+        "乘客",
+        "牌子",
+        "联系"
+       ],
+       "answer": 1
+      },
+      {
+       "s": "门口有一个＿＿，上面写着，今天休息。",
+       "options": [
+        "牌子",
+        "湖水",
+        "联系"
        ],
        "answer": 1
       }
@@ -144322,14 +144322,14 @@
     "by": "draft",
     "aiReviewed": {
      "hash": "8fec1c19",
-     "at": "2026-12-24T04:52:30.582Z",
+     "at": "2026-12-25T19:51:41.000Z",
      "by": "text-reviewer"
     },
     "published": {
      "hash": "8fec1c19",
-     "qhash": "9c4e7d29",
-     "at": "2026-12-25T05:13:04.000Z",
-     "by": "owner in chat, 2026-12-25",
+     "qhash": "32248b6a",
+     "at": "2026-12-25T19:51:41.000Z",
+     "by": "owner in chat, 2026-12-26",
      "issues": [],
      "forced": false,
      "snap": {
@@ -144384,29 +144384,29 @@
         "built": true,
         "qs": [
          {
-          "s": "这是我的电话，请跟我＿＿。",
-          "options": [
-           "联系",
-           "乘客",
-           "牌子"
-          ],
-          "answer": 1
-         },
-         {
-          "s": "搬家以后，我们一直保持＿＿。",
-          "options": [
-           "联系",
-           "乘客",
-           "湖水"
-          ],
-          "answer": 1
-         },
-         {
           "s": "找到小狗的人，请尽快＿＿我们。",
           "options": [
            "联系",
            "赏月",
            "乘客"
+          ],
+          "answer": 1
+         },
+         {
+          "s": "火车上坐满了＿＿。",
+          "options": [
+           "乘客",
+           "牌子",
+           "联系"
+          ],
+          "answer": 1
+         },
+         {
+          "s": "门口有一个＿＿，上面写着，今天休息。",
+          "options": [
+           "牌子",
+           "湖水",
+           "联系"
           ],
           "answer": 1
          }
@@ -145810,29 +145810,29 @@
      "built": true,
      "qs": [
       {
-       "s": "比赛结束了，两个队的人笑着＿＿。",
-       "options": [
-        "握手",
-        "新鲜",
-        "鲜花"
-       ],
-       "answer": 1
-      },
-      {
        "s": "我们＿＿吧，以后就是朋友了。",
        "options": [
         "握手",
         "新鲜",
-        "鲜花"
+        "疑问"
        ],
        "answer": 1
       },
       {
-       "s": "校长走下台，跟同学们＿＿。",
+       "s": "今天早上买的水果很＿＿。",
        "options": [
-        "握手",
         "新鲜",
-        "疑问"
+        "鲜花",
+        "握手"
+       ],
+       "answer": 1
+      },
+      {
+       "s": "妈妈过生日，爸爸送给她很多＿＿。",
+       "options": [
+        "鲜花",
+        "握手",
+        "新鲜"
        ],
        "answer": 1
       }
@@ -145956,14 +145956,14 @@
     "by": "draft",
     "aiReviewed": {
      "hash": "d27a2524",
-     "at": "2026-12-24T04:52:30.582Z",
+     "at": "2026-12-25T19:51:41.000Z",
      "by": "text-reviewer"
     },
     "published": {
      "hash": "d27a2524",
-     "qhash": "57844d2b",
-     "at": "2026-12-25T05:13:04.000Z",
-     "by": "owner in chat, 2026-12-25",
+     "qhash": "a7815d73",
+     "at": "2026-12-25T19:51:41.000Z",
+     "by": "owner in chat, 2026-12-26",
      "issues": [],
      "forced": false,
      "snap": {
@@ -146018,29 +146018,29 @@
         "built": true,
         "qs": [
          {
-          "s": "比赛结束了，两个队的人笑着＿＿。",
-          "options": [
-           "握手",
-           "新鲜",
-           "鲜花"
-          ],
-          "answer": 1
-         },
-         {
           "s": "我们＿＿吧，以后就是朋友了。",
           "options": [
            "握手",
            "新鲜",
-           "鲜花"
+           "疑问"
           ],
           "answer": 1
          },
          {
-          "s": "校长走下台，跟同学们＿＿。",
+          "s": "今天早上买的水果很＿＿。",
           "options": [
-           "握手",
            "新鲜",
-           "疑问"
+           "鲜花",
+           "握手"
+          ],
+          "answer": 1
+         },
+         {
+          "s": "妈妈过生日，爸爸送给她很多＿＿。",
+          "options": [
+           "鲜花",
+           "握手",
+           "新鲜"
           ],
           "answer": 1
          }
@@ -146226,29 +146226,29 @@
      "built": true,
      "qs": [
       {
-       "s": "这不是＿＿的石头，它会发光。",
-       "options": [
-        "普通",
-        "握手",
-        "新鲜"
-       ],
-       "answer": 1
-      },
-      {
-       "s": "他穿得很＿＿，跟大家一样。",
-       "options": [
-        "普通",
-        "握手",
-        "鲜花"
-       ],
-       "answer": 1
-      },
-      {
        "s": "这只是一件＿＿的衣服，不贵。",
        "options": [
         "普通",
         "握手",
         "疑问"
+       ],
+       "answer": 1
+      },
+      {
+       "s": "你有什么＿＿，可以问老师。",
+       "options": [
+        "疑问",
+        "普通",
+        "握手"
+       ],
+       "answer": 1
+      },
+      {
+       "s": "两个人一见面，就笑着＿＿。",
+       "options": [
+        "握手",
+        "疑问",
+        "普通"
        ],
        "answer": 1
       }
@@ -146377,14 +146377,14 @@
     "by": "draft",
     "aiReviewed": {
      "hash": "7c07cc61",
-     "at": "2026-12-24T04:52:30.582Z",
+     "at": "2026-12-25T19:51:41.000Z",
      "by": "text-reviewer"
     },
     "published": {
      "hash": "7c07cc61",
-     "qhash": "d3ce8079",
-     "at": "2026-12-25T05:13:04.000Z",
-     "by": "owner in chat, 2026-12-25",
+     "qhash": "aef34a63",
+     "at": "2026-12-25T19:51:41.000Z",
+     "by": "owner in chat, 2026-12-26",
      "issues": [],
      "forced": false,
      "snap": {
@@ -146439,29 +146439,29 @@
         "built": true,
         "qs": [
          {
-          "s": "这不是＿＿的石头，它会发光。",
-          "options": [
-           "普通",
-           "握手",
-           "新鲜"
-          ],
-          "answer": 1
-         },
-         {
-          "s": "他穿得很＿＿，跟大家一样。",
-          "options": [
-           "普通",
-           "握手",
-           "鲜花"
-          ],
-          "answer": 1
-         },
-         {
           "s": "这只是一件＿＿的衣服，不贵。",
           "options": [
            "普通",
            "握手",
            "疑问"
+          ],
+          "answer": 1
+         },
+         {
+          "s": "你有什么＿＿，可以问老师。",
+          "options": [
+           "疑问",
+           "普通",
+           "握手"
+          ],
+          "answer": 1
+         },
+         {
+          "s": "两个人一见面，就笑着＿＿。",
+          "options": [
+           "握手",
+           "疑问",
+           "普通"
           ],
           "answer": 1
          }
@@ -146661,20 +146661,20 @@
        "answer": 1
       },
       {
-       "s": "开会的时候，每个人都可以＿＿。",
+       "s": "他家的房子很＿＿，跟别人的一样。",
        "options": [
-        "发言",
         "普通",
-        "新鲜"
+        "发言",
+        "握手"
        ],
        "answer": 1
       },
       {
-       "s": "听完他的＿＿，大家都拍手。",
+       "s": "刚做好的面包又香又＿＿。",
        "options": [
+        "新鲜",
         "发言",
-        "普通",
-        "新鲜"
+        "握手"
        ],
        "answer": 1
       }
@@ -146799,14 +146799,14 @@
     "by": "draft",
     "aiReviewed": {
      "hash": "5e5d524a",
-     "at": "2026-12-24T04:52:30.582Z",
+     "at": "2026-12-25T19:51:41.000Z",
      "by": "text-reviewer"
     },
     "published": {
      "hash": "5e5d524a",
-     "qhash": "472b405a",
-     "at": "2026-12-25T05:13:04.000Z",
-     "by": "owner in chat, 2026-12-25",
+     "qhash": "3cb5ed83",
+     "at": "2026-12-25T19:51:41.000Z",
+     "by": "owner in chat, 2026-12-26",
      "issues": [],
      "forced": false,
      "snap": {
@@ -146870,20 +146870,20 @@
           "answer": 1
          },
          {
-          "s": "开会的时候，每个人都可以＿＿。",
+          "s": "他家的房子很＿＿，跟别人的一样。",
           "options": [
-           "发言",
            "普通",
-           "新鲜"
+           "发言",
+           "握手"
           ],
           "answer": 1
          },
          {
-          "s": "听完他的＿＿，大家都拍手。",
+          "s": "刚做好的面包又香又＿＿。",
           "options": [
+           "新鲜",
            "发言",
-           "普通",
-           "新鲜"
+           "握手"
           ],
           "answer": 1
          }
@@ -152051,22 +152051,22 @@
      {
       "s": "narrator",
       "zh": "老师说，今天正好是怪怪头发日，你得了第一名！",
-      "py": "lǎo shī shuō, jīn tiān zhèng hǎo shì guài guài tóu fa rì, nǐ de le dì yì míng!",
+      "py": "lǎo shī shuō, jīn tiān zhèng hǎo shì guài guài tóu fa rì, nǐ de le dì yī míng!",
       "en": "The teacher said, \"Today happens to be Crazy Hair Day, and you've won first prize!\""
      }
     ],
     "preview": [],
     "by": "draft",
     "aiReviewed": {
-     "hash": "39d052e5",
-     "at": "2026-12-24T04:52:30.582Z",
+     "hash": "3f4ba3eb",
+     "at": "2026-12-25T19:51:41.000Z",
      "by": "text-reviewer"
     },
     "published": {
-     "hash": "39d052e5",
+     "hash": "3f4ba3eb",
      "qhash": "ae6541db",
-     "at": "2026-12-25T05:13:04.000Z",
-     "by": "owner in chat, 2026-12-25",
+     "at": "2026-12-25T19:51:41.000Z",
+     "by": "owner in chat, 2026-12-26",
      "issues": [],
      "forced": false,
      "snap": {
@@ -152324,7 +152324,7 @@
         {
          "s": "narrator",
          "zh": "老师说，今天正好是怪怪头发日，你得了第一名！",
-         "py": "lǎo shī shuō, jīn tiān zhèng hǎo shì guài guài tóu fa rì, nǐ de le dì yì míng!",
+         "py": "lǎo shī shuō, jīn tiān zhèng hǎo shì guài guài tóu fa rì, nǐ de le dì yī míng!",
          "en": "The teacher said, \"Today happens to be Crazy Hair Day, and you've won first prize!\""
         }
        ],
@@ -179503,25 +179503,25 @@
        "options": [
         "奇迹",
         "扇子",
-        "锻炼"
-       ],
-       "answer": 1
-      },
-      {
-       "s": "石头里长出了一朵花，大家都说这是＿＿。",
-       "options": [
-        "奇迹",
-        "山坡",
-        "扇子"
-       ],
-       "answer": 1
-      },
-      {
-       "s": "只要不放弃，也许就会有＿＿。",
-       "options": [
-        "奇迹",
-        "扇子",
         "山坡"
+       ],
+       "answer": 1
+      },
+      {
+       "s": "爷爷每天早上都去公园＿＿身体。",
+       "options": [
+        "锻炼",
+        "扇子",
+        "奇迹"
+       ],
+       "answer": 1
+      },
+      {
+       "s": "＿＿上开满了小花。",
+       "options": [
+        "山坡",
+        "锻炼",
+        "奇迹"
        ],
        "answer": 1
       }
@@ -179661,14 +179661,14 @@
     "by": "draft",
     "aiReviewed": {
      "hash": "d85c92f9",
-     "at": "2026-12-24T04:52:30.582Z",
+     "at": "2026-12-25T19:51:41.000Z",
      "by": "text-reviewer"
     },
     "published": {
      "hash": "d85c92f9",
-     "qhash": "a413441d",
-     "at": "2026-12-25T05:13:04.000Z",
-     "by": "owner in chat, 2026-12-25",
+     "qhash": "32ffae33",
+     "at": "2026-12-25T19:51:41.000Z",
+     "by": "owner in chat, 2026-12-26",
      "issues": [],
      "forced": false,
      "snap": {
@@ -179727,25 +179727,25 @@
           "options": [
            "奇迹",
            "扇子",
-           "锻炼"
-          ],
-          "answer": 1
-         },
-         {
-          "s": "石头里长出了一朵花，大家都说这是＿＿。",
-          "options": [
-           "奇迹",
-           "山坡",
-           "扇子"
-          ],
-          "answer": 1
-         },
-         {
-          "s": "只要不放弃，也许就会有＿＿。",
-          "options": [
-           "奇迹",
-           "扇子",
            "山坡"
+          ],
+          "answer": 1
+         },
+         {
+          "s": "爷爷每天早上都去公园＿＿身体。",
+          "options": [
+           "锻炼",
+           "扇子",
+           "奇迹"
+          ],
+          "answer": 1
+         },
+         {
+          "s": "＿＿上开满了小花。",
+          "options": [
+           "山坡",
+           "锻炼",
+           "奇迹"
           ],
           "answer": 1
          }
@@ -181033,7 +181033,7 @@
      {
       "s": "narrator",
       "zh": "最后，爷爷第一个到了山顶。",
-      "py": "zuì hòu, yé ye dì yí gè dào le shān dǐng",
+      "py": "zuì hòu, yé ye dì yī gè dào le shān dǐng",
       "en": "In the end Grandpa was the first one at the top."
      },
      {
@@ -181052,15 +181052,15 @@
     "preview": [],
     "by": "draft",
     "aiReviewed": {
-     "hash": "77daf80b",
-     "at": "2026-12-24T04:52:30.582Z",
+     "hash": "57db1640",
+     "at": "2026-12-25T19:51:41.000Z",
      "by": "text-reviewer"
     },
     "published": {
-     "hash": "77daf80b",
-     "qhash": "f9acbcee",
-     "at": "2026-12-25T03:56:20.000Z",
-     "by": "owner (asked in chat 2026-12-25 to publish L3 and up)",
+     "hash": "57db1640",
+     "qhash": "47ee0c3f",
+     "at": "2026-12-25T19:51:41.000Z",
+     "by": "owner in chat, 2026-12-26",
      "issues": [],
      "forced": false,
      "snap": {
@@ -181177,7 +181177,7 @@
         {
          "s": "narrator",
          "zh": "最后，爷爷第一个到了山顶。",
-         "py": "zuì hòu, yé ye dì yí gè dào le shān dǐng",
+         "py": "zuì hòu, yé ye dì yī gè dào le shān dǐng",
          "en": "In the end Grandpa was the first one at the top."
         },
         {
@@ -183973,7 +183973,7 @@
      {
       "s": "narrator",
       "zh": "星期一早上，爸爸要去开一个很重要的会。",
-      "py": "xīng qī yì zǎo shang, bà ba yào qù kāi yí gè hěn zhòng yào de huì",
+      "py": "xīng qī yī zǎo shang, bà ba yào qù kāi yí gè hěn zhòng yào de huì",
       "en": "On Monday morning Dad had to go to a very important meeting."
      },
      {
@@ -183992,15 +183992,15 @@
     "preview": [],
     "by": "draft",
     "aiReviewed": {
-     "hash": "0874bf90",
-     "at": "2026-12-24T04:52:30.582Z",
+     "hash": "95d5c922",
+     "at": "2026-12-25T19:51:41.000Z",
      "by": "text-reviewer"
     },
     "published": {
-     "hash": "0874bf90",
-     "qhash": "d59b6ea3",
-     "at": "2026-12-25T03:56:20.000Z",
-     "by": "owner (asked in chat 2026-12-25 to publish L3 and up)",
+     "hash": "95d5c922",
+     "qhash": "88656ace",
+     "at": "2026-12-25T19:51:41.000Z",
+     "by": "owner in chat, 2026-12-26",
      "issues": [],
      "forced": false,
      "snap": {
@@ -184108,7 +184108,7 @@
         {
          "s": "narrator",
          "zh": "星期一早上，爸爸要去开一个很重要的会。",
-         "py": "xīng qī yì zǎo shang, bà ba yào qù kāi yí gè hěn zhòng yào de huì",
+         "py": "xīng qī yī zǎo shang, bà ba yào qù kāi yí gè hěn zhòng yào de huì",
          "en": "On Monday morning Dad had to go to a very important meeting."
         },
         {
@@ -190701,15 +190701,6 @@
      "built": true,
      "qs": [
       {
-       "s": "这碗面＿＿，我要多喝点儿水。",
-       "options": [
-        "太咸",
-        "地址",
-        "一局"
-       ],
-       "answer": 1
-      },
-      {
        "s": "海水＿＿，不能喝。",
        "options": [
         "太咸",
@@ -190719,11 +190710,20 @@
        "answer": 1
       },
       {
-       "s": "这个菜＿＿，我一口也不想吃。",
+       "s": "路上＿＿了，我们来晚了。",
        "options": [
-        "太咸",
         "堵车",
-        "地址"
+        "地址",
+        "路程"
+       ],
+       "answer": 1
+      },
+      {
+       "s": "把你家的＿＿写给我，我去找你玩。",
+       "options": [
+        "地址",
+        "堵车",
+        "太咸"
        ],
        "answer": 1
       }
@@ -190870,14 +190870,14 @@
     "by": "draft",
     "aiReviewed": {
      "hash": "ed66f15a",
-     "at": "2026-12-24T04:52:30.582Z",
+     "at": "2026-12-25T19:51:41.000Z",
      "by": "text-reviewer"
     },
     "published": {
      "hash": "ed66f15a",
-     "qhash": "73118156",
-     "at": "2026-12-25T05:13:04.000Z",
-     "by": "owner in chat, 2026-12-25",
+     "qhash": "4c2c8a63",
+     "at": "2026-12-25T19:51:41.000Z",
+     "by": "owner in chat, 2026-12-26",
      "issues": [],
      "forced": false,
      "snap": {
@@ -190932,15 +190932,6 @@
         "built": true,
         "qs": [
          {
-          "s": "这碗面＿＿，我要多喝点儿水。",
-          "options": [
-           "太咸",
-           "地址",
-           "一局"
-          ],
-          "answer": 1
-         },
-         {
           "s": "海水＿＿，不能喝。",
           "options": [
            "太咸",
@@ -190950,11 +190941,20 @@
           "answer": 1
          },
          {
-          "s": "这个菜＿＿，我一口也不想吃。",
+          "s": "路上＿＿了，我们来晚了。",
           "options": [
-           "太咸",
            "堵车",
-           "地址"
+           "地址",
+           "路程"
+          ],
+          "answer": 1
+         },
+         {
+          "s": "把你家的＿＿写给我，我去找你玩。",
+          "options": [
+           "地址",
+           "堵车",
+           "太咸"
           ],
           "answer": 1
          }
@@ -244785,7 +244785,7 @@
      {
       "s": "narrator",
       "zh": "这是我做的第一个，这是第二个，钉子都露在外面。",
-      "py": "zhè shì wǒ zuò de dì yí gè, zhè shì dì èr gè, dīng zi dōu lù zài wài miàn",
+      "py": "zhè shì wǒ zuò de dì yī gè, zhè shì dì èr gè, dīng zi dōu lù zài wài miàn",
       "en": "\"This is the first one I made, and this is the second.\" The nails were sticking out."
      },
      {
@@ -244822,15 +244822,15 @@
     "preview": [],
     "by": "draft",
     "aiReviewed": {
-     "hash": "d6a1178f",
-     "at": "2026-12-24T04:52:30.582Z",
+     "hash": "d56d0fa6",
+     "at": "2026-12-25T19:51:41.000Z",
      "by": "text-reviewer"
     },
     "published": {
-     "hash": "d6a1178f",
+     "hash": "d56d0fa6",
      "qhash": "9b8055bc",
-     "at": "2026-12-25T05:13:04.000Z",
-     "by": "owner in chat, 2026-12-25",
+     "at": "2026-12-25T19:51:41.000Z",
+     "by": "owner in chat, 2026-12-26",
      "issues": [],
      "forced": false,
      "snap": {
@@ -245109,7 +245109,7 @@
         {
          "s": "narrator",
          "zh": "这是我做的第一个，这是第二个，钉子都露在外面。",
-         "py": "zhè shì wǒ zuò de dì yí gè, zhè shì dì èr gè, dīng zi dōu lù zài wài miàn",
+         "py": "zhè shì wǒ zuò de dì yī gè, zhè shì dì èr gè, dīng zi dōu lù zài wài miàn",
          "en": "\"This is the first one I made, and this is the second.\" The nails were sticking out."
         },
         {
@@ -253815,7 +253815,7 @@
      {
       "s": "narrator",
       "zh": "老板说，全世界只有这一个，是唯一的！",
-      "py": "lǎo bǎn shuō, quán shì jiè zhǐ yǒu zhè yí gè, shì wéi yì de!",
+      "py": "lǎo bǎn shuō, quán shì jiè zhǐ yǒu zhè yí gè, shì wéi yī de!",
       "en": "The shopkeeper said it's the only one in the whole world!"
      },
      {
@@ -253858,15 +253858,15 @@
     "preview": [],
     "by": "draft",
     "aiReviewed": {
-     "hash": "959d42b8",
-     "at": "2026-12-24T04:52:30.582Z",
+     "hash": "43b9103a",
+     "at": "2026-12-25T19:51:41.000Z",
      "by": "text-reviewer"
     },
     "published": {
-     "hash": "959d42b8",
+     "hash": "43b9103a",
      "qhash": "7caf2bdc",
-     "at": "2026-12-25T05:13:04.000Z",
-     "by": "owner in chat, 2026-12-25",
+     "at": "2026-12-25T19:51:41.000Z",
+     "by": "owner in chat, 2026-12-26",
      "issues": [],
      "forced": false,
      "snap": {
@@ -254118,7 +254118,7 @@
         {
          "s": "narrator",
          "zh": "老板说，全世界只有这一个，是唯一的！",
-         "py": "lǎo bǎn shuō, quán shì jiè zhǐ yǒu zhè yí gè, shì wéi yì de!",
+         "py": "lǎo bǎn shuō, quán shì jiè zhǐ yǒu zhè yí gè, shì wéi yī de!",
          "en": "The shopkeeper said it's the only one in the whole world!"
         },
         {
@@ -256103,7 +256103,7 @@
      {
       "s": "narrator",
       "zh": "跟他花两百元买的那个全世界唯一的古董，一模一样！",
-      "py": "gēn tā huā liǎng bǎi yuán mǎi de nà ge quán shì jiè wéi yì de gǔ dǒng, yì mú yí yàng!",
+      "py": "gēn tā huā liǎng bǎi yuán mǎi de nà ge quán shì jiè wéi yī de gǔ dǒng, yì mú yí yàng!",
       "en": "exactly like the one and only antique he had bought for two hundred dollars!"
      },
      {
@@ -256152,15 +256152,15 @@
     "preview": [],
     "by": "draft",
     "aiReviewed": {
-     "hash": "c3a6b3d1",
-     "at": "2026-12-24T04:52:30.582Z",
+     "hash": "a31b3463",
+     "at": "2026-12-25T19:51:41.000Z",
      "by": "text-reviewer"
     },
     "published": {
-     "hash": "c3a6b3d1",
-     "qhash": "fdb1fc6a",
-     "at": "2026-12-25T03:56:20.000Z",
-     "by": "owner (asked in chat 2026-12-25 to publish L3 and up)",
+     "hash": "a31b3463",
+     "qhash": "aaf3d1fa",
+     "at": "2026-12-25T19:51:41.000Z",
+     "by": "owner in chat, 2026-12-26",
      "issues": [],
      "forced": false,
      "snap": {
@@ -256292,7 +256292,7 @@
         {
          "s": "narrator",
          "zh": "跟他花两百元买的那个全世界唯一的古董，一模一样！",
-         "py": "gēn tā huā liǎng bǎi yuán mǎi de nà ge quán shì jiè wéi yì de gǔ dǒng, yì mú yí yàng!",
+         "py": "gēn tā huā liǎng bǎi yuán mǎi de nà ge quán shì jiè wéi yī de gǔ dǒng, yì mú yí yàng!",
          "en": "exactly like the one and only antique he had bought for two hundred dollars!"
         },
         {
@@ -257180,7 +257180,7 @@
      {
       "s": "narrator",
       "zh": "可是，它也很勇敢，每次小恐龙被人欺负，它都会第一个冲过去。",
-      "py": "kě shì, tā yě hěn yǒng gǎn, měi cì xiǎo kǒng lóng bèi rén qī fu, tā dōu huì dì yí gè chōng guò qù",
+      "py": "kě shì, tā yě hěn yǒng gǎn, měi cì xiǎo kǒng lóng bèi rén qī fu, tā dōu huì dì yī gè chōng guò qù",
       "en": "But it's also very brave. Whenever someone bullies a little dinosaur, it's the first to run and help."
      },
      {
@@ -257205,15 +257205,15 @@
     "preview": [],
     "by": "draft",
     "aiReviewed": {
-     "hash": "eecd47c9",
-     "at": "2026-12-24T04:52:30.582Z",
+     "hash": "e69563ee",
+     "at": "2026-12-25T19:51:41.000Z",
      "by": "text-reviewer"
     },
     "published": {
-     "hash": "eecd47c9",
+     "hash": "e69563ee",
      "qhash": "030b8d4a",
-     "at": "2026-12-25T05:13:04.000Z",
-     "by": "owner in chat, 2026-12-25",
+     "at": "2026-12-25T19:51:41.000Z",
+     "by": "owner in chat, 2026-12-26",
      "issues": [],
      "forced": false,
      "snap": {
@@ -257457,7 +257457,7 @@
         {
          "s": "narrator",
          "zh": "可是，它也很勇敢，每次小恐龙被人欺负，它都会第一个冲过去。",
-         "py": "kě shì, tā yě hěn yǒng gǎn, měi cì xiǎo kǒng lóng bèi rén qī fu, tā dōu huì dì yí gè chōng guò qù",
+         "py": "kě shì, tā yě hěn yǒng gǎn, měi cì xiǎo kǒng lóng bèi rén qī fu, tā dōu huì dì yī gè chōng guò qù",
          "en": "But it's also very brave. Whenever someone bullies a little dinosaur, it's the first to run and help."
         },
         {
@@ -264897,22 +264897,22 @@
      {
       "s": "narrator",
       "zh": "我们不慌不忙，一，二，一，二，最后，凭着两个数字，得了第一名。",
-      "py": "wǒ men bù huāng bù máng, yī, èr, yī, èr, zuì hòu, píng zhe liǎng gè shù zì, de le dì yì míng",
+      "py": "wǒ men bù huāng bù máng, yī, èr, yī, èr, zuì hòu, píng zhe liǎng gè shù zì, de le dì yī míng",
       "en": "We took our time: one, two, one, two. And in the end, thanks to two numbers, we won first prize."
      }
     ],
     "preview": [],
     "by": "draft",
     "aiReviewed": {
-     "hash": "3bbcc9bf",
-     "at": "2026-12-24T04:52:30.582Z",
+     "hash": "0ed8a031",
+     "at": "2026-12-25T19:51:41.000Z",
      "by": "text-reviewer"
     },
     "published": {
-     "hash": "3bbcc9bf",
+     "hash": "0ed8a031",
      "qhash": "9aac6b22",
-     "at": "2026-12-25T05:13:04.000Z",
-     "by": "owner in chat, 2026-12-25",
+     "at": "2026-12-25T19:51:41.000Z",
+     "by": "owner in chat, 2026-12-26",
      "issues": [],
      "forced": false,
      "snap": {
@@ -265173,7 +265173,7 @@
         {
          "s": "narrator",
          "zh": "我们不慌不忙，一，二，一，二，最后，凭着两个数字，得了第一名。",
-         "py": "wǒ men bù huāng bù máng, yī, èr, yī, èr, zuì hòu, píng zhe liǎng gè shù zì, de le dì yì míng",
+         "py": "wǒ men bù huāng bù máng, yī, èr, yī, èr, zuì hòu, píng zhe liǎng gè shù zì, de le dì yī míng",
          "en": "We took our time: one, two, one, two. And in the end, thanks to two numbers, we won first prize."
         }
        ],
@@ -267485,7 +267485,7 @@
      {
       "s": "narrator",
       "zh": "数学课，老师问了他唯一不会的那个问题。",
-      "py": "shù xué kè, lǎo shī wèn le tā wéi yì bú huì de nà ge wèn tí",
+      "py": "shù xué kè, lǎo shī wèn le tā wéi yī bú huì de nà ge wèn tí",
       "en": "In math the teacher asked him the only question he couldn't answer."
      },
      {
@@ -267528,15 +267528,15 @@
     "preview": [],
     "by": "draft",
     "aiReviewed": {
-     "hash": "e9d64192",
-     "at": "2026-12-24T04:52:30.582Z",
+     "hash": "3989a1f0",
+     "at": "2026-12-25T19:51:41.000Z",
      "by": "text-reviewer"
     },
     "published": {
-     "hash": "e9d64192",
+     "hash": "3989a1f0",
      "qhash": "f63bd6e5",
-     "at": "2026-12-25T05:13:04.000Z",
-     "by": "owner in chat, 2026-12-25",
+     "at": "2026-12-25T19:51:41.000Z",
+     "by": "owner in chat, 2026-12-26",
      "issues": [],
      "forced": false,
      "snap": {
@@ -267770,7 +267770,7 @@
         {
          "s": "narrator",
          "zh": "数学课，老师问了他唯一不会的那个问题。",
-         "py": "shù xué kè, lǎo shī wèn le tā wéi yì bú huì de nà ge wèn tí",
+         "py": "shù xué kè, lǎo shī wèn le tā wéi yī bú huì de nà ge wèn tí",
          "en": "In math the teacher asked him the only question he couldn't answer."
         },
         {
@@ -268067,7 +268067,7 @@
      {
       "s": "narrator",
       "zh": "星期一早上，大家发现，台阶旁边多了一个木头的斜坡。",
-      "py": "xīng qī yì zǎo shang, dà jiā fā xiàn, tái jiē páng biān duō le yí gè mù tou de xié pō",
+      "py": "xīng qī yī zǎo shang, dà jiā fā xiàn, tái jiē páng biān duō le yí gè mù tou de xié pō",
       "en": "On Monday morning we saw that there was a wooden ramp next to the steps."
      },
      {
@@ -268091,22 +268091,22 @@
      {
       "s": "narrator",
       "zh": "我第一次，第一个进教室！",
-      "py": "wǒ dì yī cì, dì yí gè jìn jiào shì!",
+      "py": "wǒ dì yī cì, dì yī gè jìn jiào shì!",
       "en": "It's the first time that I'm the first one in the classroom!\""
      }
     ],
     "preview": [],
     "by": "draft",
     "aiReviewed": {
-     "hash": "81461695",
-     "at": "2026-12-24T04:52:30.582Z",
+     "hash": "1da0407c",
+     "at": "2026-12-25T19:51:41.000Z",
      "by": "text-reviewer"
     },
     "published": {
-     "hash": "81461695",
+     "hash": "1da0407c",
      "qhash": "d76530e3",
-     "at": "2026-12-25T05:13:04.000Z",
-     "by": "owner in chat, 2026-12-25",
+     "at": "2026-12-25T19:51:41.000Z",
+     "by": "owner in chat, 2026-12-26",
      "issues": [],
      "forced": false,
      "snap": {
@@ -268352,7 +268352,7 @@
         {
          "s": "narrator",
          "zh": "星期一早上，大家发现，台阶旁边多了一个木头的斜坡。",
-         "py": "xīng qī yì zǎo shang, dà jiā fā xiàn, tái jiē páng biān duō le yí gè mù tou de xié pō",
+         "py": "xīng qī yī zǎo shang, dà jiā fā xiàn, tái jiē páng biān duō le yí gè mù tou de xié pō",
          "en": "On Monday morning we saw that there was a wooden ramp next to the steps."
         },
         {
@@ -268376,7 +268376,7 @@
         {
          "s": "narrator",
          "zh": "我第一次，第一个进教室！",
-         "py": "wǒ dì yī cì, dì yí gè jìn jiào shì!",
+         "py": "wǒ dì yī cì, dì yī gè jìn jiào shì!",
          "en": "It's the first time that I'm the first one in the classroom!\""
         }
        ],

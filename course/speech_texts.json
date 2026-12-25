@@ -43620,7 +43620,7 @@
 "role": "narrator",
 "key": "narrator|老师说，今天正好是怪怪头发日，你得了第一名！",
 "text": "老师说，今天正好是怪怪头发日，你得了第一名！",
-"py": "lǎo shī shuō jīn tiān zhèng hǎo shì guài guài tóu fa rì nǐ de le dì yì míng",
+"py": "lǎo shī shuō jīn tiān zhèng hǎo shì guài guài tóu fa rì nǐ de le dì yī míng",
 "file": "313438ec7c5d.mp3",
 "lessons": [
 "70-3"
@@ -52213,7 +52213,7 @@
 "role": "narrator",
 "key": "narrator|最后，爷爷第一个到了山顶。",
 "text": "最后，爷爷第一个到了山顶。",
-"py": "zuì hòu yé ye dì yí gè dào le shān dǐng",
+"py": "zuì hòu yé ye dì yī gè dào le shān dǐng",
 "file": "6031e959d923.mp3",
 "lessons": [
 "79-6"
@@ -53113,7 +53113,7 @@
 "role": "narrator",
 "key": "narrator|星期一早上，爸爸要去开一个很重要的会。",
 "text": "星期一早上，爸爸要去开一个很重要的会。",
-"py": "xīng qī yì zǎo shang bà ba yào qù kāi yí gè hěn zhòng yào de huì",
+"py": "xīng qī yī zǎo shang bà ba yào qù kāi yí gè hěn zhòng yào de huì",
 "file": "74f8f9e3b1da.mp3",
 "lessons": [
 "80-6"
@@ -72117,7 +72117,7 @@
 "role": "narrator",
 "key": "narrator|这是我做的第一个，这是第二个，钉子都露在外面。",
 "text": "这是我做的第一个，这是第二个，钉子都露在外面。",
-"py": "zhè shì wǒ zuò de dì yí gè zhè shì dì èr gè dīng zi dōu lù zài wài miàn",
+"py": "zhè shì wǒ zuò de dì yī gè zhè shì dì èr gè dīng zi dōu lù zài wài miàn",
 "file": "1a1b21a1ec60.mp3",
 "lessons": [
 "99-4"
@@ -75131,7 +75131,7 @@
 "role": "narrator",
 "key": "narrator|老板说，全世界只有这一个，是唯一的！",
 "text": "老板说，全世界只有这一个，是唯一的！",
-"py": "lǎo bǎn shuō quán shì jiè zhǐ yǒu zhè yí gè shì wéi yì de",
+"py": "lǎo bǎn shuō quán shì jiè zhǐ yǒu zhè yí gè shì wéi yī de",
 "file": "d73bfb49e204.mp3",
 "lessons": [
 "102-2"
@@ -76011,7 +76011,7 @@
 "role": "narrator",
 "key": "narrator|跟他花两百元买的那个全世界唯一的古董，一模一样！",
 "text": "跟他花两百元买的那个全世界唯一的古董，一模一样！",
-"py": "gēn tā huā liǎng bǎi yuán mǎi de nà ge quán shì jiè wéi yì de gǔ dǒng yì mú yí yàng",
+"py": "gēn tā huā liǎng bǎi yuán mǎi de nà ge quán shì jiè wéi yī de gǔ dǒng yì mú yí yàng",
 "file": "6d5f3e28dab0.mp3",
 "lessons": [
 "102-6"
@@ -76361,7 +76361,7 @@
 "role": "narrator",
 "key": "narrator|可是，它也很勇敢，每次小恐龙被人欺负，它都会第一个冲过去。",
 "text": "可是，它也很勇敢，每次小恐龙被人欺负，它都会第一个冲过去。",
-"py": "kě shì tā yě hěn yǒng gǎn měi cì xiǎo kǒng lóng bèi rén qī fu tā dōu huì dì yí gè chōng guò qù",
+"py": "kě shì tā yě hěn yǒng gǎn měi cì xiǎo kǒng lóng bèi rén qī fu tā dōu huì dì yī gè chōng guò qù",
 "file": "b6e3761fdbd3.mp3",
 "lessons": [
 "103-2"
@@ -78931,7 +78931,7 @@
 "role": "narrator",
 "key": "narrator|我们不慌不忙，一，二，一，二，最后，凭着两个数字，得了第一名。",
 "text": "我们不慌不忙，一，二，一，二，最后，凭着两个数字，得了第一名。",
-"py": "wǒ men bù huāng bù máng yī èr yī èr zuì hòu píng zhe liǎng gè shù zì de le dì yì míng",
+"py": "wǒ men bù huāng bù máng yī èr yī èr zuì hòu píng zhe liǎng gè shù zì de le dì yī míng",
 "file": "7db8356d53ee.mp3",
 "lessons": [
 "105-4"
@@ -79681,7 +79681,7 @@
 "role": "narrator",
 "key": "narrator|数学课，老师问了他唯一不会的那个问题。",
 "text": "数学课，老师问了他唯一不会的那个问题。",
-"py": "shù xué kè lǎo shī wèn le tā wéi yì bú huì de nà ge wèn tí",
+"py": "shù xué kè lǎo shī wèn le tā wéi yī bú huì de nà ge wèn tí",
 "file": "3a92a6f7f194.mp3",
 "lessons": [
 "106-3"
@@ -79881,7 +79881,7 @@
 "role": "narrator",
 "key": "narrator|星期一早上，大家发现，台阶旁边多了一个木头的斜坡。",
 "text": "星期一早上，大家发现，台阶旁边多了一个木头的斜坡。",
-"py": "xīng qī yì zǎo shang dà jiā fā xiàn tái jiē páng biān duō le yí gè mù tou de xié pō",
+"py": "xīng qī yī zǎo shang dà jiā fā xiàn tái jiē páng biān duō le yí gè mù tou de xié pō",
 "file": "9e50a3016b99.mp3",
 "lessons": [
 "106-4"
@@ -79921,7 +79921,7 @@
 "role": "narrator",
 "key": "narrator|我第一次，第一个进教室！",
 "text": "我第一次，第一个进教室！",
-"py": "wǒ dì yī cì dì yí gè jìn jiào shì",
+"py": "wǒ dì yī cì dì yī gè jìn jiào shì",
 "file": "b7eec1816329.mp3",
 "lessons": [
 "106-4"
