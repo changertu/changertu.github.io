@@ -699,7 +699,7 @@ function micCheck({ first = false, into = null } = {}) {
   };
   const fromQuery = st => { perm = st; showMic(); if (st !== 'granted' && st !== 'denied') askMic(); };
   (navigator.permissions?.query({ name: 'microphone' }).then(p => { p.onchange = () => { perm = p.state; showMic(); }; fromQuery(p.state); }).catch(() => fromQuery(''))) ?? fromQuery('');
-  const activated = () => { ready = true; q('#mModel').textContent = 'Model activated'; q('#mStep3 .progress').hidden = true; };
+  const activated = () => { ready = true; q('#mModel').textContent = 'Ready'; q('#mStep3 .progress').hidden = true; };
   function step1() { q('#mStep1').classList.toggle('ok', perm === 'granted'); q('#mStep1').classList.toggle('faded', perm === 'granted'); }
   const model = () => asrInit(v => { q('#mStep3 .progress i').style.width = (v * 100).toFixed(0) + '%'; q('#mModel').textContent = `Downloading… ${(v * MODEL_MB).toFixed(1)} of ${MODEL_MB} MB (first time only)`; })
     .then(activated)
@@ -1062,12 +1062,13 @@ function home() {
 // For parents: tabs on one page; Learning report is open first. Switching tabs does not add Back steps.
 // All lessons and All characters are pages of their own (#lessons, #chars), opened from the Admin menu (2026-12-21).
 const FTABS = [['report', ICON.chart, 'Learning report', () => parent()], ['test', ICON.target, 'Level test', () => levelTest()],
-  ['mic', ICON.mic, 'Mic check', () => { view.innerHTML = `<h1>Mic check</h1><p class="sub">Check the microphone and the speech checker on this device: listen to one word, then say it back.</p>`; micCheck({ into: view }); }], ['settings', ICON.gear, 'Settings', () => settings()], ['account', ICON.user, 'Account', () => accountPage(view)], ['about', ICON.info, 'About', () => about()]];
+  ['mic', ICON.mic, 'Mic check', () => { view.innerHTML = `<h1>Mic check</h1><p class="sub">Check the microphone and the speech checker on this device: listen to a short sentence, then say it back.</p>`; micCheck({ into: view }); }], ['settings', ICON.gear, 'Settings', () => settings()], ['account', ICON.user, 'Account', () => accountPage(view)], ['about', ICON.info, 'About', () => about()]];
 /* ---------- level test: its own file (level-test.js; rules in placement.js) ---------- */
-function levelTest() {
-  const TEST_APP = { $, view, go, S, C, esc, tzg, ICON, shuffle, toneless, charPy, cueFor, AUDIO, speak, playFile, stopSound, chime, nudge, toast, recDock, listenOnce, keepTake,
-    save, stopRecording: () => { if (recording) recording.stop(); }, addGaps, dropGaps, addKnown, now, reload: () => { family('test'); window.scrollTo(0, 0); } };
-  const box = document.createElement('div'); view.innerHTML = ''; view.append(box); box.className = 'lt-host';
+// base: its address, #family/test for the parents or #setup/test as the last step of the first run (setup: true).
+function levelTest(base = '#family/test') {
+  const TEST_APP = { base, setup: base.startsWith('#setup'), kid: kidName, micCheck: () => micCheck(), $, view, go, S, C, esc, tzg, ICON, shuffle, toneless, charPy, cueFor, AUDIO, speak, playFile, stopSound, chime, nudge, toast, recDock, listenOnce, keepTake,
+    save, stopRecording: () => { if (recording) recording.stop(); }, addGaps, dropGaps, addKnown, now, reload: () => { base === '#family/test' ? family('test') : setup('test'); window.scrollTo(0, 0); } };
+  const box = document.createElement('div'); if (!TEST_APP.setup) view.innerHTML = ''; view.append(box); box.className = 'lt-host';
   const q = new URL(import.meta.url).search;
   import('./level-test.js' + q).then(m => m.levelTestPage(box, TEST_APP, q));
 }
@@ -2002,7 +2003,7 @@ function homeTip() {
   document.addEventListener('sc-installable', draw);
   document.addEventListener('sc-installed', draw);
 }
-function homeRow(row) {
+function homeRow(row, bare = false) {                      // bare: in the set-up, where the page's title already says it
   const draw = () => {
     if (!row.isConnected) return;
     if (USE_APK()) {
@@ -2010,7 +2011,7 @@ function homeRow(row) {
         : `<span><b>Android app</b><br><span class="sub">Install the app: it opens full screen with its own icon, and keeps the progress from this browser.</span>${APK_STEPS()}</span>`;
       return;
     }
-    row.innerHTML = `<span><b>Use as an APP</b><br><span class="sub">${S.homeInstalled ? `<span class="mstat ok">Added. Open it from the home screen from now on.</span>${FROM_ICON() ? '' : NO_ICON()}` : homeResult()}</span></span>`
+    row.innerHTML = `<span>${bare ? '' : '<b>Use as an APP</b><br>'}<span class="sub">${S.homeInstalled ? `<span class="mstat ok">Added. Open it from the home screen from now on.</span>${FROM_ICON() ? '' : NO_ICON()}` : bare ? 'It opens full screen from its own icon, like an app.' : homeResult()}</span></span>`
       + (!S.homeInstalled && installEvt && !IS_IOS ? '<button class="pill" id="homeAdd">Add</button>' : '')
       + (S.homeInstalled ? '' : `<div class="ig-row">${homeSteps()}</div>`);
     const add = row.querySelector('#homeAdd');
@@ -2415,6 +2416,7 @@ async function adminPage(replace = false) {
    of several devices. Firebase is loaded only on a device that has an account, or when this page is opened. */
 const CLOUD_KEY = 'shadowchinese.cloud' + TM.suffix;
 const CLOUD_LINKED = () => { try { return !!JSON.parse(localStorage.getItem(CLOUD_KEY) || 'null')?.uid; } catch (e) { return false; } };
+const kidName = () => { try { return JSON.parse(localStorage.getItem(CLOUD_KEY) || 'null')?.name || ''; } catch (e) { return ''; } };   // the nickname in the parent account
 const KEEP_DEVICE = ['mic', 'homeTipShown', 'homeInstalled', 'onb', 'obResume'];
 const CLOUD_APP = {
   getS: () => S,
@@ -2599,6 +2601,9 @@ function welcome(sub) {
 }
 // One button per step (its label says whether the step was done). Pressing it, or either choice on the last step, ends the first run.
 function setup(k) {
+  if (k === 'test') {                                     // the level test belongs to the last step: no parents' tabs
+    const n = SETUP().length; view.innerHTML = `<p class="kicker">Set-up · step ${n} of ${n}</p>`; return levelTest('#setup/test');
+  }
   const steps = SETUP(); let i = steps.indexOf(k); if (i < 0) { i = 0; k = steps[0]; }
   const nextTo = i + 1 < steps.length ? `#setup/${steps[i + 1]}` : '#home';
   const head = (title, sub) => `<p class="kicker">Set-up · step ${i + 1} of ${steps.length}</p><h1>${title}</h1>${sub ? `<p class="sub ob-sub">${sub}</p>` : ''}`;
@@ -2622,20 +2627,20 @@ function setup(k) {
         $('#obHome').innerHTML = '<section class="card"><div class="field" id="homeRow"></div></section>'
           + (IS_IOS ? '<p class="ob-note"><b>Then close Safari and open 长耳兔跟读 from the home screen.</b> The set-up starts again there.</p>' : '')
           + bar(IS_IOS ? 'Not now: carry on in Safari' : 'Skip: use it in the browser', true);
-        homeRow($('#homeRow'));
+        homeRow($('#homeRow'), true);
       }
       $('#obGo').onclick = () => leave(nextTo);
     };
-    view.innerHTML = head(USE_APK() ? 'Install the Android app' : 'Add it to the Home Screen', IS_IOS ? 'Do this before your child starts.' : USE_APK() ? 'It opens full screen with its own icon. Free.' : '') + '<div id="obHome"></div>';
+    view.innerHTML = head(USE_APK() ? 'Install the Android app' : 'Add it to the Home Screen', IS_IOS ? 'Do this before your child starts: progress in Safari doesn’t move to the app.' : USE_APK() ? 'It opens full screen with its own icon. Free.' : '') + '<div id="obHome"></div>';
     draw(); document.addEventListener('sc-installed', draw);
   } else if (k === 'account') {
     view.innerHTML = head('Parent account', 'Keeps your child’s progress safe, and lets you use the app on more than one device. Free.') + '<div id="obAcc"></div>' + (CLOUD_LINKED() ? bar('Next') : bar('Skip: save on this device only', true));
     accountPage($('#obAcc'), { setup: true, done: () => { const b = $('#obGo'); if (b) { b.className = 'btn'; b.parentNode.classList.remove('ob-skip'); b.textContent = 'Next'; nudge(b); } } });
   } else if (k === 'mic') {
-    view.innerHTML = head('Check the microphone', 'Your child reads out loud and the app listens. Check it once on this device: listen to one word, then say it back.')
-      + '<div id="obMic"></div>' + bar(S.mic?.ok ? 'Next' : 'Skip for now');
+    view.innerHTML = head('Check the microphone', 'Your child reads out loud and the app listens. Check it once on this device: listen to a short sentence, then say it back.')
+      + '<div id="obMic"></div>' + bar(S.mic?.ok ? 'Next' : 'Skip for now', !S.mic?.ok);
     micCheck({ into: $('#obMic') });
-    const ok = () => { const b = $('#obGo'); if (b && view.contains($('#obMic'))) { b.textContent = 'Next'; nudge(b); } };
+    const ok = () => { const b = $('#obGo'); if (b && view.contains($('#obMic'))) { b.className = 'btn'; b.parentNode.classList.remove('ob-skip'); b.textContent = 'Next'; nudge(b); } };
     document.addEventListener('sc-micok', ok, { once: true });
   } else if (k === 'settings') {
     settings();
@@ -2647,7 +2652,7 @@ function setup(k) {
       + `<div class="ob-pick"><button class="card ob-choice" id="obStart"><b>Start from the first lesson</b><span class="sub">For a child who reads few or no characters yet.</span></button>
          <button class="card ob-choice" id="obTest"><b>Find the right level</b><span class="sub">You answer one question, then your child does a short test. A few minutes.</span></button></div>`;
     $('#obStart').onclick = () => leave('#home');
-    $('#obTest').onclick = () => leave('#family/test');
+    $('#obTest').onclick = () => leave('#setup/test');
     return;
   }
   $('#obGo').onclick = () => leave(nextTo);
@@ -2720,4 +2725,4 @@ $('#backBtn').onclick = () => {
 window.addEventListener('hashchange', () => { markNav(); route(); });
 history.replaceState({ n: 0 }, '');
 setPy(); renderStats(); route();
-if (S.onb && !S.mic?.ok && !/^#(admin|record|edit-|scene-|badges)/.test(location.hash)) micCheck({ first: true });
+if (S.onb && !S.mic?.ok && !/^#(admin|record|edit-|scene-|badges|setup)/.test(location.hash)) micCheck({ first: true });

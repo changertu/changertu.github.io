@@ -9,15 +9,14 @@ export async function levelTestPage(view, a, q) {
   const page = location.hash.split('/')[2];
   if (page === 'start' && parent) return intro(view);
   if (!R || page) return ask(view);
-  view.innerHTML = `${resultHtml(R)}<button class="btn ghost" id="ltAgain">Test again</button>`;
-  app.$('#ltAgain').onclick = () => app.go('#family/test/ask');
+  view.innerHTML = resultHtml(R);
   bindResult(app.view);
 }
 let parent = null;                                                                    // the parents' answer (one of P.PARENT)
 let ver = '1';
 const data = () => fetch('data/placement.json', { cache: 'no-cache' }).then(r => r.json()).then(d => { ver = d.v || '1'; return d; });
 const appTop = () => Math.max(...app.C.lessons.map(L => L.level));                    // the highest level with lessons in the app today
-const here = view => () => view.isConnected && /^#family\/test/.test(location.hash) && !!view.querySelector('.lt-run');
+const here = view => () => view.isConnected && location.hash.startsWith(app.base) && !!view.querySelector('.lt-run');
 const clipOf = it => it.a ? () => app.playFile('audio/' + it.a + '?v=' + ver, app.S.settings.rate) : () => app.speak(app.cueFor(it.c));
 const cueOf = it => it.cue || (app.charPy[it.c] ? app.cueFor(it.c) : '');
 const canHear = it => !it.no && (!!it.a || !!(app.charPy[it.c] && app.AUDIO[app.cueFor(it.c)]));
@@ -70,22 +69,25 @@ function ask(view) {
     <div class="lt-ask">${P.PARENT.map(o => `<button data-k="${o.k}" class="${o.zh ? '' : 'plain'}"><b>${esc(o.label)}</b>${o.chars ? `<small>${o.chars}<i> chars</i></small>` : ''}${o.zh ? `<span class="zh">${esc(o.zh)}</span>` : ''}${app.ICON.chev}</button>`).join('')}</div>`;
   view.querySelectorAll('.lt-ask button').forEach(b => b.onclick = () => {
     parent = P.PARENT.find(x => x.k === b.dataset.k);
-    if (!parent.skip) return app.go('#family/test/start');
-    S.placement = { v: 2, level: 0, top: 6, n: 0, right: 0, known: [], parent: parent.k, ts: app.now() }; S.gapRun = null; S.startAt = 0;
-    app.save(); history.replaceState(history.state, '', '#family/test'); app.reload();
+    if (!parent.skip) return app.go(app.base + '/start');
+    S.placement = { v: 2, level: 0, top: 6, n: 0, right: 0, known: [], parent: parent.k, ts: app.now() }; S.gapRun = null; if (fresh()) S.startAt = 0;
+    app.save(); history.replaceState(history.state, '', app.base); app.reload();
   });
 }
 // Page 2: what the test is. Start is the main action; Skip goes home and saves nothing.
-function intro(view) {
+async function intro(view) {
+  const D = await data().catch(() => null), read = D && D.levels.length - 1 > D.pick;   // read: the test has words to read aloud (levels above D.pick)
+  if (!view.isConnected) return;
   const { S, $, ICON } = app, row = (ic, t, d) => `<li><span>${ic}</span><div><b>${t}</b><small>${d}</small></div></li>`;
   view.innerHTML = `<div class="lt-intro"><section class="card">
       <h2>Find the right level</h2><p class="lt-time">3–6 minutes · up to ${P.RULES.MAX} questions</p>
       <ul>${row(ICON.speaker, 'Listen and tap', 'Hear a character, then tap it.')}
-        ${row(ICON.mic, 'Read out loud', S.mic?.ok ? 'Words, at higher levels only.' : 'Words, at higher levels only. The microphone is not set up yet (see Mic check).')}
+        ${!read ? '' : row(ICON.mic, 'Read out loud', S.mic?.ok ? 'Words, at higher levels only.' : 'Without the microphone, the test can’t look above level L' + D.pick + '. <button class="link" id="ltMic">Set up the microphone</button>')}
         ${row(ICON.chart, 'Harder or easier', 'Adapts to your child’s answers.')}</ul>
       <p class="lt-tip"><b>Let your child answer alone.</b> “I don’t know” is a good answer too.</p></section>
-    <div class="lt-ops2"><button class="btn big wide" id="ltGo">Start the test</button><button class="btn ghost wide" id="ltSkip">Skip for now</button></div></div>`;
+    <div class="lt-ops2"><button class="btn big wide" id="ltGo">Start the test</button><button class="btn ghost wide" id="ltSkip">${app.setup ? 'Skip: start from the first lesson' : 'Not now'}</button></div></div>`;
   $('#ltGo').onclick = () => run(app.view, parent); $('#ltSkip').onclick = () => app.go('#home');
+  if ($('#ltMic')) $('#ltMic').onclick = () => app.micCheck();                         // closing it draws this page again
   app.nudge($('#ltGo'));
 }
 
@@ -110,38 +112,49 @@ async function run(view, parent) {
   S.placement = { v: 2, level: E.level, top, max: D.levels.length - 1, sure: +E.sure.toFixed(2), n: A.length, right: A.filter(a => a.ok).length, known: E.known.slice(0, asked + 1).map(x => Math.round(x * 100)), ts: app.now(),
     parent: parent.k, far: P.far(A, levels, top, parent.m) ? (P.estimate(A, levels, top).level > parent.m ? 'above' : 'below') : '' };
   // characters answered wrong below the start level are known gaps already: checking the levels skipped starts with them
-  S.gapRun = E.level > 0 ? { wrong: A.filter(a => !a.ok && a.mode === 'pick' && a.level < E.level).map(a => a.x), lv: Math.min(E.level - 1, D.pick), page: 0, counts: [], miss: 0, from: Math.min(E.level - 1, D.pick), unknown: [], checked: 0 } : null;
+  const gl = Math.min(E.level - 1, D.pick, appTop() - 1);                             // levels below the first lesson only: the rest is taught
+  S.gapRun = gl >= 0 ? { wrong: A.filter(a => !a.ok && a.mode === 'pick' && a.level < E.level).map(a => a.x), lv: gl, page: 0, counts: [], miss: 0, from: gl, unknown: [], checked: 0 } : null;
+  // A child who has not started yet starts there at once, also when the parent leaves this page without tapping the button.
+  if (fresh()) S.startAt = startLevel(S.placement);
   app.save(); app.chime(true);
-  history.replaceState(history.state, '', '#family/test'); app.reload();
+  history.replaceState(history.state, '', app.base); app.reload();
 }
 
+// Where the lessons start with this result: the level found, or the highest one the app has lessons for (owner's choice, 2026-12-25).
+const startLevel = R => Math.min(R.level, appTop());
+const fresh = () => !Object.keys(app.S.done).length;                                   // no lesson finished yet
+// The result (2026-12-25): one main button that goes on to the lessons; everything else is an extra below it.
 function resultHtml(R) {
-  const { S, C, esc } = app, top = R.top ?? 6, over = R.level > top, first = C.lessons.find(L => L.level === R.level), G = S.gapRun;
-  const at = (S.startAt || 0) === R.level;
-  const title = over ? `Level L${top} or above` : `Start at level L${R.level}`;
-  const note = over && top < 6 && !S.mic?.ok && top < (R.max ?? 6) ? 'Set up the microphone (Mic check) and test again to find the exact level.'
-    : !first ? `The app has lessons up to L${appTop()} today, so this level’s lessons are not ready yet.` : '';
-  return `<section class="card lt" id="ltRes"><p class="lt-res"><b>${title}</b> <span class="sub">${new Date(R.ts).toLocaleDateString()} · ${R.n ? `${R.right} of ${R.n} right` : 'no test needed'}</span></p>
+  const { S, C, esc } = app, top = R.top ?? 6, over = R.level > top, l = startLevel(R), first = C.lessons.find(L => L.level === l), G = S.gapRun;
+  const who = esc(app.kid() || 'Your child'), at = (S.startAt || 0) === l;
+  const micOff = over && top < 6 && !S.mic?.ok && top < (R.max ?? 6);
+  const note = micOff ? `${who} read well up to L${top}. To find the exact level, set up the microphone and test again.`
+    : R.level > l ? `${over ? `${who} already knows most characters up to L${top}` : `The test found level L${R.level}`}. The app has lessons up to L${l} today, so lessons start there. Higher levels are on the way.` : '';
+  return `<section class="card lt" id="ltRes">
+    <h2>${l ? `${who} can start at level L${l}` : `${who} can start from the first lesson`}</h2>
+    ${note ? `<p>${note}</p>` : ''}
     ${R.lowered != null ? `<p class="lt-warn">The test said L${R.lowered}, but too many characters of L${R.level} turned out to be unknown, so L${R.level} is the better start.</p>`
       : R.far ? `<p class="lt-warn">The answers were much ${R.far === 'above' ? 'better' : 'weaker'} than what you told us. ${R.far === 'above' ? 'If your child had help or guessed, test again, or check the earlier characters below: that corrects the level.' : 'If the sound was off or your child was tired, test again another day.'}</p>` : ''}
-    ${R.known.length ? '<p class="sub">Characters known, estimated:</p>' : ''}<ul class="lt-known">${R.known.map((k, l) => `<li><span>L${l}</span><div class="progress"><i style="width:${k}%"></i></div><span>≈ ${k}%</span></li>`).join('')}</ul>
-    ${note ? `<p class="sub">${note}</p>` : ''}
-    ${first && R.level > 0 ? (at ? `<p>${app.ICON.check} Lessons start at L${R.level} (lesson ${esc(first.id)}). <button class="link" id="ltUndo">Start at L0 instead</button></p>`
-      : `<button class="btn ${G && !G.done ? 'ghost' : ''}" id="ltUse">Start lessons at L${R.level} (lesson ${esc(first.id)})</button>`) : ''}
-    ${G ? gapHtml(G) : ''}</section>`;
+    <button class="btn wide big" id="ltUse">${at && !fresh() ? 'Go to the lessons' : 'Start learning'}</button>
+    ${l > 0 ? `<p class="sub">Lessons start at lesson ${esc(first.id)}. <button class="link" id="ltUndo">Start from the first lesson instead</button></p>` : ''}
+    ${G ? gapHtml(G) : ''}
+    ${R.known.length ? `<details class="lt-more"><summary>See the test result</summary><p class="sub">${R.right} of ${R.n} right · characters known, estimated:</p><ul class="lt-known">${R.known.map((k, n) => `<li><span>L${n}</span><div class="progress"><i style="width:${k}%"></i></div><span>≈ ${k}%</span></li>`).join('')}</ul></details>` : ''}
+    <p class="sub lt-foot2">${new Date(R.ts).toLocaleDateString()} · ${R.n ? 'tested' : 'no test needed'} · <button class="link" id="ltAgain">${R.n ? 'Test again' : 'Take the test'}</button>${micOff ? ' · <button class="link" id="ltMic">Set up the microphone</button>' : ''}</p></section>`;
 }
 function gapHtml(G) {
   const n = G.unknown.length;
   if (G.done) return `<p>${app.ICON.check} Earlier levels checked: ${n ? `<b>${n}</b> characters to learn, added to the daily review a few at a time` : 'nothing missing'}.</p>${n ? `<p class="weak">${app.esc(G.unknown.join(''))}</p>` : ''}`;
-  return `<p class="sub">A test only samples each level, so some characters of the earlier levels can still be missing. Check them together: tap the ones your child can’t read, and they go into the daily review. About ${Math.max(1, Math.round((G.from + 1) * 4))} minutes; you can stop and go on later.</p>
-    <button class="btn" id="ltGap">${G.checked ? 'Go on checking' : 'Check the earlier characters'}</button>`;
+  return `<div class="lt-extra"><button class="btn ghost" id="ltGap">${G.checked ? 'Go on checking earlier characters' : 'Check earlier characters'}</button>
+    <p class="sub">Optional, about ${Math.max(1, Math.round((G.from + 1) * 4))} minutes, now or later. Tap the characters your child can’t read; they go into the daily review.</p></div>`;
 }
 function bindResult(view) {
   const { S, $ } = app;
-  const use = l => { S.startAt = l; app.save(); app.reload(); };
-  if ($('#ltUse')) $('#ltUse').onclick = () => use(S.placement.level);
+  const use = l => { S.startAt = l; app.save(); app.go('#home'); };
+  $('#ltUse').onclick = () => use(startLevel(S.placement));
   if ($('#ltUndo')) $('#ltUndo').onclick = () => use(0);
   if ($('#ltGap')) $('#ltGap').onclick = () => gaps(view);
+  if ($('#ltMic')) $('#ltMic').onclick = () => app.micCheck();
+  $('#ltAgain').onclick = () => app.go(app.base + '/ask');
 }
 
 // The levels skipped, from the highest down. Each page: tap the ones not known, then GAP.CHECK of the others are checked by listening;

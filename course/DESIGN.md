@@ -100,6 +100,9 @@
 - 新设备第一次打开先问“Who is using the app now?”：I’m a parent / I’m a child。孩子：显示“Please ask a parent to set up the app for you.”和“A parent is here”，下次打开仍会问。
 - 家长：按步骤走，每步一个按钮：① 加到主屏幕（只在手机浏览器里、未从图标打开时出现；iPhone 上强调先做）② 在线保存进度（账号功能未上线，先说明进度只存在本机）③ 麦克风检查（没通过时按钮是“Skip for now”，通过后变“Next”）④ 设置（每日课数、复习、拼音、英文、写字）⑤ 从哪里开始：从第一课开始 / 做水平测试。
 - 家长在任一步按了按钮，以后不再问身份。已有学习记录的设备不出现引导；重置进度后也不再出现。
+- 水平测试是引导的最后一步（2026-12-25）：地址 #setup/test，保留“Set-up · step n of n”，不显示家长页标签（家长页里仍是 #family/test）。结果页只有一个主按钮“Start learning”，直接去首页的课；“Start from the first lesson instead”“Check earlier characters”“See the test result”“Test again”都是次要的。还没学过课的孩子，测完立刻设好起点，不点按钮离开也不会从 L0 开始；已经在学的孩子，点了按钮才改起点。
+- 测出的级别还没有课时，从现有最高的级别开始（负责人 2026-12-25 定），并说明更高级别在准备；题库（data/placement.json）目前只到 L2，全是听音认字，用不到麦克风，介绍页也不提；L3 以上的朗读题上线后，介绍页自动显示“Read out loud”和没设麦克风时的提示、按钮；补查旧字只查起点以下的级别。
+- 引导里所有的“跳过”都是小字链接（账号、主屏幕、麦克风），完成后才变成“Next”按钮。
 - 引导结束前不会自动弹出麦克风检查；之后照旧（没通过就在打开时提示）。
 - 吉祥物图在 docs/mascot.svg（= metarial/HanziTu.svg）。
 
