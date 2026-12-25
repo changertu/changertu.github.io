@@ -660,6 +660,16 @@ function people(then, only) {
   $('#pplGo').onclick = () => { run++; stopSound(); if (only) { S.metP ||= {}; only.forEach(k => S.metP[k] = true); } else S.met = true; save(); then ? location.replace('#' + then) : go('#home'); };
 }
 // into: show the same three steps inside a page (the parents' Mic check tab) instead of a pop-up
+// How to allow a blocked microphone, for the device in hand (a web page can't undo the block itself).
+function unblockHtml() {
+  const li = a => `<ol>${a.map(x => `<li>${x}</li>`).join('')}</ol>`, site = `<b>${esc(location.hostname)}</b>`;
+  if (IS_IOS) return li(['Close this app or page completely and open it again.', 'Tap <b>Allow microphone</b>, then <b>Allow</b>.', 'Still blocked? Open the iPhone or iPad <b>Settings</b> → <b>Apps</b> → <b>Safari</b> → <b>Microphone</b>, and choose <b>Ask</b> or <b>Allow</b>.']);
+  if (IS_PHONE && FROM_ICON()) return li(['Open <b>Chrome</b> and tap <b>⋮</b> → <b>Settings</b> → <b>Site settings</b> → <b>Microphone</b>.', `Under “Blocked”, tap ${site} and choose <b>Allow</b>.`, 'Come back here.'])
+    + '<p>Not in the list? Open the phone’s <b>Settings</b> → <b>Apps</b> → <b>Chrome</b> → <b>Permissions</b> and allow the microphone.</p>';
+  if (IS_PHONE) return li(['Tap the icon on the left of the web address.', 'Tap <b>Permissions</b> → <b>Microphone</b> and allow it.', 'Come back here.'])
+    + '<p>Not there? Open the phone’s <b>Settings</b> → <b>Apps</b> → your browser → <b>Permissions</b> and allow the microphone.</p>';
+  return li(['Click the icon on the left of the web address.', 'Turn on <b>Microphone</b>.', 'Come back here.']);
+}
 function micCheck({ first = false, into = null } = {}) {
   if (!into && $('.mc-wrap')) return;
   if (recording) recording.stop(); stopSound();
@@ -667,7 +677,7 @@ function micCheck({ first = false, into = null } = {}) {
   w.innerHTML = `<div class="${into ? 'card mcheck minline' : 'sheet mcheck'}"${into ? '' : ' role="dialog" aria-modal="true" aria-labelledby="mcT"'}>
     ${into ? '' : `<h2 id="mcT">${first ? 'Let’s get ready' : 'Microphone check'}</h2>`}
     <div class="mstep" id="mStep1"><span class="mnum">1</span><div><b>Microphone check</b>
-      <dl class="minfo"><dt>Microphone</dt><dd id="mPerm">Checking…</dd></dl></div></div>
+      <dl class="minfo"><dt>Microphone</dt><dd id="mPerm">Checking…</dd></dl><div class="mfix" id="mFix" hidden></div></div></div>
     <div class="mstep" id="mStep2"><span class="mnum">2</span><div><b>Sound check</b>
       <div class="mhear"><button class="round listen" id="mHear" aria-label="Hear it">${ICON.speaker}</button>
         <span id="mHearHint" class="mhint">← Tap the yellow button</span></div></div></div>
@@ -684,30 +694,39 @@ function micCheck({ first = false, into = null } = {}) {
   if (!into) {
     q('#mDone').onclick = close;
   }
-  // step 1 gets the microphone permission: ask as soon as the check opens (that is what step 1 is for);
-  // a button stays as a fallback for browsers that only ask after a tap
+  // Step 1 gets the microphone permission. The browser asks only after a tap on "Allow microphone" (2026-12-26): Chrome counts every
+  // message that is left unanswered or closed, and after 3 or 4 of them blocks the microphone by itself for days, without a message.
   let perm = '', asking = false;
   const showMic = () => {
-    const txt = { granted: 'Allowed', asking: 'Asking for permission… tap “Allow” in the browser’s message.', denied: 'Blocked. Allow it for this site in the browser settings (the lock icon next to the address), then reopen this check.', none: 'No microphone found on this device.' };
-    q('#mPerm').innerHTML = txt[asking ? 'asking' : perm] ? esc(txt[asking ? 'asking' : perm]) : 'Not allowed yet <button class="pill" id="mAsk">Allow microphone</button>';
-    q('#mPerm').className = perm === 'granted' ? 'mstat ok' : perm === 'denied' || perm === 'none' ? 'mstat bad' : '';
-    q('#mStep1').classList.toggle('bad', perm === 'denied' || perm === 'none');
-    const btn = q('#mAsk'); if (btn) btn.onclick = askMic;
-    if (typeof step1 === 'function') step1();
+    if (!w.isConnected) return;
+    const at = asking ? 'asking' : perm, bad = at === 'denied' || at === 'none';
+    const txt = { granted: 'Allowed', asking: 'Tap “Allow” in the browser’s message.', denied: 'Blocked', none: 'No microphone found on this device.' };
+    q('#mPerm').innerHTML = txt[at] ? esc(txt[at]) : '<button class="pill nudge" id="mAsk">Allow microphone</button>';
+    q('#mPerm').className = at === 'granted' ? 'mstat ok' : bad ? 'mstat bad' : '';
+    q('#mStep1').classList.toggle('bad', bad);
+    const fix = q('#mFix'); fix.hidden = !bad;
+    fix.innerHTML = !bad ? '' : (at === 'denied' ? unblockHtml() : '') + '<button class="pill" id="mAgain">Try again</button>';
+    if (q('#mAsk')) q('#mAsk').onclick = askMic;
+    if (q('#mAgain')) q('#mAgain').onclick = askMic;
+    step1();
   };
   const askMic = async () => {
     if (asking || perm === 'granted') return;
     asking = true; showMic();
     try { (await navigator.mediaDevices.getUserMedia({ audio: true })).getTracks().forEach(t => t.stop()); perm = 'granted'; }
     catch (e) {
+      if (perm === 'granted') return;                                       // allowed in the settings meanwhile
       perm = e.name === 'NotAllowedError' || e.name === 'SecurityError' ? 'denied' : e.name === 'NotFoundError' ? 'none' : 'prompt';
       // the message was only closed, not answered: still "prompt", so offer the button again
       if (perm === 'denied') perm = await navigator.permissions?.query({ name: 'microphone' }).then(p => p.state === 'prompt' ? 'prompt' : 'denied').catch(() => 'denied') ?? 'denied';
     }
     asking = false; showMic();
   };
-  const fromQuery = st => { perm = st; showMic(); if (st !== 'granted' && st !== 'denied') askMic(); };
-  (navigator.permissions?.query({ name: 'microphone' }).then(p => { p.onchange = () => { perm = p.state; showMic(); }; fromQuery(p.state); }).catch(() => fromQuery(''))) ?? fromQuery('');
+  // Allowed in the browser's settings meanwhile: seen at once, or when this page is looked at again.
+  const look = () => navigator.permissions?.query({ name: 'microphone' }).then(p => { if (p.state === 'granted') asking = false; if (!asking && !(perm === 'none' && p.state !== 'denied')) { perm = p.state; showMic(); } return p; }).catch(() => {});
+  const again = () => { if (!w.isConnected) return document.removeEventListener('visibilitychange', again); if (document.visibilityState === 'visible') look(); };
+  document.addEventListener('visibilitychange', again);
+  showMic(); look()?.then(p => { if (p) p.onchange = () => look(); });
   const activated = () => { ready = true; q('#mModel').textContent = 'Ready'; q('#mStep3 .progress').hidden = true; };
   function step1() { q('#mStep1').classList.toggle('ok', perm === 'granted'); q('#mStep1').classList.toggle('faded', perm === 'granted'); }
   const model = () => asrInit(v => { q('#mStep3 .progress i').style.width = (v * 100).toFixed(0) + '%'; q('#mModel').textContent = `Downloading… ${(v * MODEL_MB).toFixed(1)} of ${MODEL_MB} MB (first time only)`; })
@@ -734,8 +753,8 @@ function micCheck({ first = false, into = null } = {}) {
       take = await record({ maxSecs: 5, onLevel: v => mic.style.setProperty('--l', 1 + v * 0.35) });
     } catch (e) {
       q('#mStep3').classList.add('bad');
-      if (e.name === 'NotAllowedError') perm = 'denied';
-      out.textContent = e.name === 'NotAllowedError' ? 'The microphone is blocked. Allow it for this site in the browser settings (the lock icon next to the address), then try again.' : 'No microphone found: ' + e.message;
+      if (e.name === 'NotAllowedError') look();
+      out.textContent = e.name === 'NotAllowedError' ? 'The microphone is not allowed yet. See step 1.' : 'No microphone found: ' + e.message;
       showMic(); step1();
       return;
     } finally { mic.classList.remove('rec'); mic.innerHTML = `<span class="lvl"></span>${ICON.mic}`; }
@@ -850,7 +869,7 @@ async function listenOnce({ mic, hint, pg, maxSecs, prompt }) {
     mic.classList.add('rec'); mic.innerHTML = `<span class="lvl"></span>${ICON.stop}`; hint.textContent = prompt;
     take = await record({ maxSecs, onLevel: v => mic.style.setProperty('--l', 1 + v * 0.35) });
   } catch (e) {
-    hint.textContent = e.name === 'NotAllowedError' ? 'Microphone is blocked. Ask a parent to allow it in the browser settings.' : 'No microphone found: ' + e.message;
+    hint.textContent = e.name === 'NotAllowedError' ? 'The microphone is not allowed yet. Ask a parent to open the microphone check.' : 'No microphone found: ' + e.message;
     micIssue('blocked'); return null;
   } finally { mic.classList.remove('rec'); mic.innerHTML = `<span class="lvl"></span>${ICON.mic}`; }
   hint.textContent = 'Checking…';
