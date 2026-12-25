@@ -1285,21 +1285,21 @@ h1.step-title{flex-wrap:nowrap;white-space:nowrap}
 @media (orientation:landscape) and (max-height:600px){.lt-run .qduo{min-height:0}.lt-run .quiz.tiles{--tile:min(72px,calc((100dvh - 210px)/2));row-gap:10px}.lt-run .q-hint{display:none}.lt-run #idk{margin-top:8px;min-height:42px}.lt-grid .tzg{font-size:min(36px,10dvh)}.lt-foot .btn{min-height:44px}}
 /* the parents' question: one tappable row per answer — label + count, example, arrow */
 .lt-ask{display:grid;gap:10px;margin-top:14px;width:min(100%,560px)}
-.lt-ask button{display:grid;grid-template-columns:minmax(0,1fr) auto 26px;align-items:center;gap:3px 8px;text-align:left;padding:10px 10px 11px 14px;border-radius:16px;
+.lt-opt>button{display:grid;grid-template-columns:minmax(0,1fr) auto 26px;align-items:center;gap:3px 8px;text-align:left;padding:10px 10px 11px 14px;border-radius:16px;
   background:var(--paper);border:2px solid var(--line);box-shadow:0 4px 0 var(--line);color:var(--ink);font-size:16px;line-height:1.3;cursor:pointer;transition:border-color .15s}
-.lt-ask button:hover,.lt-ask button:focus-visible{border-color:var(--red)}
-.lt-ask button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line);border-color:var(--red)}
+.lt-opt>button:hover,.lt-opt>button:focus-visible{border-color:var(--red)}
+.lt-opt>button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line);border-color:var(--red)}
 .lt-ask b,.lt-ask small{white-space:nowrap}
 .lt-ask small{color:var(--sub);font-size:12px;font-weight:600}.lt-ask i{font-style:normal}
 .lt-ask .zh{grid-column:1/3;grid-row:2;font-size:clamp(12.5px,3.55vw,17px);line-height:1.4;color:var(--red);white-space:nowrap}
-.lt-ask svg{grid-column:3;grid-row:1/3;width:26px;height:26px;padding:4px;border-radius:50%;background:var(--red);color:#fff;transform:rotate(-90deg)}
+.lt-opt>button svg{grid-column:3;grid-row:1/3;width:26px;height:26px;padding:4px;border-radius:50%;background:var(--red);color:#fff;transform:rotate(-90deg)}
 .lt-ask .plain{min-height:48px;background:transparent;box-shadow:none;border-style:dashed}
 .lt-ask .plain svg{grid-row:1;background:transparent;color:var(--sub)}
 .lt-warn{background:color-mix(in srgb,var(--star) 22%,var(--paper));border-radius:12px;padding:10px 12px;font-size:15px}
-@media (orientation:landscape) and (max-height:600px){.lt-ask{width:100%;grid-template-rows:repeat(3,auto);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px 12px;margin-top:8px}.lt-ask button{padding:6px 10px 7px 12px}.lt-ask .zh{font-size:15px}}
+@media (orientation:landscape) and (max-height:600px){.lt-ask{width:100%;gap:8px;margin-top:8px}.lt-opt>button{padding:6px 10px 7px 12px}}
 .lt-q{margin:6px 0 2px}
-@media (max-width:375px){.lt-q{font-size:20px}.lt-ask button{font-size:14.5px}}
-@media (max-width:350px){.lt-q{font-size:18px}.lt-ask button{font-size:13.5px}.lt-ask i{display:none}.lt-ask .zh{white-space:normal}}
+@media (max-width:375px){.lt-q{font-size:20px}.lt-opt>button{font-size:14.5px}}
+@media (max-width:350px){.lt-q{font-size:18px}.lt-opt>button{font-size:13.5px}.lt-ask i{display:none}.lt-ask .zh{white-space:normal}}
 /* level test, page 2: what the test is (left / top) and the two buttons (right / bottom) */
 .lt-intro{display:grid;gap:16px;max-width:560px}
 .lt-intro .card{margin:0;padding:18px}
@@ -1684,3 +1684,12 @@ main:has(.rd-hint){padding-bottom:206px}
 .lt-extra{display:grid;gap:6px;justify-items:start;width:100%;border-top:1px solid var(--line);padding-top:14px}
 .lt-more{width:100%}.lt-more summary{cursor:pointer;font-weight:700;min-height:32px}.lt-more .sub{margin:4px 0 8px}
 .lt-intro small .link{min-height:32px;padding:0;font-size:14px;color:var(--red2)}
+
+/* ===== level test: the choice page (2026-12-25) ===== */
+.lt-intro .card>.btn{margin-top:14px}
+.lt-ask{width:100%}.lt-opt>button{width:100%}.lt-ask .zh{white-space:normal}
+.lt-opt{border-radius:16px}.lt-opt.on{background:color-mix(in srgb,var(--red) 8%,var(--paper))}
+.lt-opt.on>button svg{transform:none}
+.lt-pick{display:grid;gap:4px;padding:10px 12px 8px;text-align:center}.lt-pick[hidden]{display:none}.lt-pick .link{padding:0 4px}
+
+.mt-i{overflow-wrap:anywhere}@media (max-width:400px){.mt-i[data-side=r]{font-size:16px}}      /* long English words (granddaughter) fit their tile */

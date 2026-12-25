@@ -2648,11 +2648,11 @@ function setup(k) {
     view.insertAdjacentHTML('afterbegin', head('Settings', 'These are the usual choices. You can change them any time in For parents → Settings.'));
     view.insertAdjacentHTML('beforeend', bar('Next'));
   } else {
-    view.innerHTML = head('Where should your child start?', 'The level test can also be taken later, in For parents → Level test.')
+    view.innerHTML = head('Where should your child start?')
       + `<div class="ob-pick"><button class="card ob-choice" id="obStart"><b>Start from the first lesson</b><span class="sub">For a child who reads few or no characters yet.</span></button>
-         <button class="card ob-choice" id="obTest"><b>Find the right level</b><span class="sub">You answer one question, then your child does a short test. A few minutes.</span></button></div>`;
-    $('#obStart').onclick = () => leave('#home');
-    $('#obTest').onclick = () => leave('#setup/test');
+         <button class="card ob-choice" id="obTest"><b>Find the right level</b><span class="sub">A short test, or choose by how much your child can read.</span></button></div>`;
+    $('#obStart').onclick = () => { S.startAt = 0; leave('#home'); };                 // also after a test that found a higher level
+    $('#obTest').onclick = () => leave('#setup/test/ask');                             // always the choice, never an old result
     return;
   }
   $('#obGo').onclick = () => leave(nextTo);

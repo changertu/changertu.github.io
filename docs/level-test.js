@@ -5,14 +5,12 @@ let P, app;
 export async function levelTestPage(view, a, q) {
   app = a; P ||= await import('./placement.js' + q);
   const { S } = app, R = S.placement?.v === 2 ? S.placement : null;                 // results of the first version (never above L1) are ignored
-  // pages (in the address, so Back goes one page back): the result, if there is one → /ask the question to the parents → /start what the test is
+  // pages (in the address, so Back goes one page back): the result, if there is one; /ask: the choice page
   const page = location.hash.split('/')[2];
-  if (page === 'start' && parent) return intro(view);
   if (!R || page) return ask(view);
   view.innerHTML = resultHtml(R);
   bindResult(app.view);
 }
-let parent = null;                                                                    // the parents' answer (one of P.PARENT)
 let ver = '1';
 const data = () => fetch('data/placement.json', { cache: 'no-cache' }).then(r => r.json()).then(d => { ver = d.v || '1'; return d; });
 const appTop = () => Math.max(...app.C.lessons.map(L => L.level));                    // the highest level with lessons in the app today
@@ -61,34 +59,34 @@ function read(view, it, top, sound) {
   });
 }
 
-// Page 1, the parent's own guess: a soft correction of the result; "none" needs no test at all (placement.js PARENT).
+// The choice page (2026-12-25): not sure → the test, right here; or the parent says how much the child reads and starts at that
+// level, with the test offered once more (it then begins near what the parent said).
 function ask(view) {
-  const { S, esc } = app;
-  view.innerHTML = `<h2 class="lt-q">What can your child read alone?</h2>
-    <p class="sub">Listed from easy to hard. Tap the last one your child can read without pinyin.</p>
-    <div class="lt-ask">${P.PARENT.map(o => `<button data-k="${o.k}" class="${o.zh ? '' : 'plain'}"><b>${esc(o.label)}</b>${o.chars ? `<small>${o.chars}<i> chars</i></small>` : ''}${o.zh ? `<span class="zh">${esc(o.zh)}</span>` : ''}${app.ICON.chev}</button>`).join('')}</div>`;
-  view.querySelectorAll('.lt-ask button').forEach(b => b.onclick = () => {
-    parent = P.PARENT.find(x => x.k === b.dataset.k);
-    if (!parent.skip) return app.go(app.base + '/start');
-    S.placement = { v: 2, level: 0, top: 6, n: 0, right: 0, known: [], parent: parent.k, ts: app.now() }; S.gapRun = null; if (fresh()) S.startAt = 0;
-    app.save(); history.replaceState(history.state, '', app.base); app.reload();
+  const { S, $, ICON, esc } = app, row = (ic, t, d) => `<li><span>${ic}</span><div><b>${t}</b><small>${d}</small></div></li>`;
+  const lv = o => Math.min(o.start, appTop());
+  view.innerHTML = `<h2 class="lt-q">Find the right level</h2><div class="lt-intro"><section class="card">
+      <h2>I’m not sure</h2><p class="lt-time">Let your child do a short test: 3–6 minutes, up to ${P.RULES.MAX} questions</p>
+      <ul id="ltHow">${row(ICON.speaker, 'Listen and tap', 'Hear a character, then tap it.')}${row(ICON.chart, 'Harder or easier', 'Adapts to your child’s answers.')}</ul>
+      <p class="lt-tip"><b>Let your child answer alone.</b> “I don’t know” is a good answer too.</p>
+      <button class="btn big wide" id="ltGo">Start the test</button></section>
+    <section class="card"><h2>Or: what can your child read alone?</h2><p class="lt-time">Without pinyin. Tap the closest one.</p>
+      <div class="lt-ask">${P.PARENT.map(o => `<div class="lt-opt"><button data-k="${o.k}" aria-expanded="false"><b>${esc(o.label)}</b><span class="zh">${esc(o.zh)}</span>${ICON.chev}</button>
+        <div class="lt-pick" hidden><button class="btn wide" data-start="${lv(o)}">${lv(o) ? `Start lessons from L${lv(o)}` : 'Start from the first lesson'}</button>
+          ${lv(o) < o.start ? `<p class="sub">L${o.start} is on the way.</p>` : ''}<button class="link" data-test="${o.k}">Let your child do a quick test for the right level</button></div></div>`).join('')}</div></section></div>`;
+  view.querySelectorAll('.lt-opt>button').forEach(b => b.onclick = () => {
+    const was = b.getAttribute('aria-expanded') === 'true';
+    view.querySelectorAll('.lt-opt').forEach(o => { const on = !was && o.contains(b); o.classList.toggle('on', on); o.firstElementChild.setAttribute('aria-expanded', on); o.querySelector('.lt-pick').hidden = !on; });
+    $('#ltGo').classList.toggle('ghost', !was);                                        // one main button at a time
+    if (!was) b.parentNode.querySelector('.lt-pick').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   });
-}
-// Page 2: what the test is. Start is the main action; Skip goes home and saves nothing.
-async function intro(view) {
-  const D = await data().catch(() => null), read = D && D.levels.length - 1 > D.pick;   // read: the test has words to read aloud (levels above D.pick)
-  if (!view.isConnected) return;
-  const { S, $, ICON } = app, row = (ic, t, d) => `<li><span>${ic}</span><div><b>${t}</b><small>${d}</small></div></li>`;
-  view.innerHTML = `<div class="lt-intro"><section class="card">
-      <h2>Find the right level</h2><p class="lt-time">3–6 minutes · up to ${P.RULES.MAX} questions</p>
-      <ul>${row(ICON.speaker, 'Listen and tap', 'Hear a character, then tap it.')}
-        ${!read ? '' : row(ICON.mic, 'Read out loud', S.mic?.ok ? 'Words, at higher levels only.' : 'Without the microphone, the test can’t look above level L' + D.pick + '. <button class="link" id="ltMic">Set up the microphone</button>')}
-        ${row(ICON.chart, 'Harder or easier', 'Adapts to your child’s answers.')}</ul>
-      <p class="lt-tip"><b>Let your child answer alone.</b> “I don’t know” is a good answer too.</p></section>
-    <div class="lt-ops2"><button class="btn big wide" id="ltGo">Start the test</button><button class="btn ghost wide" id="ltSkip">${app.setup ? 'Skip: start from the first lesson' : 'Not now'}</button></div></div>`;
-  $('#ltGo').onclick = () => run(app.view, parent); $('#ltSkip').onclick = () => app.go('#home');
-  if ($('#ltMic')) $('#ltMic').onclick = () => app.micCheck();                         // closing it draws this page again
-  app.nudge($('#ltGo'));
+  view.querySelectorAll('[data-start]').forEach(b => b.onclick = () => { S.startAt = +b.dataset.start; app.save(); app.go('#home'); });
+  view.querySelectorAll('[data-test]').forEach(b => b.onclick = () => run(app.view, P.PARENT.find(o => o.k === b.dataset.test)));
+  $('#ltGo').onclick = () => run(app.view, P.UNSURE);
+  data().then(D => {                                                                   // words to read aloud (levels above D.pick; none now)
+    if (D.levels.length - 1 <= D.pick || !$('#ltHow')) return;
+    $('#ltHow').insertAdjacentHTML('beforeend', row(ICON.mic, 'Read out loud', S.mic?.ok ? 'Words, at higher levels only.' : `Without the microphone, the test can’t look above level L${D.pick}. <button class="link" id="ltMic">Set up the microphone</button>`));
+    if ($('#ltMic')) $('#ltMic').onclick = () => app.micCheck();                       // closing it draws this page again
+  }).catch(() => { /* the test itself says so */ });
 }
 
 async function run(view, parent) {
@@ -129,6 +127,7 @@ function resultHtml(R) {
   const who = esc(app.kid() || 'Your child'), at = (S.startAt || 0) === l;
   const micOff = over && top < 6 && !S.mic?.ok && top < (R.max ?? 6);
   const note = micOff ? `${who} read well up to L${top}. To find the exact level, set up the microphone and test again.`
+    : R.level > l && l === 6 ? `${who} already knows most characters of the whole course. L6 is the highest level: its longer stories are good reading practice.`
     : R.level > l ? `${over ? `${who} already knows most characters up to L${top}` : `The test found level L${R.level}`}. The app has lessons up to L${l} today, so lessons start there. Higher levels are on the way.` : '';
   return `<section class="card lt" id="ltRes">
     <h2>${l ? `${who} can start at level L${l}` : `${who} can start from the first lesson`}</h2>
