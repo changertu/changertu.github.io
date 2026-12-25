@@ -6,17 +6,17 @@
   "mom": 184,
   "dad": 177,
   "teacher": 96,
-  "didi": 183,
-  "narrator": 180,
   "nainai": 133,
   "yeye": 74,
   "shushu": 163,
   "waipo": 146,
   "gugu": 78,
-  "jiujiu": 100
+  "jiujiu": 100,
+  "didi": 183,
+  "narrator": 180
  },
- "version": "v1798229701",
- "avgSoundError": 0.0,
+ "version": "v1798232517",
+ "avgSoundError": 0.046,
  "fallbacks": [],
  "lastRun": "all missing"
 }
