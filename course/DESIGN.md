@@ -96,6 +96,12 @@
 | friends | 复习里第一次“找朋友” | Tap every character that has this part! |
 - 代码：docs/app.js 的 tip()；样式 .coach。
 
+## 启动（2026-12-25）
+- 原因：安卓 App 的兔子启动画面要等网页画出第一个画面才消失；以前先等 Google 字体，没回应就一直卡住。普通 4G 首次打开到注册表单约 6 秒，改后约 3 秒（模拟）。
+- index.html 里有一个启动画面（兔子 + Loading…），样式写在页面里，不等任何文件；style.css 放在它后面，字体后台加载。12 秒还没好，或有文件出错，显示 Try again。app.js 画好第一页后去掉它。
+- 数据文件由 index.html 一起请求（BOOT），模块用 modulepreload。只有 course.json 是必需的（失败自动再试一次）；其他小文件最多等 4 秒，等不到就不用；alike、parts 在后台加载。**新加的启动文件也要照这个规则，不能一个接一个地等。**
+- 账号表单马上显示，账号服务在后台连接；按按钮时还没连上就等它，最多 20 秒。
+
 ## 首次引导（2026-12-22）
 - 新设备第一次打开先问“Who is using the app now?”：I’m a parent / I’m a child。孩子：显示“Please ask a parent to set up the app for you.”和“A parent is here”，下次打开仍会问。
 - 家长：按步骤走，每步一个按钮：① 加到主屏幕（只在手机浏览器里、未从图标打开时出现；iPhone 上强调先做）② 在线保存进度（账号功能未上线，先说明进度只存在本机）③ 麦克风检查（没通过时按钮是“Skip for now”，通过后变“Next”）④ 设置（每日课数、复习、拼音、英文、写字）⑤ 从哪里开始：从第一课开始 / 做水平测试。

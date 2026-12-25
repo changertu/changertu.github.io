@@ -8,6 +8,7 @@ p = ROOT + 'index.html'
 s = open(p, encoding='utf-8').read()
 s = re.sub(r'href="style\.css(\?v=\w+)?"', f'href="style.css?v={h}"', s)
 s = re.sub(r'src="app\.js(\?v=\w+)?"', f'src="app.js?v={h}"', s)
+s = re.sub(r'(rel="modulepreload" href="[\w-]+\.js)(\?v=\w+)?"', rf'\1?v={h}"', s)
 open(p, 'w', encoding='utf-8').write(s)
 p = ROOT + 'admin/index.html'                          # Choose Voices shares the Admin menu
 s = open(p, encoding='utf-8').read()

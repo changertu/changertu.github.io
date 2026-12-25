@@ -57,16 +57,18 @@ const dayRec = (d = today()) => (S.days[d] ||= { lessons: 0, secs: 0, scores: []
 
 /* ---------- course ---------- */
 const { renderScene, renderWordPic, KIT } = await import('./scene-kit.js' + new URL(import.meta.url).search);
-const C = await (await fetch('data/course.json', { cache: 'no-cache' })).json();   // always revalidate (cheap ETag check)
-let BADGES = { themes: {}, badges: [] };
-try { BADGES = await (await fetch('data/badges.json', { cache: 'no-cache' })).json(); } catch (e) { /* none */ }
-let OVR = {}; const LOCAL = {};                  // per-clip fixes made in admin mode (version stamps / this device's fresh copy)
-try { OVR = await (await fetch('data/audio-overrides.json', { cache: 'no-cache' })).json(); } catch (e) { /* none yet */ }
-let HUMAN = {};                         // single characters recorded by a person: { 大: { v } }
-try { HUMAN = await (await fetch('data/human-audio.json', { cache: 'no-cache' })).json(); } catch (e) { /* none yet */ }
+// The data files are asked for by index.html, all at once, before this script is even here (BOOT); always revalidated (cheap ETag check).
+// Only the course is needed: the small ones are left out when they take too long, and nothing below may wait without an end.
+const grab = f => (window.BOOT?.[f] || fetch(`data/${f}.json`, { cache: 'no-cache' })).then(r => r.ok ? r.json() : Promise.reject(new Error(`${f}.json ${r.status}`)));
+const small = (f, none) => Promise.race([grab(f), new Promise(r => setTimeout(r, 4000, none))]).catch(() => none);
+const SMALL = { badges: small('badges', { themes: {}, badges: [] }), ovr: small('audio-overrides', {}), human: small('human-audio', {}), shared: small('app-settings', {}) };   // side by side: 4 s at most for all of them
+const C = await grab('course').catch(() => new Promise(r => setTimeout(r, 1500)).then(() => fetch('data/course.json', { cache: 'no-cache' })).then(r => r.json()));   // one more try by itself, then the start page offers one
+let BADGES = await SMALL.badges;
+const LOCAL = {};                  // per-clip fixes made in admin mode (version stamps / this device's fresh copy)
+const OVR = await SMALL.ovr;
+const HUMAN = await SMALL.human;                         // single characters recorded by a person: { 大: { v } }
 // Settings the owner sets for everyone (Admin → Settings → Save). Copied into S.settings, so a device that is offline keeps the last ones.
-let SHARED = {};
-try { SHARED = await (await fetch('data/app-settings.json', { cache: 'no-cache' })).json(); } catch (e) { /* keep this device's copy */ }
+let SHARED = await SMALL.shared;            // none: this device's copy
 // Features for everyone (Admin → Settings → Features, course/DESIGN.md 功能开关, 2026-12-23): app-settings.json features[name] = false
 // turns a feature off on every device; the parents' own switch for it is then hidden. Missing = on.
 const FEATURES = [
@@ -86,7 +88,7 @@ const on = k => SHARED.features?.[k] !== false;
 const useShared = () => { if (SHARED.rate != null) S.settings.rate = SHARED.rate; S.settings.skipRecording = TEST; };   // recordings can be skipped in test mode only (2026-12-25)
 useShared(); save();
 let ALIKE = {};                         // quiz choices that make a child look twice: { 字: [look-alikes, homophones] } (scripts/build_placement.py)
-try { ALIKE = await (await fetch('data/alike.json', { cache: 'no-cache' })).json(); } catch (e) { /* random choices */ }
+grab('alike').then(j => { ALIKE = j; }).catch(() => { /* random choices */ });         // big and not needed to open the app
 let PARTS = {};                         // how a character splits into two parts (scripts/build_parts.py; data LGPL-3, docs/data/parts/)
 fetch('data/parts.json').then(r => r.json()).then(j => { PARTS = j; }).catch(() => {});
 const { stepsHtml } = await import('./install-guide.js' + new URL(import.meta.url).search);
@@ -2522,8 +2524,9 @@ const CLOUD_APP = {
   }
 };
 let cloudP = null;
+let cloudM = null;                                                       // the module, once it is ready
 const cloud = () => cloudP ||= import('./cloud.js' + new URL(import.meta.url).search)
-  .then(async m => { await m.start(CLOUD_APP); cloudDirty = m.dirty; return m; })
+  .then(async m => { await m.start(CLOUD_APP); cloudDirty = m.dirty; return cloudM = m; })
   .catch(e => { cloudP = null; throw e; });
 if (CLOUD_LINKED()) cloud().catch(() => { /* offline, or Firebase can't be reached here: the record stays on this device */ });
 
@@ -2537,14 +2540,20 @@ function accountPage(box, opts = {}) {
   const inSetup = !!opts.setup;
   if (box === view) view.innerHTML = '<h1>Account</h1><div id="accBox"></div>';
   const host = box === view ? $('#accBox') : box;
-  host.innerHTML = '<p class="sub">Loading…</p>';
-  let off = null;
+  let off = null, early = !CLOUD_LINKED();
+  // No account on this device: the form is there at once, and the account service loads behind it. A button pressed before it is
+  // ready waits for it (20 s at most).
+  const ready = () => Promise.race([cloud(), new Promise((_, no) => setTimeout(() => no(Object.assign(new Error('timeout'), { code: 'timeout' })), 20000))]);
+  const SOON = { info: () => ({ state: 'idle', email: '', linked: false }), message: e => cloudM?.message(e) || 'The account service can’t be reached right now. Check the internet connection and try again.',
+    ...Object.fromEntries(['signUp', 'signIn', 'resetPassword'].map(f => [f, async (...a) => (await ready())[f](...a)])) };
+  if (early) signedOut(SOON, SOON.info()); else host.innerHTML = '<p class="sub">Loading…</p>';
   cloud().then(m => {
     if (!document.body.contains(host)) return;
     const draw = () => { if (!document.body.contains(host)) { off?.(); return; } const i = m.info(); (i.signedIn && i.linked ? signedIn : signedOut)(m, i); };
-    off = m.onChange(() => { if (!host.querySelector('input:focus')) draw(); });
-    draw();
+    off = m.onChange(() => { if (!host.querySelector('input:focus') && !(early && !m.info().linked && host.querySelector('#accForm'))) draw(); });
+    if (!(early && !m.info().linked)) draw();                             // the early form stays as it is, with what was typed
   }).catch(() => {
+    if (early && [...host.querySelectorAll('input:not([type=checkbox])')].some(x => x.value)) return;   // something typed: the form says it when the button is pressed
     host.innerHTML = `<section class="card ob-note"><p>The account service can’t be reached from here right now. Check the internet connection and try again${inSetup ? '.</p><button class="btn" id="accRetry">Try again</button>' : ` later.</p>${ONLY_HERE}`}</section>`;
     $('#accRetry')?.addEventListener('click', () => location.reload());
   });
@@ -2578,9 +2587,9 @@ function accountPage(box, opts = {}) {
       try {
         if (mode === 'new') await m.signUp(email, pw, $('#accName').value); else await m.signIn(email, pw);
         delete host.dataset.mode;
-        const after = m.info();
+        const after = cloudM.info();
         toast(mode === 'new' ? 'Account created' : after.state === 'ok' ? 'Signed in. Progress is up to date.' : 'Signed in');
-        opts.done?.(); signedIn(m, after);
+        opts.done?.(); signedIn(cloudM, after);
       } catch (err) {                                  // the form may have been drawn again meanwhile (signed in, then out): the message goes on the new one too
         host.dataset.mode = mode; host.dataset.err = m.message(err);
         if (st.isConnected) { st.textContent = host.dataset.err; b.disabled = false; } else { signedOut(m, m.info()); $('#accEmail').value = email; }
@@ -2833,4 +2842,5 @@ $('#backBtn').onclick = () => {
 window.addEventListener('hashchange', () => { markNav(); route(); });
 history.replaceState({ n: 0 }, '');
 setPy(); renderStats(); route();
+document.getElementById('boot')?.remove();                                  // the start picture of index.html
 if (S.onb && !LOCKED() && !S.mic?.ok && !/^#(admin|record|edit-|scene-|badges|setup)/.test(location.hash)) micCheck({ first: true });
