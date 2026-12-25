@@ -71,7 +71,7 @@ function ask(view) {
   view.querySelectorAll('.lt-ask button').forEach(b => b.onclick = () => {
     parent = P.PARENT.find(x => x.k === b.dataset.k);
     if (!parent.skip) return app.go('#family/test/start');
-    S.placement = { v: 2, level: 0, top: 6, n: 0, right: 0, known: [], parent: parent.k, ts: Date.now() }; S.gapRun = null; S.startAt = 0;
+    S.placement = { v: 2, level: 0, top: 6, n: 0, right: 0, known: [], parent: parent.k, ts: app.now() }; S.gapRun = null; S.startAt = 0;
     app.save(); history.replaceState(history.state, '', '#family/test'); app.reload();
   });
 }
@@ -107,7 +107,7 @@ async function run(view, parent) {
   }
   app.stopSound();
   const E = P.estimate(A, levels, top, parent.m), asked = Math.max(...A.map(a => a.level));
-  S.placement = { v: 2, level: E.level, top, max: D.levels.length - 1, sure: +E.sure.toFixed(2), n: A.length, right: A.filter(a => a.ok).length, known: E.known.slice(0, asked + 1).map(x => Math.round(x * 100)), ts: Date.now(),
+  S.placement = { v: 2, level: E.level, top, max: D.levels.length - 1, sure: +E.sure.toFixed(2), n: A.length, right: A.filter(a => a.ok).length, known: E.known.slice(0, asked + 1).map(x => Math.round(x * 100)), ts: app.now(),
     parent: parent.k, far: P.far(A, levels, top, parent.m) ? (P.estimate(A, levels, top).level > parent.m ? 'above' : 'below') : '' };
   // characters answered wrong below the start level are known gaps already: checking the levels skipped starts with them
   S.gapRun = E.level > 0 ? { wrong: A.filter(a => !a.ok && a.mode === 'pick' && a.level < E.level).map(a => a.x), lv: Math.min(E.level - 1, D.pick), page: 0, counts: [], miss: 0, from: Math.min(E.level - 1, D.pick), unknown: [], checked: 0 } : null;

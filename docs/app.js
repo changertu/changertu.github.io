@@ -32,11 +32,14 @@ const tzg = (c, cls = '') => `<span class="tzg ${cls}"><span>${esc(c)}</span></s
 /* ---------- state ---------- */
 // 2026-12-24: the new course (614 lessons planned) replaced the old one and every record starts again from zero
 // (course/DESIGN.md 新课程上线). COURSE marks which course a record belongs to; cloud.js ignores records of an older one.
-const COURSE = 2, KEY = 'shadowchinese.v2';
+// Test mode (Admin → Settings): a record of its own, and now() can run some days ahead (test-mode.js).
+const TM = await import('./test-mode.js' + new URL(import.meta.url).search);
+const { TEST, now } = TM;
+const COURSE = 2, KEY = 'shadowchinese.v2' + TM.suffix;
 try { localStorage.removeItem('shadowchinese.v1'); } catch (e) { /* storage blocked */ }
-const today = () => new Date().toLocaleDateString('en-CA');
+const today = () => new Date(now()).toLocaleDateString('en-CA');
 const blank = () => ({ course: COURSE, mic: { ok: false }, settings: { pinyin: true, goal: 2, rate: 0.8, meaning: true, review: true, strokes: true, skipRecording: false }, sv: 3, srs: {}, reviewDay: '', done: {}, days: {}, learned: [], learnedOn: {}, misses: {}, streak: { n: 0, last: '', best: 0 },
-  gems: { balance: 0, total: 0 }, badges: { owned: [], worn: null } });
+  gems: { balance: 0, total: 0 }, badges: { owned: [], worn: null }, ...(TEST ? { test: 1 } : {}) });   // test: this record (and its account) belongs to test mode
 let S, S0 = {};                         // S0: what was stored on this device
 try { S0 = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { /* none */ }
 S = Object.assign(blank(), S0);
@@ -48,8 +51,8 @@ if (S0.settings && !S0.sv) S.settings = { ...blank().settings, goal: S0.settings
 if (S0.settings && (S0.sv || 0) < 3) { if (S.settings.goal === 1) S.settings.goal = 2; S.sv = 3; }
 S.srs ||= {};
 // A device with a parent account sends each change to it a little later (cloud.js; course/DESIGN.md 账号与同步).
-let cloudDirty = null;
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private mode */ } cloudDirty?.(); };
+let cloudDirty = null, frozen = false;                 // frozen: the page is about to reload with another record
+const save = () => { if (frozen) return; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private mode */ } cloudDirty?.(); };
 const dayRec = (d = today()) => (S.days[d] ||= { lessons: 0, secs: 0, scores: [] });
 
 /* ---------- course ---------- */
@@ -80,7 +83,7 @@ const FEATURES = [
   ['tips', 'Rabbit points the way', 'The first time a child meets something new, the rabbit points at what to tap.'],
 ];
 const on = k => SHARED.features?.[k] !== false;
-const useShared = () => { for (const k of ['skipRecording', 'rate']) if (SHARED[k] != null) S.settings[k] = SHARED[k]; };
+const useShared = () => { if (SHARED.rate != null) S.settings.rate = SHARED.rate; S.settings.skipRecording = TEST; };   // recordings can be skipped in test mode only (2026-12-25)
 useShared(); save();
 let ALIKE = {};                         // quiz choices that make a child look twice: { 字: [look-alikes, homophones] } (scripts/build_placement.py)
 try { ALIKE = await (await fetch('data/alike.json', { cache: 'no-cache' })).json(); } catch (e) { /* random choices */ }
@@ -526,7 +529,7 @@ function tip(key, el, line, waited = -1) {
   if (!on('tips') || !el || !el.isConnected || (S.tips ||= {})[key]) return;
   if (waited < 0) return setTimeout(() => tip(key, el, line, 0), 1000);         // a sheet (the mic check) may open just after the page
   if (document.querySelector('.sheet-wrap')) { if (waited < 120) setTimeout(() => tip(key, el, line, waited + 1), 500); return; }   // wait until a sheet on top closes
-  S.tips[key] = Date.now(); save();
+  S.tips[key] = now(); save();
   document.querySelector('.coach')?.remove();
   const w = document.createElement('div'); w.className = 'coach'; w.setAttribute('role', 'status');
   w.innerHTML = `<div class="coach-ring"></div><div class="coach-bub"><img src="guide/point.svg" alt="" width="252" height="555"><p>${line}</p><i class="coach-tail"></i></div>`;
@@ -575,13 +578,13 @@ const IVL = [0, 1, 3, 7, 14, 30, 60];                  // days until the next re
 // day's review after about 1,000 of them and leave no room for new lessons. Misread in shadowing, it comes back the next day (once: the
 // listening can be wrong); wrong in the review, it starts again at box 1.
 const GRAD = IVL.length, NEVER = '9999-12-31';
-const addDays = n => new Date(Date.now() + n * 864e5).toLocaleDateString('en-CA');
+const addDays = n => new Date(now() + n * 864e5).toLocaleDateString('en-CA');
 function srsInit() { for (const c of S.learned) S.srs[c] ||= { box: 1, due: today() }; }
 function srsAdd(c) { S.srs[c] ||= { box: 1, due: addDays(1) }; }
 function srsMark(c, ok) {
   const r = S.srs[c] ||= { box: 1, due: today() };
   if (ok) r.box = Math.min(GRAD, r.box + 1); else { r.box = 1; S.misses[c] = (S.misses[c] || 0) + 1; }
-  r.due = r.box === GRAD ? NEVER : addDays(IVL[r.box]); r.t = Date.now(); save();   // t: which device marked it last (sync-merge.js)
+  r.due = r.box === GRAD ? NEVER : addDays(IVL[r.box]); r.t = now(); save();   // t: which device marked it last (sync-merge.js)
 }
 const dueChars = () => { srsInit(); return Object.entries(S.srs).filter(([, r]) => r.due <= today()).sort((a, b) => a[1].box - b[1].box || a[1].due.localeCompare(b[1].due)).map(([c]) => c); };
 // Level test, levels skipped (course/DESIGN.md 水平测试): characters the child can't read are learned in the daily review, GAP_DAY new
@@ -751,7 +754,7 @@ function micCheck({ first = false, into = null } = {}) {
       : take.peak < 0.004 ? 'Very quiet. Move closer to the device, or check that the right microphone is chosen, then try again.'
       : `Heard: ${r.text || '(nothing)'}. Listen again in step 2, then try once more.`;
     chime(good);
-    if (good) { S.mic = { ok: true, ts: Date.now() }; micIssue.n = 0; save(); document.dispatchEvent(new Event('sc-micok')); const d = q('#mDone'); if (d) { d.classList.remove('ghost'); d.textContent = first ? 'Start' : 'Done'; nudge(d); } }
+    if (good) { S.mic = { ok: true, ts: now() }; micIssue.n = 0; save(); document.dispatchEvent(new Event('sc-micok')); const d = q('#mDone'); if (d) { d.classList.remove('ghost'); d.textContent = first ? 'Start' : 'Done'; nudge(d); } }
     playTake(take);
   };
   nudge(q('#mHear'));
@@ -772,7 +775,7 @@ function micIssue(kind) {
   setTimeout(() => c.remove(), 15000);
 }
 micIssue.n = 0;
-const micGood = () => { micIssue.n = 0; if (!S.mic?.ok) { S.mic = { ok: true, ts: Date.now() }; save(); } };
+const micGood = () => { micIssue.n = 0; if (!S.mic?.ok) { S.mic = { ok: true, ts: now() }; save(); } };
 
 /* ---------- one take with the mic: returns the recognition result, or null (the hint says why) ---------- */
 const micHtml = () => `<button class="mic" id="mic" aria-label="Record"><span class="lvl"></span>${ICON.mic}</button>`;
@@ -1076,7 +1079,7 @@ const FTABS = [['report', ICON.chart, 'Learning report', () => parent()], ['test
 /* ---------- level test: its own file (level-test.js; rules in placement.js) ---------- */
 function levelTest() {
   const TEST_APP = { $, view, go, S, C, esc, tzg, ICON, shuffle, toneless, charPy, cueFor, AUDIO, speak, playFile, stopSound, chime, nudge, toast, recDock, listenOnce, keepTake,
-    save, stopRecording: () => { if (recording) recording.stop(); }, addGaps, dropGaps, addKnown, reload: () => { family('test'); window.scrollTo(0, 0); } };
+    save, stopRecording: () => { if (recording) recording.stop(); }, addGaps, dropGaps, addKnown, now, reload: () => { family('test'); window.scrollTo(0, 0); } };
   const box = document.createElement('div'); view.innerHTML = ''; view.append(box); box.className = 'lt-host';
   const q = new URL(import.meta.url).search;
   import('./level-test.js' + q).then(m => m.levelTestPage(box, TEST_APP, q));
@@ -1137,7 +1140,7 @@ async function playParts(card, c) {
   const lab = k => { const p = X.p[k], role = X.k === 'sound' ? (k === X.s ? 'meaning' : 'sound') : '';
     return `<div class="pl pl${k}" style="--c:${col[k]}"><b class="zh">${esc(p)}</b><span>${role === 'sound' ? `sound: ${esc(X.y[k])}` : role === 'meaning' ? `meaning: ${esc(X.w[k])}` : esc(X.w[k])}</span></div>`; };
   const box = document.createElement('div'); box.className = `parts ${side ? 'lr' : 'tb'}`;
-  (S.tips ||= {}).parts ||= Date.now(); save();                       // used it: no need to point at it
+  (S.tips ||= {}).parts ||= now(); save();                       // used it: no need to point at it
   document.querySelector('.coach')?.remove();
   box.innerHTML = `<svg viewBox="${side ? '-280 -60 1584 1144' : '-60 -200 1144 1424'}" aria-hidden="true"><g transform="scale(1,-1) translate(0,-900)">${g(0)}${g(1)}</g></svg>
     <div class="pls">${lab(0)}${lab(1)}</div><p class="ph">${X.k === 'sound' ? `${esc(X.p[X.s])} gives the meaning, ${esc(X.p[X.f])} gives the sound` : esc(X.h)}</p>`;
@@ -1154,7 +1157,7 @@ function lesson(id, stepArg, subArg, topic = false) {
   // Every lesson keeps its own place (2026-12-22): the one open now is S[slot]; one left in the middle waits in S.runs.
   let cur = S[slot]?.id === id ? S[slot] : S.runs?.[slot + id] || null;
   if (cur?.finished && stepArg !== STEPS.length - 1) cur = null;                    // finished: a new visit starts again; the done page itself stays
-  if (!cur) cur = { id, step: 0, max: 0, started: Date.now(), g0: S.gems.total,
+  if (!cur) cur = { id, step: 0, max: 0, started: now(), g0: S.gems.total,
       st: { lineIdx: 0, best: L.lines.map(() => null), quizRight: 0, quizTotal: 0, quizPts: 0, qRight: false, qTries: 0, got: [], takes: {}, meet: null } };
   // The steps can change between visits (an update, a switch in the admin page): keep the child at the same step by name.
   const was = cur.parts || (topic ? STEPS : isStory(L) ? ['listen', 'shadow', 'question', 'done'] : ['meet', 'listen', 'shadow', 'check', 'question', 'done']);
@@ -1259,8 +1262,8 @@ function lesson(id, stepArg, subArg, topic = false) {
     if (!cur.result) {
       const pct = Math.round(st.best.reduce((a, b) => a + (b?.pct ?? 0), 0) / st.best.length), total = pct * 0.9 + (st.qRight ? 10 : 0);
       const stars = total >= 85 ? 3 : total >= 60 ? 2 : 1, prev = (S.tdone ||= {})[id];
-      S.tdone[id] = { stars: Math.max(stars, prev?.stars || 0), shadow: pct, ts: Date.now() };
-      dayRec().secs += Math.round((Date.now() - cur.started) / 1000);
+      S.tdone[id] = { stars: Math.max(stars, prev?.stars || 0), shadow: pct, ts: now() };
+      dayRec().secs += Math.round((now() - cur.started) / 1000);
       cur.result = { stars, earned: Math.max(0, S.gems.total - cur.g0) }; cur.finished = true; save(); renderStats(); chime(true);
     }
     const { stars, earned } = cur.result, ls = openTopics(), more = ls.find(x => x.id !== id && !S.tdone[x.id]);
@@ -1561,14 +1564,14 @@ function lesson(id, stepArg, subArg, topic = false) {
       const res = score(ln.tokens, r.text);
       res.heard = r.text;
       if (!st.best[i] || res.pct >= st.best[i].pct) st.best[i] = res;
-      (S.heard ||= {})[`${L.id}|${i}`] = { text: r.text, pct: res.pct, ts: Date.now() };   // for the parent report
+      (S.heard ||= {})[`${L.id}|${i}`] = { text: r.text, pct: res.pct, ts: now() };   // for the parent report
       $('#txt').innerHTML = zhHtml(ln.tokens, res.marks);
       $('#sc').innerHTML = `<span class="pop">${starRow(res.stars)}</span>`;
       if (!S.seenLegend) { $('#lg').hidden = false; S.seenLegend = true; }
       if (res.stars && (st.takes[i] || 0) < 3) { st.takes[i] = (st.takes[i] || 0) + 1; const won = [...$('#sc').querySelectorAll('.stars .on')]; setTimeout(() => award(won), 450); }   // kept even if the child taps Next at once
       chime(res.stars >= 2);
       const missed = ln.tokens.filter(t => t.py).filter((t, k) => res.marks[k] === 'miss' && !(topic && !charPy[t.c]) && !t.pv).map(t => t.c);
-      missed.forEach(c => { S.misses[c] = (S.misses[c] || 0) + 1; const g = S.srs[c]; if (g?.box === GRAD) { g.box = GRAD - 2; g.due = addDays(1); g.t = Date.now(); } });   // graduated but misread: check it again tomorrow
+      missed.forEach(c => { S.misses[c] = (S.misses[c] || 0) + 1; const g = S.srs[c]; if (g?.box === GRAD) { g.box = GRAD - 2; g.due = addDays(1); g.t = now(); } });   // graduated but misread: check it again tomorrow
       ln.tokens.filter(t => t.py).forEach((t, k) => { if (res.marks[k] !== 'miss' && S.srs[t.c] && S.srs[t.c].due <= today()) srsMark(t.c, true); });
       save();
       showNext();
@@ -1692,13 +1695,13 @@ function lesson(id, stepArg, subArg, topic = false) {
       const total = Math.round((st.quizTotal ? shadowPct * 0.6 + quizPct * 0.3 : shadowPct * 0.9) + (st.qRight ? 10 : 0));   // a review story has no quiz
       const stars = total >= 85 ? 3 : total >= 60 ? 2 : 1;
       const prev = S.done[L.id];
-      S.done[L.id] = { stars: Math.max(stars, prev?.stars || 0), best: Math.max(total, prev?.best || 0), last: total, ts: Date.now(), shadow: shadowPct, check: st.quizTotal ? quizPct : null };
+      S.done[L.id] = { stars: Math.max(stars, prev?.stars || 0), best: Math.max(total, prev?.best || 0), last: total, ts: now(), shadow: shadowPct, check: st.quizTotal ? quizPct : null };
       const newOnes = L.newChars.map(([c]) => c).filter(c => !S.learned.includes(c));
       newOnes.forEach(learn); L.newChars.forEach(([c]) => srsAdd(c));
-      const d = dayRec(); d.lessons++; (d.ids ||= []).push(L.id); d.secs += Math.round((Date.now() - cur.started) / 1000); d.scores.push(shadowPct);
+      const d = dayRec(); d.lessons++; (d.ids ||= []).push(L.id); d.secs += Math.round((now() - cur.started) / 1000); d.scores.push(shadowPct);
       const t = today();
       if (S.streak.last !== t) {
-        const y = new Date(Date.now() - 864e5).toLocaleDateString('en-CA');
+        const y = new Date(now() - 864e5).toLocaleDateString('en-CA');
         S.streak.n = S.streak.last === y ? S.streak.n + 1 : 1; S.streak.last = t;
       }
       S.streak.best = Math.max(S.streak.best || 0, S.streak.n);
@@ -1928,7 +1931,7 @@ function atRisk() {
     .sort((a, b) => (S.misses[b] || 0) - (S.misses[a] || 0) || late(b) - late(a)).slice(0, 24);
 }
 function parent() {
-  const days = [...Array(7)].map((_, i) => new Date(Date.now() - (6 - i) * 864e5).toLocaleDateString('en-CA'));
+  const days = [...Array(7)].map((_, i) => new Date(now() - (6 - i) * 864e5).toLocaleDateString('en-CA'));
   const recs = days.map(d => S.days[d] || { lessons: 0, secs: 0, scores: [] });
   const maxS = Math.max(60, ...recs.map(r => r.secs));
   const allScores = recs.flatMap(r => r.scores);
@@ -2105,19 +2108,20 @@ async function adminUsage() {
     ${topics.length ? `<h2>Topic lessons</h2><section class="card"><table class="rep us-t"><tbody>${topics.map(L => `<tr><td class="zh">${esc(L.title)}</td><td>${bar(n(`topic-${L.id}`), acc)}</td><td>${n(`topic-${L.id}`)}</td></tr>`).join('')}</tbody></table></section>` : ''}`;
 }
 function adminSettings() {
-  const v = { skipRecording: !!S.settings.skipRecording, rate: S.settings.rate, features: Object.fromEntries(FEATURES.map(([k]) => [k, on(k)])) };
+  const v = { rate: S.settings.rate, features: Object.fromEntries(FEATURES.map(([k]) => [k, on(k)])) };
   view.innerHTML = `<p class="kicker">Admin</p><h1>Settings</h1>${adminTabs('settings')}<p class="sub" style="margin-bottom:12px">For everyone who uses the app.</p>
     <section class="card">
-      ${field('Skip recording', 'Can skip recording. Suggest OFF', `<button class="switch" id="skS" role="switch" aria-checked="${v.skipRecording}" aria-label="Skip recording"></button>`)}
       ${field('Voice speed', '', `<select id="rate" aria-label="Voice speed"><option value="0.65" ${v.rate < 0.7 ? 'selected' : ''}>Slow</option><option value="0.8" ${v.rate >= 0.7 && v.rate < 0.9 ? 'selected' : ''}>Normal</option><option value="1" ${v.rate >= 0.9 ? 'selected' : ''}>Natural</option></select>`)}
     </section>
-    <p class="sub"><a href="#admin/key">Replace the GitHub key</a> (when it expires)</p>
+    <h2>Test mode</h2><p class="sub">Only for this browser on this device. It works at once, without Save.</p>
+    <section class="card">${field('Test mode', TEST ? 'On. The TEST tab at the left edge of every page has Next day, Reset and Leave.' : 'Go through the whole app from the first page with an empty record; recordings can be skipped. Your real progress is kept and comes back when you turn it off.', `<button class="switch" id="tmS" role="switch" aria-checked="${TEST}" aria-label="Test mode"></button>`)}</section>
+    <p class="sub" style="margin-top:12px"><a href="#admin/key">Replace the GitHub key</a> (when it expires)</p>
     <h2>Features</h2><p class="sub">Turn a feature off for everyone. Parents then don’t see its switch either.</p>
     <section class="card">${FEATURES.map(([k, name, sub]) => field(name, sub, `<button class="switch" data-feat="${k}" role="switch" aria-checked="${v.features[k]}" aria-label="${name}"></button>`)).join('')}</section>
     <p class="status" id="asS" role="status"></p><button class="btn wide" id="asSave" disabled>Save</button>`;
   view.querySelectorAll('[data-feat]').forEach(b => b.onclick = () => { const k = b.dataset.feat; v.features[k] = !v.features[k]; b.setAttribute('aria-checked', v.features[k]); changed(); });
   const changed = () => { $('#asSave').disabled = false; $('#asS').textContent = 'Not saved yet.'; };
-  $('#skS').onclick = e => { v.skipRecording = !v.skipRecording; e.currentTarget.setAttribute('aria-checked', v.skipRecording); changed(); };
+  $('#tmS').onclick = () => TEST ? testAsk(false) : (TM.begin(), restart());
   $('#rate').onchange = e => { v.rate = +e.target.value; speak('你好', v.rate); changed(); };
   $('#asSave').onclick = async e => {
     const b = e.currentTarget, st = $('#asS'), sent = { ...v, features: Object.fromEntries(Object.entries(v.features).filter(([, x]) => !x)) }; b.disabled = true;   // only the ones turned off st.textContent = 'Saving…';
@@ -2126,6 +2130,51 @@ function adminSettings() {
   };
 }
 
+
+/* ---------- test mode (course/DESIGN.md 测试模式, 2026-12-25): the TEST tab on every page ---------- */
+function restart() { frozen = true; history.replaceState(null, '', '#home'); location.reload(); }
+// Reset (again = true: a new round from zero) or leave. Signed in to a test account: it is deleted too, online record included
+// (Firebase wants the password for that), or kept if the tester says so.
+function testAsk(again) {
+  const acc = CLOUD_LINKED(), w = document.createElement('div'); w.className = 'sheet-wrap';
+  w.innerHTML = `<form class="sheet reset-ask" role="dialog" aria-modal="true" aria-labelledby="tmT"><h2 id="tmT">${again ? 'Start a new test from zero?' : 'Leave test mode?'}</h2>
+    <p>The test record on this device is deleted. ${again ? 'The app opens on the welcome page again.' : 'Your real progress comes back.'}</p>
+    ${acc ? `<p>The test account <b id="tmE"></b> is deleted from the database too. Enter its password:</p><input id="tmP" type="password" autocomplete="off" aria-label="Password of the test account">` : ''}
+    <p class="status" id="tmM" role="alert"></p>
+    <div class="row"><button type="button" class="btn ghost" id="tmNo">Cancel</button><button class="btn" id="tmGo">${again ? 'Reset' : 'Leave'}</button></div>
+    ${acc ? `<button type="button" class="linkbtn" id="tmKeep">${again ? 'Reset' : 'Leave'}, but keep the account online</button>` : ''}</form>`;
+  document.body.appendChild(w);
+  const q = s => w.querySelector(s), st = q('#tmM');
+  if (acc) { try { q('#tmE').textContent = JSON.parse(localStorage.getItem(CLOUD_KEY)).email || ''; } catch (e) { /* no name */ } q('#tmP').focus(); }
+  const finish = () => { frozen = true; again ? TM.begin() : TM.end(); restart(); };
+  q('#tmNo').onclick = () => w.remove();
+  q('form').onsubmit = async e => {
+    e.preventDefault(); if (!acc) return finish();
+    const pw = q('#tmP').value; if (!pw) return q('#tmP').focus();
+    const b = q('#tmGo'), k = q('#tmKeep'); b.disabled = k.disabled = true; st.textContent = 'Deleting the test account…';
+    let m; try { m = await cloud(); await m.deleteTestAccount(pw); } catch (err) { st.textContent = m ? m.message(err) : 'The account service can’t be reached. Check the internet and try again.'; b.disabled = k.disabled = false; return; }
+    finish();
+  };
+  if (acc) q('#tmKeep').onclick = async () => { try { await (await cloud()).signOut(true); } catch (e) { /* offline: only this device forgets it */ } finish(); };
+}
+if (TEST) {
+  const box = document.createElement('div'); box.className = 'tm';
+  box.innerHTML = `<button class="tm-tab" aria-expanded="false" aria-label="Test mode, day ${TM.day()}">TEST · Day ${TM.day()}</button>
+    <div class="tm-menu" hidden><p><b>Test mode · Day ${TM.day()}</b><br><span class="sub">The app’s date: ${new Date(now()).toLocaleDateString('en', { weekday: 'short', month: 'short', day: 'numeric' })}</span></p>
+      <button data-tm="day">Next day</button><button data-tm="reset">Reset: start again from zero</button><button data-tm="leave">Leave test mode</button></div>`;
+  document.body.appendChild(box);
+  const tab = box.querySelector('.tm-tab'), menu = box.querySelector('.tm-menu');
+  const open = v => { menu.hidden = !v; tab.setAttribute('aria-expanded', v); };
+  tab.onclick = () => open(menu.hidden);
+  document.addEventListener('click', e => { if (!box.contains(e.target)) open(false); });
+  box.querySelector('[data-tm="day"]').onclick = () => {
+    // lessons left open: their clock moves too, or the night would count as learning time
+    for (const r of [S.cur, S.tcur, ...Object.values(S.runs || {})]) if (r?.started) r.started += 864e5;
+    save(); TM.nextDay(); restart();
+  };
+  box.querySelector('[data-tm="reset"]').onclick = () => { open(false); testAsk(true); };
+  box.querySelector('[data-tm="leave"]').onclick = () => { open(false); testAsk(false); };
+}
 
 /* ---------- progress planet + badge shop ---------- */
 const ISLES = [[110, 318], [196, 352], [286, 322], [322, 246], [292, 168], [214, 124], [128, 146], [84, 222], [156, 215], [230, 208], [238, 266], [172, 280]];   // one per unit (12)
@@ -2342,7 +2391,7 @@ async function adminPage(replace = false) {
 /* ---------- parent account (course/DESIGN.md 账号与同步, 2026-12-22) ----------
    Optional. Without it the record lives only in this browser. With it, cloud.js keeps a copy in Firebase and merges the copies
    of several devices. Firebase is loaded only on a device that has an account, or when this page is opened. */
-const CLOUD_KEY = 'shadowchinese.cloud';
+const CLOUD_KEY = 'shadowchinese.cloud' + TM.suffix;
 const CLOUD_LINKED = () => { try { return !!JSON.parse(localStorage.getItem(CLOUD_KEY) || 'null')?.uid; } catch (e) { return false; } };
 const KEEP_DEVICE = ['mic', 'homeTipShown', 'homeInstalled', 'onb', 'obResume'];
 const CLOUD_APP = {
@@ -2400,12 +2449,12 @@ function accountPage(box, opts = {}) {
         <label for="accName">Child’s nickname</label><input id="accName" maxlength="30" autocomplete="off" required>
         <p class="sub acc-hint">A nickname is enough, not the full name.</p>
         <label class="acc-ok"><input type="checkbox" id="accAgree"><span>I am the child’s parent or guardian, and I agree to the <a href="privacy.html" target="_blank" rel="noopener">privacy notice</a>.</span></label>` : ''}
-        <p class="status" id="accS" role="alert"></p>
+        <p class="status" id="accS" role="alert">${esc(host.dataset.err || '')}</p>
         <button class="btn wide">${mode === 'new' ? 'Create account' : 'Sign in'}</button>
         ${mode === 'in' ? '<button type="button" class="linkbtn" id="accForgot">Forgot the password?</button>' : ''}
       </form>
       ${mode === 'in' && !i.linked && hasLearning() ? '<p class="acc-note">The progress on this device will be added to the account.</p>' : ''}`;
-    host.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { host.dataset.mode = b.dataset.m; signedOut(m, m.info()); });
+    host.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { host.dataset.mode = b.dataset.m; delete host.dataset.err; signedOut(m, m.info()); });
     const st = $('#accS'), form = $('#accForm');
     form.onsubmit = async e => {
       e.preventDefault();
@@ -2414,14 +2463,17 @@ function accountPage(box, opts = {}) {
       if (pw.length < (mode === 'new' ? 8 : 1)) { st.textContent = mode === 'new' ? 'The password needs at least 8 characters.' : 'Please enter the password.'; return $('#accPw').focus(); }
       if (mode === 'new' && !$('#accName').value.trim()) { st.textContent = 'Please enter a nickname for your child.'; return $('#accName').focus(); }
       if (mode === 'new' && !$('#accAgree').checked) { st.textContent = 'Please tick the box to agree to the privacy notice.'; return; }
-      const b = form.querySelector('.btn'); b.disabled = true; st.textContent = mode === 'new' ? 'Creating the account…' : 'Signing in…';
+      delete host.dataset.err; const b = form.querySelector('.btn'); b.disabled = true; st.textContent = mode === 'new' ? 'Creating the account…' : 'Signing in…';
       try {
         if (mode === 'new') await m.signUp(email, pw, $('#accName').value); else await m.signIn(email, pw);
         delete host.dataset.mode;
         const after = m.info();
         toast(mode === 'new' ? 'Account created' : after.state === 'ok' ? 'Signed in. Progress is up to date.' : 'Signed in');
         opts.done?.(); signedIn(m, after);
-      } catch (err) { st.textContent = m.message(err); b.disabled = false; }
+      } catch (err) {                                  // the form may have been drawn again meanwhile (signed in, then out): the message goes on the new one too
+        host.dataset.mode = mode; host.dataset.err = m.message(err);
+        if (st.isConnected) { st.textContent = host.dataset.err; b.disabled = false; } else { signedOut(m, m.info()); $('#accEmail').value = email; }
+      }
     };
     $('#accForgot') && ($('#accForgot').onclick = async () => {
       const email = $('#accEmail').value.trim();

@@ -1666,3 +1666,9 @@ main:has(.rd-hint){padding-bottom:206px}
 .apk-steps li::marker{font-weight:800;color:var(--red)}
 .apk-dl{display:inline-flex;text-decoration:none;margin:2px 0}
 #tpN i{font-style:normal;font-size:12px;font-weight:800;background:var(--star);color:#2b1b3d;border-radius:9px;padding:0 6px;margin-left:4px}
+
+/* ===== test mode: a tab at the left edge, over the page, so every page keeps its real size (2026-12-25) ===== */
+.tm-tab{position:fixed;left:0;top:50%;z-index:15;transform:translateY(-50%);writing-mode:vertical-rl;min-height:104px;width:26px;display:grid;place-items:center;padding:0;border-radius:0 10px 10px 0;background:#2b1b3d;color:#ffc21a;font-weight:800;font-size:13px;letter-spacing:.04em;opacity:.88}
+.tm-menu{position:fixed;left:34px;top:50%;z-index:16;transform:translateY(-50%);width:min(280px,calc(100vw - 50px));background:var(--paper);color:var(--ink);border-radius:14px;box-shadow:0 10px 30px rgba(20,14,28,.35);overflow:hidden}
+.tm-menu p{margin:0;padding:12px 14px}
+.tm-menu button{display:block;width:100%;min-height:48px;text-align:left;padding:10px 14px;font-size:16px;font-weight:700;color:var(--ink);background:none;border-top:1px solid var(--line)}

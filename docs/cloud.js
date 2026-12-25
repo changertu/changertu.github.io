@@ -8,6 +8,8 @@
 // connectFirestoreEmulator, doc, runTransaction, deleteDoc, serverTimestamp, writeBatch, increment, collection, getDocs (vendor/firebase/README.txt).
 const { mergeState, DEVICE_KEYS } = await import('./sync-merge.js' + new URL(import.meta.url).search);
 
+const { TEST, suffix, addAccount, madeHere } = await import('./test-mode.js' + new URL(import.meta.url).search);
+
 const CONFIG = {                       // public settings of the web app (not secret)
   apiKey: 'AIzaSyAlTlnA562btzWM0hiEyVj3wY2JCyov7xs',
   authDomain: 'changertu.firebaseapp.com',
@@ -18,7 +20,7 @@ const CONFIG = {                       // public settings of the web app (not se
 };
 const SDK = './vendor/firebase/firebase-13.5.1.js';
 const COURSE = 2;                       // records of an older course (or without a number) are ignored and replaced (2026-12-24)
-const CK = 'shadowchinese.cloud';      // this device's link to an account: { uid, email, name, rev, base, synced }
+const CK = 'shadowchinese.cloud' + suffix;      // this device's link to an account: { uid, email, name, rev, base, synced }
 const WAIT = 20000;                     // after a change, send it this long after the last one (and at once when the app is put away)
 const TIMEOUT = 15000;
 
@@ -50,7 +52,7 @@ export function start(app) {
   A = app;
   return ready ||= (async () => {
     fb = await import(SDK);
-    const fapp = fb.initializeApp(CONFIG);
+    const fapp = TEST ? fb.initializeApp(CONFIG, 'test') : fb.initializeApp(CONFIG);   // test mode has a login of its own: the real one stays signed in
     auth = fb.initializeAuth(fapp, { persistence: [fb.indexedDBLocalPersistence, fb.browserLocalPersistence] });
     db = fb.getFirestore(fapp);
     if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && localStorage.getItem('sc.emu')) {   // tests only
@@ -126,6 +128,7 @@ export function sync() {
 // Each account adds 1 for each thing once and remembers it in its record (stats), so nothing is counted twice.
 // The rules allow only +1 (firebase/firestore.rules); only the admin account may read the totals.
 async function report(s) {
+  if (TEST || s.test) return;                                                   // tests are not counted
   const st = s.stats || {}, done = new Set(st.lessons || []), tdone = new Set(st.topics || []), t = new Date().toLocaleDateString('en-CA');
   const ops = [], add = { lessons: [], topics: [] };
   if (!st.acct) ops.push(['c2-accounts', 'n']);
@@ -194,10 +197,18 @@ const back = () => location.origin + location.pathname + '#family/account';
 export async function signUp(email, password, name) {
   const c = await fb.createUserWithEmailAndPassword(auth, email.trim(), password);
   try { await fb.sendEmailVerification(c.user, { url: back() }); } catch (e) { /* they can ask again on the account page */ }
+  if (TEST) addAccount(c.user.uid);
   await link(c.user, name.trim());
+}
+// A test must never mix with a real child's record: test mode opens only accounts made in test mode, and the app outside it only real ones.
+async function rightKind(u) {
+  const snap = await withTimeout(fb.runTransaction(db, tx => tx.get(fb.doc(db, 'users', u.uid, 'kids', 'main'))));
+  const d = snap.exists() ? snap.data() : null, isTest = d?.state ? !!JSON.parse(d.state).test : madeHere(u.uid);
+  if (isTest !== TEST) throw Object.assign(new Error('kind'), { code: TEST ? 'real-account' : 'test-account' });
 }
 export async function signIn(email, password) {
   const c = await fb.signInWithEmailAndPassword(auth, email.trim(), password);
+  try { await rightKind(c.user); } catch (e) { await fb.signOut(auth).catch(() => {}); throw e; }
   await link(c.user, null);
 }
 export const resetPassword = email => fb.sendPasswordResetEmail(auth, email.trim(), { url: back() });
@@ -221,6 +232,15 @@ export async function deleteAccount(password) {
   writeCK(null); user = null; set('idle');
 }
 
+/** Test mode's Reset and Leave: delete the test account. Only ever one made in test mode. */
+export async function deleteTestAccount(password) {
+  if (!TEST) throw new Error('Only in test mode.');
+  if (!user) await signIn(readCK()?.email || '', password);                  // signed out meanwhile: sign in again first (checks that it is a test account)
+  else await rightKind(user);
+  clearTimeout(timer); timer = 0; await busy;                                // a save on its way would bring the record back
+  await deleteAccount(password);
+}
+
 /** Plain words for Firebase errors. */
 export function message(e) {
   const c = (e && e.code || '').replace('auth/', '');
@@ -240,6 +260,8 @@ export function message(e) {
     'unavailable': 'No connection. Progress is kept on this device and sent later.',
     'permission-denied': 'The server refused this. Please sign out and in again.',
     'unsynced': 'The latest progress hasn’t reached the account yet (no connection). Signing out now would lose it on this device.',
+    'real-account': 'This is a real account. Test mode opens only accounts created in test mode.',
+    'test-account': 'This account was created in test mode. Create a new account, or use another one.',
     'too-big': 'The learning record is too big to save online.',
   })[c] || (e && e.message) || 'Something went wrong.';
 }
