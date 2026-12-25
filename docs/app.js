@@ -2530,7 +2530,8 @@ function accountPage(box, opts = {}) {
     off = m.onChange(() => { if (!host.querySelector('input:focus')) draw(); });
     draw();
   }).catch(() => {
-    host.innerHTML = `<section class="card ob-note"><p>The account service can’t be reached from here right now. Check the internet connection and try again later.</p>${ONLY_HERE}</section>`;
+    host.innerHTML = `<section class="card ob-note"><p>The account service can’t be reached from here right now. Check the internet connection and try again${inSetup ? '.</p><button class="btn" id="accRetry">Try again</button>' : ` later.</p>${ONLY_HERE}`}</section>`;
+    $('#accRetry')?.addEventListener('click', () => location.reload());
   });
 
   function signedOut(m, i) {
@@ -2683,6 +2684,7 @@ function setup(k) {
   const head = (title, sub) => `<p class="kicker">Set-up · step ${i + 1} of ${steps.length}</p><h1>${title}</h1>${sub ? `<p class="sub ob-sub">${sub}</p>` : ''}`;
   const bar = (label, skip) => `<div class="ob-bar${skip ? ' ob-skip' : ''}"><button class="${skip ? 'linkbtn' : 'btn'}" id="obGo">${label}</button></div>`;
   const leave = to => { S.onb = true; delete S.obResume; save(); go(to); };
+  const goOn = () => { delete S.obResume; save(); go(nextTo); };          // on, but the first run is not over: the account comes next
   if (k === 'home') {
     S.homeTipShown = true; save();                       // the parents' page won't pop the same steps up again
     // Once added, the set-up goes on in the app from the icon (2026-12-25). Android: the icon shares this browser's storage, so
@@ -2703,13 +2705,14 @@ function setup(k) {
           + bar(IS_IOS ? 'Not now: carry on in Safari' : 'Skip: use it in the browser', true);
         homeRow($('#homeRow'), true);
       }
-      $('#obGo').onclick = () => leave(nextTo);
+      $('#obGo').onclick = goOn;
     };
     view.innerHTML = head(USE_APK() ? 'Install the Android app' : 'Add it to the Home Screen', IS_IOS ? 'Do this before your child starts: progress in Safari doesn’t move to the app.' : USE_APK() ? 'It opens full screen with its own icon. Free.' : '') + '<div id="obHome"></div>';
     draw(); document.addEventListener('sc-installed', draw);
   } else if (k === 'account') {
     view.innerHTML = head('Parent account', 'Keeps your child’s progress safe, and lets you use the app on more than one device. Free.') + '<div id="obAcc"></div>' + (CLOUD_LINKED() ? bar('Next') : bar('Skip: save on this device only', true));
-    accountPage($('#obAcc'), { setup: true, done: () => { const b = $('#obGo'); if (b) { b.className = 'btn'; b.parentNode.classList.remove('ob-skip'); b.textContent = 'Next'; nudge(b); } } });
+    if (!CLOUD_LINKED() && !TEST) $('.ob-bar').hidden = true;             // an account is needed; only test mode may skip (2026-12-25)
+    accountPage($('#obAcc'), { setup: true, done: () => { const b = $('#obGo'); if (b) { b.parentNode.hidden = false; b.className = 'btn'; b.parentNode.classList.remove('ob-skip'); b.textContent = 'Next'; nudge(b); } } });
   } else if (k === 'mic') {
     view.innerHTML = head('Check the microphone', 'Your child reads out loud and the app listens. Check it once on this device: listen to a short sentence, then say it back.')
       + '<div id="obMic"></div>' + bar(S.mic?.ok ? 'Next' : 'Skip for now', !S.mic?.ok);
@@ -2729,7 +2732,7 @@ function setup(k) {
     $('#obTest').onclick = () => leave('#setup/test/ask');                             // always the choice, never an old result
     return;
   }
-  $('#obGo').onclick = () => leave(nextTo);
+  $('#obGo').onclick = k === 'home' ? goOn : () => leave(nextTo);
 }
 
 /* ---------- router ---------- */

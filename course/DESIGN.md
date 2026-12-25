@@ -99,12 +99,12 @@
 ## 首次引导（2026-12-22）
 - 新设备第一次打开先问“Who is using the app now?”：I’m a parent / I’m a child。孩子：显示“Please ask a parent to set up the app for you.”和“A parent is here”，下次打开仍会问。
 - 家长：按步骤走，每步一个按钮：① 加到主屏幕（只在手机浏览器里、未从图标打开时出现；iPhone 上强调先做）② 在线保存进度（账号功能未上线，先说明进度只存在本机）③ 麦克风检查（没通过时按钮是“Skip for now”，通过后变“Next”）④ 设置（每日课数、复习、拼音、英文、写字）⑤ 从哪里开始：从第一课开始 / 做水平测试。
-- 家长在任一步按了按钮，以后不再问身份。已有学习记录的设备不出现引导；重置进度后也不再出现。
+- 家长注册或登录后按了 Next，以后不再问身份。已有学习记录的设备不出现引导；重置进度后也不再出现。
 - 水平测试是引导的最后一步（2026-12-25）：地址 #setup/test，保留“Set-up · step n of n”，不显示家长页标签（家长页里仍是 #family/test）。结果页只有一个主按钮“Start learning”，直接去首页的课；“Start from the first lesson instead”“Check earlier characters”“See the test result”“Test again”都是次要的。还没学过课的孩子，测完立刻设好起点，不点按钮离开也不会从 L0 开始；已经在学的孩子，点了按钮才改起点。
 - 测出的级别还没有课时，从现有最高的级别开始（负责人 2026-12-25 定），并说明更高级别在准备；L0–L6 都已上线（2026-12-25），现在用不到。补查旧字只查起点以下的级别。题库（data/placement.json）到 L6，全是听音选字，不用麦克风。
 - “Where should your child start?”（2026-12-25 改）：“Start from the first lesson”一定从第一课开始（即使以前测出过更高级别）；“Find the right level”每次都先到选择页（#setup/test/ask），不直接显示旧结果。
 - 选择页：上面是“I’m not sure”，写明测试怎么做，直接开始测试；下面是“what can your child read alone?”三档：400 字以下 → 第一课，400–1,000 → L2，1,000 以上 → L4（负责人同意：L2 前共 332 字，L4 前共 1,059 字，起点低一点不会漏学）。点一档展开“Start lessons from L…”和“Let your child do a quick test for the right level”（从这一档附近开始测）。家长页的 Level test 用同一页。
-- 引导里所有的“跳过”都是小字链接（账号、主屏幕、麦克风），完成后才变成“Next”按钮。
+- 引导里的“跳过”都是小字链接（主屏幕、麦克风），完成后才变成“Next”按钮；按钮都居中。**注册或登录家长账号是必须的（负责人 2026-12-25 定）：** 账号这一步没有“跳过”，只有测试模式里才有“Skip: save on this device only”；加到主屏幕那一步按了按钮不算引导结束，否则可以绕过注册。连不上账号服务时只能 Try again（中国大陆连不上 Firebase，新用户会停在这一步）。更新前已经在用、没有账号的设备不受影响。
 - 引导结束前不会自动弹出麦克风检查；之后照旧（没通过就在打开时提示）。
 - 吉祥物图在 docs/mascot.svg（= metarial/HanziTu.svg）。
 
@@ -494,7 +494,7 @@
 - 主题课（原名专题短课）：从一开始就在首页今日课程下面列出（见“主题课”）；水平测试在家长区。
 
 ## 账号与同步（2026-12-22）
-- 可选。不注册：进度只在这台设备的浏览器里（首次引导第 2 步、家长页 Account、学习报告顶部都会提示），以后可在 For parents → Account 注册。
+- 新用户必须注册或登录（2026-12-25，见“首次引导”）。没有账号的情况只剩：更新前就在用的设备、退出或删除账号以后、测试模式；这时进度只在这台设备的浏览器里，家长页 Account 和学习报告顶部会提示。
 - 服务：Firebase 项目 changertu（免费 Spark）。登录：邮箱+密码；验证邮件不强制（只提醒）；忘记密码发重置邮件。数据库 Firestore，位置 australia-southeast1（悉尼）。
 - 数据：一个家长账号一个孩子：users/{uid}/kids/main = { name 孩子昵称, state 学习记录 JSON 文本, rev 版本号, updated }。只存家长邮箱、孩子昵称、学习记录；录音不上传。设备自己的东西不上传（mic、homeInstalled、homeTipShown、onb）。
 - 同步：每次改动 20 秒后、App 切到后台时、重新打开时，做一次“读—合并—写”的事务（docs/cloud.js）。合并规则在 docs/sync-merge.js：只一边改的取那一边；两边都改：课取更好成绩、字和徽章取并集、星星等计数器两边的增量相加、复习卡取最后标记的、设置取本机（第一次登录取账号的）、本机正在学的课保持打开，另一台的放进“中途的课”。新设备（没学过）登录直接取账号的。

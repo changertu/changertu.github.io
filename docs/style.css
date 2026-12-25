@@ -963,7 +963,7 @@ main:has(.pr){max-width:1280px}
 .pr-qform .row{display:flex;gap:8px;justify-content:flex-end}.pr-qform .btn{min-height:40px;padding:0 14px;font-size:15px}
 #exAddT{flex:1;font-size:15px;padding:8px;border-radius:10px;border:2px solid var(--line);background:var(--paper);color:var(--ink)}
 .pr-notes{margin:6px 0;padding:8px 12px 8px 26px;border-radius:10px;background:color-mix(in srgb,var(--blue) 10%,var(--paper));font-size:14px}
-.pr-lines li{grid-template-columns:52px 1fr auto}.pr-say{width:32px;height:32px;border-radius:50%;background:var(--star);color:#2b1b3d;font-size:13px}
+.pr-lines li{grid-template-columns:52px minmax(0,1fr) auto}.pr-lines li>div{grid-column:2}.pr-lines:not(:has(.who)) li{grid-template-columns:minmax(0,1fr) auto}.pr-lines:not(:has(.who)) li>div{grid-column:1}.pr-say{width:32px;height:32px;border-radius:50%;background:var(--star);color:#2b1b3d;font-size:13px}
 .pr-qs .zh{font:inherit;font-size:14px}
 .pr-ted{display:grid;gap:8px;padding:10px;border:2px solid var(--red)}
 .pr-tedh{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.pr-tedh label{display:grid;font-size:12px;font-weight:700;color:var(--sub)}
@@ -1365,7 +1365,7 @@ h1.step-title{flex-wrap:nowrap;white-space:nowrap}
 .ob-btns .btn svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .ob-sub{margin:6px 0 14px}
 .ob-note p{margin:0 0 8px}
-.ob-bar{display:flex;justify-content:flex-end;margin-top:18px}
+.ob-bar{display:flex;justify-content:center;margin-top:18px}.ob-bar[hidden]{display:none}
 .ob-pick{display:grid;gap:14px}
 .ob-choice{display:flex;flex-direction:column;gap:4px;text-align:left;font:inherit;color:inherit;cursor:pointer;border:2px solid var(--line)}
 .ob-choice b{font-size:19px}
