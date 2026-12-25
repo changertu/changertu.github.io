@@ -1011,7 +1011,7 @@ main:has(.pr){max-width:1280px}
 /* preview characters (taught later): faded, read the same way */
 .c.pv b{opacity:.45}
 .c.pv i{opacity:.6}
-.mc-tag{margin:0 0 6px;font-size:.85rem;font-weight:700;color:#2f6fe4;text-align:center}
+.mc-tag{margin:0 0 6px;font-size:1.1rem;font-weight:700;color:var(--ink);text-align:center}
 /* mic check, 3 steps: details list in step 1; on wide screens step 1 (to read) on the left, steps 2–3 (to tap) on the right */
 .minfo{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:6px 0 0;font-size:14px}
 .minfo dt{color:var(--sub);font-weight:700}.minfo dd{margin:0;min-width:0;overflow-wrap:anywhere}

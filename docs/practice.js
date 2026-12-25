@@ -8,7 +8,7 @@
 // until it is right (word order: the right answer is shown after 3 tries).
 export const KINDS = ['fillWord', 'connector', 'reorder', 'fixError', 'sentenceOrder'];
 export const itemsOf = ex => (ex || []).filter(e => KINDS.includes(e.type)).flatMap(e => (e.qs || []).map(q => ({ t: e.type, ...q })));
-const GAP = /＿+/, TITLE = { fillWord: 'Pick the right word', connector: 'Pick the right words', reorder: 'Put the words in order',
+const GAP = /＿+/, TITLE = {                     // only where the page does not show what to do (2026-12-25)
   fixError: 'One word is wrong. Tap it.', sentenceOrder: 'What happened first? Tap in order.' };
 const TAIL = /[，。！？、：；]+$/, bare = s => s.replace(/[，。！？、：；\s]/g, '');
 
@@ -16,7 +16,7 @@ const TAIL = /[，。！？、：；]+$/, bare = s => s.replace(/[，。！？�
 export function practicePage(view, q, a, o) {
   const { esc } = a, $ = s => view.querySelector(s);
   let over = false, lost = !!o.lost;
-  const star = () => `<div class="qstar">${a.starRow(lost ? 0 : 1, 1)}</div>`, tag = `<p class="mc-tag" id="pxT">${TITLE[q.t]}</p>`;
+  const star = () => `<div class="qstar">${a.starRow(lost ? 0 : 1, 1)}</div>`, tag = TITLE[q.t] ? `<p class="mc-tag" id="pxT">${TITLE[q.t]}</p>` : '';
   const miss = () => { a.chime(false); if (!lost) { lost = true; a.loseStar($('.qstar')); o.miss(); } };
   const right = () => { over = true; a.chime(true); const ms = lost ? 0 : a.win($('.qstar').querySelectorAll('.stars .on')); const el = view.firstElementChild; setTimeout(() => { if (el.isConnected) o.next(); }, 1500 + ms); };
   const deal = n => { const d = a.shuffle(Array.from({ length: n }, (_, i) => i)); return n > 1 && d.every((v, i) => v === i) ? [...d.slice(1), d[0]] : d; };
@@ -55,7 +55,7 @@ export function practicePage(view, q, a, o) {
     const P = q.pieces, good = [P.join(''), ...(q.also || []).map(bare)].map(bare), end = q.end || '。';
     view.innerHTML = o.head + `<section class="card order-card solo px">${tag}${star()}<div class="ord-slots" id="slots" aria-label="Your sentence"></div>
       <div class="ord-pool" id="pool">${deal(P.length).map(i => `<button class="ord-t" data-i="${i}"><b>${esc(P[i])}</b></button>`).join('')}</div><div class="actionbar" id="pxN" hidden><button class="btn wide big">Next</button></div></section>`;
-    const slots = $('#slots'), pool = $('#pool'); let tries = 0;
+    const slots = $('#slots'), pool = $('#pool'); let tries = 0; a.tipOrder?.(pool);
     const text = () => [...slots.children].map(b => P[+b.dataset.i]);
     view.querySelectorAll('.ord-t').forEach(b => b.onclick = () => {
       if (over || slots.querySelector('.wrong')) return;

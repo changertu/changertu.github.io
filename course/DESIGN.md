@@ -66,6 +66,10 @@
 - 数据：Make Me a Hanzi 的 dictionary.txt（LGPL-3），抽成 docs/data/char-parts.json，许可证和说明在 docs/data/parts/；关于页加了“Credits and licences”（docs/credits.html），列出 app 用到的所有开源数据和程序。
 - 代码：app.js 的 playParts()。
 
+## 卡片顶部的题目说明（负责人 2026-12-25 定）
+- 页面本身能看懂怎么做的，不写说明：写字、找朋友、听句子排词、选词填空、关联词、连词成句都不写。
+- 只有两种练习保留（样式 .mc-tag，深色 1.1rem）：找错词“One word is wrong. Tap it.”（点中后变“Now pick the right word”）、句子排序“What happened first? Tap in order.”。去掉它们孩子不知道要做什么。
+
 ## 句子排序（2026-12-23）
 - 每日复习里每天 1 题“Put it in order”：播放学完的课里的一句（只用学过的字，优先含今天到期的字），下面是打乱的词块，孩子按听到的顺序点；点已放好的词块可以退回。
 - 错了：从第一个错的词块起退回去，再听一遍；错满 3 次就显示正确顺序和 Next。第一次就对得 1 颗星。词块下的拼音和课文一样渐隐。
@@ -94,6 +98,7 @@
 | pyfade | 跟读时句子里第一次有拼音被隐藏的字 | Tap the sentence to see the pinyin. |
 | order | 复习里第一次句子排序 | Tap the words in the order you hear them! |
 | parts | 第二个生字页起，第一次有 Parts 按钮的字 | Tap to see the parts of this character! |
+| reorder | 练习里第一次连词成句（做过 order 的不再提示） | Tap the words in the right order! |
 | friends | 复习里第一次“找朋友” | Tap every character that has this part! |
 - 代码：docs/app.js 的 tip()；样式 .coach。
 

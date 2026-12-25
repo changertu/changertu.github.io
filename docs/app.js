@@ -1147,7 +1147,7 @@ async function playParts(card, c) {
   const back = () => { if (!box.isConnected) return; box.classList.remove('apart'); setTimeout(() => { box.remove(); big.hidden = false; }, 600); };
   const t = setTimeout(back, 6000); box.onclick = () => { clearTimeout(t); back(); };
 }
-const pxHelp = { esc, starRow, loseStar, chime, shuffle, nudge };
+const pxHelp = { esc, starRow, loseStar, chime, shuffle, nudge, tipOrder: el => { if (!S.tips?.order) tip('reorder', el, 'Tap the words in the right order!'); } };
 function lesson(id, stepArg, subArg, topic = false) {
   const L = (topic ? topicById : lessonById)[id]; if (!L) return go('#home');
   const slot = topic ? 'tcur' : 'cur', base = `#${topic ? 'topic' : 'lesson'}-${id}`;
@@ -1404,7 +1404,7 @@ function lesson(id, stepArg, subArg, topic = false) {
     const writeIt = async p => {
       const [c, w, h] = groups[p.gi][p.ci], idx = idxOf(p);
       const canWin = !(c in m.wrote) && !got.has('w' + c);
-      frame(`<p class="mc-tag">Write it · watch, then trace</p><div class="tzg wr" id="wr"></div><p class="mc-cue wr-msg" id="wrMsg">Watch the strokes</p>`,
+      frame(`<div class="tzg wr" id="wr"></div><p class="mc-cue wr-msg" id="wrMsg">Watch the strokes</p>`,
         `<div class="qstar ${canWin ? '' : 'again'}" id="qstar">${canWin ? starRow(1, 1) : `<span class="again-tag">Try again</span>${starRow(0, 1)}`}</div>
          <div class="controls"><button class="round listen" id="watch" aria-label="Watch again">${ICON.play}<small>Watch</small></button>
            <button class="round" id="redo" aria-label="Write again">${ICON.pencil}<small>Write</small></button></div>`, false, idx);
@@ -1757,7 +1757,7 @@ function friendsItem(due) {
   return { t: 'f', p, w: PARTS[ok[0]].w[k], ok, all: shuffle([...ok, ...others]) };
 }
 function friendsPage(it, headR, ahead) {
-  view.innerHTML = headR() + `<section class="card friends-card solo"><p class="mc-tag">Find the friends</p>
+  view.innerHTML = headR() + `<section class="card friends-card solo">
       <div class="qstar" id="qstar">${it.missed ? `<span class="again-tag">Try again</span>${starRow(0, 1)}` : starRow(1, 1)}</div>
       <div class="fr-part"><b class="zh">${esc(it.p)}</b><span>${esc(it.w)}</span></div>
       <p class="q-hint">Tap every character that has this part</p>
@@ -1790,7 +1790,7 @@ function orderPage(it, headR, ahead) {
   let deal = shuffle(tiles.map((t, i) => i)); if (deal.every((v, i) => v === i)) deal = [...deal.slice(1), deal[0]];
   const tile = i => `<button class="ord-t" data-i="${i}">${[...tiles[i].w].map((c, j) => `<span class="c${knownPy(c) ? ' kn' : ''}"><i>${esc(tiles[i].p[j] || '')}</i><b>${esc(c)}</b></span>`).join('')}</button>`;
   view.innerHTML = headR() + `<section class="card order-card solo"><div class="lineno">${who(ln.s, 'inline')}<button class="round listen" id="again" aria-label="Hear it again">${ICON.speaker}</button></div>
-      <p class="mc-tag">Put it in order</p><div class="qstar" id="qstar">${it.tries ? `<span class="again-tag">Try again</span>${starRow(0, 1)}` : starRow(1, 1)}</div>
+      <div class="qstar" id="qstar">${it.tries ? `<span class="again-tag">Try again</span>${starRow(0, 1)}` : starRow(1, 1)}</div>
       <div class="ord-slots" id="slots" aria-label="Your sentence"></div><div class="ord-pool" id="pool">${deal.map(tile).join('')}</div>
       ${S.settings.meaning ? `<p class="en">${esc(ln.en)}</p>` : ''}<div class="actionbar" id="ordNext" hidden><button class="btn wide big" id="nx">Next</button></div></section>`;
   const slots = $('#slots'), pool = $('#pool'), hear = () => speakLineHL(ln, document.createElement('div'));
