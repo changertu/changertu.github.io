@@ -91,6 +91,7 @@ let PARTS = {};                         // how a character splits into two parts
 fetch('data/parts.json').then(r => r.json()).then(j => { PARTS = j; }).catch(() => {});
 const { stepsHtml } = await import('./install-guide.js' + new URL(import.meta.url).search);
 const ADM = await import('./admin-mode.js' + new URL(import.meta.url).search);
+const { menuHtml, bindMenu } = await import('./admin-menu.js' + new URL(import.meta.url).search);
 const sceneSvg = L => L.scene ? renderScene(L.scene, C.artStyle || 'flat') : '';
 const lessonById = Object.fromEntries(C.lessons.map(L => [L.id, L]));
 // Topic lessons (course/DESIGN.md 主题课): free-choice reading beside the course, open to everyone from the start; each card shows the
@@ -482,17 +483,7 @@ function loseStar(box) {
 
 const totalStars = () => Object.values(S.done).reduce((a, d) => a + (d.stars || 0), 0);
 function renderStats() {
-  $('#stats').innerHTML = (ADM.isAdmin() ? `<span class="admin-menu"><button class="admin-badge" id="admMenu" aria-expanded="false" aria-haspopup="true">Admin ▾</button>
-    <span class="admin-drop" id="admDrop" hidden role="menu">
-      <a role="menuitem" href="#plan" id="admPlan">Course plan</a>
-      <a role="menuitem" href="#lessons">All lessons</a>
-      <a role="menuitem" href="#chars">All characters</a>
-      <a role="menuitem" href="admin/">Choose Voices</a>
-      <a role="menuitem" href="#badges-admin">Manage badges</a>
-      <a role="menuitem" href="#admin-usage">Usage</a>
-      <a role="menuitem" href="#admin-accounts">Accounts</a>
-      <a role="menuitem" href="#admin-settings">Settings</a>
-      <button role="menuitem" id="admOut">Sign out on this device</button></span></span>` : '') + wornBadge() + `<a class="stat" href="#progress" title="Day streak">${ICON.flame}${S.streak.n}</a><a class="stat" id="gemStat" href="#progress" title="Stars">${ICON.gem}<b id="gemNum">${S.gems.balance}</b></a>`;
+  $('#stats').innerHTML = (ADM.isAdmin() ? menuHtml() : '') + wornBadge() + `<a class="stat" href="#progress" title="Day streak">${ICON.flame}${S.streak.n}</a><a class="stat" id="gemStat" href="#progress" title="Stars">${ICON.gem}<b id="gemNum">${S.gems.balance}</b></a>`;
   fitSoon();
 }
 // Top banner on narrow phones (2026-12-22): the name 长耳兔跟读 keeps its size; the numbers on the right give way first —
@@ -513,15 +504,9 @@ function fitBrand() {
 let fitQ = 0; const fitSoon = () => { cancelAnimationFrame(fitQ); fitQ = requestAnimationFrame(fitBrand); };
 addEventListener('resize', fitSoon); document.fonts?.ready.then(fitSoon);
 if (window.ResizeObserver) { const ro = new ResizeObserver(fitSoon); for (const id of ['stats', 'backBtn', 'famBtn']) { const el = document.getElementById(id); if (el) ro.observe(el); } }
-document.addEventListener('click', e => {           // admin menu in the header
-  const btn = $('#admMenu'), drop = $('#admDrop');
-  if (!btn) return;
-  if (e.target.closest('#admOut')) { ADM.signOut(); cloud().then(m => m.adminSignOut()).catch(() => {}); renderStats(); toast('Signed out'); route(); return; }
-  const open = e.target.closest('#admMenu') ? drop.hidden : false;
-  if (open) { const m = location.hash.match(/lesson-([0-9]+-[0-9]+)/);
-    const a = $('#admPlan'); a.href = m ? '#plan/' + m[1] : '#plan'; a.textContent = m ? `Course plan: lesson ${m[1]}` : 'Course plan'; }
-  drop.hidden = !open; btn.setAttribute('aria-expanded', open);
-});
+function adminOut() { ADM.signOut(); cloud().then(m => m.adminSignOut()).catch(() => {}); renderStats(); toast('Signed out'); }
+bindMenu({ signOut() { adminOut(); route(); },
+  onOpen() { const m = location.hash.match(/lesson-([0-9]+-[0-9]+)/), a = $('#admPlan'); a.href = m ? '#plan/' + m[1] : '#plan'; a.textContent = m ? `Course plan: lesson ${m[1]}` : 'Course plan'; } });
 /* ---------- show, don't tell: nudge the next thing to tap; a locked button shakes and says why only when tried ---------- */
 function nudge(el) { if (!el) return; el.classList.remove('nudge'); void el.offsetWidth; el.classList.add('nudge'); }
 // 长耳兔 points the way (course/DESIGN.md 长耳兔第一次指路, 2026-12-23): the first time this child meets an operation, a red ring
@@ -2675,6 +2660,7 @@ function route() {
   stopSound();
   const h = location.hash.slice(1) || 'home';
   if (!S.onb && !/^(welcome|setup\/|admin|record|plan|family|badges)/.test(h)) { history.replaceState(history.state, '', S.obResume && FROM_ICON() ? '#setup/' + S.obResume : '#welcome'); return route(); }
+  if (h === 'admin-out') { history.replaceState(history.state, '', '#home'); adminOut(); return route(); }              // Sign out on the Choose Voices page comes here
   $('#backBtn').hidden = h === 'home' || h.startsWith('welcome'); fitSoon();
   $('#famBtn').hidden = h !== 'home';
   if (h.startsWith('lesson-') && needReview()) { history.replaceState(history.state, '', '#review/' + h.split('/')[0]); review(h.split('/')[0]); }   // today's review comes first

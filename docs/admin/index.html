@@ -154,33 +154,18 @@ ul{margin:6px 0 0;padding-left:22px}
   $('#back').onclick = () => { if (history.length > 1 && document.referrer) history.back(); else location.href = '../#home'; };
   // same as the app's header (docs/app.js renderStats): Admin menu when signed in, worn badge, streak, stars
   (async () => {
+    const { menuHtml, bindMenu } = await import('../admin-menu.js?v=d4f01b04');      // the same menu as in the app
+    bindMenu({ signOut() { location.href = '../#admin-out'; } });
     let st = {}, tok = null, badges = [];
     try { st = JSON.parse(localStorage.getItem('shadowchinese.v2' + (localStorage.getItem('sc.test') ? '.test' : '')) || '{}'); tok = localStorage.getItem('shadowchinese.admin.token'); } catch (e) { /* storage blocked */ }
     try { badges = (await (await fetch('../data/badges.json', { cache: 'no-cache' })).json()).badges || []; } catch (e) { /* none */ }
     const FLAME = '<svg viewBox="0 0 24 24"><path d="M12 22c4 0 7-2.8 7-6.8 0-4.4-3.6-6.7-4.4-11.2-2.6 1.6-4.1 4.2-3.9 7-1.3-.6-2.2-1.9-2.4-3.4C6.6 9.4 5 12 5 15.2 5 19.2 8 22 12 22z"/></svg>';
     const STAR0 = '<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>';
     const b = badges.find(x => x.id === st.badges?.worn);
-    $('#stats').innerHTML = (tok ? `<span class="admin-menu"><button class="admin-badge" id="admMenu" aria-expanded="false" aria-haspopup="true">Admin ▾</button>
-      <span class="admin-drop" id="admDrop" hidden role="menu">
-        <a role="menuitem" href="./">Choose Voices</a>
-        <a role="menuitem" href="../#plan">Course plan</a>
-        <a role="menuitem" href="../#record">Record characters</a>
-        <a role="menuitem" href="../#badges-admin">Manage badges</a>
-        <a role="menuitem" href="../#admin-usage">Usage</a>
-        <a role="menuitem" href="../#admin-accounts">Accounts</a>
-        <a role="menuitem" href="../#admin-settings">Settings</a>
-        <a role="menuitem" href="https://github.com/${owner}/${repo}/actions" target="_blank" rel="noopener">Jobs on GitHub</a>
-        <button role="menuitem" id="admOut">Sign out on this device</button></span></span>` : '')
+    $('#stats').innerHTML = (tok ? menuHtml('../') : '')
       + (b ? `<a class="worn" href="../#progress" title="${esc(b.name)}"><img src="../${esc(b.img)}" alt="${esc(b.name)} badge"></a>` : '')
       + `<a class="stat" href="../#progress" title="Day streak">${FLAME}${st.streak?.n || 0}</a><a class="stat" href="../#progress" title="Stars">${STAR0}<b>${st.gems?.balance || 0}</b></a>`;
   })();
-  document.addEventListener('click', e => {           // admin menu in the header (as in the app)
-    const btn = $('#admMenu'), drop = $('#admDrop');
-    if (!btn) return;
-    if (e.target.closest('#admOut')) { try { localStorage.removeItem('shadowchinese.admin.token'); } catch (x) {} location.href = '../#home'; return; }
-    const open = e.target.closest('#admMenu') ? drop.hidden : false;
-    drop.hidden = !open; btn.setAttribute('aria-expanded', open);
-  });
   const PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>', PAUSE = '<svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
   const STAR = '<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/></svg>';
   let favs = new Set(); try { favs = new Set(JSON.parse(localStorage.getItem('sc.admin.favs') || '[]')); } catch (e) {}
