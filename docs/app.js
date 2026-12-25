@@ -2629,7 +2629,10 @@ function about() {
     <a class="acc-item" href="privacy.html" target="_blank" rel="noopener"><span>Privacy notice</span>${ICON.chev}</a>
     <a class="acc-item" href="credits.html" target="_blank" rel="noopener"><span>Credits and licences</span>${ICON.chev}</a>
     <div class="acc-item"><span>Contact us</span><small>Email coming soon</small></div><!-- the real address goes back before launch: course/BACKLOG.md 33 -->
-  </section>${v ? `<p class="acc-foot">Version ${esc(v)}</p>` : ''}`;
+  </section><p class="acc-foot" id="abV">Version ${esc(v || 'dev')}</p>`;
+  // The Android app has no address bar for #admin: five quick taps on the version open the admin sign-in (2026-12-25)
+  let n = 0, last = 0;
+  $('#abV').onclick = () => { const t = Date.now(); n = t - last < 1000 ? n + 1 : 1; last = t; if (n >= 5) { n = 0; go('#admin'); } };
 }
 const hasLearning = () => !!(Object.keys(S.done).length || S.learned.length || S.placement || S.cur);
 // A question sheet: Cancel / the action. act(statusEl, again, input) returns true (done), false (stay), or a label for a second try.
@@ -2756,7 +2759,7 @@ function route() {
   else if (h === 'lessons') lessonsPage();
   else if (h === 'chars') chars();
   else if (['parent', 'settings'].includes(h)) family(h === 'parent' ? 'report' : h);
-  else if (h === 'admin' || h === 'admin/key') adminPage(h === 'admin/key');                                     // no link in the app: the owner types /#admin
+  else if (h === 'admin' || h === 'admin/key') adminPage(h === 'admin/key');                                     // no link in the app: the owner types /#admin, or taps the version on About five times
   else if (h === 'admin-settings' && ADM.isAdmin()) adminSettings();
   else if (h === 'admin-usage' && ADM.isAdmin()) adminUsage();
   else if (h === 'admin-accounts' && ADM.isAdmin()) adminAccounts();
